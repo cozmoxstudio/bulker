@@ -12,7 +12,11 @@
       "edgeToEdgeEnabled": true
     },
     "extra": {
-      "supportsRTL": true
-    }
+      "supportsRTL": true,
+      "eas": {
+        "projectId": "2021879f-2961-4c46-8f32-3fab9893398e"
+      }
+    },
+    "owner": "cozmox"
   }
 }
