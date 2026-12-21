@@ -1,0 +1,131 @@
+/* ============================================================
+   AXION — design tokens
+   Measured from the reference (3 screens, 201×436 px render,
+   1 image px = 1.94 CSS px at a 390 px screen). Values marked
+   "est." are rounded to the nearest 4 px step.
+   ============================================================ */
+
+:root {
+  /* --- colour: ground ------------------------------------- */
+  --ink-950: #061119;
+  --ink-900: #08161F;   /* app ground, deepest */
+  --ink-800: #0A1B27;   /* app ground base   (measured #0A1C2D) */
+  --ink-700: #0E2331;   /* raised ground     (measured #102838) */
+  --ink-600: #123043;
+
+  /* --- colour: glass surfaces ------------------------------ */
+  --glass-1: rgba(150, 192, 224, 0.07);   /* quiet card */
+  --glass-2: rgba(150, 192, 224, 0.12);   /* standard card */
+  --glass-3: rgba(150, 192, 224, 0.18);   /* pressed / chips */
+  --glass-4: rgba(150, 192, 224, 0.26);   /* selected pill */
+
+  /* --- colour: hairlines ----------------------------------- */
+  --line-1: rgba(206, 232, 255, 0.10);   /* card edge  (measured ~10%) */
+  --line-2: rgba(206, 232, 255, 0.18);
+  --line-3: rgba(206, 232, 255, 0.32);
+
+  /* --- colour: light field (the signature glow) ------------ */
+  --light-1: #C6D3DF;   /* measured #C0CCDA, brightest point */
+  --light-2: #8FA9BF;   /* measured #7391A9 */
+  --light-3: #4F7693;   /* measured #4F7693 */
+
+  /* --- colour: text ---------------------------------------- */
+  --text-1: #F3F8FC;    /* primary */
+  --text-2: #A9BECD;    /* secondary — 9.1:1 on --ink-800 */
+  --text-3: #7C93A5;    /* tertiary / labels — 5.5:1 on --ink-800 */
+  --text-on-accent: #0A1620;
+
+  /* --- colour: accent -------------------------------------- */
+  --accent: #FF7420;            /* measured #FE7423 */
+  --accent-hi: #FF9455;
+  --accent-lo: #F25C0A;
+  --accent-soft: rgba(255, 116, 32, 0.14);
+  --accent-line: rgba(255, 116, 32, 0.38);
+
+  /* --- colour: state --------------------------------------- */
+  --ok: #3DDC97;
+  --warn: #FFB020;
+  --danger: #FF5A5A;
+  --live: #FF4D4D;
+
+  /* --- gradients ------------------------------------------- */
+  --grad-field:
+    radial-gradient(120% 90% at 92% 58%, rgba(198, 211, 223, 0.55) 0%, rgba(143, 169, 191, 0.26) 40%, rgba(79, 118, 147, 0) 74%),
+    linear-gradient(158deg, rgba(79, 118, 147, 0.38) 0%, rgba(18, 48, 67, 0.10) 62%);
+  --grad-accent: linear-gradient(150deg, #FF9455 0%, #FF7420 48%, #F25C0A 100%);
+  --grad-scrim: linear-gradient(180deg, rgba(8, 22, 31, 0.80) 0%, rgba(8, 22, 31, 0.46) 26%, rgba(8, 22, 31, 0.12) 46%, rgba(8, 22, 31, 0.62) 74%, rgba(8, 22, 31, 0.94) 100%);
+  --grad-sheet: linear-gradient(180deg, rgba(30, 62, 86, 0.72) 0%, rgba(14, 35, 49, 0.88) 100%);
+
+  /* --- type ------------------------------------------------ */
+  --font-sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: "Archivo", ui-monospace, monospace;
+
+  --fs-11: 11px;   /* unit, micro label */
+  --fs-13: 13px;   /* label, chip */
+  --fs-15: 15px;   /* body */
+  --fs-17: 17px;   /* card title  (measured cap 7px → 13.6 css) */
+  --fs-20: 20px;   /* section head */
+  --fs-28: 28px;   /* screen headline (measured cap 10px → 20 css) */
+  --fs-36: 36px;   /* card metric (measured cap 13px → 25 css) */
+  --fs-44: 44px;   /* gauge number (measured cap 17px → 33 css) */
+  --fs-48: 48px;   /* timer (measured cap 18px → 35 css) */
+
+  --lh-tight: 1.02;
+  --lh-title: 1.14;
+  --lh-body: 1.45;
+  --tr-display: -0.03em;
+  --tr-title: -0.015em;
+  --tr-label: 0.02em;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semi: 600;
+  --fw-bold: 700;
+  --fw-black: 800;
+
+  /* --- space (4px base) ------------------------------------ */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;   /* screen padding, card padding, card gap (measured 15.5) */
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+  --sp-9: 56px;
+
+  /* --- radius ---------------------------------------------- */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-xl: 24px;   /* feature card (measured ~22–25) */
+  --r-2xl: 28px;  /* bottom sheet */
+  --r-pill: 999px;
+
+  /* --- elevation ------------------------------------------- */
+  --shadow-card: 0 18px 40px -22px rgba(2, 10, 18, 0.9), 0 2px 6px rgba(2, 10, 18, 0.35);
+  --shadow-float: 0 14px 30px -14px rgba(2, 10, 18, 0.8);
+  --shadow-accent: 0 10px 24px -10px rgba(255, 116, 32, 0.6);
+
+  /* --- glass ----------------------------------------------- */
+  --blur-1: 12px;
+  --blur-2: 20px;
+  --sat-1: 1.15;
+
+  /* --- motion ---------------------------------------------- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --dur-3: 420ms;
+  --dur-4: 900ms;
+
+  /* --- layout ---------------------------------------------- */
+  --screen-w: 390px;
+  --screen-h: 844px;
+  --safe-top: 44px;
+  --safe-bottom: 34px;
+  --dock-h: 68px;
+  --tap: 44px;
+}
