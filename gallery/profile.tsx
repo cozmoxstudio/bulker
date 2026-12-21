@@ -58,7 +58,7 @@ function ProfileField({ label, children, testID }: { label: string; children: Re
   const t = useTokens();
   return (
     <View testID={testID} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, width: 58 }}>{label}</Text>
+      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, width: 68 }}>{label}</Text>
       <View style={{ flex: 1 }}>{children}</View>
     </View>
   );
@@ -137,7 +137,7 @@ export function ProfileScreen({ go }: { go?: (s: any) => void } = {}) {
               />
             </ProfileField>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, width: 58 }}>الجنس</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, width: 68 }}>الجنس</Text>
               <ChipToggle label="ذكر" selected={profile.sex === 'male'} onPress={() => setProfile({ sex: 'male' as Sex })} />
               <ChipToggle label="أنثى" selected={profile.sex === 'female'} onPress={() => setProfile({ sex: 'female' as Sex })} />
             </View>

@@ -104,18 +104,40 @@ export const border = {
   ring: 3,
 } as const;
 
-/** 1.25 scale, base 14. Display steps use Alan Sans 900. */
+/**
+ * Type scale, generated on typescale.com: Minor Third (1.200) from a 17 px body.
+ *
+ * The nine steps are the site's own px readout at font-size 17, scale 1.200
+ * (https://typescale.com/?size=17&scale=1.2, PX tab):
+ *   50.76 · 42.30 · 35.25 · 29.38 · 24.48 · 20.40 · 17 · 14.17 · 11.81
+ *
+ * Why a 17 px body: IBM Plex Sans Arabic sets Arabic optically smaller than
+ * Latin on the same em, so a 16 px Latin body reads like a 15 px Arabic one.
+ * 17 is the smallest body that gives an Arabic reader the same read a 16 px
+ * Latin body gives, and it is the platform body size on iOS.
+ *
+ * Why 1.200 instead of the hand-written 1.25: at 1.25 the two steps below the
+ * body fall to 12.8 and 10.24, and this app puts its most-used text there
+ * (caption 115 uses, micro 108). At 1.200 they land on 14.17 and 11.81, which
+ * Arabic can still carry at 390 pt.
+ *
+ * `label` sits on the caption step. Ten names, nine steps: the old scale had
+ * caption 12 and label 13 one pixel apart, which was a rounding rather than a
+ * step. On the body step the field labels in حسابي wrapped («هدف الوزن» broke
+ * over two lines), so label takes the caption step and keeps its role through
+ * semibold weight and full-contrast colour instead of 1 px of size.
+ */
 export const type = {
-  micro: 11,
-  caption: 12,
-  label: 13,
-  body: 14,
-  bodyLg: 16,
-  title: 20,
-  titleLg: 25,
-  display: 31,
-  displayLg: 39,
-  hero: 49,
+  micro: 11.81,
+  caption: 14.17,
+  label: 14.17,
+  body: 17,
+  bodyLg: 20.4,
+  title: 24.48,
+  titleLg: 29.38,
+  display: 35.25,
+  displayLg: 42.3,
+  hero: 50.76,
 } as const;
 
 export const leading = {
