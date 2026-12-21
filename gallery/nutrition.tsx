@@ -57,6 +57,8 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
   // add a glass and every rail on this screen moves, the same figures Home shows.
   const eaten = { kcal: totals.kcal, protein: totals.protein, water: waterMlTotal(water) / 1000 };
   const [draft, setDraft] = React.useState<Draft | null>(null);
+  const [quickKcal, setQuickKcal] = React.useState(0);
+  const [quickProtein, setQuickProtein] = React.useState('');
   const weight = profile.weightKg;
   const remaining = target.kcal - eaten.kcal;
 
@@ -113,12 +115,31 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
         <SectionHeaderRow title="إدخال يدوي" action="البروتين اختياري" />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
           <View style={{ flex: 1 }}>
-            <NumberField value={0} onChange={() => {}} min={0} max={3000} step={50} suffix="سعرة" />
+            <NumberField value={quickKcal} onChange={setQuickKcal} min={0} max={3000} step={50} suffix="سعرة" />
           </View>
           <View style={{ flex: 1 }}>
-            <SuffixInput value="" suffix="جم بروتين" placeholder="اختياري" />
+            <TextField
+              testID="quick-protein"
+              value={quickProtein}
+              onChangeText={(v) => setQuickProtein(v.replace(/[^0-9]/g, ''))}
+              keyboardType="number-pad"
+              placeholder="جم بروتين (اختياري)"
+            />
           </View>
-          <IconButton label="أضف" size="sm" tone="primary" icon={<PlusGlyph size={12} color={t.color.textInverse} />} onPress={() => {}} />
+          <IconButton
+            testID="quick-add"
+            label="أضف"
+            size="sm"
+            tone="primary"
+            icon={<PlusGlyph size={12} color={t.color.textInverse} />}
+            onPress={() => {
+              const protein = quickProtein.trim() === '' ? null : Number(quickProtein);
+              if (quickKcal <= 0 && protein === null) return;
+              addMeal({ name: 'إدخال سريع', detail: 'اتسجل من الإدخال اليدوي', kcal: quickKcal, protein });
+              setQuickKcal(0);
+              setQuickProtein('');
+            }}
+          />
         </View>
       </View>
 

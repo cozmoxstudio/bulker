@@ -186,9 +186,8 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
       ratio: activity.steps.count / activity.steps.target,
     },
   ];
-  // Rest days leave the workout out of the average rather than scoring it zero.
-  const counted = rest ? rows.slice(1) : rows;
-  const percent = Math.round((counted.reduce((sum, r) => sum + r.ratio, 0) / counted.length) * 100);
+  // One named measure, not an average of four: calories against today's target.
+  const percent = Math.round(Math.min(1, eatenKcal / targets.kcal) * 100);
 
   return (
     <GlassPanel padding="lg" intensity={55}>
@@ -196,7 +195,7 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
         <View style={{ alignItems: 'center' }}>
           <HalfGauge percent={percent} size={122} stroke={9}>
             <Num size={24}>{`${int(percent)}%`}</Num>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>نشاط اليوم</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>من هدف السعرات</Text>
           </HalfGauge>
         </View>
         <View style={{ flex: 1, gap: 10 }}>
@@ -205,6 +204,9 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
           ))}
         </View>
       </View>
+      <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim, marginTop: 8 }}>
+        الرينج ده للسعرات لوحدها — كل واحدة من التلاتة التانية ليها شريطها تحت.
+      </Text>
     </GlassPanel>
   );
 }
@@ -621,7 +623,6 @@ export function Home({
           { label: 'حسابي', icon: <PersonIcon size={24} color={t.color.textMuted} />, onPress: () => go?.('profile') },
         ]}
         fab={{ label: rest ? 'سجّل نشاط' : 'ابدأ تمرين', icon: <DumbbellIcon size={23} color={t.color.textInverse} />, onPress: () => go?.(rest ? 'stack' : 'workout') }}
-        fabInline
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
       />
     </View>
