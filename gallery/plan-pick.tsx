@@ -91,9 +91,13 @@ export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose
           return (
             <GlassPanel key={p.name} padding="lg" intensity={rec ? 65 : 45} style={rec ? { borderColor: t.color.accentLine } : undefined}>
               <View style={{ gap: 8 }}>
+                {/* name over its Arabic: on one line the two plus the chip were
+                    wider than the card, and «Push / Pull / Legs» broke mid-name */}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{p.name}</Text>
-                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{p.arabic}</Text>
+                  <View style={{ gap: 2 }}>
+                    <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{p.name}</Text>
+                    <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{p.arabic}</Text>
+                  </View>
                   <View style={{ flex: 1 }} />
                   {rec ? <GlassChip label="مقترحة" active /> : <GlassChip label="مسودة" />}
                 </View>
