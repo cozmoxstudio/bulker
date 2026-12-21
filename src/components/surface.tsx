@@ -29,17 +29,16 @@ import { row, startSide } from '../rtl';
  */
 
 /**
- * Glow falloff under the ring's main stroke: six widening strokes with falling
- * opacity. Discrete layers, because a blurred copy of an arc is not available
- * in react-native-svg on both platforms; six steps read as a smooth bloom.
+ * Glow falloff under the ring's main stroke: four widening strokes with falling
+ * opacity. Discrete layers, because a blurred copy of an arc is not available in
+ * react-native-svg on both platforms. Kept low - the main stroke carries the
+ * brightness, the bloom only bleeds it; the brand guide rules out neon.
  */
 const GLOW_LAYERS = [
-  { width: 1.5, opacity: 0.26 },
-  { width: 1.95, opacity: 0.17 },
-  { width: 2.4, opacity: 0.11 },
-  { width: 2.9, opacity: 0.07 },
-  { width: 3.4, opacity: 0.04 },
-  { width: 3.9, opacity: 0.02 },
+  { width: 1.45, opacity: 0.14 },
+  { width: 1.9, opacity: 0.08 },
+  { width: 2.4, opacity: 0.045 },
+  { width: 3.0, opacity: 0.022 },
 ] as const;
 
 const SPACE = ['xxs', 'xs', 'sm', 'md', 'lg', 'xl', 'xxl', 'xxxl', 'huge', 'giant'] as const;
@@ -77,7 +76,8 @@ export function GradientBackground({
           <Defs>
             <LinearGradient id={ids.fill} x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0" stopColor={t.color.gradientTop} />
-              <Stop offset="0.52" stopColor={t.color.gradientMid} />
+              <Stop offset="0.40" stopColor={t.color.gradientSeam} />
+              <Stop offset="0.74" stopColor={t.color.gradientMid} />
               <Stop offset="1" stopColor={t.color.gradientBottom} />
             </LinearGradient>
             <RadialGradient id={ids.glow} cx="78%" cy="2%" r="70%">
@@ -85,8 +85,8 @@ export function GradientBackground({
               <Stop offset="0.5" stopColor={t.color.accent} stopOpacity="0.10" />
               <Stop offset="1" stopColor={t.color.accent} stopOpacity="0" />
             </RadialGradient>
-            <RadialGradient id={ids.cool} cx="12%" cy="38%" r="62%">
-              <Stop offset="0" stopColor={t.color.lineStrong} stopOpacity="0.55" />
+            <RadialGradient id={ids.cool} cx="8%" cy="58%" r="52%">
+              <Stop offset="0" stopColor={t.color.lineStrong} stopOpacity="0.20" />
               <Stop offset="1" stopColor={t.color.lineStrong} stopOpacity="0" />
             </RadialGradient>
           </Defs>
@@ -330,7 +330,7 @@ export function GlassTabBar({
   const fabSize = 56;
   return (
     <View style={[{ paddingHorizontal: t.space.lg, paddingBottom: t.space.md }, style]}>
-      <View style={{ paddingTop: fab ? fabSize + 12 : 0 }}>
+      <View style={{ paddingTop: fab ? fabSize + 8 : 0 }}>
         {fab ? (
           <Pressable
             onPress={fab.onPress}

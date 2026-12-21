@@ -36,8 +36,10 @@ export const color = {
   // panels, chips and the tab bar. The gradient steps are Steel Slate #3B4954
   // darkened toward black - a darker step of the brand slate, not a new hue.
   canvasDeep: '#05070A',
-  gradientTop: '#17242F',
-  gradientMid: '#0B1218',
+  gradientTop: '#22384A',
+  gradientMid: '#0A1015',
+  /** Gradient colour at 40% down the screen: the seam a full-bleed hero fades into. */
+  gradientSeam: '#17242F',
   gradientBottom: '#05070A',
   glassFill: 'rgba(30, 39, 47, 0.42)',
   glassBorder: 'rgba(244, 245, 246, 0.18)',
