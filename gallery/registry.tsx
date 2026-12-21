@@ -473,7 +473,7 @@ export const sections: GallerySection[] = [
       { name: 'Chip', node: (<View style={{ flexDirection: 'row', gap: 6 }}><Chip label="صدر" /><Chip label="ظهر" onRemove /></View>) },
       { name: 'TagGroup', node: (<TagGroup tags={['تضخيم', '4 أيام', 'مبتدئ']} />) },
       { name: 'CountBadge', node: (<CountBadge count={7} />) },
-      { name: 'NotificationBadge', node: (<NotificationBadge count={3} />) },
+      { name: 'NotificationBadge', node: (<NotificationBadge count={3}><Avatar initials="م" size={28} /></NotificationBadge>) },
       { name: 'Ribbon', node: (<Ribbon label="الأكثر استخدام" />) },
       { name: 'Pill', node: (<Pill label="4 أيام في الأسبوع" />) },
       { name: 'PriorityTag', node: (<View style={{ flexDirection: 'row', gap: 14 }}><PriorityTag level="عالي" /><PriorityTag level="متوسط" /><PriorityTag level="منخفض" /></View>) },

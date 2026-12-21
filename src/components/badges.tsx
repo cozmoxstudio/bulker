@@ -77,11 +77,11 @@ export function CountBadge({ count, max = 99 }: { count: number; max?: number })
   );
 }
 
-export function NotificationBadge({ count }: { count: number }) {
+export function NotificationBadge({ count, children }: { count: number; children?: React.ReactNode }) {
   const { tokens } = useTheme();
   return (
-    <View style={{ width: 26, height: 26, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ width: 22, height: 22, borderRadius: 6, backgroundColor: tokens.color.surfaceRaised }} />
+    <View style={{ minWidth: 26, minHeight: 26, alignItems: 'center', justifyContent: 'center' }}>
+      {children ?? <View style={{ width: 22, height: 22, borderRadius: 6, backgroundColor: tokens.color.surfaceRaised, borderWidth: 1, borderColor: tokens.color.line }} />}
       <View style={{ position: 'absolute', top: -1, right: -2 }}>
         <CountBadge count={count} />
       </View>
