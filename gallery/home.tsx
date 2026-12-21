@@ -623,7 +623,8 @@ export function Home({
           { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={t.color.textMuted} />, onPress: () => go?.('home') },
           { label: 'حسابي', icon: <PersonIcon size={24} color={t.color.textMuted} />, onPress: () => go?.('profile') },
         ]}
-        fab={{ label: rest ? 'سجّل نشاط' : 'ابدأ تمرين', icon: <DumbbellIcon size={23} color={t.color.textInverse} />, onPress: () => go?.(rest ? 'stack' : 'workout') }}
+        fab={{ label: rest ? 'سجّل نشاط' : 'ابدأ تمرين', icon: <DumbbellIcon size={23} color={t.color.text} />, onPress: () => go?.(rest ? 'stack' : 'workout'), tone: 'neutral' }}
+        fabInline
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
       />
     </View>

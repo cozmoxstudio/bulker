@@ -439,6 +439,7 @@ export function ActionCircle({
   onPress,
   size = 48,
   style,
+  tone = 'accent',
   testID,
 }: {
   icon: React.ReactNode;
@@ -446,6 +447,8 @@ export function ActionCircle({
   onPress?: () => void;
   size?: number;
   style?: StyleProp<ViewStyle>;
+  /** accent is for the one action a screen is asking for; neutral sits beside navigation. */
+  tone?: 'accent' | 'neutral';
   testID?: string;
 }) {
   const t = useTokens();
@@ -460,7 +463,9 @@ export function ActionCircle({
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: t.color.accent,
+          backgroundColor: tone === 'accent' ? t.color.accent : t.color.surfaceRaised,
+          borderWidth: tone === 'accent' ? 0 : 1,
+          borderColor: t.color.lineStrong,
           alignItems: 'center',
           justifyContent: 'center',
         },
@@ -504,6 +509,7 @@ export function GlassTabBar({
             label={fab.label}
             onPress={fab.onPress}
             size={fabSize}
+            tone={fab.tone}
             style={{
               position: 'absolute',
               top: 0,
@@ -533,7 +539,7 @@ export function GlassTabBar({
             pointerEvents="none"
             style={[StyleSheet.absoluteFill, { backgroundColor: t.color.glassFillDark }]}
           />
-          {fab && fabInline ? <ActionCircle testID="fab" icon={fab.icon} label={fab.label} onPress={fab.onPress} /> : null}
+          {fab && fabInline ? <ActionCircle testID="fab" icon={fab.icon} label={fab.label} onPress={fab.onPress} tone={fab.tone} /> : null}
           {items.map((it, i) => {
             const on = i === active;
             return (
