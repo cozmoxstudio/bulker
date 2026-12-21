@@ -44,7 +44,7 @@ function Num({ children, size = 13, color }: { children: React.ReactNode; size?:
 function Header({ onBack }: { onBack?: () => void }) {
   const t = useTokens();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', height: 40 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
       <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
       <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>الخطوات</Text>
@@ -76,7 +76,7 @@ export function StepsGate({ onBack, onAllow }: { onBack?: () => void; onAllow?: 
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.title, color: t.color.text, textAlign: 'center' }}>
             الخطوات محتاجة إذنك
           </Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.bodyLg, color: t.color.textMuted, textAlign: 'center', lineHeight: 26, paddingHorizontal: 4 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.bodyLg, color: t.color.textMuted, textAlign: 'center', lineHeight: t.type.bodyLg * t.leading.snug, paddingHorizontal: 4 }}>
             التطبيق مش بيعدّ خطواتك بنفسه. بيقراها من حساس الموبايل عن طريق Health Connect، ومش هيقرا حاجة غير الخطوات.
           </Text>
         </View>
@@ -100,7 +100,7 @@ export function StepsGate({ onBack, onAllow }: { onBack?: () => void; onAllow?: 
         <View style={{ gap: 10 }}>
           <PrimaryButton label="اسمح بالوصول" fullWidth onPress={() => onAllow?.()} />
           <GhostButton label="مش دلوقتي" onPress={() => onBack?.()} />
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, textAlign: 'center', lineHeight: 18, paddingTop: 6 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, textAlign: 'center', lineHeight: t.type.micro * t.leading.normal, paddingTop: 6 }}>
             تقدر تمنح الإذن في أي وقت من إعدادات Health Connect. لحد ما تسمح، الخطوات هتفضل فاضية.
           </Text>
         </View>
@@ -206,7 +206,7 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
             <View style={{ flex: 1 }} />
             <GlassChip label="مسموح" />
           </View>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: 18 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: t.type.micro * t.leading.normal }}>
             الخطوات بتتقرا من حساس الموبايل. لو الموبايل مش معاك، الخطوات مش هتتسجل، والتطبيق مش بيزوّدها.
           </Text>
         </View>

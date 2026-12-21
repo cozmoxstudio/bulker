@@ -29,12 +29,12 @@ export function MediaTile({ uri, selected, badge }: { uri?: string; selected?: b
       )}
       {selected ? (
         <View style={{ position: 'absolute', top: 6, right: 6, width: 18, height: 18, borderRadius: 9, backgroundColor: tokens.color.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: tokens.color.textInverse, fontSize: 10 }}>✓</Text>
+          <Text style={{ color: tokens.color.textInverse, fontSize: tokens.type.microSm }}>✓</Text>
         </View>
       ) : null}
       {badge ? (
         <View style={{ position: 'absolute', bottom: 6, left: 6, backgroundColor: tokens.color.overlay, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
-          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 9, color: tokens.color.text }}>{badge}</Text>
+          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: tokens.color.text }}>{badge}</Text>
         </View>
       ) : null}
     </View>
@@ -59,7 +59,7 @@ export function UploadTile({ label }: { label?: string }) {
       }}
     >
       <PlusGlyph size={14} color={tokens.color.textMuted} />
-      {label ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: 9, color: tokens.color.textDim }}>{label}</Text> : null}
+      {label ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>{label}</Text> : null}
     </Pressable>
   );
 }
@@ -125,7 +125,7 @@ export function VideoThumb({ duration, title }: { duration: string; title?: stri
           />
         </View>
         <View style={{ position: 'absolute', bottom: 6, left: 6, backgroundColor: tokens.color.overlay, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 3 }}>
-          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 9, color: tokens.color.text }}>{duration}</Text>
+          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: tokens.color.text }}>{duration}</Text>
         </View>
       </View>
       {title ? (
@@ -142,11 +142,11 @@ export function FileRow({ name, size, kind }: { name: string; size: string; kind
   return (
     <View style={{ flexDirection: dirRow(direction), alignItems: 'center', gap: tokens.space.lg, paddingVertical: tokens.space.md }}>
       <View style={{ width: 34, height: 34, borderRadius: tokens.radius.xs, backgroundColor: tokens.color.surfaceRaised, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: 9, color: tokens.color.accent }}>{kind}</Text>
+        <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.microSm, color: tokens.color.accent }}>{kind}</Text>
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: tokens.fonts.bodyMedium, fontSize: tokens.type.caption, color: tokens.color.text, textAlign: dirTextAlign(direction) }}>{name}</Text>
-        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 10, color: tokens.color.textDim, textAlign: dirTextAlign(direction) }}>{size}</Text>
+        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: tokens.color.textDim, textAlign: dirTextAlign(direction) }}>{size}</Text>
       </View>
     </View>
   );

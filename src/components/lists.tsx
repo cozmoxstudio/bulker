@@ -85,7 +85,7 @@ export function ListRowAvatar({
         {uri ? (
           <Image source={{ uri }} style={{ width: '100%', height: '100%' }} />
         ) : (
-          <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: 13, color: tokens.color.textMuted }}>{initials}</Text>
+          <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.caption, color: tokens.color.textMuted }}>{initials}</Text>
         )}
       </View>
       <View style={{ flex: 1, gap: 2 }}>

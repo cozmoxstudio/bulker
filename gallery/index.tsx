@@ -12,13 +12,13 @@ function Gallery() {
   return (
     <View style={{ backgroundColor: tokens.color.canvas, minHeight: '100vh', paddingBottom: 40 }}>
       <View style={{ paddingHorizontal: 20, paddingTop: 28, paddingBottom: 16, gap: 6 }}>
-        <Text style={{ fontFamily: tokens.fonts.body, fontSize: 12, color: tokens.color.accent, letterSpacing: 1 }}>
+        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.accent, letterSpacing: 1 }}>
           BULKER UI — مكتبة المكوّنات
         </Text>
-        <Text style={{ fontFamily: tokens.fonts.display, fontSize: 34, color: tokens.color.text, writingDirection: 'rtl' }}>
+        <Text style={{ fontFamily: tokens.fonts.display, fontSize: tokens.type.display, color: tokens.color.text, writingDirection: 'rtl' }}>
           {total} مكوّن
         </Text>
-        <Text style={{ fontFamily: tokens.fonts.body, fontSize: 12, color: tokens.color.textDim, writingDirection: 'rtl' }}>
+        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textDim, writingDirection: 'rtl' }}>
           {sections.length} أقسام · وضع داكن · RTL
         </Text>
       </View>
@@ -26,10 +26,10 @@ function Gallery() {
       {sections.map((section) => (
         <View key={section.en} testID={`sec-${section.en}`} style={{ paddingHorizontal: 16, paddingTop: 22 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10 }}>
-            <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: 15, color: tokens.color.text, writingDirection: 'rtl' }}>
+            <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.body, color: tokens.color.text, writingDirection: 'rtl' }}>
               {section.title}
             </Text>
-            <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 11, color: tokens.color.textDim }}>
+            <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.micro, color: tokens.color.textDim }}>
               {section.items.length}
             </Text>
           </View>
@@ -52,11 +52,11 @@ function Gallery() {
                 >
                   {item.node}
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 11, color: tokens.color.textDim }}>{counter}</Text>
-                    <Text style={{ fontFamily: tokens.fonts.body, fontSize: 11, color: tokens.color.textMuted, writingDirection: 'ltr', textAlign: 'left', flex: 1 }}>{item.name}</Text>
+                    <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.micro, color: tokens.color.textDim }}>{counter}</Text>
+                    <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textMuted, writingDirection: 'ltr', textAlign: 'left', flex: 1 }}>{item.name}</Text>
                   </View>
                   {item.note ? (
-                    <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim, marginTop: -6 }}>{item.note}</Text>
+                    <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim, marginTop: -6 }}>{item.note}</Text>
                   ) : null}
                 </View>
               );

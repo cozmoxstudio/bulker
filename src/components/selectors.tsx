@@ -28,7 +28,7 @@ export function Slider({ percent, label }: { percent: number; label?: string }) 
           }}
         />
       </View>
-      {label ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim, textAlign: dirTextAlign(direction) }}>{label}</Text> : null}
+      {label ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim, textAlign: dirTextAlign(direction) }}>{label}</Text> : null}
     </View>
   );
 }
@@ -155,7 +155,7 @@ export function ValueSelector({ options, active }: { options: string[]; active: 
             borderColor: i === active ? tokens.color.accent : tokens.color.line,
           }}
         >
-          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 12, color: i === active ? tokens.color.textInverse : tokens.color.textMuted }}>{num(o)}</Text>
+          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.caption, color: i === active ? tokens.color.textInverse : tokens.color.textMuted }}>{num(o)}</Text>
         </View>
       ))}
     </View>
@@ -169,7 +169,7 @@ export function SliderWithTicks({ percent, ticks }: { percent: number; ticks: st
       <Slider percent={percent} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {ticks.map((t) => (
-          <Text key={t} style={{ fontFamily: tokens.fonts.numerals, fontSize: 9, color: tokens.color.textDim }}>
+          <Text key={t} style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>
             {t}
           </Text>
         ))}

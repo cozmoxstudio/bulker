@@ -62,7 +62,7 @@ function GlassStat({ label, value, unit, delta }: { label: string; value: string
     <View style={{ flex: 1, gap: 2 }}>
       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{label}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
-        <Text style={{ fontFamily: t.fonts.numerals, fontSize: 21, color: t.color.text, fontVariant: ['tabular-nums'] }}>{value}</Text>
+        <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.bodyLg, color: t.color.text, fontVariant: ['tabular-nums'] }}>{value}</Text>
         {unit ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{unit}</Text> : null}
       </View>
       {delta ? (
@@ -150,9 +150,9 @@ function Nutrition() {
       </View>
       <SectionHeaderRow title="الوجبات" action="3 وجبات" />
       <View style={{ gap: 2 }}>
-        <ListRow title="فطار" subtitle="شوفان وحليب وبيض" leading={<StatusDot tone="success" />} trailing={<Text style={{ fontFamily: t.fonts.numerals, fontSize: 13, color: t.color.text }}>{num(620)}</Text>} chevron />
-        <ListRow title="غدا" subtitle="فراخ ورز وخضار" leading={<StatusDot tone="success" />} trailing={<Text style={{ fontFamily: t.fonts.numerals, fontSize: 13, color: t.color.text }}>{num(980)}</Text>} chevron />
-        <ListRow title="سناك" subtitle="جبنة وزيتون" leading={<StatusDot tone="warn" />} trailing={<Text style={{ fontFamily: t.fonts.numerals, fontSize: 13, color: t.color.text }}>{num(580)}</Text>} chevron />
+        <ListRow title="فطار" subtitle="شوفان وحليب وبيض" leading={<StatusDot tone="success" />} trailing={<Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text }}>{num(620)}</Text>} chevron />
+        <ListRow title="غدا" subtitle="فراخ ورز وخضار" leading={<StatusDot tone="success" />} trailing={<Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text }}>{num(980)}</Text>} chevron />
+        <ListRow title="سناك" subtitle="جبنة وزيتون" leading={<StatusDot tone="warn" />} trailing={<Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text }}>{num(580)}</Text>} chevron />
         <AddRow label="ضيف وجبة" />
       </View>
       <GoalBar label="بروتين" done={160} total={190} unit="جم" />

@@ -45,13 +45,13 @@ function FalloffProof() {
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: 0 }}>
               <View style={{ flex: 1 }} />
               <GlassPanel tone="panel" padding="sm" radius="sm" intensity={40} style={{ margin: 8 }}>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: 11, color: t.color.textMuted }}>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
                   منطقة البطاقات
                 </Text>
               </GlassPanel>
             </View>
           </View>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
             {c.caption}
           </Text>
         </View>
@@ -71,7 +71,7 @@ function Surfaces() {
             <GlassPanel>
               <View style={{ alignItems: 'center', gap: 14 }}>
                 <GlowRing percent={68} size={168} stroke={10} label="مؤشر النشاط" showValue={false}>
-                  <Text style={{ fontFamily: t.fonts.display, fontSize: 44, color: t.color.text }}>68</Text>
+                  <Text style={{ fontFamily: t.fonts.display, fontSize: t.type.displayLg, color: t.color.text }}>68</Text>
                 </GlowRing>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
                   خفيف · 42 دقيقة
@@ -98,10 +98,10 @@ function Surfaces() {
             <Label>درجات الزجاج · 0.08 لوح / 0.14 شريحة</Label>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'stretch' }}>
               <GlassPanel tone="panel" padding="md" radius="md" intensity={45} style={{ flex: 1 }}>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: 11, color: t.color.textMuted }}>لوح 0.08</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>لوح 0.08</Text>
               </GlassPanel>
               <GlassPanel tone="bright" padding="md" radius="md" intensity={45} style={{ flex: 1 }}>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: 11, color: t.color.textMuted }}>لوح 0.14</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>لوح 0.14</Text>
               </GlassPanel>
             </View>
             <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>

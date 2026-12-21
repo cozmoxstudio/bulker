@@ -68,7 +68,7 @@ export function PlateStack({ onBack }: { onBack?: () => void } = {}) {
 
   return (
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', height: 40 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
         <Pressable testID="stack-back" style={{ width: 32, alignItems: 'flex-end' }} onPress={() => onBack?.()}>
           <ChevronGlyph size={18} color={t.color.text} />
         </Pressable>
@@ -103,7 +103,7 @@ export function PlateStack({ onBack }: { onBack?: () => void } = {}) {
       </View>
 
       <View style={{ gap: 8, marginTop: 12 }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, textAlign: 'center', lineHeight: 18 }}>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, textAlign: 'center', lineHeight: t.type.micro * t.leading.normal }}>
           {'اللعبة للراحة بس. لو مش عايز تكمل، اقفلها وارجع لليوم عادي.'}
         </Text>
         <GhostButton label="خلصت الجلسة" onPress={() => onBack?.()} />

@@ -14,10 +14,10 @@ export function CalendarHeader({ month, year }: { month: string; year: number })
       </Text>
       <View style={{ flexDirection: 'row', gap: 6 }}>
         <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: tokens.color.surfaceRaised, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: tokens.color.textMuted, fontSize: 11 }}>{direction === 'rtl' ? '›' : '‹'}</Text>
+          <Text style={{ color: tokens.color.textMuted, fontSize: tokens.type.micro }}>{direction === 'rtl' ? '›' : '‹'}</Text>
         </View>
         <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: tokens.color.surfaceRaised, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: tokens.color.textMuted, fontSize: 11 }}>{direction === 'rtl' ? '‹' : '›'}</Text>
+          <Text style={{ color: tokens.color.textMuted, fontSize: tokens.type.micro }}>{direction === 'rtl' ? '‹' : '›'}</Text>
         </View>
       </View>
     </View>
@@ -40,8 +40,8 @@ export function CalendarStrip({ days }: { days: { d: number; label: string; acti
             gap: 3,
           }}
         >
-          <Text style={{ fontFamily: tokens.fonts.body, fontSize: 9, color: day.active ? tokens.color.textInverse : tokens.color.textDim }}>{day.label}</Text>
-          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 13, color: day.active ? tokens.color.textInverse : tokens.color.text }}>{num(day.d)}</Text>
+          <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: day.active ? tokens.color.textInverse : tokens.color.textDim }}>{day.label}</Text>
+          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.caption, color: day.active ? tokens.color.textInverse : tokens.color.text }}>{num(day.d)}</Text>
           <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: day.done ? (day.active ? tokens.color.textInverse : tokens.color.accent) : 'transparent' }} />
         </View>
       ))}
@@ -69,7 +69,7 @@ export function MonthGrid({ year, month, active }: { year: number; month: number
     <View style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row' }}>
         {WEEK_AR.map((w) => (
-          <Text key={w} style={{ flex: 1, textAlign: 'center', fontFamily: tokens.fonts.body, fontSize: 9, color: tokens.color.textDim }}>
+          <Text key={w} style={{ flex: 1, textAlign: 'center', fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>
             {w}
           </Text>
         ))}
@@ -91,7 +91,7 @@ export function MonthGrid({ year, month, active }: { year: number; month: number
                 }}
               >
                 {d ? (
-                  <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 11, color: isActive ? tokens.color.textInverse : tokens.color.textMuted }}>{num(d)}</Text>
+                  <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.micro, color: isActive ? tokens.color.textInverse : tokens.color.textMuted }}>{num(d)}</Text>
                 ) : null}
               </View>
             );
@@ -118,7 +118,7 @@ export function CalendarDay({ day, count, active }: { day: number; count: number
           borderColor: tokens.color.accent,
         }}
       >
-        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 13, color: active ? tokens.color.accent : tokens.color.text }}>{num(day)}</Text>
+        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.caption, color: active ? tokens.color.accent : tokens.color.text }}>{num(day)}</Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 2 }}>
         {Array.from({ length: Math.min(3, count) }).map((_, i) => (
@@ -154,7 +154,7 @@ export function WeekStrip({ days }: { days: { label: string; state: 'done' | 'mi
               justifyContent: 'center',
             }}
           >
-            <Text style={{ fontFamily: tokens.fonts.body, fontSize: 9, color: map[d.state].fg }}>{d.label}</Text>
+            <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: map[d.state].fg }}>{d.label}</Text>
           </View>
         </View>
       ))}
@@ -166,7 +166,7 @@ export function DateCell({ day, muted }: { day: number; muted?: boolean }) {
   const { tokens } = useTheme();
   return (
     <View style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 12, color: muted ? tokens.color.textDim : tokens.color.text }}>{num(day)}</Text>
+      <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.caption, color: muted ? tokens.color.textDim : tokens.color.text }}>{num(day)}</Text>
     </View>
   );
 }

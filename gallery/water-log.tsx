@@ -59,7 +59,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
   return (
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}>
       {/* header, same shape as التغذية */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', height: 40 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
         <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>المياه</Text>

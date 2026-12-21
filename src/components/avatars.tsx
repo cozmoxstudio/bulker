@@ -53,7 +53,7 @@ export function AvatarGroup({ people, size = 32, max = 4 }: { people: { initials
             justifyContent: 'center',
           }}
         >
-          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 10, color: tokens.color.textMuted }}>+{rest}</Text>
+          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: tokens.color.textMuted }}>+{rest}</Text>
         </View>
       ) : null}
     </View>
@@ -86,7 +86,7 @@ export function InitialsAvatar({ initials, tone = 'accent' }: { initials: string
   const { tokens } = useTheme();
   return (
     <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: tone === 'accent' ? tokens.color.accentSoft : tokens.color.surfaceRaised, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: 12, color: tone === 'accent' ? tokens.color.accent : tokens.color.textMuted }}>{initials}</Text>
+      <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.caption, color: tone === 'accent' ? tokens.color.accent : tokens.color.textMuted }}>{initials}</Text>
     </View>
   );
 }

@@ -85,7 +85,7 @@ export function ProgressRing({
             {num(Math.round(p))}
           </Text>
         ) : null}
-        {label ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>{label}</Text> : null}
+        {label ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>{label}</Text> : null}
       </View>
     </View>
   );
@@ -117,7 +117,7 @@ export function GoalBar({ label, done, total, unit }: { label: string; done: num
         <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textMuted }}>{label}</Text>
         <View style={{ flexDirection: dirRow(direction), alignItems: 'baseline', gap: 3 }}>
           <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.body, color: tokens.color.text }}>
-            {'\u2066'}{num(done)}<Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>{` / ${num(total)}${unit ? ' ' + unit : ''}`}</Text>{'\u2069'}
+            {'\u2066'}{num(done)}<Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>{` / ${num(total)}${unit ? ' ' + unit : ''}`}</Text>{'\u2069'}
           </Text>
         </View>
       </View>
@@ -171,9 +171,9 @@ export function CalorieRing({ eaten, target }: { eaten: number; target: number }
         <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.titleLg, color: tokens.color.text, fontVariant: ['tabular-nums'] }}>
           {formatInt(eaten)}
         </Text>
-        <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>سعرة</Text>
+        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>سعرة</Text>
       </View>
-      <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>من {formatInt(target)} سعرة</Text>
+      <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>من {formatInt(target)} سعرة</Text>
     </View>
   );
 }
@@ -199,7 +199,7 @@ export function TimerBar({ elapsed, total }: { elapsed: number; total: number })
         </Text>
       </View>
       <ProgressBar percent={(elapsed / total) * 100} />
-      <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>{formatRatio(elapsed, total)} ثانية</Text>
+      <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>{formatRatio(elapsed, total)} ثانية</Text>
     </View>
   );
 }

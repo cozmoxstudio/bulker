@@ -83,7 +83,7 @@ export function MediaCard({
         <View style={{ position: 'absolute', top: 10, right: 10 }}>
           {badge ? (
             <View style={{ backgroundColor: tokens.color.accent, paddingHorizontal: 8, paddingVertical: 3, borderRadius: tokens.radius.pill }}>
-              <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: 10, color: tokens.color.textInverse }}>{badge}</Text>
+              <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.microSm, color: tokens.color.textInverse }}>{badge}</Text>
             </View>
           ) : null}
         </View>
@@ -151,17 +151,17 @@ export function ExerciseCard({
         <Body style={{ fontFamily: tokens.fonts.bodySemibold }}>{name}</Body>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           <View style={{ backgroundColor: tokens.color.surfaceRaised, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 5 }}>
-            <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textMuted }}>{muscle}</Text>
+            <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textMuted }}>{muscle}</Text>
           </View>
         </View>
       </View>
       <View style={{ alignItems: 'center' }}>
         <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.title, color: tokens.color.text }}>{num(sets)}</Text>
-        <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>مجموعات</Text>
+        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>مجموعات</Text>
       </View>
       <View style={{ alignItems: 'center' }}>
         <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.title, color: tokens.color.text }}>{num(reps)}</Text>
-        <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>تكرار</Text>
+        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>تكرار</Text>
       </View>
     </View>
   );
@@ -210,11 +210,11 @@ export function CoachCard({ name, quote, initials }: { name: string; quote: stri
             justifyContent: 'center',
           }}
         >
-          <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: 12, color: tokens.color.accent }}>{initials}</Text>
+          <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.caption, color: tokens.color.accent }}>{initials}</Text>
         </View>
         <Body style={{ fontFamily: tokens.fonts.bodyMedium }}>{name}</Body>
       </View>
-      <Body muted style={{ fontSize: tokens.type.label, lineHeight: 22 }}>
+      <Body muted style={{ fontSize: tokens.type.label, lineHeight: tokens.type.label * tokens.leading.loose }}>
         {quote}
       </Body>
     </View>

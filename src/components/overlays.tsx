@@ -48,7 +48,7 @@ export function Dialog({ title, body, primary = 'موافق', secondary = 'إل�
   return (
     <View style={{ backgroundColor: tokens.color.surfaceRaised, borderRadius: tokens.radius.lg, padding: tokens.space.xxl, gap: tokens.space.lg, borderWidth: 1, borderColor: tokens.color.line }}>
       <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.bodyLg, color: tokens.color.text, textAlign: dirTextAlign(direction) }}>{title}</Text>
-      <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textMuted, lineHeight: 20, textAlign: dirTextAlign(direction) }}>{body}</Text>
+      <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textMuted, lineHeight: tokens.type.caption * tokens.leading.normal, textAlign: dirTextAlign(direction) }}>{body}</Text>
       <View style={{ flexDirection: dirRow(direction), gap: tokens.space.md, marginTop: 4 }}>
         <View style={{ flex: 1, height: 38, borderRadius: tokens.radius.pill, borderWidth: 1, borderColor: tokens.color.line, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ fontFamily: tokens.fonts.bodyMedium, fontSize: tokens.type.caption, color: tokens.color.textMuted }}>{secondary}</Text>

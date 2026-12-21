@@ -29,7 +29,7 @@ export function BarChart({ data, height = 120 }: { data: { label: string; value:
       </Svg>
       <View style={{ flexDirection: dirRow(direction) }}>
         {data.map((d) => (
-          <Text key={d.label} style={{ flex: 1, textAlign: 'center', fontFamily: tokens.fonts.body, fontSize: 9, color: tokens.color.textDim }}>
+          <Text key={d.label} style={{ flex: 1, textAlign: 'center', fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>
             {d.label}
           </Text>
         ))}
@@ -47,8 +47,8 @@ export function HBarChart({ data }: { data: { label: string; value: number }[] }
       {data.map((d) => (
         <View key={d.label} style={{ gap: 4 }}>
           <View style={{ flexDirection: dirRow(direction), justifyContent: 'space-between' }}>
-            <Text style={{ fontFamily: tokens.fonts.body, fontSize: 11, color: tokens.color.textMuted }}>{d.label}</Text>
-            <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 11, color: tokens.color.text }}>{num(d.value)}</Text>
+            <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textMuted }}>{d.label}</Text>
+            <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.micro, color: tokens.color.text }}>{num(d.value)}</Text>
           </View>
           <View style={{ height: 6, borderRadius: 3, backgroundColor: tokens.color.line, overflow: 'hidden', flexDirection: dirRow(direction) }}>
             <View style={{ width: `${(d.value / max) * 100}%`, height: '100%', borderRadius: 3, backgroundColor: tokens.color.chart1 }} />
@@ -161,7 +161,7 @@ export function DonutChart({
             <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: size / 5, color: tokens.color.text }}>{centerValue}</Text>
           ) : null}
           {centerLabel ? (
-            <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim, textAlign: dirTextAlign(direction) }}>{centerLabel}</Text>
+            <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim, textAlign: dirTextAlign(direction) }}>{centerLabel}</Text>
           ) : null}
         </View>
       </View>
@@ -183,7 +183,7 @@ export function StackedBarChart({ series, height = 12 }: { series: { label: stri
         {series.map((s) => (
           <View key={s.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <View style={{ width: 7, height: 7, borderRadius: 2, backgroundColor: s.color }} />
-            <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textMuted }}>{s.label}</Text>
+            <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textMuted }}>{s.label}</Text>
           </View>
         ))}
       </View>
@@ -215,7 +215,7 @@ export function GroupedBarChart({ data, height = 120 }: { data: { label: string;
       </Svg>
       <View style={{ flexDirection: dirRow(direction) }}>
         {data.map((d) => (
-          <Text key={d.label} style={{ flex: 1, textAlign: 'center', fontFamily: tokens.fonts.body, fontSize: 9, color: tokens.color.textDim }}>
+          <Text key={d.label} style={{ flex: 1, textAlign: 'center', fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>
             {d.label}
           </Text>
         ))}
@@ -272,7 +272,7 @@ export function ArcGauge({ percent, size = 150 }: { percent: number; size?: numb
           strokeDasharray={`${(c * p) / 100} ${c}`}
         />
       </Svg>
-      <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 22, color: tokens.color.text, marginTop: -14 }}>{num(Math.round(p))}</Text>
+      <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.title, color: tokens.color.text, marginTop: -14 }}>{num(Math.round(p))}</Text>
     </View>
   );
 }
@@ -289,7 +289,7 @@ export function RangeBarChart({ data }: { data: { label: string; low: number; hi
         const inBand = d.high === d.low ? 0 : (d.value - d.low) / (d.high - d.low);
         return (
           <View key={d.label} style={{ flexDirection: dirRow(direction), alignItems: 'center', gap: 8 }}>
-            <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim, width: 26 }}>{d.label}</Text>
+            <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim, width: 26 }}>{d.label}</Text>
             <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: tokens.color.line, flexDirection: dirRow(direction) }}>
               <View style={{ width: `${lowPct}%` }} />
               <View style={{ width: `${spanPct}%`, height: 6, borderRadius: 3, backgroundColor: tokens.color.chart1, opacity: 0.45, flexDirection: dirRow(direction) }}>
@@ -299,7 +299,7 @@ export function RangeBarChart({ data }: { data: { label: string; low: number; hi
               </View>
               <View style={{ flex: 1 }} />
             </View>
-            <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 10, color: tokens.color.text, width: 30, textAlign: 'right' }}>{num(d.value)}</Text>
+            <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: tokens.color.text, width: 30, textAlign: 'right' }}>{num(d.value)}</Text>
           </View>
         );
       })}
@@ -314,7 +314,7 @@ export function ChartLegend({ items }: { items: { label: string; color: string }
       {items.map((i) => (
         <View key={i.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
           <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: i.color }} />
-          <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textMuted }}>{i.label}</Text>
+          <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textMuted }}>{i.label}</Text>
         </View>
       ))}
     </View>

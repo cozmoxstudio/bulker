@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text } from 'react-native';
 import { Body } from '../src/primitives/base';
 import { useTokens } from '../src/theme/ThemeProvider';
+import { tokens } from '../src/theme/tokens';
 import { BackGlyph, CheckGlyph, PlusGlyph, SearchGlyph, CloseGlyph, ChevronGlyph, HomeGlyph, PlanGlyph, ProgressGlyph, SettingsGlyph, UserGlyph, DumbbellGlyph } from '../src/primitives/glyphs';
 import {
   PrimaryButton, SecondaryButton, GhostButton, OutlineButton, DangerButton,
@@ -383,7 +384,7 @@ export const sections: GallerySection[] = [
     items: [
       { name: 'FadeInView', node: (<FadeInView><Body>يظهر بتلاشي</Body></FadeInView>) },
       { name: 'SlideUpView', node: (<SlideUpView><Body>يطلع من تحت</Body></SlideUpView>) },
-      { name: 'ScalePressable', node: (<ScalePressable><View style={{ backgroundColor: '#E06D1F', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999 }}><Text style={{ color: '#1C1F22', fontFamily: 'IBMPlexSansArabic-SemiBold', fontSize: 13 }}>اضغطني</Text></View></ScalePressable>) },
+      { name: 'ScalePressable', node: (<ScalePressable><View style={{ backgroundColor: '#E06D1F', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999 }}><Text style={{ color: '#1C1F22', fontFamily: 'IBMPlexSansArabic-SemiBold', fontSize: tokens.type.caption }}>اضغطني</Text></View></ScalePressable>) },
       { name: 'StaggerList', node: (<StaggerList><Body>أول عنصر</Body><Body>تاني عنصر</Body><Body>تالت عنصر</Body></StaggerList>) },
       { name: 'CountUpNumber', node: (<CountUpNumber to={12480} />) },
       { name: 'ShimmerBlock', node: (<View style={{ gap: 8 }}><ShimmerBlock width="70%" /><ShimmerBlock width="45%" height={10} /></View>) },

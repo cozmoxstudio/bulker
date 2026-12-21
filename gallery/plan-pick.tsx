@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
-  GlassPanel, GlassChip, SectionHeaderRow, PrimaryButton, OutlineButton, Badge, CheckGlyph, TrendIcon, IconButton, BackGlyph,
+  GlassPanel, GlassChip, SectionHeaderRow, PrimaryButton, OutlineButton, Badge, CheckGlyph, IconButton, BackGlyph,
 } from '../src/index';
 
 /**
@@ -77,7 +77,7 @@ export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose
   return (
     <View style={{ flex: 1, paddingBottom: 20 }}>
       {/* header: same shape as التغذية, with the RTL back chevron every sub-screen has */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', height: 40, paddingHorizontal: 16, marginTop: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40, paddingHorizontal: 16, marginTop: 8 }}>
         <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>اختار خطة</Text>
@@ -85,7 +85,7 @@ export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose
         </View>
         <View style={{ width: 32 }} />
       </View>
-      <View style={{ flex: 1, paddingHorizontal: 16, gap: 14, paddingBottom: 8 }}>
+      <View style={{ flex: 1, paddingHorizontal: 16, gap: 14, paddingBottom: 8, marginTop: 10 }}>
         {plans.map((p) => {
           const rec = p.state === 'recommended';
           return (
@@ -116,7 +116,7 @@ export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose
                     <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: t.color.accentSoft, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
                       <CheckGlyph size={8} color={t.color.accent} />
                     </View>
-                    <Text style={{ flex: 1, fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: 20 }}>
+                    <Text style={{ flex: 1, fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
                       {p.reason}
                     </Text>
                   </View>
@@ -133,11 +133,10 @@ export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose
           );
         })}
 
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingHorizontal: 4, marginTop: 20 }}>
-          <View style={{ width: 14, height: 14, marginTop: 2 }}>
-            <TrendIcon size={14} color={t.color.textDim} />
-          </View>
-          <Text style={{ flex: 1, fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: 18 }}>
+        {/* no icon here: the trend glyph at 16 px read as a stray mark at 1x,
+            so the sentence stands on its own */}
+        <View style={{ paddingHorizontal: 4, marginTop: 20 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: t.type.micro * t.leading.normal }}>
             الخطة اللي تختارها بتتثبت، وتقدر تغيّرها بعدين من حسابك من غير ما يتسح السجل.
           </Text>
         </View>

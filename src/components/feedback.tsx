@@ -18,7 +18,7 @@ export function EmptyState({ title, body, action }: { title: string; body?: stri
       </View>
       <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.body, color: tokens.color.text, textAlign: 'center' }}>{title}</Text>
       {body ? (
-        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textDim, textAlign: 'center', lineHeight: 19, maxWidth: 240 }}>{body}</Text>
+        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textDim, textAlign: 'center', lineHeight: tokens.type.caption * tokens.leading.snug, maxWidth: 240 }}>{body}</Text>
       ) : null}
       {action ? (
         <View style={{ height: 34, paddingHorizontal: tokens.space.xl, borderRadius: tokens.radius.pill, backgroundColor: tokens.color.accent, alignItems: 'center', justifyContent: 'center', marginTop: 4 }}>
@@ -34,7 +34,7 @@ export function ErrorState({ title = 'حصلت مشكلة', body, retry = 'جر�
   return (
     <View style={{ alignItems: 'center', gap: tokens.space.md, paddingVertical: tokens.space.xxl }}>
       <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: tokens.color.dangerSoft, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontFamily: tokens.fonts.bodyBold, fontSize: 18, color: tokens.color.danger }}>!</Text>
+        <Text style={{ fontFamily: tokens.fonts.bodyBold, fontSize: tokens.type.body, color: tokens.color.danger }}>!</Text>
       </View>
       <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.body, color: tokens.color.text }}>{title}</Text>
       {body ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textDim, textAlign: 'center', maxWidth: 230 }}>{body}</Text> : null}
@@ -151,7 +151,7 @@ export function FilterChipRow({ filters }: { filters: { label: string; active?: 
         >
           <Text style={{ fontFamily: tokens.fonts.bodyMedium, fontSize: tokens.type.micro, color: f.active ? tokens.color.accent : tokens.color.textMuted }}>{f.label}</Text>
           {f.count !== undefined ? (
-            <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 9, color: f.active ? tokens.color.accent : tokens.color.textDim }}>{num(f.count)}</Text>
+            <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: f.active ? tokens.color.accent : tokens.color.textDim }}>{num(f.count)}</Text>
           ) : null}
         </View>
       ))}

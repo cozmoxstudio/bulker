@@ -58,7 +58,7 @@ function Rule({
             top: -13,
             ...(labelSide === 'start' ? { right: 0 } : { left: 0 }),
             fontFamily: c.tokens.fonts.numerals,
-            fontSize: 9,
+            fontSize: c.tokens.type.microSm,
             color,
           }}
         >
@@ -136,7 +136,7 @@ export function BarStrip({
                     <Text
                       style={{
                         fontFamily: c.tokens.fonts.numerals,
-                        fontSize: 9,
+                        fontSize: c.tokens.type.microSm,
                         color: today ? c.chalk : c.muted,
                         marginBottom: today ? 2 : 3,
                       }}
@@ -144,7 +144,7 @@ export function BarStrip({
                       {format(v)}
                     </Text>
                   ) : today && printToday && v > 0 ? (
-                    <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: 10, color: c.chalk, marginBottom: 3 }}>{format(v)}</Text>
+                    <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.chalk, marginBottom: 3 }}>{format(v)}</Text>
                   ) : null}
                   {today && v > 0 ? <View style={{ width: 10, height: 2, backgroundColor: c.chalk, marginBottom: 2 }} /> : null}
                   <View
@@ -172,7 +172,7 @@ export function BarStrip({
                 flex: 1,
                 textAlign: 'center',
                 fontFamily: c.tokens.fonts.body,
-                fontSize: 9,
+                fontSize: c.tokens.type.microSm,
                 color: accentIndex === null ? c.dim : i === (accentIndex ?? n - 1) ? c.accent : c.dim,
               }}
             >
@@ -252,7 +252,7 @@ export function VolumeRows({
         const active = i === activeIndex;
         return (
           <View key={r.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ width: 54, textAlign: 'right', fontFamily: c.tokens.fonts.body, fontSize: 11, color: active ? c.chalk : c.muted }}>
+            <Text style={{ width: 54, textAlign: 'right', fontFamily: c.tokens.fonts.body, fontSize: c.tokens.type.micro, color: active ? c.chalk : c.muted }}>
               {r.label}
             </Text>
             <View style={{ flex: 1, height: 10, justifyContent: 'center' }}>
@@ -276,7 +276,7 @@ export function VolumeRows({
                 <View style={{ position: 'absolute', right: 0, width: 8, height: 2, backgroundColor: c.track }} />
               )}
             </View>
-            <Text style={{ width: 20, fontFamily: c.tokens.fonts.numerals, fontSize: 10, color: r.value > 0 ? c.chalk : c.dim }}>
+            <Text style={{ width: 20, fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: r.value > 0 ? c.chalk : c.dim }}>
               {formatInt(r.value)}
             </Text>
           </View>
@@ -324,10 +324,10 @@ export function TrendLine({
       {showValue ? (
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-          <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: 22, color: c.chalk }}>{format(last)}</Text>
-          {unit ? <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: 10, color: c.muted }}>{unit}</Text> : null}
+          <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.title, color: c.chalk }}>{format(last)}</Text>
+          {unit ? <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: c.tokens.type.microSm, color: c.muted }}>{unit}</Text> : null}
         </View>
-        {goal ? <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: 10, color: c.dim }}>{`الهدف ${formatInt(goal)}`}</Text> : null}
+        {goal ? <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: c.tokens.type.microSm, color: c.dim }}>{`الهدف ${formatInt(goal)}`}</Text> : null}
       </View>
       ) : null}
       <View style={{ height, marginTop: showValue ? 6 : 0 }}>
@@ -339,8 +339,8 @@ export function TrendLine({
         </Svg>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
-        <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: 9, color: c.dim }}>{`البداية ${format(start)}`}</Text>
-        {caption ? <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: 9, color: c.dim }}>{caption}</Text> : null}
+        <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.dim }}>{`البداية ${format(start)}`}</Text>
+        {caption ? <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: c.tokens.type.microSm, color: c.dim }}>{caption}</Text> : null}
       </View>
     </View>
   );
@@ -369,7 +369,7 @@ export function SetColumns({
             const isNext = s.state === 'next';
             return (
               <View key={s.label} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
-                <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: 9, color: isNext ? c.dim : c.chalk, marginBottom: 3 }}>
+                <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: isNext ? c.dim : c.chalk, marginBottom: 3 }}>
                   {formatInt(s.load)}
                 </Text>
                 <View
@@ -390,7 +390,7 @@ export function SetColumns({
                   <Text
                     style={{
                       fontFamily: c.tokens.fonts.numerals,
-                      fontSize: 9,
+                      fontSize: c.tokens.type.microSm,
                       color: isCurrent ? '#1C1F22' : c.dim,
                     }}
                   >
@@ -411,7 +411,7 @@ export function SetColumns({
               flex: 1,
               textAlign: 'center',
               fontFamily: c.tokens.fonts.body,
-              fontSize: 9,
+              fontSize: c.tokens.type.microSm,
               color: s.state === 'current' ? c.accent : c.dim,
             }}
           >
@@ -450,7 +450,7 @@ export function HourBuckets({
             return (
               <View key={k} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
                 {i === peakIndex ? (
-                  <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: 10, color: c.chalk, marginBottom: 3 }}>{format(v)}</Text>
+                  <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.chalk, marginBottom: 3 }}>{format(v)}</Text>
                 ) : null}
                 <View
                   style={{
@@ -477,7 +477,7 @@ export function HourBuckets({
               flex: 1,
               textAlign: 'center',
               fontFamily: c.tokens.fonts.body,
-              fontSize: 8,
+              fontSize: c.tokens.type.microSm,
               color: i === peakIndex ? c.accent : c.dim,
             }}
           >
@@ -508,7 +508,7 @@ export function Rail({
     <View style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
         <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: c.tokens.type.caption, color: c.muted }}>{label}</Text>
-        <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: 11, color: c.chalk }}>{value}</Text>
+        <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.micro, color: c.chalk }}>{value}</Text>
       </View>
       <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(244, 245, 246, 0.09)', overflow: 'hidden' }}>
         <View

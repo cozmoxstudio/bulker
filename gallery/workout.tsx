@@ -131,7 +131,7 @@ export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
   return (
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 14 }}>
       {/* session header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', height: 40 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
         <IconButton testID="back" label="إغلاق" size="sm" tone="ghost" icon={<CloseGlyph size={13} color={t.color.textMuted} />} onPress={() => onClose?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>تمرين النهارده</Text>
@@ -168,7 +168,7 @@ export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', marginTop: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
             {exercise.weight === null ? (
-              <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: 26, color: t.color.text, marginBottom: 3 }}>معايرة</Text>
+              <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.title, color: t.color.text, marginBottom: 3 }}>معايرة</Text>
             ) : (
               <>
                 <Num size={39}>{int(exercise.weight)}</Num>

@@ -97,7 +97,7 @@ export function TabWithBadge({ items, active, badges }: { items: string[]; activ
           <Text style={{ fontFamily: i === active ? tokens.fonts.bodySemibold : tokens.fonts.body, fontSize: tokens.type.caption, color: i === active ? tokens.color.text : tokens.color.textDim }}>{it}</Text>
           {badges[i] ? (
             <View style={{ minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: tokens.color.accent, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 9, color: tokens.color.textInverse }}>{num(badges[i] as number)}</Text>
+              <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: tokens.color.textInverse }}>{num(badges[i] as number)}</Text>
             </View>
           ) : null}
         </View>
@@ -136,7 +136,7 @@ export function BottomTabBar({ items, active }: { items: { label: string; icon: 
       {items.map((it, i) => (
         <View key={it.label} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
           <View style={{ opacity: i === active ? 1 : 0.45 }}>{it.icon}</View>
-          <Text style={{ fontFamily: tokens.fonts.body, fontSize: 9, color: i === active ? tokens.color.accent : tokens.color.textDim }}>{it.label}</Text>
+          <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: i === active ? tokens.color.accent : tokens.color.textDim }}>{it.label}</Text>
         </View>
       ))}
     </View>
@@ -148,7 +148,7 @@ export function TabBarItem({ label, icon, active }: { label: string; icon: React
   return (
     <View style={{ alignItems: 'center', gap: 3, opacity: active ? 1 : 0.5 }}>
       {icon}
-      <Text style={{ fontFamily: tokens.fonts.body, fontSize: 9, color: active ? tokens.color.accent : tokens.color.textDim }}>{label}</Text>
+      <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: active ? tokens.color.accent : tokens.color.textDim }}>{label}</Text>
     </View>
   );
 }
@@ -176,7 +176,7 @@ export function Pagination({ page, pages }: { page: number; pages: number }) {
       </View>
       {Array.from({ length: pages }).map((_, i) => (
         <View key={i} style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: i === page ? tokens.color.accent : 'transparent' }}>
-          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 11, color: i === page ? tokens.color.textInverse : tokens.color.textMuted }}>{num(i + 1)}</Text>
+          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.micro, color: i === page ? tokens.color.textInverse : tokens.color.textMuted }}>{num(i + 1)}</Text>
         </View>
       ))}
       <View style={{ width: 28, height: 28, borderRadius: 8, borderWidth: 1, borderColor: tokens.color.line, alignItems: 'center', justifyContent: 'center' }}>

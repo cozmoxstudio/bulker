@@ -66,7 +66,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
     <View style={{ flex: 1 }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20 }} showsVerticalScrollIndicator={false}>
       {/* header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', height: 40 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
         <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>التغذية والمياه</Text>
@@ -218,14 +218,14 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
                   <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{m.name}</Text>
                   {m.fromTemplate ? (
                     <View style={{ alignSelf: 'flex-start', borderWidth: 1, borderColor: t.color.lineSoft, borderRadius: t.radius.pill, paddingHorizontal: 7, paddingVertical: 2 }}>
-                      <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim }}>من القالب</Text>
+                      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>من القالب</Text>
                     </View>
                   ) : null}
-                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: 17 }}>{m.detail}</Text>
+                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: t.type.micro * t.leading.normal }}>{m.detail}</Text>
                 </View>
                 <View style={{ alignItems: 'flex-start' }}>
                   <Num size={13}>{int(m.kcal)}</Num>
-                  <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim }}>
+                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
                     {'سعرة'}
                     {m.protein === null ? null : (
                       <>
@@ -320,7 +320,7 @@ function MealEditor({
           </View>
         </View>
 
-        <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim, lineHeight: 15 }}>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
           السعرات والبروتين بتكتبهم بإيدك — مش بيتحسبوا أوتوماتيك من المكونات.
         </Text>
 

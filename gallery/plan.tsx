@@ -113,11 +113,11 @@ function TargetRow({ exercise, index, onPress }: { exercise: PlanExercise; index
         </Text>
       </View>
       {exercise.weight === null ? (
-        <Text style={{ fontFamily: t.fonts.body, fontSize: 11, color: t.color.textMuted }}>معايرة</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>معايرة</Text>
       ) : (
         <View style={{ alignItems: 'flex-start' }}>
           <Num size={16}>{int(exercise.weight)}</Num>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim }}>كجم</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>كجم</Text>
         </View>
       )}
       <ChevronGlyph size={11} color={t.color.textDim} dir="start" />
@@ -145,7 +145,7 @@ export function PlanScreen({ go }: { go?: (s: any) => void } = {}) {
       <TopAppBar title="الخطة" subtitle={`${plan.name} · ${plan.level} · ${int(plan.daysPerWeek)} أيام · مثبتة`} />
 
       {/* the list scrolls clear of the sticky start button and the tab bar */}
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 0, paddingBottom: 132, gap: 10 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 0, paddingBottom: 138, gap: 10 }} showsVerticalScrollIndicator={false}>
         {/* the pinned plan and where we are in it */}
         <GlassPanel padding="lg" intensity={55}>
           <View style={{ gap: 8 }}>

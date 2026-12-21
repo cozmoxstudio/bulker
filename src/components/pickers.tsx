@@ -24,9 +24,9 @@ export function TimePicker({ value }: { value: string }) {
       {value.split(':').map((part, i) => (
         <View key={i} style={{ flexDirection: dirRow(direction), alignItems: 'center', gap: 6 }}>
           <View style={{ width: 54, height: 46, borderRadius: tokens.radius.sm, backgroundColor: tokens.color.surfaceSunken, borderWidth: 1, borderColor: tokens.color.line, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 20, color: tokens.color.text }}>{num(part)}</Text>
+            <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.bodyLg, color: tokens.color.text }}>{num(part)}</Text>
           </View>
-          {i === 0 ? <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 18, color: tokens.color.textDim }}>:</Text> : null}
+          {i === 0 ? <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.body, color: tokens.color.textDim }}>:</Text> : null}
         </View>
       ))}
     </View>
@@ -58,12 +58,12 @@ export function DateRangePicker({ from, to }: { from: string; to: string }) {
     <View style={{ flexDirection: dirRow(direction), alignItems: 'center', gap: tokens.space.md }}>
       <View style={{ flex: 1, height: 42, borderRadius: tokens.radius.md, backgroundColor: tokens.color.surfaceSunken, borderWidth: 1, borderColor: tokens.color.line, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim }}>من</Text>
-        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 12, color: tokens.color.text }}>{from}</Text>
+        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.caption, color: tokens.color.text }}>{from}</Text>
       </View>
       <View style={{ width: 12, height: 1.5, backgroundColor: tokens.color.lineStrong }} />
       <View style={{ flex: 1, height: 42, borderRadius: tokens.radius.md, backgroundColor: tokens.color.surfaceSunken, borderWidth: 1, borderColor: tokens.color.line, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim }}>إلى</Text>
-        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 12, color: tokens.color.text }}>{to}</Text>
+        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.caption, color: tokens.color.text }}>{to}</Text>
       </View>
     </View>
   );
@@ -87,7 +87,7 @@ export function MonthPicker({ months, active }: { months: string[]; active: numb
             borderColor: i === active ? tokens.color.accent : tokens.color.line,
           }}
         >
-          <Text style={{ fontFamily: tokens.fonts.bodyMedium, fontSize: 11, color: i === active ? tokens.color.textInverse : tokens.color.textMuted }}>{m}</Text>
+          <Text style={{ fontFamily: tokens.fonts.bodyMedium, fontSize: tokens.type.micro, color: i === active ? tokens.color.textInverse : tokens.color.textMuted }}>{m}</Text>
         </View>
       ))}
     </View>

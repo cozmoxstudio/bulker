@@ -42,7 +42,7 @@ export function StatTileTrend({
           <View style={{ transform: [{ rotate: up ? '-90deg' : '90deg' }] }}>
             <ChevronGlyph size={8} color={fg} dir="end" />
           </View>
-          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 10, color: fg }}>{num(delta)}</Text>
+          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: fg }}>{num(delta)}</Text>
         </View>
       </View>
     </View>
@@ -54,7 +54,7 @@ export function MiniStat({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ alignItems: 'center', gap: 1 }}>
       <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.bodyLg, color: tokens.color.text }}>{num(value)}</Text>
-      <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>{label}</Text>
+      <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>{label}</Text>
     </View>
   );
 }
@@ -87,7 +87,7 @@ export function RingStatTile({ label, value, percent }: { label: string; value: 
   return (
     <View style={{ alignItems: 'center', gap: 6 }}>
       <ProgressRing percent={percent} size={52} stroke={5} label={undefined} />
-      <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>
+      <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>
         {label} {num(value)}
       </Text>
     </View>
@@ -100,12 +100,12 @@ export function SplitStatTile({ leftLabel, leftValue, rightLabel, rightValue }: 
     <View style={{ flexDirection: dirRow(direction), backgroundColor: tokens.color.surface, borderRadius: tokens.radius.md, borderWidth: 1, borderColor: tokens.color.line }}>
       <View style={{ flex: 1, padding: tokens.space.lg, alignItems: 'center', gap: 1 }}>
         <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.bodyLg, color: tokens.color.text }}>{num(leftValue)}</Text>
-        <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>{leftLabel}</Text>
+        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>{leftLabel}</Text>
       </View>
       <View style={{ width: 1, backgroundColor: tokens.color.line }} />
       <View style={{ flex: 1, padding: tokens.space.lg, alignItems: 'center', gap: 1 }}>
         <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.bodyLg, color: tokens.color.text }}>{num(rightValue)}</Text>
-        <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>{rightLabel}</Text>
+        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>{rightLabel}</Text>
       </View>
     </View>
   );
@@ -118,7 +118,7 @@ export function StatTileIcon({ label, value, icon }: { label: string; value: str
       <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: tokens.color.accentSoft, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>
       <View>
         <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.bodyLg, color: tokens.color.text }}>{num(value)}</Text>
-        <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>{label}</Text>
+        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>{label}</Text>
       </View>
     </View>
   );
@@ -129,7 +129,7 @@ export function StreakTile({ days, label = 'أيام متتالية' }: { days: 
   return (
     <View style={{ backgroundColor: tokens.color.surface, borderRadius: tokens.radius.md, borderWidth: 1, borderColor: tokens.color.line, padding: tokens.space.lg, alignItems: 'center', gap: 2 }}>
       <Text style={{ fontFamily: tokens.fonts.display, fontSize: tokens.type.titleLg, color: tokens.color.accent }}>{num(days)}</Text>
-      <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textMuted }}>{label}</Text>
+      <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textMuted }}>{label}</Text>
     </View>
   );
 }
@@ -141,10 +141,10 @@ export function CompareTile({ thisWeek, lastWeek }: { thisWeek: string; lastWeek
       <Body dim style={{ fontSize: tokens.type.micro }}>هذا الأسبوع مقابل اللي فات</Body>
       <View style={{ flexDirection: dirRow(direction), alignItems: 'flex-end', gap: tokens.space.lg }}>
         <View style={{ flex: 1, height: 34, borderRadius: 6, backgroundColor: tokens.color.accent, justifyContent: 'flex-end', padding: 4 }}>
-          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 11, color: tokens.color.textInverse }}>{num(thisWeek)}</Text>
+          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.micro, color: tokens.color.textInverse }}>{num(thisWeek)}</Text>
         </View>
         <View style={{ flex: 1, height: 22, borderRadius: 6, backgroundColor: tokens.color.line, justifyContent: 'flex-end', padding: 4 }}>
-          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 11, color: tokens.color.textMuted }}>{num(lastWeek)}</Text>
+          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.micro, color: tokens.color.textMuted }}>{num(lastWeek)}</Text>
         </View>
       </View>
     </View>

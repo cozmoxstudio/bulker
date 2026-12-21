@@ -86,7 +86,7 @@ export function ExerciseTracker({
   return (
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 14, justifyContent: 'space-between' }}>
       {/* header: the exercise this tracker belongs to */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', height: 40 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
         <IconButton testID="tracker-close" label="إغلاق" size="sm" tone="ghost" icon={<CloseGlyph size={13} color={t.color.textMuted} />} onPress={() => onClose?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text numberOfLines={1} style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{exercise.name}</Text>
@@ -126,7 +126,7 @@ export function ExerciseTracker({
             </Text>
           </View>
         </View>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: 9, color: t.color.textDim, marginTop: 8 }}>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 8 }}>
           {`${exercise.mediaId} · ${exerciseMedia.attribution}`}
         </Text>
       </GlassPanel>
@@ -175,19 +175,19 @@ export function ExerciseTracker({
                   {e.weight > 0 ? (
                     <>
                       <Num size={15} color={e.done ? t.color.text : t.color.textMuted}>{dec(e.weight)}</Num>
-                      <Text style={{ fontFamily: t.fonts.body, fontSize: 9, color: t.color.textDim }}>كجم</Text>
+                      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>كجم</Text>
                     </>
                   ) : (
-                    <Text style={{ fontFamily: t.fonts.body, fontSize: 11, color: t.color.textDim }}>معايرة</Text>
+                    <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>معايرة</Text>
                   )}
                 </View>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim }}>×</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>×</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3, width: 60 }}>
                   <Num size={15} color={e.done ? t.color.text : t.color.textMuted}>{int(e.reps)}</Num>
-                  <Text style={{ fontFamily: t.fonts.body, fontSize: 9, color: t.color.textDim }}>تكرار</Text>
+                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>تكرار</Text>
                 </View>
                 <View style={{ flex: 1 }} />
-                <Text style={{ fontFamily: t.fonts.body, fontSize: 9, color: t.color.textDim }}>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
                   {'RIR '}
                   <Num size={10} color={t.color.textMuted}>{int(e.rir)}</Num>
                 </Text>
@@ -229,7 +229,7 @@ export function ExerciseTracker({
         ].map((s, i) => (
           <View key={s.label} style={{ flex: 1, gap: 2, alignItems: i === 0 ? 'flex-start' : i === 2 ? 'flex-end' : 'center' }}>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{s.label}</Text>
-            <Text style={{ fontFamily: t.fonts.numerals, fontSize: 13, color: t.color.text, fontVariant: ['tabular-nums'] }}>{s.value}</Text>
+            <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text, fontVariant: ['tabular-nums'] }}>{s.value}</Text>
           </View>
         ))}
       </View>

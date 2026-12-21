@@ -268,7 +268,7 @@ export function FAB({
     >
       {icon}
       {extended ? (
-        <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: 15, color: tokens.color.textInverse }}>{label}</Text>
+        <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.body, color: tokens.color.textInverse }}>{label}</Text>
       ) : null}
     </Pressable>
   );
@@ -306,7 +306,7 @@ export function SplitButton({
           backgroundColor: pressed ? tokens.color.accentPressed : 'transparent',
         })}
       >
-        <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: 14, color: tokens.color.textInverse }}>{label}</Text>
+        <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.body, color: tokens.color.textInverse }}>{label}</Text>
       </Pressable>
       <View style={{ width: 1, backgroundColor: 'rgba(7,9,16,0.18)' }} />
       <Pressable

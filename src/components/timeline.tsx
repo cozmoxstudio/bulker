@@ -39,7 +39,7 @@ export function TimelineItem({
         {!last ? <View style={{ width: 1.5, flex: 1, backgroundColor: tokens.color.line, marginTop: 3 }} /> : null}
       </View>
       <View style={{ flex: 1, paddingBottom: last ? 0 : tokens.space.xl, gap: 2 }}>
-        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 10, color: tokens.color.textDim }}>{time}</Text>
+        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>{time}</Text>
         <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.body, color: tokens.color.text, textAlign: dirTextAlign(direction) }}>
           {title}
         </Text>
@@ -78,7 +78,7 @@ export function ActivityItem({
       <Text style={{ flex: 1, fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textMuted, textAlign: dirTextAlign(direction) }}>
         <Text style={{ color: tokens.color.text, fontFamily: tokens.fonts.bodySemibold }}>{actor}</Text> {action}
       </Text>
-      <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 10, color: tokens.color.textDim }}>{time}</Text>
+      <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>{time}</Text>
     </View>
   );
 }
@@ -88,7 +88,7 @@ export function DateDivider({ label }: { label: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: tokens.space.md }}>
       <View style={{ flex: 1, height: 1, backgroundColor: tokens.color.line }} />
-      <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>{label}</Text>
+      <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>{label}</Text>
       <View style={{ flex: 1, height: 1, backgroundColor: tokens.color.line }} />
     </View>
   );
@@ -117,7 +117,7 @@ export function StepTimeline({ steps, current }: { steps: string[]; current: num
                   borderColor: tokens.color.accent,
                 }}
               >
-                <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 10, color: done ? tokens.color.textInverse : active ? tokens.color.accent : tokens.color.textDim }}>
+                <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: done ? tokens.color.textInverse : active ? tokens.color.accent : tokens.color.textDim }}>
                   {num(i + 1)}
                 </Text>
               </View>
@@ -141,7 +141,7 @@ export function NoteTimeline({ notes }: { notes: { time: string; text: string }[
     <View style={{ gap: tokens.space.lg }}>
       {notes.map((n) => (
         <View key={n.time} style={{ flexDirection: dirRow(direction), gap: tokens.space.lg, alignItems: 'flex-start' }}>
-          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 10, color: tokens.color.textDim, width: 40, textAlign: 'right' }}>{n.time}</Text>
+          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: tokens.color.textDim, width: 40, textAlign: 'right' }}>{n.time}</Text>
           <View style={{ flex: 1, backgroundColor: tokens.color.surfaceSunken, borderRadius: tokens.radius.sm, padding: tokens.space.lg }}>
             <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textMuted, textAlign: dirTextAlign(direction) }}>{n.text}</Text>
           </View>
@@ -161,9 +161,9 @@ export function ProgressTimeline({ stages, reached }: { stages: string[]; reache
         ))}
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>{stages[0]}</Text>
-        <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.accent }}>{stages[reached]}</Text>
-        <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>{stages[stages.length - 1]}</Text>
+        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>{stages[0]}</Text>
+        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.accent }}>{stages[reached]}</Text>
+        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>{stages[stages.length - 1]}</Text>
       </View>
     </View>
   );
@@ -176,10 +176,10 @@ export function SessionTimeline({ entries }: { entries: { time: string; name: st
     <View style={{ gap: tokens.space.lg }}>
       {entries.map((e) => (
         <View key={e.time + e.name} style={{ flexDirection: dirRow(direction), alignItems: 'center', gap: tokens.space.lg }}>
-          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 10, color: tokens.color.textDim, width: 36 }}>{e.time}</Text>
+          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: tokens.color.textDim, width: 36 }}>{e.time}</Text>
           <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: tokens.color.accent }} />
           <Text style={{ flex: 1, fontFamily: tokens.fonts.bodyMedium, fontSize: tokens.type.caption, color: tokens.color.text, textAlign: dirTextAlign(direction) }}>{e.name}</Text>
-          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 10, color: tokens.color.textMuted }}>{e.detail}</Text>
+          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: tokens.color.textMuted }}>{e.detail}</Text>
         </View>
       ))}
     </View>

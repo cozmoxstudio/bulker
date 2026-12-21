@@ -29,7 +29,7 @@ export function Badge({ label, tone = 'neutral' }: { label: string; tone?: Tone 
   const t = toneMap(tokens, tone);
   return (
     <View style={{ alignSelf: 'flex-start', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 5, backgroundColor: t.bg, borderWidth: 1, borderColor: t.bd }}>
-      <Text style={{ fontFamily: tokens.fonts.bodyMedium, fontSize: 10, color: t.fg }}>{label}</Text>
+      <Text style={{ fontFamily: tokens.fonts.bodyMedium, fontSize: tokens.type.microSm, color: t.fg }}>{label}</Text>
     </View>
   );
 }
@@ -40,7 +40,7 @@ export function StatusDot({ tone = 'success', label }: { tone?: Tone; label?: st
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
       <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: t.fg }} />
-      {label ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textMuted }}>{label}</Text> : null}
+      {label ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textMuted }}>{label}</Text> : null}
     </View>
   );
 }
@@ -49,8 +49,8 @@ export function Chip({ label, onRemove }: { label: string; onRemove?: boolean })
   const { tokens, direction } = useTheme();
   return (
     <View style={{ flexDirection: dirRow(direction), alignItems: 'center', gap: 5, paddingHorizontal: 9, height: 26, borderRadius: tokens.radius.pill, backgroundColor: tokens.color.surfaceRaised, borderWidth: 1, borderColor: tokens.color.line }}>
-      <Text style={{ fontFamily: tokens.fonts.bodyMedium, fontSize: 10, color: tokens.color.textMuted }}>{label}</Text>
-      {onRemove ? <Text style={{ fontSize: 10, color: tokens.color.textDim }}>×</Text> : null}
+      <Text style={{ fontFamily: tokens.fonts.bodyMedium, fontSize: tokens.type.microSm, color: tokens.color.textMuted }}>{label}</Text>
+      {onRemove ? <Text style={{ fontSize: tokens.type.microSm, color: tokens.color.textDim }}>×</Text> : null}
     </View>
   );
 }
@@ -61,7 +61,7 @@ export function TagGroup({ tags }: { tags: string[] }) {
     <View style={{ flexDirection: dirRow(direction), gap: 5, flexWrap: 'wrap' }}>
       {tags.map((t) => (
         <View key={t} style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: 4, backgroundColor: tokens.color.surfaceSunken }}>
-          <Text style={{ fontFamily: tokens.fonts.body, fontSize: 9, color: tokens.color.textDim }}>{t}</Text>
+          <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>{t}</Text>
         </View>
       ))}
     </View>
@@ -72,7 +72,7 @@ export function CountBadge({ count, max = 99 }: { count: number; max?: number })
   const { tokens } = useTheme();
   return (
     <View style={{ alignSelf: 'flex-start', minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: tokens.color.accent, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: 9, color: tokens.color.textInverse }}>{count > max ? num(max) + '+' : num(count)}</Text>
+      <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.microSm, color: tokens.color.textInverse }}>{count > max ? num(max) + '+' : num(count)}</Text>
     </View>
   );
 }
@@ -93,7 +93,7 @@ export function Ribbon({ label }: { label: string }) {
   const { tokens } = useTheme();
   return (
     <View style={{ alignSelf: 'flex-start', backgroundColor: tokens.color.accent, paddingHorizontal: 10, paddingVertical: 3, borderTopLeftRadius: tokens.radius.xs, borderBottomLeftRadius: tokens.radius.xs }}>
-      <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: 9, color: tokens.color.textInverse }}>{label}</Text>
+      <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.microSm, color: tokens.color.textInverse }}>{label}</Text>
     </View>
   );
 }
@@ -115,7 +115,7 @@ export function PriorityTag({ level }: { level: 'منخفض' | 'متوسط' | '�
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
       <View style={{ width: 3, height: 12, borderRadius: 2, backgroundColor: t.fg }} />
-      <Text style={{ fontFamily: tokens.fonts.bodyMedium, fontSize: 10, color: t.fg }}>{level}</Text>
+      <Text style={{ fontFamily: tokens.fonts.bodyMedium, fontSize: tokens.type.microSm, color: t.fg }}>{level}</Text>
     </View>
   );
 }

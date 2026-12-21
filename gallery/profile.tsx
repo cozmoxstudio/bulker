@@ -71,7 +71,7 @@ function Stat({ label, value, unit }: { label: string; value: string; unit: stri
       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{label}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
         <Num size={20}>{value}</Num>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textMuted, marginBottom: 3 }}>{unit}</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textMuted, marginBottom: 3 }}>{unit}</Text>
       </View>
     </View>
   );
@@ -95,7 +95,7 @@ export function ProfileScreen({ go }: { go?: (s: any) => void } = {}) {
       {/* who he is */}
       <View style={{ paddingHorizontal: 16, paddingTop: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: t.color.surfaceRaised, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.color.lineStrong }}>
-          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: 22, color: t.color.text }}>م</Text>
+          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.title, color: t.color.text }}>م</Text>
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.title, color: t.color.text }}>مستخدم</Text>
@@ -154,7 +154,7 @@ export function ProfileScreen({ go }: { go?: (s: any) => void } = {}) {
                   <ChipToggle key={key} label={label} selected={profile.activity === key} onPress={() => setProfile({ activity: key })} />
                 ))}
               </View>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: 9, color: t.color.textDim }}>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
                 {'معامل النشاط '}
                 <Num size={9} color={t.color.textDim}>{dec(activityFactors[profile.activity], 2)}</Num>
               </Text>
@@ -204,7 +204,7 @@ export function ProfileScreen({ go }: { go?: (s: any) => void } = {}) {
                 {')'}
               </Text>
             </View>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: 18 }}>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: t.type.micro * t.leading.normal }}>
               {'BMI ما بيفرقش بين العضل والدهون، فممكن يبان عالي وانت عضلاتك كتير. خده مؤشر مش حكم.'}
             </Text>
           </View>

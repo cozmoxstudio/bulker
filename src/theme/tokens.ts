@@ -128,6 +128,8 @@ export const border = {
  * semibold weight and full-contrast colour instead of 1 px of size.
  */
 export const type = {
+  /** One step below micro (11.81 / 1.2): badge counts, chart axis, avatar initials. */
+  microSm: 9.84,
   micro: 11.81,
   caption: 14.17,
   label: 14.17,

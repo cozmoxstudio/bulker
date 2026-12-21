@@ -204,7 +204,7 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
           ))}
         </View>
       </View>
-      <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim, marginTop: 8 }}>
+      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 8 }}>
         الرينج ده للسعرات لوحدها — كل واحدة من التلاتة التانية ليها شريطها تحت.
       </Text>
     </GlassPanel>
@@ -444,11 +444,11 @@ function CoachCard({ rest }: { rest: boolean }) {
             alignItems: 'center', justifyContent: 'center',
           }}
         >
-          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: 13, color: t.color.accent }}>ك</Text>
+          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.caption, color: t.color.accent }}>ك</Text>
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>كابتن كريم</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: 20 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
             {rest
               ? 'يوم راحة، خد مشي خفيف ونام بدري. بكرة بنش تقيل.'
               : 'النهارده بنش تقيل، سخّن كويس وابدأ بـ 60% من أقصى وزن.'}
@@ -491,7 +491,7 @@ function TopControls() {
           alignItems: 'center', justifyContent: 'center',
         }}
       >
-        <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: 16, color: t.color.text }}>م</Text>
+        <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: t.color.text }}>م</Text>
       </View>
     </View>
   );
@@ -568,7 +568,7 @@ export function Home({
               {/* There is no name in the profile, and "مستخدم" is a placeholder, not a
                   greeting. The second line carries the day's session instead. */}
               {rest ? null : (
-                <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: 20, color: t.color.text }}>
+                <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>
                   {`تمرين ${todaySession.name}`}
                 </Text>
               )}
