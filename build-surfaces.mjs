@@ -11,7 +11,7 @@ await esbuild.build({
   target: ['chrome110'],
   minify: false,
   logLevel: 'error',
-  alias: { 'expo-blur': './gallery/shim/expo-blur.tsx', 'react-native': 'react-native-web', 'react-native-svg': './gallery/shim/react-native-svg.tsx' },
+  alias: { 'expo-blur': './gallery/shim/expo-blur.tsx', 'react-native': 'react-native-web', 'react-native-svg': './gallery/shim/react-native-svg.tsx' , '@shopify/react-native-skia': './gallery/shim/react-native-skia.tsx', 'react-native-reanimated': './gallery/shim/react-native-reanimated.tsx'},
   define: { 'process.env.NODE_ENV': '"production"', __DEV__: 'false' },
 });
 console.log('surfaces built');

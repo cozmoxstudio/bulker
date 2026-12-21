@@ -14,6 +14,7 @@ export * from './components/stats';
 export * from './components/progress';
 export * from './components/surface';
 export * from './components/charts';
+export * from './components/SloshGauge';
 export * from './components/timeline';
 export * from './components/calendar';
 export * from './components/media';

@@ -206,6 +206,38 @@ export function logWater(amount: number, kind: string) {
 }
 
 /** Take the last entry back. Nothing to undo is a no-op, not an error. */
+/**
+ * Set the day's total in one move, for the water gauge's drag.
+ *
+ * Dragging raises the level continuously, so this cannot be a logWater per frame:
+ * going up adds one entry for the difference, and going down takes the water back
+ * off the newest entries, trimming the one it lands inside rather than deleting a
+ * whole glass that was only partly overshot.
+ */
+export function setWaterTotal(ml: number) {
+  const target = Math.max(0, Math.round(ml));
+  let total = waterMlTotal();
+  if (total === target) return;
+  if (total < target) {
+    logWater(target - total, 'سحب');
+    return;
+  }
+  const next = [...waterList];
+  while (next.length > 0 && total > target) {
+    const last = next[next.length - 1];
+    const over = total - target;
+    if (last.amount <= over) {
+      next.pop();
+      total -= last.amount;
+    } else {
+      next[next.length - 1] = { ...last, amount: last.amount - over };
+      total -= over;
+    }
+  }
+  waterList = next;
+  commitWater();
+}
+
 export function undoWater() {
   if (waterList.length === 0) return;
   waterList = waterList.slice(0, -1);

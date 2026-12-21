@@ -4,8 +4,9 @@ import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon, Num } from '../src/index';
 import { waterWeek, lastSeven, todayLabel, waterCupMl, waterBottleMl, waterSegmentsFor, computeWater } from './data';
-import { useProfile, trainingMinutesToday, useWater, waterMlTotal, logWater, undoWater } from './store';
+import { useProfile, trainingMinutesToday, useWater, waterMlTotal, logWater, undoWater, setWaterTotal } from './store';
 import { BarStrip } from '../src/index';
+import { SloshGauge } from '../src/components/SloshGauge';
 
 /**
  * سجل المياه — the screen behind the water card.
@@ -39,6 +40,16 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
   const add = (amount: number, kind: string) => logWater(amount, kind);
   const undo = () => undoWater();
 
+  // While a finger is on the gauge the screen shows the dragged level, not the
+  // stored one; the store is written once, on release, so a drag is one entry.
+  const [preview, setPreview] = React.useState<number | null>(null);
+  const shownMl = preview ?? total;
+  const level = TARGET > 0 ? Math.max(0, Math.min(100, (shownMl / TARGET) * 100)) : 0;
+  const commitLevel = (v: number) => {
+    setPreview(null);
+    setWaterTotal(Math.round((v / 100) * TARGET));
+  };
+
   return (
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}>
       {/* header, same shape as التغذية */}
@@ -54,8 +65,23 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
       {/* the day so far */}
       <GlassPanel padding="lg" intensity={55} style={{ marginTop: 12 }}>
         <View style={{ gap: 10 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <DropletsIcon size={18} color={t.color.accent} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <SloshGauge
+              testID="water-slosh"
+              value={preview === null ? level : undefined}
+              onChange={(v) => setPreview(Math.round((v / 100) * TARGET))}
+              onChangeComplete={commitLevel}
+              interactive
+              showValue={false}
+              width={112}
+              height={220}
+              radius={24}
+              ticks={5}
+              liquidColor={t.color.accent}
+              glassColor={t.color.surfaceSunken}
+              label="مستوى المياه"
+              unit="%"
+            />
             <View style={{ flex: 1, gap: 2 }}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
                 <Num size={30}>{dec(total / 1000, total % 500 === 0 ? 1 : 2)}</Num>
@@ -76,12 +102,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
               </Text>
             </View>
           </View>
-          {/* one cell per segment: the same ten steps the Home card shows */}
-          <View style={{ flexDirection: 'row', gap: 3 }}>
-            {Array.from({ length: SEGMENTS }).map((_, i) => (
-              <View key={i} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: i < filled ? t.color.accent : t.color.line }} />
-            ))}
-          </View>
+
         </View>
       </GlassPanel>
 
