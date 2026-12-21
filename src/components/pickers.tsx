@@ -36,9 +36,10 @@ export function TimePicker({ value }: { value: string }) {
 export function WheelPicker({ items, active }: { items: string[]; active: number }) {
   const { tokens } = useTheme();
   return (
-    <View style={{ height: 132, justifyContent: 'center', gap: 2, overflow: 'hidden' }}>
+    <View style={{ height: 100, justifyContent: 'center', gap: 2, overflow: 'hidden' }}>
       {items.map((it, i) => {
         const distance = Math.abs(i - active);
+        if (distance > 1) return null;
         return (
           <View key={it} style={{ height: 32, alignItems: 'center', justifyContent: 'center', opacity: distance === 0 ? 1 : distance === 1 ? 0.55 : 0.25 }}>
             <Text style={{ fontFamily: distance === 0 ? tokens.fonts.numerals : tokens.fonts.body, fontSize: distance === 0 ? 18 : 14, color: distance === 0 ? tokens.color.accent : tokens.color.textMuted }}>
