@@ -7,7 +7,7 @@ import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
   PlusGlyph, CheckGlyph, DumbbellGlyph, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon,
 } from '../src/index';
-import { weekDays, activity, stepsWeek, weight } from './data';
+import { weekDays, activity, stepsWeek, weight, waterLog, waterTotalMl } from './data';
 
 /**
  * Home.
@@ -498,7 +498,7 @@ function TopControls() {
   );
 }
 
-export type ScreenName = 'home' | 'workout' | 'plan' | 'nutrition' | 'profile' | 'picker' | 'stack' | 'water' | 'steps';
+export type ScreenName = 'home' | 'workout' | 'plan' | 'nutrition' | 'profile' | 'picker' | 'stack' | 'water' | 'steps' | 'steps-gate';
 
 export function Home({
   mode = 'training',
@@ -515,11 +515,15 @@ export function Home({
 }) {
   const t = useTokens();
   const rest = mode === 'rest';
-  const [waterMl, setWaterMl] = React.useState(activity.water.ml);
+  const [waterMl, setWaterMl] = React.useState(waterTotalMl());
   const [waterAdded, setWaterAdded] = React.useState(false);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const addWater = () => {
-    setWaterMl((ml) => ml + 250);
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    waterLog.push({ time: `${hh}:${mm}`, amount: 250, kind: 'كوب' });
+    setWaterMl(waterTotalMl());
     setWaterAdded(true);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setWaterAdded(false), 1600);
@@ -578,7 +582,7 @@ export function Home({
               <WaterCard ml={waterMl} target={activity.water.target} onAdd={addWater} added={waterAdded} />
             </Pressable>
           </View>
-          <Pressable testID="home-steps" onPress={() => go?.('steps')}>
+          <Pressable testID="home-steps" onPress={() => go?.('steps-gate')}>
             <StepsCard />
           </Pressable>
           <View testID="home-week"><WeekCard /></View>

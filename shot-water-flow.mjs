@@ -1,0 +1,26 @@
+import puppeteer from 'puppeteer-core';
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage','--font-render-hinting=none','--force-color-profile=srgb','--hide-scrollbars']});
+const p=await b.newPage();
+p.on('pageerror',e=>console.log('pageerror:',String(e).slice(0,300)));
+await p.setViewport({width:390,height:844,deviceScaleFactor:2});
+await p.goto('file:///workspace/bulker/gallery/record-app.html',{waitUntil:'networkidle0'});
+await p.evaluate(()=>document.fonts.ready);
+await sleep(900);
+const body=(id)=>p.evaluate((i)=>document.querySelector(`[data-testid="${i}"]`)?.innerText||'',id);
+await p.evaluate(()=>{ document.querySelector('[data-testid="water-add"]').scrollIntoView({block:'center'}); });
+await sleep(400);
+console.log('home before:', JSON.stringify((await body('screen-home')).split('\n').filter(l=>l.includes('لتر')).slice(0,3)));
+await p.click('[data-testid="water-add"]');
+await sleep(400);
+console.log('home after add:', JSON.stringify((await body('screen-home')).split('\n').filter(l=>l.includes('لتر')||l.includes('اتضاف')).slice(0,4)));
+await p.screenshot({path:'/downloads/home-water-add.png'});
+// tap the card body away from the + chip: upper-right of the card (RTL title area)
+const box=await p.evaluate(()=>{const e=document.querySelector('[data-testid="home-water"]');const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};});
+await p.mouse.click(box.x+box.w*0.25, box.y+box.h*0.22);
+await sleep(700);
+const onLog = !!(await p.$('[data-testid="screen-water"]'));
+console.log('navigated to log:', onLog);
+await p.screenshot({path:'/downloads/water-log-after-add.png'});
+console.log('log text:', JSON.stringify((await body('screen-water')).split('\n').filter(l=>l.includes('لتر')||l.includes('مل')||l.includes('اتضاف')).slice(0,8)));
+await b.close();

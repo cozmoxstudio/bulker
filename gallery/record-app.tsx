@@ -55,6 +55,11 @@ function App() {
           {screen === 'picker' ? <PlanPicker onBack={() => go('profile')} onChoose={() => go('plan')} /> : null}
           {screen === 'stack' ? <PlateStack onBack={() => go('home')} /> : null}
           {screen === 'water' ? <WaterLog onBack={() => go('home')} /> : null}
+          {/* No Health Connect permission in the harness, so the steps card opens the
+              gate. «اسمح بالوصول» moves to the granted screen to show what follows a
+              real grant; the browser has no OS permission dialog, so nothing is
+              actually requested or read. */}
+          {screen === 'steps-gate' ? <StepsGate onBack={() => go('home')} onAllow={() => go('steps')} /> : null}
           {screen === 'steps' ? <StepsScreen onBack={() => go('home')} /> : null}
         </View>
       </GradientBackground>

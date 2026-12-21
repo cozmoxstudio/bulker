@@ -3,7 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import { GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon } from '../src/index';
-import { weekDays } from './data';
+import { weekDays, waterLog, waterTotalMl } from './data';
 
 /**
  * سجل المياه — the screen behind the water card.
@@ -40,19 +40,28 @@ const TARGET = 2500;
 /** Litres per day, one per weekDays entry. Days after today have no reading yet. */
 const week: (number | null)[] = [1.8, 2.2, 1.4, 2.5, 1.5, null, null];
 
-const log = [
-  { time: '07:40', amount: 250, kind: 'كوب' },
-  { time: '09:15', amount: 250, kind: 'كوب' },
-  { time: '11:50', amount: 750, kind: 'زجاجة' },
-  { time: '13:20', amount: 250, kind: 'كوب' },
-];
+const log = waterLog;
 
 export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
-  const total = log.reduce((sum, e) => sum + e.amount, 0);
+  const [, bump] = React.useState(0);
+  const total = waterTotalMl();
   const cups = total / CUP;
-  const done = week.filter((v): v is number => v !== null);
+  // today's bar is today's total, not a frozen number: add a glass and the bar grows
+  const todayIdx = weekDays.findIndex((d) => d.state === 'today');
+  const weekNow = week.map((v, i) => (i === todayIdx ? total / 1000 : v));
+  const done = weekNow.filter((v): v is number => v !== null);
   const avgLitres = done.reduce((a, b) => a + b, 0) / done.length;
+  const add = (amount: number, kind: string) => {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    waterLog.push({ time: `${hh}:${mm}`, amount, kind });
+    bump((n) => n + 1);
+  };
+  const undo = () => {
+    if (waterLog.length > 1) { waterLog.pop(); bump((n) => n + 1); }
+  };
 
   return (
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}>
@@ -73,7 +82,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
             <DropletsIcon size={18} color={t.color.accent} />
             <View style={{ flex: 1, gap: 2 }}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-                <Num size={30}>{dec(total / 1000)}</Num>
+                <Num size={30}>{dec(total / 1000, total % 500 === 0 ? 1 : 2)}</Num>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
                   {'من '}
                   <Num size={12} color={t.color.textDim}>{dec(TARGET / 1000)}</Num>
@@ -82,7 +91,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
               </View>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
                 {'فاضل '}
-                <Num size={11} color={t.color.textMuted}>{dec((TARGET - total) / 1000)}</Num>
+                <Num size={11} color={t.color.textMuted}>{dec((TARGET - total) / 1000, (TARGET - total) % 500 === 0 ? 1 : 2)}</Num>
                 {' لتر · '}
                 <Num size={11} color={t.color.textMuted}>{int(cups)}</Num>
                 {' من 10 أكواب'}
@@ -139,7 +148,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
         <GlassPanel padding="lg" intensity={45}>
           <View style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: 104 }}>
-              {week.map((v, i) => {
+              {weekNow.map((v, i) => {
                 const isToday = weekDays[i].state === 'today';
                 const h = v === null ? 6 : Math.max(6, Math.round((v / (TARGET / 1000)) * 104));
                 return (
@@ -174,14 +183,14 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
       <View style={{ gap: 10, marginTop: 16 }}>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}>
-            <PrimaryButton label="كوب 250 مل" fullWidth onPress={() => {}} />
+            <PrimaryButton label="كوب 250 مل" fullWidth onPress={() => add(250, 'كوب')} />
           </View>
           <View style={{ flex: 1 }}>
-            <GhostButton label="زجاجة 750 مل" onPress={() => {}} />
+            <GhostButton label="زجاجة 750 مل" onPress={() => add(750, 'زجاجة')} />
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <GhostButton label="تراجع" onPress={() => {}} />
+          <GhostButton label="تراجع" onPress={undo} />
           <View style={{ flex: 1 }} />
           <GlassChip label="الهدف 2.5 لتر · 10 أكواب من 250 مل" />
         </View>
