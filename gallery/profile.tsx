@@ -81,7 +81,7 @@ export function ProfileScreen({ go }: { go?: (s: any) => void } = {}) {
           <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: 22, color: t.color.text }}>م</Text>
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.title, color: t.color.text }}>محمد إبراهيم</Text>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.title, color: t.color.text }}>مستخدم</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`عضو من ديسمبر 2026 · خطة ${plan.name}`}</Text>
         </View>
       </View>

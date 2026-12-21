@@ -561,7 +561,7 @@ export function Home({
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
                 {rest ? 'يوم راحة' : 'صباح الخير'}
               </Text>
-              <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: 20, color: t.color.text }}>محمد إبراهيم</Text>
+              <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: 20, color: t.color.text }}>مستخدم</Text>
             </View>
           </View>
         </View>

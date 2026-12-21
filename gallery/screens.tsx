@@ -167,7 +167,7 @@ function Profile() {
   const t = useTokens();
   return (
     <Screen>
-      <ProfileHeader name="محمد إبراهيم" meta="23 سنة · 82 كجم · هدف تضخيم" initials="م" />
+      <ProfileHeader name="مستخدم" meta="23 سنة · 82 كجم · هدف تضخيم" initials="م" />
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{ flex: 1 }}><MiniStat label="تمارين" value="84" /></View>
         <View style={{ flex: 1 }}><MiniStat label="أيام متتالية" value="12" /></View>
