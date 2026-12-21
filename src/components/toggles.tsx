@@ -247,11 +247,14 @@ export function Stepper({
   onDecrement,
   onIncrement,
   unit,
+  display,
 }: {
   value: number;
   onDecrement?: () => void;
   onIncrement?: () => void;
   unit?: string;
+  /** Shown instead of the number, for a value that is not set yet. */
+  display?: string;
 }) {
   const { tokens, direction } = useTheme();
   return (
@@ -273,8 +276,8 @@ export function Stepper({
         <MinusGlyph size={12} color={tokens.color.text} />
       </Pressable>
       <View style={{ minWidth: 52, alignItems: 'center', flexDirection: dirRow(direction), justifyContent: 'center', gap: 3 }}>
-        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.bodyLg, color: tokens.color.text, fontVariant: ['tabular-nums'] }}>
-          {value}
+        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.bodyLg, color: display ? tokens.color.textDim : tokens.color.text, fontVariant: ['tabular-nums'] }}>
+          {display ?? value}
         </Text>
         {unit ? (
           <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim }}>{unit}</Text>

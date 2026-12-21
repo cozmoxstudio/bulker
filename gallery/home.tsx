@@ -7,7 +7,8 @@ import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
   PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon,
 } from '../src/index';
-import { weekDays, activity, stepsWeek, weight, waterLog, waterTotalMl, trainingCount, restCount } from './data';
+import { weekDays, activity, stepsWeek, weight, waterLog, waterTotalMl, trainingCount, restCount, waterCupMl, waterSegmentsFor, computeTargets, computeWater } from './data';
+import { useProfile, trainingMinutesToday } from './store';
 
 /**
  * Home.
@@ -154,6 +155,9 @@ function ActivityRow({
 /** The screen's headline element: the share of today's tasks that are done. */
 function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   const t = useTokens();
+  const [profile] = useProfile();
+  const targets = computeTargets(profile);
+  const waterTarget = computeWater(profile, trainingMinutesToday(!rest));
   const workout = rest ? { done: 0, total: 0 } : activity.workout;
   const rows = [
     {
@@ -167,13 +171,13 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
     },
     {
       label: 'سعرات',
-      value: <Ratio a={int(activity.calories.eaten)} b={int(activity.calories.target)} />,
-      ratio: activity.calories.eaten / activity.calories.target,
+      value: <Ratio a={int(activity.calories.eaten)} b={int(targets.kcal)} />,
+      ratio: activity.calories.eaten / targets.kcal,
     },
     {
       label: 'مياه',
-      value: <Ratio a={waterMl % 500 === 0 ? dec(waterMl / 1000, 1) : dec(waterMl / 1000, 2)} b={dec(activity.water.target / 1000, 1)} unit="لتر" />,
-      ratio: waterMl / activity.water.target,
+      value: <Ratio a={waterMl % 500 === 0 ? dec(waterMl / 1000, 1) : dec(waterMl / 1000, 2)} b={dec(waterTarget / 1000, 1)} unit="لتر" />,
+      ratio: waterMl / waterTarget,
     },
     {
       label: 'خطوات',
@@ -206,21 +210,21 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
 
 function CaloriesCard() {
   const t = useTokens();
-  const { eaten, target } = activity.calories;
+  const [profile] = useProfile();
+  const target = computeTargets(profile).kcal;
+  const { eaten } = activity.calories;
+  const left = Math.max(0, target - eaten);
   return (
     <GlassPanel padding="lg" intensity={50} style={{ flex: 1 }}>
       <View style={{ gap: 6 }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>سعرات</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>سعرات متبقية</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-          <Num size={25}>{int(eaten)}</Num>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-            {'من '}
-            <Num size={11} color={t.color.textDim}>{int(target)}</Num>
-          </Text>
+          <Num size={25}>{int(left)}</Num>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>سعرة</Text>
         </View>
         <Track value={eaten / target} />
         <View style={{ flexDirection: 'row', justifyContent: 'flex-start', marginTop: 2 }}>
-          <QuickAdd label="250" />
+          <QuickAdd label="سعرة" />
         </View>
       </View>
     </GlassPanel>
@@ -229,24 +233,20 @@ function CaloriesCard() {
 
 function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; onAdd?: () => void; added?: boolean }) {
   const t = useTokens();
-  // The rack is ten segments of the day's target: 2,400 ml / 10 = 240 ml each,
-  // so the row and the number above it describe the same water.
-  const SEGMENTS = 10;
-  const perSegment = target / SEGMENTS;
-  const filled = Math.floor(ml / perSegment);
+  // One segment per 240 ml glass, and the count follows the target: a rest day
+  // is 2,400 ml (ten glasses), a training day 3,150 ml (thirteen and a part).
+  const SEGMENTS = waterSegmentsFor(target);
+  const filled = Math.floor(ml / waterCupMl);
+  const left = Math.max(0, target - ml);
   // a quarter litre is 0.25, so two decimals whenever one would round it away
   const litres = ml % 500 === 0 ? dec(ml / 1000, 1) : dec(ml / 1000, 2);
   return (
     <GlassPanel padding="lg" intensity={50} style={{ flex: 1 }}>
       <View style={{ gap: 6 }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>مياه</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>مياه متبقية</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-          <Num size={25}>{litres}</Num>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-            {'من '}
-            <Num size={11} color={t.color.textDim}>{dec(target / 1000, 1)}</Num>
-            {' لتر'}
-          </Text>
+          <Num size={25}>{dec(left / 1000, left % 500 === 0 ? 1 : 2)}</Num>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>لتر</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 3 }}>
           {Array.from({ length: SEGMENTS }).map((_, i) => {
@@ -266,7 +266,7 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
           })}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', marginTop: 2 }}>
-          <QuickAdd testID="water-add" label={added ? 'اتضاف' : '250'} done={added} onPress={onAdd} />
+          <QuickAdd testID="water-add" label={added ? 'اتضاف' : `${int(waterCupMl)}`} done={added} onPress={onAdd} />
         </View>
       </View>
     </GlassPanel>
@@ -509,6 +509,7 @@ export function Home({
 }) {
   const t = useTokens();
   const rest = mode === 'rest';
+  const [profile] = useProfile();
   const [waterMl, setWaterMl] = React.useState(waterTotalMl());
   const [waterAdded, setWaterAdded] = React.useState(false);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -516,7 +517,7 @@ export function Home({
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
-    waterLog.push({ time: `${hh}:${mm}`, amount: 250, kind: 'كوب' });
+    waterLog.push({ time: `${hh}:${mm}`, amount: waterCupMl, kind: 'كوب' });
     setWaterMl(waterTotalMl());
     setWaterAdded(true);
     if (timer.current) clearTimeout(timer.current);
@@ -573,7 +574,7 @@ export function Home({
               <CaloriesCard />
             </Pressable>
             <Pressable testID="home-water" style={{ flex: 1 }} onPress={() => go?.('water')}>
-              <WaterCard ml={waterMl} target={activity.water.target} onAdd={addWater} added={waterAdded} />
+              <WaterCard ml={waterMl} target={computeWater(profile, trainingMinutesToday(!rest))} onAdd={addWater} added={waterAdded} />
             </Pressable>
           </View>
           <Pressable testID="home-steps" onPress={() => go?.('steps-gate')}>

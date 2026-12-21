@@ -28,6 +28,15 @@ import { todaySession, plan, weeklyVolumeSets, exerciseMedia, PlanExercise } fro
 const int = (v: number) => formatInt(v);
 const dec = (v: number, d = 1) => num(v.toFixed(d));
 
+/** «سحب علوي (Lat Pulldown، قبضة متوسطة)» is «سحب علوي» in a one-line row. */
+/** The dataset art with its white knocked out, so it sits on the card. */
+const ART_DIR = 'assets/exercises/art';
+
+const shortName = (name: string) => {
+  const cut = name.indexOf('(');
+  return cut > 0 ? name.slice(0, cut).trim() : name;
+};
+
 function Num({ children, size = 13, color }: { children: React.ReactNode; size?: number; color?: string }) {
   const t = useTokens();
   return (
@@ -77,7 +86,7 @@ function TargetRow({ exercise, index, onPress }: { exercise: PlanExercise; index
     >
       <Image
         testID={`plan-media-${index}`}
-        source={{ uri: `./${exerciseMedia.thumbDir}/${exercise.mediaId}.jpg` }}
+        source={{ uri: `./${ART_DIR}/${exercise.mediaId}.png` }}
         style={{ width: 38, height: 38, borderRadius: t.radius.sm, backgroundColor: 'rgba(20, 23, 26, 0.5)' }}
         resizeMode="cover"
       />
@@ -95,7 +104,7 @@ function TargetRow({ exercise, index, onPress }: { exercise: PlanExercise; index
         <Num size={10} color={t.color.textDim}>{index}</Num>
       </View>
       <View style={{ flex: 1, gap: 1 }}>
-        <Text numberOfLines={1} style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{exercise.name}</Text>
+        <Text numberOfLines={1} style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{shortName(exercise.name)}</Text>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
           {`${exercise.muscle} · `}
           <Num size={11} color={t.color.textDim}>{`${int(exercise.sets)} × ${repsIsolate(exercise.reps)}`}</Num>

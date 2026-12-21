@@ -6,7 +6,8 @@ import {
   GlassPanel, GlassChip, SectionHeaderRow, LabeledProgressBar, NumberField, SuffixInput,
   PrimaryButton, SecondaryButton, GhostButton, IconButton, HalfGauge, CalorieRing, Rail, BackGlyph, PlusGlyph, MinusGlyph, CheckGlyph,
 } from '../src/index';
-import { targets, activity, meals as mealPresets, profile, waterCupMl } from './data';
+import { activity, meals as mealPresets, waterCupMl, waterBottleMl, computeTargets, computeWater, waterSegmentsFor } from './data';
+import { useProfile, trainingMinutesToday } from './store';
 
 /**
  * التغذية والمياه.
@@ -43,8 +44,11 @@ function Num({ children, size = 13, color }: { children: React.ReactNode; size?:
 
 export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
-  // Targets are the engine's (S2 p2-3); what has been eaten and drunk is a log.
-  const target = { kcal: targets.kcal, protein: targets.proteinG, water: targets.waterMl / 1000 };
+  // Every target is computed for the profile on حسابي; the eaten/drunk halves are logs.
+  const [profile] = useProfile();
+  const computed = computeTargets(profile);
+  const waterTarget = computeWater(profile, trainingMinutesToday(true));
+  const target = { kcal: computed.kcal, protein: computed.proteinG, water: waterTarget / 1000 };
   const eaten = { kcal: activity.calories.eaten, protein: 96, water: activity.water.ml / 1000 };
   const weight = profile.weightKg;
   const remaining = target.kcal - eaten.kcal;
@@ -88,7 +92,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
       <View style={{ gap: 10, marginTop: 12 }}>
         <Rail label="سعرات" value={`${int(eaten.kcal)} / ${int(target.kcal)}`} ratio={eaten.kcal / target.kcal} active />
         <Rail
-          label={`بروتين · ${dec(targets.proteinG / profile.weightKg)} جم/كجم من ${dec(weight)}`}
+          label={`بروتين · ${dec(computed.proteinG / profile.weightKg)} جم/كجم من ${dec(weight)}`}
           value={`${int(eaten.protein)} / ${int(target.protein)} جم`}
           ratio={eaten.protein / target.protein}
         />
@@ -117,7 +121,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
             <SecondaryButton label={`كوب ${int(waterCupMl)} مل`} fullWidth onPress={() => {}} />
           </View>
           <View style={{ flex: 1 }}>
-            <SecondaryButton label="زجاجة 750 مل" fullWidth onPress={() => {}} />
+            <SecondaryButton label={`زجاجة ${int(waterBottleMl)} مل`} fullWidth onPress={() => {}} />
           </View>
           <GhostButton label="تراجع" icon={<MinusGlyph size={10} color={t.color.textMuted} />} onPress={() => {}} />
         </View>
@@ -126,9 +130,9 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
             {'الهدف '}
             <Num size={11} color={t.color.textMuted}>{dec(target.water)}</Num>
             {' لتر · '}
-            <Num size={11} color={t.color.textMuted}>{int(10)}</Num>
+            <Num size={11} color={t.color.textMuted}>{int(waterSegmentsFor(waterTarget))}</Num>
             {' أجزاء من '}
-            <Num size={11} color={t.color.textMuted}>{int(targets.waterMl / 10)}</Num>
+            <Num size={11} color={t.color.textMuted}>{int(waterCupMl)}</Num>
             {' مل'}
           </Text>
         </View>

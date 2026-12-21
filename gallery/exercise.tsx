@@ -84,7 +84,7 @@ export function ExerciseTracker({
   };
 
   return (
-    <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 14 }}>
+    <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 14, justifyContent: 'space-between' }}>
       {/* header: the exercise this tracker belongs to */}
       <View style={{ flexDirection: 'row', alignItems: 'center', height: 40 }}>
         <IconButton testID="tracker-close" label="إغلاق" size="sm" tone="ghost" icon={<CloseGlyph size={13} color={t.color.textMuted} />} onPress={() => onClose?.()} />
@@ -105,7 +105,7 @@ export function ExerciseTracker({
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Image
             testID="exercise-media"
-            source={{ uri: `./${exerciseMedia.gifDir}/${exercise.mediaId}.gif` }}
+            source={{ uri: `./assets/exercises/art/${exercise.mediaId}.png` }}
             style={{ width: 132, height: 132, borderRadius: t.radius.md, backgroundColor: 'rgba(20, 23, 26, 0.5)' }}
             resizeMode="cover"
           />
@@ -253,6 +253,7 @@ export function ExerciseTracker({
           <View style={{ flex: 1 }}>
             <Stepper
               value={current.weight}
+              display={current.weight === 0 ? '—' : undefined}
               unit="كجم"
               onDecrement={() => setEntry({ weight: Math.max(0, current.weight - 2.5) })}
               onIncrement={() => setEntry({ weight: current.weight + 2.5 })}
@@ -278,8 +279,6 @@ export function ExerciseTracker({
           </View>
         </View>
       </View>
-
-      <View style={{ flex: 1 }} />
 
       <PrimaryButton label={current.done ? 'تراجع عن المجموعة' : 'سجّل المجموعة'} onPress={tick} />
     </View>

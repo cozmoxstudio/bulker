@@ -3,7 +3,8 @@ import { View, Text, Pressable } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import { GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon } from '../src/index';
-import { waterLog, waterTotalMl, waterWeek, lastSeven, todayLabel, targets, waterCupMl } from './data';
+import { waterLog, waterTotalMl, waterWeek, lastSeven, todayLabel, waterCupMl, waterBottleMl, waterSegmentsFor, computeWater } from './data';
+import { useProfile, trainingMinutesToday } from './store';
 import { BarStrip } from '../src/index';
 
 /**
@@ -37,18 +38,17 @@ function Num({ children, size = 13, color }: { children: React.ReactNode; size?:
 }
 
 const CUP = waterCupMl;
-const TARGET = targets.waterMl;
-/** The rack: ten equal segments of the day's target. */
-const SEGMENTS = 10;
-const PER_SEGMENT = TARGET / SEGMENTS;
 
 const log = waterLog;
 
 export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
+  const [profile] = useProfile();
   const [, bump] = React.useState(0);
+  const TARGET = computeWater(profile, trainingMinutesToday(true));
+  const SEGMENTS = waterSegmentsFor(TARGET);
   const total = waterTotalMl();
-  const filled = Math.floor(total / PER_SEGMENT);
+  const filled = Math.floor(total / CUP);
   // today's bar is today's total, not a frozen number: add a glass and the bar grows
   const weekNow = waterWeek.map((v, i) => (i === waterWeek.length - 1 ? total / 1000 : v));
   const done = weekNow.filter((v): v is number => v !== null);
@@ -95,7 +95,9 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
                 <Num size={11} color={t.color.textMuted}>{dec((TARGET - total) / 1000, 1)}</Num>
                 {' لتر · '}
                 <Num size={11} color={t.color.textMuted}>{int(filled)}</Num>
-                {' من 10 أجزاء'}
+                {' من '}
+                <Num size={11} color={t.color.textMuted}>{int(SEGMENTS)}</Num>
+                {' أجزاء'}
               </Text>
             </View>
           </View>
@@ -170,13 +172,13 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
             <PrimaryButton label={`كوب ${int(CUP)} مل`} fullWidth onPress={() => add(CUP, 'كوب')} />
           </View>
           <View style={{ flex: 1 }}>
-            <GhostButton label="زجاجة 750 مل" onPress={() => add(750, 'زجاجة')} />
+            <GhostButton label={`زجاجة ${int(waterBottleMl)} مل`} onPress={() => add(waterBottleMl, 'زجاجة')} />
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <GhostButton label="تراجع" onPress={undo} />
           <View style={{ flex: 1 }} />
-          <GlassChip label={`الهدف ${dec(TARGET / 1000, 1)} لتر · 10 أجزاء من ${int(PER_SEGMENT)} مل`} />
+          <GlassChip label={`الهدف ${dec(TARGET / 1000, 1)} لتر · ${int(SEGMENTS)} أجزاء من ${int(CUP)} مل`} />
         </View>
       </View>
     </View>

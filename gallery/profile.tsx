@@ -1,12 +1,14 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
   GlassPanel, GlassTabBar, SectionHeaderRow, ListRow, LabeledProgressBar, DangerButton,
   HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, ChevronGlyph, UploadTile,
+  Stepper, ChipToggle,
 } from '../src/index';
-import { profile, plan } from './data';
+import { plan, computeTargets, activityFactors, ActivityLevel, Sex } from './data';
+import { useProfile } from './store';
 
 /**
  * حسابي.
@@ -51,6 +53,17 @@ function ChevronBack() {
   );
 }
 
+/** One editable field: its Arabic label, then the control. */
+function ProfileField({ label, children, testID }: { label: string; children: React.ReactNode; testID?: string }) {
+  const t = useTokens();
+  return (
+    <View testID={testID} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, width: 58 }}>{label}</Text>
+      <View style={{ flex: 1 }}>{children}</View>
+    </View>
+  );
+}
+
 function Stat({ label, value, unit }: { label: string; value: string; unit: string }) {
   const t = useTokens();
   return (
@@ -66,15 +79,19 @@ function Stat({ label, value, unit }: { label: string; value: string; unit: stri
 
 export function ProfileScreen({ go }: { go?: (s: any) => void } = {}) {
   const t = useTokens();
+  // this screen is the input: every number below is computed from it
+  const [profile, setProfile] = useProfile();
   const weight = profile.weightKg;
   const heightCm = profile.heightCm;
-  const bmi = weight / Math.pow(heightCm / 100, 2);
+  const computed = computeTargets(profile);
+  const bmi = computed.bmi;
   const start = profile.startWeightKg;
   const goal = profile.goalWeightKg;
-  const reach = Math.round(((weight - start) / (goal - start)) * 100);
+  const reach = computed.progressPct;
 
   return (
     <View style={{ flex: 1, paddingBottom: 96 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
       {/* who he is */}
       <View style={{ paddingHorizontal: 16, paddingTop: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: t.color.surfaceRaised, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.color.lineStrong }}>
@@ -87,17 +104,84 @@ export function ProfileScreen({ go }: { go?: (s: any) => void } = {}) {
       </View>
 
       <View style={{ paddingHorizontal: 16, marginTop: 14, gap: 12 }}>
+        {/* the inputs: every target in the app is computed from these */}
+        <GlassPanel padding="lg" intensity={55}>
+          <View style={{ gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>بياناتك</Text>
+              <View style={{ flex: 1 }} />
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>من هنا بتتحسب كل الأهداف</Text>
+            </View>
+            <ProfileField label="الوزن" testID="field-weight">
+              <Stepper
+                value={weight}
+                unit="كجم"
+                onDecrement={() => setProfile({ weightKg: Math.max(30, Math.round((weight - 0.5) * 10) / 10) })}
+                onIncrement={() => setProfile({ weightKg: Math.round((weight + 0.5) * 10) / 10 })}
+              />
+            </ProfileField>
+            <ProfileField label="الطول">
+              <Stepper
+                value={heightCm}
+                unit="سم"
+                onDecrement={() => setProfile({ heightCm: Math.max(120, heightCm - 1) })}
+                onIncrement={() => setProfile({ heightCm: Math.min(220, heightCm + 1) })}
+              />
+            </ProfileField>
+            <ProfileField label="العمر">
+              <Stepper
+                value={profile.age}
+                unit="سنة"
+                onDecrement={() => setProfile({ age: Math.max(14, profile.age - 1) })}
+                onIncrement={() => setProfile({ age: Math.min(90, profile.age + 1) })}
+              />
+            </ProfileField>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, width: 58 }}>الجنس</Text>
+              <ChipToggle label="ذكر" selected={profile.sex === 'male'} onPress={() => setProfile({ sex: 'male' as Sex })} />
+              <ChipToggle label="أنثى" selected={profile.sex === 'female'} onPress={() => setProfile({ sex: 'female' as Sex })} />
+            </View>
+            <View style={{ gap: 6 }}>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>النشاط</Text>
+              <View testID="field-activity" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                {([
+                  ['sedentary', 'قليل'],
+                  ['light', 'خفيف'],
+                  ['moderate', 'متوسط'],
+                  ['high', 'عالي'],
+                  ['veryHigh', 'عالي جداً'],
+                ] as [ActivityLevel, string][]).map(([key, label]) => (
+                  <ChipToggle key={key} label={label} selected={profile.activity === key} onPress={() => setProfile({ activity: key })} />
+                ))}
+              </View>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: 9, color: t.color.textDim }}>
+                {'معامل النشاط '}
+                <Num size={9} color={t.color.textDim}>{dec(activityFactors[profile.activity], 2)}</Num>
+              </Text>
+            </View>
+            <ProfileField label="هدف الوزن" testID="field-goal">
+              <Stepper
+                value={goal}
+                unit="كجم"
+                onDecrement={() => setProfile({ goalWeightKg: Math.max(weight + 0.5, Math.round((goal - 0.5) * 10) / 10) })}
+                onIncrement={() => setProfile({ goalWeightKg: Math.round((goal + 0.5) * 10) / 10 })}
+              />
+            </ProfileField>
+          </View>
+        </GlassPanel>
+
         {/* the four numbers the prompt asks for */}
         <GlassPanel padding="lg" intensity={55}>
           <View style={{ gap: 12 }}>
+            {/* weight and height are the inputs above; these two are computed from them */}
             <View style={{ flexDirection: 'row', gap: 12 }}>
-              <Stat label="الوزن" value={dec(weight)} unit="كجم" />
-              <Stat label="الطول" value={int(heightCm)} unit="سم" />
               <Stat label="BMI" value={dec(bmi)} unit="كجم/م²" />
+              <View style={{ flex: 1 }} />
+              <Stat label="الوصول للهدف" value={`${int(reach)}%`} unit="" />
             </View>
             <LabeledProgressBar label="نسبة الوصول للهدف" percent={reach} value={`${int(reach)}%`} />
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-              {'بدأت من '}
+              {'بدايتك '}
               <Num size={11} color={t.color.textMuted}>{dec(start)}</Num>
               {' كجم · الهدف '}
               <Num size={11} color={t.color.textMuted}>{int(goal)}</Num>
@@ -154,6 +238,7 @@ export function ProfileScreen({ go }: { go?: (s: any) => void } = {}) {
 
         <DangerButton label="مسح الحساب" onPress={() => {}} />
       </View>
+      </ScrollView>
 
       <GlassTabBar
         active={3}
