@@ -1,0 +1,100 @@
+/**
+ * Navigation icons from Lucide (https://lucide.dev), ISC licence.
+ *
+ * Path data is taken from lucide-static v0.469.0 and drawn with the same
+ * react-native-svg primitives as the rest of the library, so the geometry is
+ * Lucide's while the stroke weight and colour stay ours. See CREDITS.md for the
+ * licence notice. One set, one grid (24x24), one cap and join style.
+ */
+import React from 'react';
+import Svg, { Circle, Path, Polyline, Rect } from 'react-native-svg';
+
+export type NavIconProps = {
+  size?: number;
+  color: string;
+  /** Stroke in the 24-unit grid. 2 is Lucide's default; we run slightly heavier. */
+  strokeWidth?: number;
+};
+
+function Frame({
+  size = 24,
+  color,
+  strokeWidth = 2.2,
+  children,
+}: NavIconProps & { children: React.ReactNode }) {
+  return (
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </Svg>
+  );
+}
+
+/** الرئيسية — house. */
+export function HouseIcon(props: NavIconProps) {
+  return (
+    <Frame {...props}>
+      <Path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+      <Path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    </Frame>
+  );
+}
+
+/** التمرين — dumbbell. The one icon that says what the app is for. */
+export function DumbbellIcon(props: NavIconProps) {
+  return (
+    <Frame {...props}>
+      <Path d="M14.4 14.4 9.6 9.6" />
+      <Path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" />
+      <Path d="m21.5 21.5-1.4-1.4" />
+      <Path d="M3.9 3.9 2.5 2.5" />
+      <Path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" />
+    </Frame>
+  );
+}
+
+/** الخطة — calendar. A schedule, not a menu. */
+export function CalendarIcon(props: NavIconProps) {
+  return (
+    <Frame {...props}>
+      <Path d="M8 2v4" />
+      <Path d="M16 2v4" />
+      <Rect width="18" height="18" x="3" y="4" rx="2" />
+      <Path d="M3 10h18" />
+      <Path d="M8 14h.01" />
+      <Path d="M12 14h.01" />
+      <Path d="M16 14h.01" />
+      <Path d="M8 18h.01" />
+      <Path d="M12 18h.01" />
+      <Path d="M16 18h.01" />
+    </Frame>
+  );
+}
+
+/** التقدم — a line climbing to an arrow. */
+export function TrendIcon(props: NavIconProps) {
+  return (
+    <Frame {...props}>
+      <Polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+      <Polyline points="16 7 22 7 22 13" />
+    </Frame>
+  );
+}
+
+/** الحساب — person. */
+export function PersonIcon(props: NavIconProps) {
+  return (
+    <Frame {...props}>
+      <Path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+      <Circle cx="12" cy="7" r="4" />
+    </Frame>
+  );
+}

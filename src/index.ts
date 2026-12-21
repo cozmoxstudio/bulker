@@ -4,6 +4,7 @@ export type { Theme, Direction } from './theme/ThemeProvider';
 export * from './rtl';
 export * from './primitives/base';
 export * from './primitives/glyphs';
+export * from './primitives/nav-icons';
 export * from './components/actions';
 export * from './components/inputs';
 export * from './components/toggles';

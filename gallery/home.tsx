@@ -5,7 +5,7 @@ import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
-  PlusGlyph, HomeGlyph, PlanGlyph, ProgressGlyph, UserGlyph, DumbbellGlyph,
+  PlusGlyph, DumbbellGlyph, HouseIcon, CalendarIcon, TrendIcon, PersonIcon, DumbbellIcon,
 } from '../src/index';
 import { weekDays, activity, stepsWeek, weight } from './data';
 
@@ -571,12 +571,12 @@ export function Home({ mode = 'training', scroll = 0 }: { mode?: 'training' | 'r
       <GlassTabBar
         active={0}
         items={[
-          { label: 'الرئيسية', icon: <HomeGlyph size={20} color={t.color.accent} /> },
-          { label: 'الخطة', icon: <PlanGlyph size={20} color={t.color.textMuted} /> },
-          { label: 'التقدم', icon: <ProgressGlyph size={20} color={t.color.textMuted} /> },
-          { label: 'حسابي', icon: <UserGlyph size={20} color={t.color.textMuted} /> },
+          { label: 'الرئيسية', icon: <HouseIcon size={23} color={t.color.accent} /> },
+          { label: 'الخطة', icon: <CalendarIcon size={21} color={t.color.textMuted} /> },
+          { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={t.color.textMuted} /> },
+          { label: 'حسابي', icon: <PersonIcon size={24} color={t.color.textMuted} /> },
         ]}
-        fab={{ label: rest ? 'سجّل نشاط' : 'ابدأ تمرين', icon: <PlusGlyph size={20} color={t.color.textInverse} /> }}
+        fab={{ label: rest ? 'سجّل نشاط' : 'ابدأ تمرين', icon: <DumbbellIcon size={23} color={t.color.textInverse} /> }}
         fabInline
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
       />

@@ -12,15 +12,15 @@ import {
   AddRow, SplitStatTile, StatTileTrend, TagGroup, ProfileHeader,
   GoalBar, MacroBar, CalorieRing, TimerBar, SegmentedProgress, LabeledProgressBar,
   StepDots, PrimaryButton, SecondaryButton, GhostButton, WeekStrip, StatusDot,
-  HomeGlyph, PlanGlyph, ProgressGlyph, UserGlyph, BackGlyph, CloseGlyph,
+  HouseIcon, CalendarIcon, TrendIcon, PersonIcon, DumbbellIcon, BackGlyph, CloseGlyph,
   DualStepper, TimerStepper, Switch,
   GradientBackground, GlassPanel, GlassChip, GlassTabBar, Pill, DumbbellGlyph, PlusGlyph,
 } from '../src/index';
 
-function Frame({ id, children }: { id: string; children: React.ReactNode }) {
+function Frame({ id, children, h = 844 }: { id: string; children: React.ReactNode; h?: number }) {
   const t = useTokens();
   return (
-    <View testID={`screen-${id}`} style={{ width: 390, height: 844, backgroundColor: t.color.canvas, overflow: 'hidden' }}>
+    <View testID={`screen-${id}`} style={{ width: 390, height: h, backgroundColor: t.color.canvas, overflow: 'hidden' }}>
       {children}
     </View>
   );
@@ -37,10 +37,10 @@ function TabBar({ active }: { active: number }) {
     <BottomTabBar
       active={active}
       items={[
-        { label: 'الرئيسية', icon: <HomeGlyph size={18} color={c(active === 0)} /> },
-        { label: 'الخطة', icon: <PlanGlyph size={18} color={c(active === 1)} /> },
-        { label: 'التقدم', icon: <ProgressGlyph size={18} color={c(active === 2)} /> },
-        { label: 'حسابي', icon: <UserGlyph size={18} color={c(active === 3)} /> },
+        { label: 'الرئيسية', icon: <HouseIcon size={23} color={c(active === 0)} /> },
+        { label: 'الخطة', icon: <CalendarIcon size={21} color={c(active === 1)} /> },
+        { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={c(active === 2)} /> },
+        { label: 'حسابي', icon: <PersonIcon size={24} color={c(active === 3)} /> },
       ]}
     />
   );
@@ -180,7 +180,40 @@ function Profile() {
   );
 }
 
+
+/** The tab bar on its own, for review: one row per active tab (so every icon
+ *  shows in both states), plus the five-tab structure for comparison. */
+function TabBars() {
+  const t = useTokens();
+  const on = (b: boolean) => (b ? t.color.accent : t.color.textMuted);
+  const four = (a: number) => [
+    { label: 'الرئيسية', icon: <HouseIcon size={23} color={on(a === 0)} /> },
+    { label: 'الخطة', icon: <CalendarIcon size={21} color={on(a === 1)} /> },
+    { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={on(a === 2)} /> },
+    { label: 'حسابي', icon: <PersonIcon size={24} color={on(a === 3)} /> },
+  ];
+  const five = (a: number) => [
+    { label: 'الرئيسية', icon: <HouseIcon size={23} color={on(a === 0)} /> },
+    { label: 'التمرين', icon: <DumbbellIcon size={23} color={on(a === 1)} /> },
+    { label: 'الخطة', icon: <CalendarIcon size={21} color={on(a === 2)} /> },
+    { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={on(a === 3)} /> },
+    { label: 'حسابي', icon: <PersonIcon size={24} color={on(a === 4)} /> },
+  ];
+  const dumbbell = <DumbbellIcon size={23} color={t.color.textInverse} />;
+  return (
+    <View testID="screen-tabs" style={{ width: 390, height: 456, overflow: 'hidden' }}>
+      <GradientBackground style={{ flex: 1, justifyContent: 'flex-end', gap: 14, paddingVertical: 20 }}>
+        {[0, 1, 2, 3].map((a) => (
+          <GlassTabBar key={a} active={a} items={four(a)} fab={{ label: 'ابدأ تمرين', icon: dumbbell }} fabInline />
+        ))}
+        <GlassTabBar active={1} items={five(1)} fab={{ label: 'ابدأ تمرين', icon: <PlusGlyph size={20} color={t.color.textInverse} /> }} fabInline />
+      </GradientBackground>
+    </View>
+  );
+}
+
 export const screens = [
+  { id: 'tabs', h: 456, node: <TabBars /> },
   { id: 'home', node: <GradientBackground style={{ flex: 1 }}><Home mode="training" scroll={0} /></GradientBackground> },
   { id: 'home-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="training" scroll={589} /></GradientBackground> },
   { id: 'home-rest', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={0} /></GradientBackground> },
@@ -197,7 +230,7 @@ function Root() {
     <View style={{ backgroundColor: '#070910', gap: 20, padding: 20, alignItems: 'center' }}>
       {screens.map((s) => (
         <View key={s.id} style={{ borderWidth: 1, borderColor: t.color.lineStrong }}>
-          <Frame id={s.id}>{s.node}</Frame>
+          <Frame id={s.id} h={(s as { h?: number }).h}>{s.node}</Frame>
         </View>
       ))}
     </View>
