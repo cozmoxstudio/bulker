@@ -80,7 +80,7 @@ export function DumbbellIcon({ rotate = -45, ...props }: NavIconProps & { rotate
   );
 }
 
-/** الخطة — calendar. A schedule, not a menu. */
+/** Calendar. No longer used in the tab bar (الخطة uses ClipboardIcon); kept for schedule surfaces. */
 export function CalendarIcon(props: NavIconProps) {
   return (
     <Frame {...props}>
@@ -94,6 +94,20 @@ export function CalendarIcon(props: NavIconProps) {
       <Path d="M8 18h.01" />
       <Path d="M12 18h.01" />
       <Path d="M16 18h.01" />
+    </Frame>
+  );
+}
+
+/** الخطة — a clipboard with list lines. A plan you follow, not a day on a calendar. */
+export function ClipboardIcon(props: NavIconProps) {
+  return (
+    <Frame {...props}>
+      <Rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+      <Path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+      <Path d="M12 11h4" />
+      <Path d="M12 16h4" />
+      <Path d="M8 11h.01" />
+      <Path d="M8 16h.01" />
     </Frame>
   );
 }

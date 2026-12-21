@@ -12,7 +12,7 @@ import {
   AddRow, SplitStatTile, StatTileTrend, TagGroup, ProfileHeader,
   GoalBar, MacroBar, CalorieRing, TimerBar, SegmentedProgress, LabeledProgressBar,
   StepDots, PrimaryButton, SecondaryButton, GhostButton, WeekStrip, StatusDot,
-  HouseIcon, CalendarIcon, TrendIcon, PersonIcon, DumbbellIcon, BackGlyph, CloseGlyph, ActionCircle,
+  HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, BackGlyph, CloseGlyph, ActionCircle,
   DualStepper, TimerStepper, Switch,
   GradientBackground, GlassPanel, GlassChip, GlassTabBar, Pill, DumbbellGlyph, PlusGlyph,
 } from '../src/index';
@@ -38,7 +38,7 @@ function TabBar({ active }: { active: number }) {
       active={active}
       items={[
         { label: 'الرئيسية', icon: <HouseIcon size={23} color={c(active === 0)} /> },
-        { label: 'الخطة', icon: <CalendarIcon size={21} color={c(active === 1)} /> },
+        { label: 'الخطة', icon: <ClipboardIcon size={22} color={c(active === 1)} /> },
         { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={c(active === 2)} /> },
         { label: 'حسابي', icon: <PersonIcon size={24} color={c(active === 3)} /> },
       ]}
@@ -181,32 +181,24 @@ function Profile() {
 }
 
 
-/** The tab bar on its own, for review: one row per active tab (so every icon
- *  shows in both states), plus the five-tab structure for comparison. */
+/** The tab bar on its own, for review: one row per active tab, so every icon
+ *  shows in both its resting and active state. */
 function TabBars() {
   const t = useTokens();
   const on = (b: boolean) => (b ? t.color.accent : t.color.textMuted);
   const four = (a: number) => [
     { label: 'الرئيسية', icon: <HouseIcon size={23} color={on(a === 0)} /> },
-    { label: 'الخطة', icon: <CalendarIcon size={21} color={on(a === 1)} /> },
+    { label: 'الخطة', icon: <ClipboardIcon size={22} color={on(a === 1)} /> },
     { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={on(a === 2)} /> },
     { label: 'حسابي', icon: <PersonIcon size={24} color={on(a === 3)} /> },
   ];
-  const five = (a: number) => [
-    { label: 'الرئيسية', icon: <HouseIcon size={23} color={on(a === 0)} /> },
-    { label: 'التمرين', icon: <DumbbellIcon size={20} color={on(a === 1)} /> },
-    { label: 'الخطة', icon: <CalendarIcon size={21} color={on(a === 2)} /> },
-    { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={on(a === 3)} /> },
-    { label: 'حسابي', icon: <PersonIcon size={24} color={on(a === 4)} /> },
-  ];
   const dumbbell = <DumbbellIcon size={23} color={t.color.textInverse} />;
   return (
-    <View testID="screen-tabs" style={{ width: 390, height: 456, overflow: 'hidden' }}>
+    <View testID="screen-tabs" style={{ width: 390, height: 372, overflow: 'hidden' }}>
       <GradientBackground style={{ flex: 1, justifyContent: 'flex-end', gap: 14, paddingVertical: 20 }}>
         {[0, 1, 2, 3].map((a) => (
           <GlassTabBar key={a} active={a} items={four(a)} fab={{ label: 'ابدأ تمرين', icon: dumbbell }} fabInline />
         ))}
-        <GlassTabBar active={1} items={five(1)} fab={{ label: 'ابدأ تمرين', icon: <PlusGlyph size={20} color={t.color.textInverse} /> }} fabInline />
       </GradientBackground>
     </View>
   );
@@ -227,7 +219,7 @@ function ActionCircleReview() {
 
 export const screens = [
   { id: 'tabs-circle', h: 150, node: <ActionCircleReview /> },
-  { id: 'tabs', h: 456, node: <TabBars /> },
+  { id: 'tabs', h: 372, node: <TabBars /> },
   { id: 'home', node: <GradientBackground style={{ flex: 1 }}><Home mode="training" scroll={0} /></GradientBackground> },
   { id: 'home-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="training" scroll={589} /></GradientBackground> },
   { id: 'home-rest', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={0} /></GradientBackground> },

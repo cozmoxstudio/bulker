@@ -5,7 +5,7 @@ import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
-  PlusGlyph, DumbbellGlyph, HouseIcon, CalendarIcon, TrendIcon, PersonIcon, DumbbellIcon,
+  PlusGlyph, DumbbellGlyph, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon,
 } from '../src/index';
 import { weekDays, activity, stepsWeek, weight } from './data';
 
@@ -572,7 +572,7 @@ export function Home({ mode = 'training', scroll = 0 }: { mode?: 'training' | 'r
         active={0}
         items={[
           { label: 'الرئيسية', icon: <HouseIcon size={23} color={t.color.accent} /> },
-          { label: 'الخطة', icon: <CalendarIcon size={21} color={t.color.textMuted} /> },
+          { label: 'الخطة', icon: <ClipboardIcon size={22} color={t.color.textMuted} /> },
           { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={t.color.textMuted} /> },
           { label: 'حسابي', icon: <PersonIcon size={24} color={t.color.textMuted} /> },
         ]}
