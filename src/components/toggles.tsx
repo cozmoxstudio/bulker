@@ -346,6 +346,9 @@ export function TimerStepper({ seconds = 90 }: { seconds?: number }) {
   const { tokens, direction } = useTheme();
   const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
   const ss = String(seconds % 60).padStart(2, '0');
+  // Same shape as Stepper: decrement at the start, increment at the end, the
+  // value between them. Under RTL that reads "− 01:30 راحة +", which is how the
+  // weight and reps steppers read.
   return (
     <View
       style={{
@@ -361,14 +364,14 @@ export function TimerStepper({ seconds = 90 }: { seconds?: number }) {
         height: 52,
       }}
     >
-      <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textMuted }}>راحة</Text>
-      <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.title, color: tokens.color.text, fontVariant: ['tabular-nums'] }}>
-        {mm}:{ss}
-      </Text>
-      <View style={{ flexDirection: 'row', gap: tokens.space.md, direction: 'ltr' }}>
-        <MinusGlyph size={12} color={tokens.color.textDim} />
-        <PlusGlyph size={12} color={tokens.color.textDim} />
+      <MinusGlyph size={12} color={tokens.color.textDim} />
+      <View style={{ flexDirection: dirRow(direction), alignItems: 'baseline', gap: tokens.space.sm }}>
+        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.title, color: tokens.color.text, fontVariant: ['tabular-nums'] }}>
+          {mm}:{ss}
+        </Text>
+        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textMuted }}>راحة</Text>
       </View>
+      <PlusGlyph size={12} color={tokens.color.textDim} />
     </View>
   );
 }
@@ -461,7 +464,7 @@ export function StepDots({ count, current }: { count: number; current: number })
               width: active ? 22 : 8,
               height: 8,
               borderRadius: 4,
-              backgroundColor: active ? tokens.color.accent : done ? tokens.color.accentLine : tokens.color.line,
+              backgroundColor: active ? tokens.color.accent : done ? tokens.color.textDim : tokens.color.line,
             }}
           />
         );

@@ -6,6 +6,7 @@ import { ThemeProvider, useTokens } from '../src/theme/ThemeProvider';
 import { num } from '../src/i18n/format';
 import { Home } from './home';
 import { WorkoutSession } from './workout';
+import { PlanScreen } from './plan';
 import { weekDays } from './data';
 import {
   TopAppBar, NavBar, BottomTabBar, Tabs, SectionHeaderRow, StatTile, StreakTile, MiniStat,
@@ -226,7 +227,7 @@ export const screens = [
   { id: 'home-rest', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={0} /></GradientBackground> },
   { id: 'home-rest-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={589} /></GradientBackground> },
   { id: 'workout', node: <GradientBackground style={{ flex: 1 }}><WorkoutSession /></GradientBackground> },
-  { id: 'plan', node: <Plan /> },
+  { id: 'plan', node: <GradientBackground style={{ flex: 1 }}><PlanScreen /></GradientBackground> },
   { id: 'nutrition', node: <Nutrition /> },
   { id: 'profile', node: <Profile /> },
 ];
