@@ -1,13 +1,14 @@
 import React from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import { View, Text, ScrollView, Pressable } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
   GlassPanel, GlassChip, SectionHeaderRow, LabeledProgressBar, NumberField, SuffixInput,
   PrimaryButton, SecondaryButton, GhostButton, IconButton, HalfGauge, CalorieRing, Rail, BackGlyph, PlusGlyph, MinusGlyph, CheckGlyph,
+  TextField, TextAreaField, FieldLabel, ChevronGlyph, CloseGlyph,
 } from '../src/index';
-import { activity, meals as mealPresets, waterCupMl, waterBottleMl, computeTargets, computeWater, waterSegmentsFor } from './data';
-import { useProfile, trainingMinutesToday } from './store';
+import { activity, waterCupMl, waterBottleMl, computeTargets, computeWater, waterSegmentsFor } from './data';
+import { useProfile, trainingMinutesToday, useMeals, mealTotals, addMeal, updateMeal, removeMeal, Meal } from './store';
 
 /**
  * التغذية والمياه.
@@ -49,10 +50,13 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
   const computed = computeTargets(profile);
   const waterTarget = computeWater(profile, trainingMinutesToday(true));
   const target = { kcal: computed.kcal, protein: computed.proteinG, water: waterTarget / 1000 };
-  const eaten = { kcal: activity.calories.eaten, protein: 96, water: activity.water.ml / 1000 };
+  const meals = useMeals();
+  const totals = mealTotals(meals);
+  // The eaten half is his meals, not a fixed log: edit a meal and every rail moves.
+  const eaten = { kcal: totals.kcal, protein: totals.protein, water: activity.water.ml / 1000 };
+  const [draft, setDraft] = React.useState<Draft | null>(null);
   const weight = profile.weightKg;
   const remaining = target.kcal - eaten.kcal;
-  const meals = mealPresets;
 
   return (
     <View style={{ flex: 1 }}>
@@ -79,9 +83,11 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
             </Text>
           </HalfGauge>
           <View style={{ flex: 1, gap: 6 }}>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>متبقي من هدف اليوم</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>
+              {remaining < 0 ? 'فوق هدف اليوم' : 'متبقي من هدف اليوم'}
+            </Text>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
-              <Num size={19} color={t.color.textMuted}>{int(remaining)}</Num>
+              <Num size={19} color={t.color.textMuted}>{int(Math.abs(remaining))}</Num>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, marginBottom: 3 }}>سعرة</Text>
             </View>
           </View>
@@ -137,61 +143,162 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
           </Text>
         </View>
       </View>
-      {/* saved meals, one tap each */}
+      {/* the day's meals: a template he can edit, add to and delete */}
       <View style={{ marginTop: 12 }}>
-        <SectionHeaderRow title="وجبات محفوظة" action={`${int(meals.length)} وجبات`} />
-        <View style={{ gap: 6, paddingHorizontal: 4 }}>
-          {meals.map((m) => (
-            <View
-              key={m.name}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 10,
-                paddingVertical: 8,
-                paddingHorizontal: 12,
-                borderRadius: t.radius.md,
-                backgroundColor: t.color.surfaceGlass,
-                borderWidth: 1,
-                borderColor: t.color.lineSoft,
-              }}
-            >
-              <View style={{ flex: 1, gap: 1 }}>
-                <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{m.name}</Text>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: 17 }}>{m.detail}</Text>
-              </View>
-              <View style={{ alignItems: 'flex-start' }}>
-                <Num size={13}>{int(m.kcal)}</Num>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim }}>
-                  {'سعرة'}
-                  {m.protein === null ? null : (
-                    <>
-                      {' · '}
-                      <Num size={10} color={t.color.textDim}>{int(m.protein)}</Num>
-                      {' جم'}
-                    </>
-                  )}
-                </Text>
-              </View>
-              <View
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 14,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderWidth: 1,
-                  borderColor: t.color.accentLine,
-                }}
-              >
-                <PlusGlyph size={11} color={t.color.accent} />
+        <SectionHeaderRow title="وجبات اليوم" action={meals.length === 0 ? 'لا وجبات' : `${int(meals.length)} وجبات`} />
+        {meals.length === 0 ? (
+          <GlassPanel padding="lg" intensity={50} style={{ marginHorizontal: 4 }}>
+            <View style={{ alignItems: 'center', gap: 10 }}>
+              <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>مفيش وجبات النهارده</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, textAlign: 'center' }}>
+                ضيف أول وجبة، والسعرات والبروتين هيتحسبوا منها على طول.
+              </Text>
+              <View testID="meal-add" style={{ alignSelf: 'stretch' }}>
+                <PrimaryButton label="أضف وجبة" fullWidth icon={<PlusGlyph size={12} color={t.color.textInverse} />} onPress={() => setDraft(blankDraft())} />
               </View>
             </View>
-          ))}
-        </View>
+          </GlassPanel>
+        ) : (
+          <View style={{ gap: 6, paddingHorizontal: 4 }}>
+            {meals.map((m, i) => (
+              <Pressable
+                key={m.id}
+                testID={`meal-row-${i}`}
+                accessibilityRole="button"
+                onPress={() => setDraft({ id: m.id, name: m.name, detail: m.detail, kcal: String(m.kcal), protein: m.protein === null ? '' : String(m.protein) })}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10,
+                  paddingVertical: 8,
+                  paddingHorizontal: 12,
+                  borderRadius: t.radius.md,
+                  backgroundColor: t.color.surfaceGlass,
+                  borderWidth: 1,
+                  borderColor: t.color.lineSoft,
+                }}
+              >
+                <View style={{ flex: 1, gap: 2 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{m.name}</Text>
+                    {m.fromTemplate ? (
+                      <Text style={{ fontFamily: t.fonts.body, fontSize: 9, color: t.color.textDim, borderWidth: 1, borderColor: t.color.lineSoft, borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1 }}>
+                        من القالب
+                      </Text>
+                    ) : null}
+                  </View>
+                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: 17 }}>{m.detail}</Text>
+                </View>
+                <View style={{ alignItems: 'flex-start' }}>
+                  <Num size={13}>{int(m.kcal)}</Num>
+                  <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim }}>
+                    {'سعرة'}
+                    {m.protein === null ? null : (
+                      <>
+                        {' · '}
+                        <Num size={10} color={t.color.textDim}>{int(m.protein)}</Num>
+                        {' جم'}
+                      </>
+                    )}
+                  </Text>
+                </View>
+                <ChevronGlyph size={11} color={t.color.textMuted} />
+              </Pressable>
+            ))}
+            <View testID="meal-add" style={{ marginTop: 4 }}>
+              <SecondaryButton label="أضف وجبة" fullWidth icon={<PlusGlyph size={11} color={t.color.text} />} onPress={() => setDraft(blankDraft())} />
+            </View>
+          </View>
+        )}
       </View>
 
       </ScrollView>
+      {draft ? (
+        <MealEditor
+          draft={draft}
+          onChange={setDraft}
+          onCancel={() => setDraft(null)}
+          onSave={() => {
+            const kcal = Number(draft.kcal) || 0;
+            const protein = draft.protein.trim() === '' ? null : Number(draft.protein) || 0;
+            if (draft.id) updateMeal(draft.id, { name: draft.name.trim() || 'وجبة', detail: draft.detail.trim(), kcal, protein });
+            else addMeal({ name: draft.name.trim() || 'وجبة', detail: draft.detail.trim(), kcal, protein });
+            setDraft(null);
+          }}
+          onDelete={() => {
+            if (draft.id) removeMeal(draft.id);
+            setDraft(null);
+          }}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+/* ── the meal editor ─────────────────────────────────────────────────────── */
+
+type Draft = { id: string | null; name: string; detail: string; kcal: string; protein: string };
+
+const blankDraft = (): Draft => ({ id: null, name: '', detail: '', kcal: '', protein: '' });
+
+function MealEditor({
+  draft,
+  onChange,
+  onCancel,
+  onSave,
+  onDelete,
+}: {
+  draft: Draft;
+  onChange: (d: Draft) => void;
+  onCancel: () => void;
+  onSave: () => void;
+  onDelete: () => void;
+}) {
+  const t = useTokens();
+  const editing = draft.id !== null;
+  return (
+    <View testID="meal-editor" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(12, 14, 16, 0.72)', justifyContent: 'flex-end' }}>
+      <View style={{ backgroundColor: t.color.surface, borderTopLeftRadius: t.radius.xl, borderTopRightRadius: t.radius.xl, borderWidth: 1, borderColor: t.color.line, padding: 16, gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Text style={{ flex: 1, fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{editing ? 'تعديل الوجبة' : 'وجبة جديدة'}</Text>
+          <IconButton testID="meal-cancel-x" label="إغلاق" size="sm" tone="ghost" icon={<CloseGlyph size={12} color={t.color.textMuted} />} onPress={onCancel} />
+        </View>
+
+        <View style={{ gap: 5 }}>
+          <FieldLabel>اسم الوجبة</FieldLabel>
+          <TextField testID="meal-name" value={draft.name} onChangeText={(v) => onChange({ ...draft, name: v })} placeholder="مثال: الإفطار" />
+        </View>
+
+        <View style={{ gap: 5 }}>
+          <FieldLabel>المكونات</FieldLabel>
+          <TextAreaField testID="meal-detail" value={draft.detail} onChangeText={(v) => onChange({ ...draft, detail: v })} placeholder="سطر لكل مكوّن أو كله في سطر" minHeight={78} />
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1, gap: 5 }}>
+            <FieldLabel>سعرات</FieldLabel>
+            <TextField testID="meal-kcal" value={draft.kcal} onChangeText={(v) => onChange({ ...draft, kcal: v.replace(/[^0-9]/g, '') })} keyboardType="number-pad" placeholder="0" />
+          </View>
+          <View style={{ flex: 1, gap: 5 }}>
+            <FieldLabel>بروتين (جم)</FieldLabel>
+            <TextField testID="meal-protein" value={draft.protein} onChangeText={(v) => onChange({ ...draft, protein: v.replace(/[^0-9]/g, '') })} keyboardType="number-pad" placeholder="اختياري" />
+          </View>
+        </View>
+
+        <View testID="meal-save" style={{ marginTop: 2 }}>
+          <PrimaryButton label={editing ? 'حفظ التعديل' : 'أضف الوجبة'} fullWidth onPress={onSave} />
+        </View>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1 }} testID="meal-cancel">
+            <SecondaryButton label="إلغاء" fullWidth onPress={onCancel} />
+          </View>
+          {editing ? (
+            <View style={{ flex: 1 }} testID="meal-delete">
+              <GhostButton label="احذف الوجبة" fullWidth onPress={onDelete} />
+            </View>
+          ) : null}
+        </View>
+      </View>
     </View>
   );
 }

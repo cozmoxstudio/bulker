@@ -1,5 +1,5 @@
 import React from 'react';
-import { Profile, demoProfile, demoLogs } from './data';
+import { Profile, demoProfile, demoLogs, meals as mealTemplate } from './data';
 
 /**
  * The one profile the app is running on.
@@ -44,3 +44,93 @@ export function useProfile(): [Profile, (patch: Partial<Profile>) => void] {
 export const trainingMinutesToday = (isTrainingDay: boolean) => (isTrainingDay ? 60 : 0);
 
 export const logs = demoLogs;
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * Today's meals.
+ *
+ * The five-meal day in the source is a starting template, not the app's list:
+ * every row can be edited, replaced or deleted, and he can add his own. What
+ * the screens show as eaten is the sum of whatever is actually here, so the
+ * rails, the ring and the coach read his day, not the sample one.
+ *
+ * Kept in localStorage so an edit survives a reload.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+export type Meal = {
+  id: string;
+  name: string;
+  detail: string;
+  kcal: number;
+  protein: number | null;
+  /** True while the row is still the source's own meal, untouched. */
+  fromTemplate: boolean;
+};
+
+const templateMeals = (): Meal[] =>
+  mealTemplate.map((m, i) => ({ id: `t${i + 1}`, name: m.name, detail: m.detail, kcal: m.kcal, protein: m.protein, fromTemplate: true }));
+
+const MEAL_KEY = 'bulker.meals.v1';
+
+const readMeals = (): Meal[] => {
+  try {
+    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(MEAL_KEY);
+    if (!raw) return templateMeals();
+    const parsed = JSON.parse(raw) as Meal[];
+    return Array.isArray(parsed) ? parsed : templateMeals();
+  } catch {
+    return templateMeals();
+  }
+};
+
+let mealList: Meal[] = readMeals();
+const mealListeners = new Set<() => void>();
+
+const commitMeals = () => {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(MEAL_KEY, JSON.stringify(mealList));
+  } catch {
+    /* private mode: the edit still holds for this session */
+  }
+  mealListeners.forEach((l) => l());
+};
+
+export const getMeals = () => mealList;
+
+export function addMeal(meal: { name: string; detail: string; kcal: number; protein: number | null }) {
+  mealList = [...mealList, { ...meal, id: `m${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, fromTemplate: false }];
+  commitMeals();
+}
+
+export function updateMeal(id: string, patch: Partial<Omit<Meal, 'id'>>) {
+  // once he edits a template meal it is his, not the source's
+  mealList = mealList.map((m) => (m.id === id ? { ...m, ...patch, fromTemplate: false } : m));
+  commitMeals();
+}
+
+export function removeMeal(id: string) {
+  mealList = mealList.filter((m) => m.id !== id);
+  commitMeals();
+}
+
+export function resetMeals() {
+  mealList = templateMeals();
+  commitMeals();
+}
+
+/** What the day adds up to: the only source of the eaten half of every rail. */
+export const mealTotals = (ms: Meal[]) => ({
+  kcal: ms.reduce((sum, m) => sum + m.kcal, 0),
+  protein: ms.reduce((sum, m) => sum + (m.protein ?? 0), 0),
+});
+
+export function useMeals(): Meal[] {
+  const [snapshot, setSnapshot] = React.useState(mealList);
+  React.useEffect(() => {
+    const listener = () => setSnapshot(mealList);
+    mealListeners.add(listener);
+    return () => {
+      mealListeners.delete(listener);
+    };
+  }, []);
+  return snapshot;
+}

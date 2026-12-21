@@ -8,7 +8,7 @@ import {
   PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon,
 } from '../src/index';
 import { weekDays, activity, stepsWeek, weight, waterLog, waterTotalMl, trainingCount, restCount, waterCupMl, waterSegmentsFor, computeTargets, computeWater } from './data';
-import { useProfile, trainingMinutesToday } from './store';
+import { useProfile, trainingMinutesToday, useMeals, mealTotals } from './store';
 
 /**
  * Home.
@@ -159,6 +159,7 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   const targets = computeTargets(profile);
   const waterTarget = computeWater(profile, trainingMinutesToday(!rest));
   const workout = rest ? { done: 0, total: 0 } : activity.workout;
+  const eatenKcal = mealTotals(useMeals()).kcal;
   const rows = [
     {
       label: 'تمرين',
@@ -171,8 +172,8 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
     },
     {
       label: 'سعرات',
-      value: <Ratio a={int(activity.calories.eaten)} b={int(targets.kcal)} />,
-      ratio: activity.calories.eaten / targets.kcal,
+      value: <Ratio a={int(eatenKcal)} b={int(targets.kcal)} />,
+      ratio: eatenKcal / targets.kcal,
     },
     {
       label: 'مياه',
@@ -212,7 +213,7 @@ function CaloriesCard() {
   const t = useTokens();
   const [profile] = useProfile();
   const target = computeTargets(profile).kcal;
-  const { eaten } = activity.calories;
+  const eaten = mealTotals(useMeals()).kcal;
   const left = Math.max(0, target - eaten);
   return (
     <GlassPanel padding="lg" intensity={50} style={{ flex: 1 }}>
