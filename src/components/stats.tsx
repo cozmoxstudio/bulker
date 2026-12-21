@@ -7,6 +7,33 @@ import { Body } from '../primitives/base';
 import { ChevronGlyph } from '../primitives/glyphs';
 import { ProgressRing } from './progress';
 
+/**
+ * A number set in the app's numeral face. Below display size the mono face earns
+ * its place: equal advances keep rows, charts and tables in line. From 26 up the
+ * mono period takes a whole digit's advance, which opens a gap at display size
+ * («0 . 0»), so the display face sets the number instead, with tabular figures so
+ * a value keeps its width when it changes.
+ */
+const DISPLAY_NUMERAL_SIZE = 26;
+
+export function Num({ children, size = 13, color }: { children: React.ReactNode; size?: number; color?: string }) {
+  const { tokens } = useTheme();
+  const display = size >= DISPLAY_NUMERAL_SIZE;
+  return (
+    <Text
+      style={{
+        fontFamily: display ? tokens.fonts.display : tokens.fonts.numerals,
+        fontSize: size,
+        color: color ?? tokens.color.text,
+        fontFeatureSettings: '"locl" 0',
+        fontVariant: ['tabular-nums'],
+      }}
+    >
+      {children}
+    </Text>
+  );
+}
+
 export function StatTile({ label, value, unit }: { label: string; value: string; unit?: string }) {
   const { tokens, direction } = useTheme();
   return (

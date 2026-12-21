@@ -5,7 +5,7 @@ import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
-  PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon,
+  PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num,
 } from '../src/index';
 import { weekDays, lastSeven, activity, stepsWeek, weight, trainingCount, restCount, waterCupMl, waterSegmentsFor, computeTargets, computeWater, todaySession } from './data';
 import { useProfile, trainingMinutesToday, useMeals, mealTotals, waterTargetMl, useWater, waterMlTotal, logWater } from './store';
@@ -41,23 +41,6 @@ const TRACK = 'rgba(244, 245, 246, 0.10)';
 /** 7420 -> "7,420"; 82.4 -> "82.4". One place for every number on the screen. */
 const int = (v: number) => formatInt(v);
 const dec = (v: number, d = 1) => num(v.toFixed(d));
-
-function Num({ children, size = 13, color }: { children: React.ReactNode; size?: number; color?: string }) {
-  const t = useTokens();
-  return (
-    <Text
-      style={{
-        fontFamily: t.fonts.numerals,
-        fontSize: size,
-        color: color ?? t.color.text,
-        fontFeatureSettings: '"locl" 0',
-        fontVariant: ['tabular-nums'],
-      }}
-    >
-      {children}
-    </Text>
-  );
-}
 
 /** A 4px progress track. */
 function Track({ value, color }: { value: number; color?: string }) {

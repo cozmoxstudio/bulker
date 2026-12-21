@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
-import { GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon } from '../src/index';
+import {GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon, Num } from '../src/index';
 import { waterWeek, lastSeven, todayLabel, waterCupMl, waterBottleMl, waterSegmentsFor, computeWater } from './data';
 import { useProfile, trainingMinutesToday, useWater, waterMlTotal, logWater, undoWater } from './store';
 import { BarStrip } from '../src/index';
@@ -19,23 +19,6 @@ import { BarStrip } from '../src/index';
 
 const int = (v: number) => formatInt(v);
 const dec = (v: number, d = 1) => num(v.toFixed(d));
-
-function Num({ children, size = 13, color }: { children: React.ReactNode; size?: number; color?: string }) {
-  const t = useTokens();
-  return (
-    <Text
-      style={{
-        fontFamily: t.fonts.numerals,
-        fontSize: size,
-        color: color ?? t.color.text,
-        fontFeatureSettings: '"locl" 0',
-        fontVariant: ['tabular-nums'],
-      }}
-    >
-      {children}
-    </Text>
-  );
-}
 
 const CUP = waterCupMl;
 
@@ -130,8 +113,10 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
         </GlassPanel>
       </View>
 
-      {/* the week, so the log is a record and not just today's four rows */}
-      <View style={{ marginTop: 16 }}>
+      {/* the week, so the log is a record and not just today's four rows.
+          The card takes the screen's slack: a taller plot reads as deliberate,
+          where a dead band between the chart and the buttons reads as broken. */}
+      <View style={{ marginTop: 16, flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2, marginBottom: 10 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>الأسبوع</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
@@ -140,9 +125,10 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
             {' لتر في اليوم'}
           </Text>
         </View>
-        <GlassPanel padding="lg" intensity={45}>
-          <View style={{ gap: 8 }}>
+        <GlassPanel padding="lg" intensity={45} style={{ flex: 1 }}>
+          <View style={{ flex: 1 }}>
             <BarStrip
+              fill
               values={weekNow.map((v) => v ?? 0)}
               labels={lastSeven}
               height={196}
@@ -154,8 +140,6 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
           </View>
         </GlassPanel>
       </View>
-
-      <View style={{ flex: 1 }} />
 
       {/* the same two amounts as التغذية, plus taking the last one back */}
       <View style={{ gap: 10, marginTop: 16 }}>

@@ -6,6 +6,7 @@ import {
   GlassPanel, GlassTabBar, SectionHeaderRow, ListRow, LabeledProgressBar, DangerButton,
   HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, ChevronGlyph, UploadTile,
   Stepper, ChipToggle,
+  Num,
 } from '../src/index';
 import { plan, computeTargets, activityFactors, ActivityLevel, Sex } from './data';
 import { useProfile } from './store';
@@ -26,23 +27,6 @@ import { useProfile } from './store';
 
 const int = (v: number) => formatInt(v);
 const dec = (v: number, d = 1) => num(v.toFixed(d));
-
-function Num({ children, size = 13, color }: { children: React.ReactNode; size?: number; color?: string }) {
-  const t = useTokens();
-  return (
-    <Text
-      style={{
-        fontFamily: t.fonts.numerals,
-        fontSize: size,
-        color: color ?? t.color.text,
-        fontFeatureSettings: '"locl" 0',
-        fontVariant: ['tabular-nums'],
-      }}
-    >
-      {children}
-    </Text>
-  );
-}
 
 /** A disclosure chevron that points the RTL way (left). */
 function ChevronBack() {

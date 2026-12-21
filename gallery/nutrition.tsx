@@ -5,7 +5,7 @@ import { num, formatInt } from '../src/i18n/format';
 import {
   GlassPanel, GlassChip, SectionHeaderRow, LabeledProgressBar, NumberField, SuffixInput,
   PrimaryButton, SecondaryButton, GhostButton, DangerButton, IconButton, HalfGauge, CalorieRing, Rail, BackGlyph, PlusGlyph, MinusGlyph, CheckGlyph,
-  TextField, TextAreaField, FieldLabel, ChevronGlyph, CloseGlyph,
+  TextField, TextAreaField, FieldLabel, ChevronGlyph, CloseGlyph, Num,
 } from '../src/index';
 import { waterCupMl, waterBottleMl, computeTargets, computeWater, waterSegmentsFor, todaySession } from './data';
 import { useProfile, trainingMinutesToday, useMeals, mealTotals, addMeal, updateMeal, removeMeal, resetMeals, waterTargetMl, useWater, waterMlTotal, logWater, undoWater, Meal } from './store';
@@ -24,23 +24,6 @@ import { useProfile, trainingMinutesToday, useMeals, mealTotals, addMeal, update
 
 const int = (v: number) => formatInt(v);
 const dec = (v: number, d = 1) => num(v.toFixed(d));
-
-function Num({ children, size = 13, color }: { children: React.ReactNode; size?: number; color?: string }) {
-  const t = useTokens();
-  return (
-    <Text
-      style={{
-        fontFamily: t.fonts.numerals,
-        fontSize: size,
-        color: color ?? t.color.text,
-        fontFeatureSettings: '"locl" 0',
-        fontVariant: ['tabular-nums'],
-      }}
-    >
-      {children}
-    </Text>
-  );
-}
 
 
 export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {

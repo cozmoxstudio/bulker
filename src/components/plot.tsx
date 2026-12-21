@@ -88,10 +88,13 @@ export function BarStrip({
   plate = false,
   accentIndex,
   format = (v: number) => formatInt(v),
+  fill = false,
 }: {
   values: number[];
   labels?: string[];
   height?: number;
+  /** Take the height the parent gives it instead of a fixed one: for a card that absorbs a screen's slack. */
+  fill?: boolean;
   target?: number;
   targetLabel?: string;
   /** Which end of the rule carries its name. */
@@ -114,22 +117,22 @@ export function BarStrip({
   const order = values.map((_, i) => n - 1 - i);
   const pad = printAll ? 18 : 14;
   return (
-    <View>
-      <View style={{ position: 'relative', height: height + pad, paddingTop: pad }}>
+    <View style={fill ? { flex: 1 } : undefined}>
+      <View style={fill ? { position: 'relative', flex: 1, paddingTop: pad } : { position: 'relative', height: height + pad, paddingTop: pad }}>
         {plate ? (
           <View
             pointerEvents="none"
             style={{ position: 'absolute', left: -6, right: -6, bottom: -6, top: 4, borderRadius: 12, backgroundColor: 'rgba(20, 23, 26, 0.45)' }}
           />
         ) : null}
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height }}>
+        <View style={fill ? { position: 'absolute', left: 0, right: 0, bottom: 0, top: pad } : { position: 'absolute', left: 0, right: 0, bottom: 0, height }}>
           {target ? <Rule at={Math.min(1, target / max)} label={targetLabel} labelSide={targetLabelSide} color={c.steelStrong} /> : null}
           {average ? <Rule at={Math.min(1, average / max)} label={averageLabel} labelSide="end" color={c.track} /> : null}
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 5, height }}>
+          <View style={fill ? { flexDirection: 'row', alignItems: 'stretch', gap: 5, flex: 1 } : { flexDirection: 'row', alignItems: 'flex-end', gap: 5, height }}>
             {order.map((i) => {
               const today = accentIndex === null ? false : i === (accentIndex ?? n - 1);
               const v = values[i];
-              const h = v > 0 ? Math.max(4, Math.round((v / max) * height)) : 2;
+              const h = v > 0 ? (fill ? `${(v / max) * 100}%` : Math.max(4, Math.round((v / max) * height))) : 2;
               return (
                 <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
                   {printAll && v > 0 ? (

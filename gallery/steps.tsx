@@ -4,6 +4,7 @@ import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
   GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, FootprintsIcon, LabeledProgressBar,
+  Num,
 } from '../src/index';
 import { stepsWeek, lastSeven } from './data';
 import { BarStrip, HourBuckets } from '../src/index';
@@ -23,23 +24,6 @@ import { BarStrip, HourBuckets } from '../src/index';
 
 const int = (v: number) => formatInt(v);
 const dec = (v: number, d = 1) => num(v.toFixed(d));
-
-function Num({ children, size = 13, color }: { children: React.ReactNode; size?: number; color?: string }) {
-  const t = useTokens();
-  return (
-    <Text
-      style={{
-        fontFamily: t.fonts.numerals,
-        fontSize: size,
-        color: color ?? t.color.text,
-        fontFeatureSettings: '"locl" 0',
-        fontVariant: ['tabular-nums'],
-      }}
-    >
-      {children}
-    </Text>
-  );
-}
 
 function Header({ onBack }: { onBack?: () => void }) {
   const t = useTokens();

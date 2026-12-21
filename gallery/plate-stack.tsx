@@ -3,7 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import Svg, { Ellipse, Rect } from 'react-native-svg';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
-import { GlassPanel, GlassChip, PrimaryButton, GhostButton, SectionHeaderRow, ChevronGlyph } from '../src/index';
+import {GlassPanel, GlassChip, PrimaryButton, GhostButton, SectionHeaderRow, ChevronGlyph, Num } from '../src/index';
 
 /**
  * Plate Stack — the rest-day game.
@@ -14,23 +14,6 @@ import { GlassPanel, GlassChip, PrimaryButton, GhostButton, SectionHeaderRow, Ch
  */
 
 const int = (v: number) => formatInt(v);
-
-function Num({ children, size = 13, color }: { children: React.ReactNode; size?: number; color?: string }) {
-  const t = useTokens();
-  return (
-    <Text
-      style={{
-        fontFamily: t.fonts.numerals,
-        fontSize: size,
-        color: color ?? t.color.text,
-        fontFeatureSettings: '"locl" 0',
-        fontVariant: ['tabular-nums'],
-      }}
-    >
-      {children}
-    </Text>
-  );
-}
 
 /** The stack itself: one plate per tap, drawn as plates on a bar. */
 function Stack({ count }: { count: number }) {

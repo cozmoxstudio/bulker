@@ -5,7 +5,7 @@ import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
   GlassPanel, GlassChip, IconButton, SectionHeaderRow, LineChart, TrendLine, Stepper, TimerStepper, ChipToggle,
-  PrimaryButton, GhostButton, StepDots, CloseGlyph, CheckGlyph,
+  PrimaryButton, GhostButton, StepDots, CloseGlyph, CheckGlyph, Num,
 } from '../src/index';
 import { todaySession, progression } from './data';
 
@@ -26,23 +26,6 @@ import { todaySession, progression } from './data';
 
 const int = (v: number) => formatInt(v);
 const dec = (v: number, d = 1) => num(v.toFixed(d));
-
-function Num({ children, size = 13, color }: { children: React.ReactNode; size?: number; color?: string }) {
-  const t = useTokens();
-  return (
-    <Text
-      style={{
-        fontFamily: t.fonts.numerals,
-        fontSize: size,
-        color: color ?? t.color.text,
-        fontFeatureSettings: '"locl" 0',
-        fontVariant: ['tabular-nums'],
-      }}
-    >
-      {children}
-    </Text>
-  );
-}
 
 /** One logged (or pending) set: index, weight x reps, and whether it is done. */
 function SetRow({

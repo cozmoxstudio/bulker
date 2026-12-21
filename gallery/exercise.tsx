@@ -5,6 +5,7 @@ import { num, formatInt, formatClock, repsIsolate, ltrRun } from '../src/i18n/fo
 import {
   GlassPanel, SectionHeaderRow, IconButton, Stepper, TimerStepper, ChipToggle, PrimaryButton,
   CheckGlyph, CloseGlyph,
+  Num,
 } from '../src/index';
 import { PlanExercise, exerciseMedia, progression } from './data';
 
@@ -288,19 +289,3 @@ export function ExerciseTracker({
 /** 40 -> "40", 42.5 -> "42.5": a weight never shows a decimal it does not have. */
 const dec = (v: number, d = 1) => (Number.isInteger(v) ? num(String(v)) : num(v.toFixed(d)));
 
-function Num({ children, size = 13, color }: { children: React.ReactNode; size?: number; color?: string }) {
-  const t = useTokens();
-  return (
-    <Text
-      style={{
-        fontFamily: t.fonts.numerals,
-        fontSize: size,
-        color: color ?? t.color.text,
-        fontFeatureSettings: '"locl" 0',
-        fontVariant: ['tabular-nums'],
-      }}
-    >
-      {children}
-    </Text>
-  );
-}

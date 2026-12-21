@@ -5,7 +5,7 @@ import { num, formatInt, repsIsolate, ltrRun } from '../src/i18n/format';
 import {
   GlassPanel, GlassTabBar, TopAppBar, SectionHeaderRow, BarStrip, LabeledProgressBar,
   PrimaryButton, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, TrendIcon as TrendUp,
-  ChevronGlyph,
+  ChevronGlyph, Num,
 } from '../src/index';
 import { ExerciseTracker } from './exercise';
 import { todaySession, plan, weeklyVolumeSets, exerciseMedia, PlanExercise } from './data';
@@ -36,23 +36,6 @@ const shortName = (name: string) => {
   const cut = name.indexOf('(');
   return cut > 0 ? name.slice(0, cut).trim() : name;
 };
-
-function Num({ children, size = 13, color }: { children: React.ReactNode; size?: number; color?: string }) {
-  const t = useTokens();
-  return (
-    <Text
-      style={{
-        fontFamily: t.fonts.numerals,
-        fontSize: size,
-        color: color ?? t.color.text,
-        fontFeatureSettings: '"locl" 0',
-        fontVariant: ['tabular-nums'],
-      }}
-    >
-      {children}
-    </Text>
-  );
-}
 
 /** The plan's volume as sets per muscle per week, in the order S1 §4 lists it. */
 const muscleVolume = [
