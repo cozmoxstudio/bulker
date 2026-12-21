@@ -25,3 +25,18 @@ Verified 21 December 2026, on the sites' own licence pages.
 
 - **Alan Sans** — SIL Open Font License 1.1, Google Fonts. Files: `assets/fonts/AlanSans-*.ttf`.
 - **IBM Plex Sans Arabic** — SIL Open Font License 1.1, Google Fonts. Files: `assets/fonts/IBMPlexSansArabic-*.ttf`.
+
+## Brand guide (read 21 Dec 2026)
+
+`Bulker Brand Style Guide` (Google Doc, in the Bulker Drive folder) states:
+
+- Palette: Cast Iron `#1C1F22`, Calibration Amber `#E06D1F` (accent highlights,
+  divider rules, progression bars, category labels), Steel Slate `#3B4954`,
+  Chalk White `#F4F5F6`, Raw Concrete `#B8BEC4`.
+- "Do not use neon accents, glowing sci-fi overlays, exaggerated fitness-hype staging."
+- Type: Space Grotesk 700 headings, Inter 400 body, JetBrains Mono 500 metrics.
+
+The library currently ships Alan Sans + IBM Plex Sans Arabic (per the current brief)
+and an acid-lime accent. Both are held pending Mohamed's confirmation; see the
+batch-2 report. Space Grotesk and Inter carry no Arabic, so the guide's type
+system cannot set an Arabic RTL app on its own.

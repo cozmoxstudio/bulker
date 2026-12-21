@@ -1,0 +1,46 @@
+/**
+ * One digit system for the whole app.
+ *
+ * Bulker renders Latin digits (0-9) everywhere: weights and decimals (62.5),
+ * timers (01:30), counters and tabular figures all align cleanly in columns,
+ * and Alan Sans' tabular numerals are drawn for them. Arabic-Indic digits
+ * break column alignment on counters and mix badly with "62.5".
+ *
+ * To switch the whole app to Arabic-Indic (٠١٢٣...), change DIGIT_SYSTEM to
+ * 'arabic'. Nothing else needs to change: every number on screen goes through
+ * num().
+ */
+export type DigitSystem = 'latin' | 'arabic';
+
+export const DIGIT_SYSTEM: DigitSystem = 'latin';
+
+const ARABIC = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+/** Format any number or numeric string in the app's digit system. */
+export function num(value: number | string): string {
+  const s = String(value);
+  if (DIGIT_SYSTEM === 'latin') return s;
+  return s.replace(/[0-9]/g, (d) => ARABIC[Number(d)]);
+}
+
+/** 90 -> "01:30" */
+export function formatClock(totalSeconds: number): string {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return num(`${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`);
+}
+
+/** 62.5 -> "62.5 كجم" */
+export function formatMeasure(value: number | string, unit: string): string {
+  return `${num(value)} ${unit}`;
+}
+
+/** 0.72 -> "72%" */
+export function formatPercent(ratio: number): string {
+  return `${num(Math.round(ratio * 100))}%`;
+}
+
+/** 4 -> "4 من 7" */
+export function formatRatio(done: number, total: number): string {
+  return `${num(done)} من ${num(total)}`;
+}

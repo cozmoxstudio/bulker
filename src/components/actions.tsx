@@ -321,6 +321,8 @@ export function SplitButton({
 }
 
 /** Text-only action. */
+/** Text-only action. No underline: in Arabic it cuts through the descenders
+ *  and the word stops reading cleanly at small sizes. */
 export function LinkButton({ label, onPress, tone = 'accent' }: { label: string; onPress?: () => void; tone?: 'accent' | 'muted' | 'danger' }) {
   const { tokens, direction } = useTheme();
   const fg = tone === 'accent' ? tokens.color.accent : tone === 'danger' ? tokens.color.danger : tokens.color.textMuted;
@@ -331,7 +333,6 @@ export function LinkButton({ label, onPress, tone = 'accent' }: { label: string;
           fontFamily: tokens.fonts.bodyMedium,
           fontSize: tokens.type.body,
           color: fg,
-          textDecorationLine: 'underline',
           writingDirection: direction,
         }}
       >
