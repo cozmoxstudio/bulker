@@ -78,13 +78,9 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
       {/* today's calorie target */}
       <GlassPanel padding="lg" intensity={55} style={{ marginTop: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <HalfGauge percent={(eaten.kcal / target.kcal) * 100} size={136} stroke={10}>
-            <Num size={29}>{int(eaten.kcal)}</Num>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-              {'من '}
-              <Num size={10} color={t.color.textDim}>{int(target.kcal)}</Num>
-              {' سعرة'}
-            </Text>
+          <HalfGauge percent={Math.min(100, (eaten.kcal / target.kcal) * 100)} size={136} stroke={10}>
+            <Num size={29}>{`${int(Math.round(Math.min(1, eaten.kcal / target.kcal) * 100))}%`}</Num>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>من هدف اليوم</Text>
           </HalfGauge>
           <View style={{ flex: 1, gap: 6 }}>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>
@@ -186,7 +182,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
                 <PrimaryButton label="أضف وجبة" fullWidth icon={<PlusGlyph size={12} color={t.color.textInverse} />} onPress={() => setDraft(blankDraft())} />
               </View>
               <View testID="meal-restore" style={{ alignSelf: 'stretch' }}>
-                <SecondaryButton label="ابدأ من قالب المصدر" fullWidth onPress={() => resetMeals()} />
+                <GhostButton label="ابدأ من قالب المصدر" fullWidth onPress={() => resetMeals()} />
               </View>
             </View>
           </GlassPanel>
@@ -236,7 +232,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
               </Pressable>
             ))}
             <View testID="meal-add" style={{ marginTop: 4 }}>
-              <SecondaryButton label="أضف وجبة" fullWidth icon={<PlusGlyph size={11} color={t.color.text} />} onPress={() => setDraft(blankDraft())} />
+              <PrimaryButton label="أضف وجبة" fullWidth icon={<PlusGlyph size={12} color={t.color.textInverse} />} onPress={() => setDraft(blankDraft())} />
             </View>
           </View>
         )}

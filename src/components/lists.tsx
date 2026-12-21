@@ -115,7 +115,7 @@ export function SectionHeaderRow({ title, action, subtitle }: { title: string; a
           <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim }}>{subtitle}</Text>
         ) : null}
       </View>
-      {action ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.accent }}>{action}</Text> : null}
+      {action ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textDim }}>{action}</Text> : null}
     </View>
   );
 }

@@ -195,7 +195,7 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
         <View style={{ alignItems: 'center' }}>
           <HalfGauge percent={percent} size={122} stroke={9}>
             <Num size={24}>{`${int(percent)}%`}</Num>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>من هدف السعرات</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>سعرات النهارده</Text>
           </HalfGauge>
         </View>
         <View style={{ flex: 1, gap: 10 }}>
@@ -595,7 +595,8 @@ export function Home({
             <SessionCard rest={rest} />
           </Pressable>
           <CoachCard rest={rest} />
-          <View style={{ height: 120 }} />
+          {/* room for the floating workout button, which is not a tab */}
+          <View style={{ height: 196 }} />
         </View>
       </View>
       </View>
