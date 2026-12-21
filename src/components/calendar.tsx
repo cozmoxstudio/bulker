@@ -133,7 +133,7 @@ export function WeekStrip({ days }: { days: { label: string; state: 'done' | 'mi
   const { tokens } = useTheme();
   const map = {
     done: { bg: tokens.color.accent, fg: tokens.color.textInverse },
-    today: { bg: tokens.color.accentSoft, fg: tokens.color.accent },
+    today: { bg: 'transparent', fg: tokens.color.accent },
     missed: { bg: tokens.color.surfaceRaised, fg: tokens.color.textDim },
     rest: { bg: 'transparent', fg: tokens.color.textDim },
   };
@@ -147,8 +147,8 @@ export function WeekStrip({ days }: { days: { label: string; state: 'done' | 'mi
               height: 26,
               borderRadius: 13,
               backgroundColor: map[d.state].bg,
-              borderWidth: d.state === 'rest' ? 1 : 0,
-              borderColor: tokens.color.line,
+              borderWidth: d.state === 'rest' ? 1 : d.state === 'today' ? 1.5 : 0,
+              borderColor: d.state === 'today' ? tokens.color.accent : tokens.color.line,
               alignItems: 'center',
               justifyContent: 'center',
             }}

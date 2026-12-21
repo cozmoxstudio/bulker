@@ -8,9 +8,9 @@ import {
   PlanCard, ExerciseCard, CoachCard, ActionCard, NumberedRow, CheckRow, ListRow, ListRowSwitch,
   AddRow, SplitStatTile, StatTileTrend, TagGroup, ProfileHeader,
   GoalBar, MacroBar, CalorieRing, TimerBar, SegmentedProgress, LabeledProgressBar,
-  StepDots, PrimaryButton, SecondaryButton, GhostButton, WeekStrip, ChartLegend, StatusDot,
+  StepDots, PrimaryButton, SecondaryButton, GhostButton, WeekStrip, StatusDot,
   HomeGlyph, PlanGlyph, ProgressGlyph, UserGlyph, BackGlyph, CloseGlyph,
-  SettingsGlyph, DualStepper, TimerStepper,
+  DualStepper, TimerStepper, Switch,
 } from '../src/index';
 
 function Frame({ id, children }: { id: string; children: React.ReactNode }) {
@@ -84,12 +84,12 @@ function Workout() {
           <CheckRow title="مجموعة 3" subtitle="82.5 كجم × 8" done={false} />
         </View>
         <TimerStepper seconds={90} />
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}><PrimaryButton label="خلص المجموعة" onPress={() => {}} /></View>
-          <SecondaryButton label="راحة" onPress={() => {}} />
-        </View>
       </View>
       <View style={{ marginTop: 'auto' }} />
+      <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingBottom: 18, paddingTop: 12, borderTopWidth: 1, borderColor: t.color.line }}>
+        <View style={{ flex: 1 }}><PrimaryButton label="خلص المجموعة" onPress={() => {}} /></View>
+        <SecondaryButton label="راحة" onPress={() => {}} />
+      </View>
     </Screen>
   );
 }
@@ -131,7 +131,6 @@ function Nutrition() {
         <CalorieRing eaten={2180} target={2600} />
         <View style={{ flex: 1, gap: 10 }}>
           <MacroBar protein={160} carbs={240} fat={70} />
-          <ChartLegend items={[{ label: 'بروتين', color: t.color.chart1 }, { label: 'كارب', color: t.color.chart2 }, { label: 'دهون', color: t.color.chart3 }]} />
         </View>
       </View>
       <SectionHeaderRow title="الوجبات" action="3 وجبات" />
@@ -142,6 +141,9 @@ function Nutrition() {
         <AddRow label="ضيف وجبة" />
       </View>
       <GoalBar label="بروتين" done={160} total={190} unit="جم" />
+      <SectionHeaderRow title="المية" action="1.9 لتر" />
+      <LabeledProgressBar label="هدف النهارده 3 لتر" percent={63} value="63%" />
+      <CoachCard name="كابتن كريم" quote="فاضل 420 سعرة، خليها زبادي ومكسرات قبل النوم." initials="ك" />
       <View style={{ marginTop: 'auto' }} />
       <TabBar active={2} />
     </Screen>
@@ -160,15 +162,15 @@ function Profile() {
       </View>
       <SplitStatTile leftLabel="الأسبوع ده" leftValue="4" rightLabel="الأسبوع اللي فات" rightValue="3" />
       <SectionHeaderRow title="الإنجازات" />
-      <TagGroup tags={['12 يوم متتالي', 'أول 100 تمرين', 'أثقل بنش 90']} />
+      <TagGroup tags={['12 يوم متتالي', 'أول 100 تمرين', 'أعلى بنش 90']} />
       <SectionHeaderRow title="الإعدادات" />
       <View style={{ gap: 2 }}>
-        <ListRowSwitch title="إشعارات التمرين" subtitle="تنبيه قبل الجلسة بساعة" right={<SettingsGlyph size={16} color={t.color.textDim} />} />
+        <ListRowSwitch title="إشعارات التمرين" subtitle="تنبيه قبل الجلسة بساعة" right={<Switch on onChange={() => {}} />} />
         <ListRow title="الاشتراك" subtitle="خطة التضخيم · متجدد" chevron />
         <ListRow title="وحدة الوزن" subtitle="كيلوجرام" chevron />
       </View>
-      <GhostButton label="تسجيل خروج" onPress={() => {}} />
       <View style={{ marginTop: 'auto' }} />
+      <GhostButton label="تسجيل خروج" onPress={() => {}} />
       <TabBar active={3} />
     </Screen>
   );

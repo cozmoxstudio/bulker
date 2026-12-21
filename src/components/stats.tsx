@@ -127,7 +127,7 @@ export function StatTileIcon({ label, value, icon }: { label: string; value: str
 export function StreakTile({ days, label = 'أيام متتالية' }: { days: number; label?: string }) {
   const { tokens } = useTheme();
   return (
-    <View style={{ backgroundColor: tokens.color.accentSoft, borderRadius: tokens.radius.md, padding: tokens.space.lg, alignItems: 'center', gap: 2 }}>
+    <View style={{ backgroundColor: tokens.color.surface, borderRadius: tokens.radius.md, borderWidth: 1, borderColor: tokens.color.line, padding: tokens.space.lg, alignItems: 'center', gap: 2 }}>
       <Text style={{ fontFamily: tokens.fonts.display, fontSize: tokens.type.titleLg, color: tokens.color.accent }}>{num(days)}</Text>
       <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textMuted }}>{label}</Text>
     </View>
