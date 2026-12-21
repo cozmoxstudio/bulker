@@ -232,8 +232,14 @@ export function NoResults({ query }: { query: string }) {
 export function LoadMoreRow({ loading = true }: { loading?: boolean }) {
   const { tokens, direction } = useTheme();
   return (
-    <Pressable style={{ flexDirection: dirRow(direction), alignItems: 'center', justifyContent: 'center', gap: 8, height: 40 }}>
-      {loading ? <ActivityIndicator size="small" color={tokens.color.textDim} /> : <PlusGlyph size={12} color={tokens.color.textMuted} />}
+    <Pressable style={{ flexDirection: dirRow(direction), alignItems: 'center', justifyContent: 'center', gap: 8, height: 44 }}>
+      {loading ? (
+        <View style={{ width: 16, height: 16 }}>
+          <ActivityIndicator size="small" color={tokens.color.textMuted} />
+        </View>
+      ) : (
+        <PlusGlyph size={12} color={tokens.color.textMuted} />
+      )}
       <Text style={{ fontFamily: tokens.fonts.bodyMedium, fontSize: tokens.type.micro, color: tokens.color.textDim }}>
         {loading ? 'بيحمّل…' : 'حمّل أكتر'}
       </Text>

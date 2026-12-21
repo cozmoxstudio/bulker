@@ -54,3 +54,33 @@ concrete greys.
 Charts and rings use **react-native-svg** (MIT, npm) which draws natively on iOS and
 Android. The gallery preview maps the same component names to DOM SVG through
 `gallery/shim/react-native-svg.tsx`; that shim is preview-only and never ships.
+
+## Where each category's visual language came from (final, 21 Dec 2026)
+
+Nothing is copied code. This is what was *read on the live site* and rebuilt:
+
+| Category | Pattern source | What was taken |
+|---|---|---|
+| cards, stat tiles, KPI blocks, tables, chart layouts | boardui.com (MIT free set; licence read, source not read) | composition: metric card with label/value/unit, split stat, comparison bars, table toolbar + pagination, chart card framing |
+| modal, bottom sheet, confirm dialog, toasts, skeletons | beautifului.dev (MIT, licence read) | agent-facing surfaces: approval dialog shape, loading and skeleton rhythm |
+| sliders, value selector, wheel picker, star rating, press feedback | bencho.dev (paid; patterns only) | interaction feel of drag sliders and stepped value pickers |
+| fade, slide, stagger, count-up, shimmer | transitions.dev (66 transitions, some Pro-only, no source) | timing and easing feel only; every curve is Bulker's own constant |
+| buttons, inputs, toggles, nav, calendar, media, pickers | none | written from scratch for Bulker |
+
+No component is a direct translation of source code from any of these libraries,
+because no library's component source was read: BoardUI's free set is React plus
+Tailwind and every line would be rewritten for React Native regardless.
+
+## Digits
+
+Latin digits, one formatter (`src/i18n/format.ts`). A grep for Arabic-Indic
+codepoints finds two hits, both in that file's own conversion table. The digits
+that looked Arabic-Indic in early gallery screenshots were the font's Arabic
+`locl` substitution, not the data; the numeral style now pins `locl` off.
+
+## Icons
+
+Drawn from Views in `src/primitives/glyphs.tsx`: plus, minus, check, chevron,
+close, search, home, plan, progress, settings, user, back, dumbbell. No icon font
+is a dependency. If Bulker needs a wide icon set later, an icon font or SVG set
+is the right upgrade; these cover the app as it stands.

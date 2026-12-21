@@ -161,6 +161,16 @@ export const size = {
   hitSlop: 8,
 } as const;
 
+/**
+ * Numerals. Latin digits everywhere; `locl` off because in an Arabic-language
+ * context the font would otherwise substitute Arabic-Indic digits for Latin
+ * ones, which is what made the gallery look like it had two digit systems.
+ */
+export const numeralStyle = {
+  fontFeatureSettings: '"locl" 0',
+  fontVariant: ['tabular-nums'],
+} as const;
+
 export const fonts = {
   /** Alan Sans Black — headlines and hero numerals. */
   display: 'AlanSans',

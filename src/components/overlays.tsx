@@ -185,9 +185,22 @@ export function InlineBanner({ message, action }: { message: string; action?: st
 export function Snackbar({ message, action = 'تراجع' }: { message: string; action?: string }) {
   const { tokens, direction } = useTheme();
   return (
-    <View style={{ flexDirection: dirRow(direction), alignItems: 'center', justifyContent: 'space-between', backgroundColor: tokens.color.text, borderRadius: tokens.radius.sm, paddingHorizontal: tokens.space.lg, paddingVertical: tokens.space.lg, gap: tokens.space.lg }}>
-      <Text style={{ flex: 1, fontFamily: tokens.fonts.bodyMedium, fontSize: tokens.type.caption, color: tokens.color.textInverse, textAlign: dirTextAlign(direction) }}>{message}</Text>
-      <Text style={{ fontFamily: tokens.fonts.bodyBold, fontSize: tokens.type.caption, color: tokens.color.accentPressed }}>{action}</Text>
+    <View
+      style={{
+        flexDirection: dirRow(direction),
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        backgroundColor: tokens.color.surfaceRaised,
+        borderRadius: tokens.radius.sm,
+        borderWidth: 1,
+        borderColor: tokens.color.line,
+        paddingHorizontal: tokens.space.lg,
+        paddingVertical: tokens.space.lg,
+        gap: tokens.space.lg,
+      }}
+    >
+      <Text style={{ flex: 1, fontFamily: tokens.fonts.bodyMedium, fontSize: tokens.type.caption, color: tokens.color.text, textAlign: dirTextAlign(direction) }}>{message}</Text>
+      <Text style={{ fontFamily: tokens.fonts.bodyBold, fontSize: tokens.type.caption, color: tokens.color.accent }}>{action}</Text>
     </View>
   );
 }

@@ -172,7 +172,7 @@ export function Pagination({ page, pages }: { page: number; pages: number }) {
   return (
     <View style={{ flexDirection: dirRow(direction), alignItems: 'center', gap: 6 }}>
       <View style={{ width: 28, height: 28, borderRadius: 8, borderWidth: 1, borderColor: tokens.color.line, alignItems: 'center', justifyContent: 'center' }}>
-        <ChevronGlyph size={10} dir="start" />
+        <ChevronGlyph size={12} dir="start" thickness={1.6} />
       </View>
       {Array.from({ length: pages }).map((_, i) => (
         <View key={i} style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: i === page ? tokens.color.accent : 'transparent' }}>
@@ -180,7 +180,7 @@ export function Pagination({ page, pages }: { page: number; pages: number }) {
         </View>
       ))}
       <View style={{ width: 28, height: 28, borderRadius: 8, borderWidth: 1, borderColor: tokens.color.line, alignItems: 'center', justifyContent: 'center' }}>
-        <ChevronGlyph size={10} dir="end" />
+        <ChevronGlyph size={12} dir="end" thickness={1.6} />
       </View>
     </View>
   );

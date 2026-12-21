@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text } from 'react-native';
 import { Body } from '../src/primitives/base';
 import { useTokens } from '../src/theme/ThemeProvider';
-import { CheckGlyph, PlusGlyph, SearchGlyph, CloseGlyph, ChevronGlyph } from '../src/primitives/glyphs';
+import { BackGlyph, CheckGlyph, PlusGlyph, SearchGlyph, CloseGlyph, ChevronGlyph, HomeGlyph, PlanGlyph, ProgressGlyph, SettingsGlyph, UserGlyph, DumbbellGlyph } from '../src/primitives/glyphs';
 import {
   PrimaryButton, SecondaryButton, GhostButton, OutlineButton, DangerButton,
   IconButton, FAB, SplitButton, LinkButton, LoadingButton, ButtonGroup, PillButton,
@@ -12,6 +12,11 @@ import {
   InlineEditField, FieldLabel, HelperText, Checkbox, RadioGroup, FormField,
   MetricInput, SuffixInput,
 } from '../src/components/inputs';
+import { DataTable, TableHeader, TableRow, TableCell, SortableHeader, TableToolbar, TableEmpty, TablePagination } from '../src/components/tables';
+import { Badge, StatusDot, Chip, TagGroup, CountBadge, NotificationBadge, Ribbon, Pill, PriorityTag } from '../src/components/badges';
+import { Avatar, AvatarGroup, AvatarWithStatus, InitialsAvatar, ProfileHeader, PresenceDot } from '../src/components/avatars';
+import { Slider, RangeSlider, SelectField, DropdownMenu, StarRating, ValueSelector, SliderWithTicks } from '../src/components/selectors';
+import { DatePicker, TimePicker, WheelPicker, DateRangePicker, MonthPicker } from '../src/components/pickers';
 import {
   Tabs, UnderlineTabs, PillTabs, TabBar, SegmentedControl, TabWithBadge, NavBar, TopAppBar,
   BottomTabBar, TabBarItem, Breadcrumb, Pagination, StepHeader,
@@ -394,10 +399,10 @@ export const sections: GallerySection[] = [
       { name: 'TabBar', node: (<TabBar items={['يومي', 'أسبوعي', 'شهري']} active={1} />) },
       { name: 'SegmentedControl', node: (<SegmentedControl options={[{ value: 'kg', label: 'كجم' }, { value: 'lb', label: 'رطل' }]} value="kg" />) },
       { name: 'TabWithBadge', node: (<TabWithBadge items={['التمارين', 'الرسايل']} active={0} badges={[3, null]} />) },
-      { name: 'NavBar', node: (<NavBar title="تفاصيل التمرين" left={<ChevronGlyph size={12} dir="start" />} right={<PlusGlyph size={12} />} />) },
+      { name: 'NavBar', node: (<NavBar title="تفاصيل التمرين" left={<BackGlyph size={14} />} right={<PlusGlyph size={12} />} />) },
       { name: 'TopAppBar', node: (<TopAppBar title="صباح الخير يا محمد" subtitle="اليوم 4 من الخطة" />) },
-      { name: 'BottomTabBar', node: (<BottomTabBar active={0} items={[{ label: 'الرئيسية', icon: <PlusGlyph size={14} /> }, { label: 'التمارين', icon: <PlusGlyph size={14} /> }, { label: 'التقدم', icon: <PlusGlyph size={14} /> }, { label: 'حسابي', icon: <PlusGlyph size={14} /> }]} />) },
-      { name: 'TabBarItem', node: (<TabBarItem label="الرئيسية" icon={<PlusGlyph size={14} />} active />) },
+      { name: 'BottomTabBar', node: (<BottomTabBar active={0} items={[{ label: 'الرئيسية', icon: <HomeGlyph size={18} /> }, { label: 'التمارين', icon: <DumbbellGlyph size={18} /> }, { label: 'التقدم', icon: <ProgressGlyph size={18} /> }, { label: 'حسابي', icon: <UserGlyph size={18} /> }]} />) },
+      { name: 'TabBarItem', node: (<TabBarItem label="الرئيسية" icon={<HomeGlyph size={18} color="#E06D1F" />} active />) },
       { name: 'Breadcrumb', node: (<Breadcrumb parts={['الرئيسية', 'التمارين', 'صدر']} />) },
       { name: 'Pagination', node: (<Pagination page={1} pages={4} />) },
       { name: 'StepHeader', node: (<StepHeader step={2} total={4} title="قياساتك" />) },
@@ -443,6 +448,71 @@ export const sections: GallerySection[] = [
       { name: 'NoResults', node: (<NoResults query="بنش" />) },
       { name: 'LoadMoreRow', node: (<LoadMoreRow />) },
       { name: 'SuccessCheck', node: (<SuccessCheck label="تم الحفظ" />) },
+    ],
+  },
+  {
+    title: 'جداول',
+    en: 'tables',
+    items: [
+      { name: 'DataTable', node: (<DataTable columns={['التمرين', 'مجموعات', 'تكرار']} rows={[['بنش برس', '4', '8'], ['فلاي', '3', '12'], ['ضغط', '3', '15']]} />) },
+      { name: 'TableHeader', node: (<TableHeader cells={['التمرين', 'الوزن', 'التكرار']} />) },
+      { name: 'TableRow', node: (<TableRow cells={['سكوات', '80', '6']} highlight />) },
+      { name: 'TableCell', node: (<View style={{ flexDirection: 'row' }}><TableCell value="60 × 8" /><TableCell value="—" muted /></View>) },
+      { name: 'SortableHeader', node: (<View style={{ flexDirection: 'row', gap: 18 }}><SortableHeader label="الوزن" sorted="desc" /><SortableHeader label="التاريخ" /></View>) },
+      { name: 'TableToolbar', node: (<TableToolbar title="سجل التمارين" action="تصدير" />) },
+      { name: 'TableEmpty', node: (<TableEmpty message="مفيش تمارين مسجلة" />) },
+      { name: 'TablePagination', node: (<TablePagination shown={12} total={84} />) },
+    ],
+  },
+  {
+    title: 'شارات',
+    en: 'badges',
+    items: [
+      { name: 'Badge', node: (<View style={{ flexDirection: 'row', gap: 6 }}><Badge label="جديد" tone="accent" /><Badge label="مكتمل" tone="success" /><Badge label="مسودة" /></View>) },
+      { name: 'StatusDot', node: (<StatusDot tone="success" label="متصل" />) },
+      { name: 'Chip', node: (<View style={{ flexDirection: 'row', gap: 6 }}><Chip label="صدر" /><Chip label="ظهر" onRemove /></View>) },
+      { name: 'TagGroup', node: (<TagGroup tags={['تضخيم', '4 أيام', 'مبتدئ']} />) },
+      { name: 'CountBadge', node: (<CountBadge count={7} />) },
+      { name: 'NotificationBadge', node: (<NotificationBadge count={3} />) },
+      { name: 'Ribbon', node: (<Ribbon label="الأكثر استخدام" />) },
+      { name: 'Pill', node: (<Pill label="4 أيام في الأسبوع" />) },
+      { name: 'PriorityTag', node: (<View style={{ flexDirection: 'row', gap: 14 }}><PriorityTag level="عالي" /><PriorityTag level="متوسط" /><PriorityTag level="منخفض" /></View>) },
+    ],
+  },
+  {
+    title: 'صور شخصية',
+    en: 'avatars',
+    items: [
+      { name: 'Avatar', node: (<View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Avatar initials="أح" size={48} ring /><Avatar initials="مح" /></View>) },
+      { name: 'AvatarGroup', node: (<AvatarGroup people={[{ initials: 'أح' }, { initials: 'مح' }, { initials: 'سع' }, { initials: 'خا' }, { initials: 'عم' }]} />) },
+      { name: 'AvatarWithStatus', node: (<AvatarWithStatus initials="أح" />) },
+      { name: 'InitialsAvatar', node: (<InitialsAvatar initials="مح" />) },
+      { name: 'ProfileHeader', node: (<ProfileHeader name="محمد إبراهيم" meta="الأسبوع 3 من خطة التضخيم" initials="مح" />) },
+      { name: 'PresenceDot', node: (<View style={{ flexDirection: 'row', gap: 10 }}><PresenceDot online /><PresenceDot online={false} /></View>) },
+    ],
+  },
+  {
+    title: 'اختيار وسلايدر',
+    en: 'selectors',
+    items: [
+      { name: 'Slider', node: (<Slider percent={65} label="الشدة" />) },
+      { name: 'RangeSlider', node: (<RangeSlider from={20} to={70} />) },
+      { name: 'SelectField', node: (<SelectField label="نوع التمرين" value="قوة" />) },
+      { name: 'DropdownMenu', node: (<DropdownMenu items={['الأحدث', 'الأقوى', 'الأكثر تكرار']} active={0} />) },
+      { name: 'StarRating', node: (<StarRating value={4} />) },
+      { name: 'ValueSelector', node: (<ValueSelector options={['4', '6', '8', '10', '12']} active={2} />) },
+      { name: 'SliderWithTicks', node: (<SliderWithTicks percent={40} ticks={['0', '30', '60', '90']} />) },
+    ],
+  },
+  {
+    title: 'تاريخ ووقت',
+    en: 'pickers',
+    items: [
+      { name: 'DatePicker', node: (<DatePicker label="تاريخ القياس" value="21 ديسمبر 2026" />) },
+      { name: 'TimePicker', node: (<TimePicker value="07:30" />) },
+      { name: 'WheelPicker', node: (<WheelPicker items={['40', '45', '50', '55', '60']} active={2} />) },
+      { name: 'DateRangePicker', node: (<DateRangePicker from="01 ديسمبر" to="21 ديسمبر" />) },
+      { name: 'MonthPicker', node: (<MonthPicker months={['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو']} active={2} />) },
     ],
   },
 ];

@@ -60,6 +60,7 @@ export function Display({
           lineHeight: tokens.type[size] * tokens.leading.tight,
           color: toneColor[tone],
           fontVariant: ['tabular-nums'],
+          fontFeatureSettings: '"locl" 0',
           textAlign: dirTextAlign(direction),
           writingDirection: direction,
         },
