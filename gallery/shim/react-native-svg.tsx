@@ -8,8 +8,17 @@
  */
 import React from 'react';
 
+// Attributes whose DOM spelling is camelCase. Everything else maps
+// camelCase -> kebab-case (strokeWidth -> stroke-width).
+const KEEP_CAMEL = new Set([
+  'viewBox', 'preserveAspectRatio', 'patternUnits', 'patternContentUnits', 'patternTransform',
+  'gradientUnits', 'gradientTransform', 'clipPathUnits', 'maskUnits', 'startOffset', 'textLength',
+  'markerWidth', 'markerHeight', 'refX', 'refY', 'spreadMethod', 'filterUnits', 'primitiveUnits',
+]);
+
 const toAttr = (key: string): string => {
   if (key === 'className') return 'class';
+  if (KEEP_CAMEL.has(key)) return key;
   return key.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
 };
 
@@ -38,6 +47,7 @@ export const LinearGradient = make('linearGradient');
 export const RadialGradient = make('radialGradient');
 export const Stop = make('stop');
 export const ClipPath = make('clipPath');
+export const Pattern = make('pattern');
 export const Polyline = make('polyline');
 export const Polygon = make('polygon');
 export const Mask = make('mask');

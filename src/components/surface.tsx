@@ -7,7 +7,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { TOPO_PATH, TOPO_TILE } from './topo';
 import { BlurView } from 'expo-blur';
 import { useTheme, useTokens } from '../theme/ThemeProvider';
 import { row, startSide } from '../rtl';
@@ -54,6 +55,39 @@ function useGradientIds() {
 }
 
 /**
+ * Topographic contour texture, tiled from Muse's 400x400 path data.
+ *
+ * Rendered as an SVG <Pattern> rather than an image, so it stays crisp at any
+ * density and ships no asset. It is meant to sit on the page background only:
+ * over photography the same 1px lines read as dirt on skin, and the reference
+ * shows the contours on the dark field, not on the athlete.
+ */
+export function TopoTexture({
+  color = '#FFFFFF',
+  opacity = 0.09,
+  style,
+}: {
+  color?: string;
+  opacity?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const raw = React.useId();
+  const id = `topo${raw.replace(/[^a-zA-Z0-9]/g, '')}`;
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity }, style]}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <Pattern id={id} width={TOPO_TILE} height={TOPO_TILE} patternUnits="userSpaceOnUse">
+            <Path d={TOPO_PATH} stroke={color} strokeWidth={1} strokeLinecap="round" fill="none" />
+          </Pattern>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
+}
+
+/**
  * Full-screen vertical gradient every screen sits on. Renders its children on
  * top; the gradient itself is a non-interactive layer behind them.
  */
@@ -61,11 +95,14 @@ export function GradientBackground({
   children,
   style,
   accentGlow = true,
+  texture = true,
 }: {
   children?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   /** Soft accent wash in the top corner, the warm bloom in the reference. */
   accentGlow?: boolean;
+  /** Topographic contours on the page field, under the content. */
+  texture?: boolean;
 }) {
   const t = useTokens();
   const ids = useGradientIds();
@@ -97,6 +134,7 @@ export function GradientBackground({
           <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${ids.cool})`} />
         </Svg>
       </View>
+      {texture ? <TopoTexture /> : null}
       {children}
     </View>
   );
@@ -167,21 +205,45 @@ export function GlassPanel({
  */
 export function GlowRing({
   percent,
+  progress,
   size = 168,
   stroke = 10,
+  color,
+  trackColor,
+  glowWidth,
+  glowOpacity,
   label,
   showValue = true,
   children,
 }: {
-  percent: number;
+  /** 0-100. Use either this or `progress`. */
+  percent?: number;
+  /** 0-1, the shape DeepSeek's version of this component used. */
+  progress?: number;
   size?: number;
   stroke?: number;
+  /** Arc colour. Defaults to the one accent. */
+  color?: string;
+  trackColor?: string;
+  /** Widest glow stroke as a multiple of `stroke`. Default 3. */
+  glowWidth?: number;
+  /** Peak glow opacity. Default 0.14; the brand guide rules out neon. */
+  glowOpacity?: number;
   label?: string;
   showValue?: boolean;
   children?: React.ReactNode;
 }) {
   const t = useTokens();
-  const p = Math.min(100, Math.max(0, percent));
+  const p = Math.min(100, Math.max(0, progress !== undefined ? progress * 100 : percent ?? 0));
+  const arc = color ?? t.color.accent;
+  const track = trackColor ?? t.color.lineSoft;
+  const layers =
+    glowWidth === undefined && glowOpacity === undefined
+      ? GLOW_LAYERS
+      : [1.45, 1.9, 2.4, glowWidth ?? 3].map((w, i) => ({
+          width: w,
+          opacity: (glowOpacity ?? 0.14) * [1, 0.57, 0.32, 0.16][i],
+        }));
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const filled = `${(c * p) / 100} ${c}`;
@@ -191,14 +253,14 @@ export function GlowRing({
   return (
     <View style={{ width: size, height: size }}>
       <Svg width={size} height={size}>
-        <Circle cx={cx} cy={cy} r={r} stroke={t.color.lineSoft} strokeWidth={stroke} fill="none" />
-        {GLOW_LAYERS.map((g, i) => (
+        <Circle cx={cx} cy={cy} r={r} stroke={track} strokeWidth={stroke} fill="none" />
+        {layers.map((g, i) => (
           <Circle
             key={i}
             cx={cx}
             cy={cy}
             r={r}
-            stroke={t.color.accent}
+            stroke={arc}
             strokeOpacity={g.opacity}
             strokeWidth={stroke * g.width}
             fill="none"
@@ -211,7 +273,7 @@ export function GlowRing({
           cx={cx}
           cy={cy}
           r={r}
-          stroke={t.color.accent}
+          stroke={arc}
           strokeWidth={stroke}
           fill="none"
           strokeDasharray={filled}
@@ -376,7 +438,7 @@ export function GlassTabBar({
         >
           <View
             pointerEvents="none"
-            style={[StyleSheet.absoluteFill, { backgroundColor: t.color.glassFill }]}
+            style={[StyleSheet.absoluteFill, { backgroundColor: t.color.glassFillDark }]}
           />
           {items.map((it, i) => {
             const on = i === active;

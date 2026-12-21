@@ -49,7 +49,7 @@ function GlassStat({ label, value, unit, delta }: { label: string; value: string
   const t = useTokens();
   return (
     <View style={{ flex: 1, gap: 2 }}>
-      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{label}</Text>
+      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{label}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
         <Text style={{ fontFamily: t.fonts.numerals, fontSize: 21, color: t.color.text, fontVariant: ['tabular-nums'] }}>{value}</Text>
         {unit ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{unit}</Text> : null}
@@ -61,6 +61,19 @@ function GlassStat({ label, value, unit, delta }: { label: string; value: string
   );
 }
 
+// Hero framing. The photo is 756x1344 and the hero is 390x326, so a plain
+// cover shows a full-body squat at a third of the frame with the ceiling on
+// top. It is scaled up and offset so his face sits at FACE_AT (clear of the
+// greeting at 54-110) and the bar and plates fill the bottom of the hero.
+const HERO_H = 326;
+const HERO_SCALE = 1.25;
+const HERO_W = Math.round(390 * HERO_SCALE);
+const HERO_IMG_H = Math.round(HERO_W * (1344 / 756));
+const FACE_Y = 470; // his eyes in the original 756x1344
+const FACE_AT = 180; // where the eyes should land inside the hero
+const HERO_TOP = -Math.round((FACE_Y / 1344) * HERO_IMG_H - FACE_AT);
+const HERO_LEFT = -Math.round((HERO_W - 390) / 2);
+
 function Home() {
   const t = useTokens();
   return (
@@ -68,19 +81,29 @@ function Home() {
       <View style={{ flex: 1 }}>
         {/* Full-bleed hero photography with a scrim: the glass above it needs
             something to blur, and the type needs something to sit on. */}
-        <View style={{ height: 326 }}>
-          <Image source={{ uri: './assets/hero.jpg' }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        <View style={{ height: HERO_H, overflow: 'hidden' }}>
+          {/*
+            The photo is portrait (756x1344) and the hero is landscape, so a
+            plain `cover` centres it and puts his face under the greeting. The
+            image is placed at full width and shifted up by HERO_FOCUS so the
+            face lands below the greeting and above the chips.
+          */}
+          <Image
+            source={{ uri: './assets/hero.jpg' }}
+            style={{ position: 'absolute', top: HERO_TOP, left: HERO_LEFT, width: HERO_W, height: HERO_IMG_H }}
+            resizeMode="cover"
+          />
           <View style={StyleSheet.absoluteFill} pointerEvents="none">
             <Svg width="100%" height="100%">
               <Defs>
                 <LinearGradient id="homeScrimTop" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor={t.color.gradientBottom} stopOpacity="0.94" />
-                  <Stop offset="0.38" stopColor={t.color.gradientBottom} stopOpacity="0.62" />
-                  <Stop offset="1" stopColor={t.color.gradientBottom} stopOpacity="0.14" />
+                  <Stop offset="0" stopColor={t.color.gradientBottom} stopOpacity="0.46" />
+                  <Stop offset="0.38" stopColor={t.color.gradientBottom} stopOpacity="0.22" />
+                  <Stop offset="1" stopColor={t.color.gradientBottom} stopOpacity="0.06" />
                 </LinearGradient>
                 <LinearGradient id="homeScrimBottom" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0.10" stopColor={t.color.gradientSeam} stopOpacity="0" />
-                  <Stop offset="0.55" stopColor={t.color.gradientSeam} stopOpacity="0.70" />
+                  <Stop offset="0.44" stopColor={t.color.gradientSeam} stopOpacity="0" />
+                  <Stop offset="0.80" stopColor={t.color.gradientSeam} stopOpacity="0.55" />
                   <Stop offset="1" stopColor={t.color.gradientSeam} stopOpacity="1" />
                 </LinearGradient>
               </Defs>
@@ -169,7 +192,7 @@ function Home() {
                 >
                   <View style={{ gap: 2 }}>
                     <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{ex.name}</Text>
-                    <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.micro, color: t.color.textDim }}>{ex.meta}</Text>
+                    <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.micro, color: t.color.textMuted }}>{ex.meta}</Text>
                   </View>
                   <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{ex.muscle}</Text>
                 </View>
