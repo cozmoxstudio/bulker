@@ -74,9 +74,9 @@ function Home() {
             <Svg width="100%" height="100%">
               <Defs>
                 <LinearGradient id="homeScrimTop" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor={t.color.gradientBottom} stopOpacity="0.78" />
-                  <Stop offset="0.42" stopColor={t.color.gradientBottom} stopOpacity="0.30" />
-                  <Stop offset="1" stopColor={t.color.gradientBottom} stopOpacity="0.10" />
+                  <Stop offset="0" stopColor={t.color.gradientBottom} stopOpacity="0.94" />
+                  <Stop offset="0.38" stopColor={t.color.gradientBottom} stopOpacity="0.62" />
+                  <Stop offset="1" stopColor={t.color.gradientBottom} stopOpacity="0.14" />
                 </LinearGradient>
                 <LinearGradient id="homeScrimBottom" x1="0" y1="0" x2="0" y2="1">
                   <Stop offset="0.10" stopColor={t.color.gradientSeam} stopOpacity="0" />
@@ -88,11 +88,11 @@ function Home() {
               <Rect x="0" y="0" width="100%" height="100%" fill="url(#homeScrimBottom)" />
             </Svg>
           </View>
-          <View style={{ flex: 1, paddingTop: 54, paddingHorizontal: 18 }}>
+          <View style={{ flex: 1, paddingTop: 54, paddingHorizontal: 24 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <View style={{ gap: 2 }}>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>صباح الخير</Text>
-                <Text style={{ fontFamily: t.fonts.display, fontSize: 26, color: t.color.text }}>محمد</Text>
+                <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: 19, color: t.color.text }}>محمد إبراهيم</Text>
               </View>
               <View
                 style={{
@@ -113,8 +113,8 @@ function Home() {
             <View style={{ gap: 6, marginBottom: 30 }}>
               <Text style={{ fontFamily: t.fonts.display, fontSize: 38, lineHeight: 46, color: t.color.text }}>تدرّب</Text>
               <View style={{ flexDirection: 'row' }}>
-                <View style={{ backgroundColor: t.color.accent, paddingHorizontal: 10, paddingVertical: 3, borderRadius: t.radius.sm }}>
-                  <Text style={{ fontFamily: t.fonts.display, fontSize: 38, lineHeight: 54, color: t.color.textInverse }}>اقوى</Text>
+                <View style={{ backgroundColor: t.color.accent, paddingHorizontal: 8, borderRadius: t.radius.sm }}>
+                  <Text style={{ fontFamily: t.fonts.display, fontSize: 38, lineHeight: 50, color: t.color.textInverse }}>اقوى</Text>
                 </View>
               </View>
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
