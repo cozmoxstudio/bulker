@@ -147,7 +147,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
             <BarStrip
               values={weekNow.map((v) => v ?? 0)}
               labels={lastSeven}
-              height={150}
+              height={196}
               target={TARGET / 1000}
               targetLabel="2.5"
               average={avgLitres}

@@ -131,7 +131,7 @@ export function BarStrip({
               );
             })}
           </View>
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: c.track }} />
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: c.steelStrong }} />
         </View>
       </View>
       {labels ? (
@@ -359,7 +359,7 @@ export function SetColumns({
             );
           })}
         </View>
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: c.track }} />
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: c.steelStrong }} />
       </View>
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 10 }}>
         {sets.map((s) => (
@@ -423,7 +423,7 @@ export function HourBuckets({
             );
           })}
         </View>
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: c.track }} />
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: c.steelStrong }} />
       </View>
       <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
         {values.map((_, k) => {
