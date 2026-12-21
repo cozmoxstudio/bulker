@@ -3,7 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import { GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon } from '../src/index';
-import { weekDays, waterLog, waterTotalMl } from './data';
+import { waterLog, waterTotalMl, waterWeek, lastSeven, todayLabel } from './data';
 
 /**
  * سجل المياه — the screen behind the water card.
@@ -37,9 +37,6 @@ function Num({ children, size = 13, color }: { children: React.ReactNode; size?:
 const CUP = 250;
 const TARGET = 2500;
 
-/** Litres per day, one per weekDays entry. Days after today have no reading yet. */
-const week: (number | null)[] = [1.8, 2.2, 1.4, 2.5, 1.5, null, null];
-
 const log = waterLog;
 
 export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
@@ -48,8 +45,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
   const total = waterTotalMl();
   const cups = total / CUP;
   // today's bar is today's total, not a frozen number: add a glass and the bar grows
-  const todayIdx = weekDays.findIndex((d) => d.state === 'today');
-  const weekNow = week.map((v, i) => (i === todayIdx ? total / 1000 : v));
+  const weekNow = waterWeek.map((v, i) => (i === waterWeek.length - 1 ? total / 1000 : v));
   const done = weekNow.filter((v): v is number => v !== null);
   const avgLitres = done.reduce((a, b) => a + b, 0) / done.length;
   const add = (amount: number, kind: string) => {
@@ -70,7 +66,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
         <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>المياه</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>النهارده · الأربع</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`النهارده · ${todayLabel}`}</Text>
         </View>
         <View style={{ width: 32 }} />
       </View>
@@ -149,7 +145,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
           <View style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: 104 }}>
               {weekNow.map((v, i) => {
-                const isToday = weekDays[i].state === 'today';
+                const isToday = i === weekNow.length - 1;
                 const h = v === null ? 6 : Math.max(6, Math.round((v / (TARGET / 1000)) * 104));
                 return (
                   <View key={i} style={{ flex: 1, justifyContent: 'flex-end' }}>
@@ -167,9 +163,9 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
               })}
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              {weekDays.map((d) => (
-                <View key={d.label} style={{ flex: 1, alignItems: 'center' }}>
-                  <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: d.state === 'today' ? t.color.accent : t.color.textDim }}>{d.label}</Text>
+              {lastSeven.map((label, i) => (
+                <View key={label} style={{ flex: 1, alignItems: 'center' }}>
+                  <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: i === lastSeven.length - 1 ? t.color.accent : t.color.textDim }}>{label}</Text>
                 </View>
               ))}
             </View>

@@ -1,0 +1,20 @@
+import puppeteer from 'puppeteer-core';
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage','--hide-scrollbars']});
+const p=await b.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2});
+await p.goto('file:///workspace/bulker/gallery/record-app.html',{waitUntil:'networkidle0'});
+await p.evaluate(()=>document.fonts.ready); await sleep(800);
+await p.evaluate(()=>{ document.querySelector('[data-testid="home-steps"]').scrollIntoView({block:'center'}); }); await sleep(300);
+const sb=await p.evaluate(()=>{const r=document.querySelector('[data-testid="home-steps"]').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+40};});
+await p.mouse.click(sb.x,sb.y); await sleep(600);
+const geo=await p.evaluate(()=>{
+  const s=document.querySelector('[data-testid="screen-steps-gate"]');
+  const sr=s.getBoundingClientRect();
+  const root=s.firstElementChild;
+  const kids=[...root.children].map(c=>{const r=c.getBoundingClientRect();return {h:Math.round(r.height),top:Math.round(r.top),bottom:Math.round(r.bottom)};});
+  const block=root.children[1];
+  const inner=block?[...block.children].map(c=>{const r=c.getBoundingClientRect();return {h:Math.round(r.height),top:Math.round(r.top),bottom:Math.round(r.bottom)};}):[];
+  return {screen:{top:Math.round(sr.top),bottom:Math.round(sr.bottom),h:Math.round(sr.height)},kids,inner};
+});
+console.log(JSON.stringify(geo));
+await b.close();

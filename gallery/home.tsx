@@ -7,7 +7,7 @@ import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
   PlusGlyph, CheckGlyph, DumbbellGlyph, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon,
 } from '../src/index';
-import { weekDays, activity, stepsWeek, weight, waterLog, waterTotalMl } from './data';
+import { weekDays, activity, stepsWeek, weight, waterLog, waterTotalMl, trainingCount, restCount } from './data';
 
 /**
  * Home.
@@ -286,7 +286,7 @@ function StepsCard() {
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 48 }}>
           {stepsWeek.map((v, i) => {
-            const today = i === weekDays.findIndex((d) => d.state === 'today');
+            const today = i === stepsWeek.length - 1;
             return (
               <View key={i} style={{ flex: 1, height: Math.round(8 + (v / max) * 34), borderRadius: 3, backgroundColor: today ? t.color.accent : 'rgba(184, 190, 196, 0.28)' }} />
             );
@@ -300,7 +300,7 @@ function StepsCard() {
 
 function WeekCard() {
   const t = useTokens();
-  const training = weekDays.filter((d) => d.state !== 'rest').length;
+  const training = trainingCount;
   return (
     <GlassPanel padding="lg" intensity={50}>
       <View style={{ gap: 10 }}>
@@ -309,7 +309,7 @@ function WeekCard() {
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
             <Num size={11} color={t.color.textDim}>{int(training)}</Num>
             {' تمرين · '}
-            <Num size={11} color={t.color.textDim}>{int(7 - training)}</Num>
+            <Num size={11} color={t.color.textDim}>{int(restCount)}</Num>
             {' راحة'}
           </Text>
         </View>

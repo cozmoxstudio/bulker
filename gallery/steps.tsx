@@ -5,7 +5,7 @@ import { num, formatInt } from '../src/i18n/format';
 import {
   GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, FootprintsIcon, LabeledProgressBar,
 } from '../src/index';
-import { stepsWeek, weekDays } from './data';
+import { stepsWeek, lastSeven } from './data';
 
 /**
  * الخطوات — the screen behind the steps card, and the permission gate in front of it.
@@ -60,27 +60,28 @@ export function StepsGate({ onBack, onAllow }: { onBack?: () => void; onAllow?: 
   return (
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}>
       <Header onBack={onBack} />
-      <View style={{ flex: 1, justifyContent: 'center', gap: 16 }}>
-        <View style={{ alignItems: 'center', gap: 12 }}>
+      {/* even space between the four things, so nothing pools at the bottom */}
+      <View style={{ flex: 1, justifyContent: 'space-evenly' }}>
+        <View style={{ alignItems: 'center', gap: 16 }}>
           <View
             style={{
-              width: 64, height: 64, borderRadius: 32,
+              width: 84, height: 84, borderRadius: 42,
               alignItems: 'center', justifyContent: 'center',
               backgroundColor: t.color.accentSoft, borderWidth: 1, borderColor: t.color.accentLine,
             }}
           >
-            <FootprintsIcon size={26} color={t.color.accent} />
+            <FootprintsIcon size={34} color={t.color.accent} />
           </View>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.title, color: t.color.text, textAlign: 'center' }}>
             الخطوات محتاجة إذنك
           </Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.body, color: t.color.textMuted, textAlign: 'center', lineHeight: 22, paddingHorizontal: 8 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.bodyLg, color: t.color.textMuted, textAlign: 'center', lineHeight: 26, paddingHorizontal: 4 }}>
             التطبيق مش بيعدّ خطواتك بنفسه. بيقراها من حساس الموبايل عن طريق Health Connect، ومش هيقرا حاجة غير الخطوات.
           </Text>
         </View>
 
-        <GlassPanel padding="lg" intensity={45}>
-          <View style={{ gap: 10 }}>
+        <GlassPanel padding="xl" intensity={45}>
+          <View style={{ gap: 14 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>هيتقرا</Text>
               <View style={{ flex: 1 }} />
@@ -98,6 +99,9 @@ export function StepsGate({ onBack, onAllow }: { onBack?: () => void; onAllow?: 
         <View style={{ gap: 10 }}>
           <PrimaryButton label="اسمح بالوصول" fullWidth onPress={() => onAllow?.()} />
           <GhostButton label="مش دلوقتي" onPress={() => onBack?.()} />
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, textAlign: 'center', lineHeight: 18, paddingTop: 6 }}>
+            تقدر تمنح الإذن في أي وقت من إعدادات Health Connect. لحد ما تسمح، الخطوات هتفضل فاضية.
+          </Text>
         </View>
       </View>
     </View>
@@ -110,7 +114,7 @@ const hourLabels = ['6ص', '8ص', '10ص', '12م', '2م', '4م', '6م', '8م', '1
 
 export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
-  const today = stepsWeek[4];               // the same 7,420 the Home card shows
+  const today = stepsWeek[stepsWeek.length - 1];  // the same 7,420 the Home card shows
   const target = 10000;
   const best = Math.max(...stepsWeek);
   const avg = Math.round(stepsWeek.reduce((a, b) => a + b, 0) / stepsWeek.length);
@@ -151,7 +155,7 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
           <View style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: 118 }}>
               {stepsWeek.map((v, i) => {
-                const isToday = weekDays[i].state === 'today';
+                const isToday = i === stepsWeek.length - 1;
                 return (
                   <View key={i} style={{ flex: 1, justifyContent: 'flex-end' }}>
                     <View
@@ -169,16 +173,16 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
             </View>
             {/* Arabic in SVG text does not shape reliably, so the labels are RN Text, one cell per bar */}
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              {weekDays.map((d) => (
-                <View key={d.label} style={{ flex: 1, alignItems: 'center' }}>
+              {lastSeven.map((label, i) => (
+                <View key={label} style={{ flex: 1, alignItems: 'center' }}>
                   <Text
                     style={{
                       fontFamily: t.fonts.body,
                       fontSize: 10,
-                      color: d.state === 'today' ? t.color.accent : t.color.textDim,
+                      color: i === lastSeven.length - 1 ? t.color.accent : t.color.textDim,
                     }}
                   >
-                    {d.label}
+                    {label}
                   </Text>
                 </View>
               ))}
