@@ -8,7 +8,7 @@ import {
   TextField, TextAreaField, FieldLabel, ChevronGlyph, CloseGlyph,
 } from '../src/index';
 import { activity, waterCupMl, waterBottleMl, computeTargets, computeWater, waterSegmentsFor } from './data';
-import { useProfile, trainingMinutesToday, useMeals, mealTotals, addMeal, updateMeal, removeMeal, Meal } from './store';
+import { useProfile, trainingMinutesToday, useMeals, mealTotals, addMeal, updateMeal, removeMeal, resetMeals, waterTargetMl, Meal } from './store';
 
 /**
  * التغذية والمياه.
@@ -48,7 +48,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
   // Every target is computed for the profile on حسابي; the eaten/drunk halves are logs.
   const [profile] = useProfile();
   const computed = computeTargets(profile);
-  const waterTarget = computeWater(profile, trainingMinutesToday(true));
+  const waterTarget = waterTargetMl(profile, trainingMinutesToday(true));
   const target = { kcal: computed.kcal, protein: computed.proteinG, water: waterTarget / 1000 };
   const meals = useMeals();
   const totals = mealTotals(meals);
@@ -101,6 +101,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
           label={`بروتين · ${dec(computed.proteinG / profile.weightKg)} جم/كجم من ${dec(weight)}`}
           value={`${int(eaten.protein)} / ${int(target.protein)} جم`}
           ratio={eaten.protein / target.protein}
+          active={eaten.protein >= target.protein}
         />
         <Rail label="مياه" value={`${dec(eaten.water)} / ${dec(target.water)} لتر`} ratio={eaten.water / target.water} />
       </View>
@@ -151,10 +152,13 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
             <View style={{ alignItems: 'center', gap: 10 }}>
               <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>مفيش وجبات النهارده</Text>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, textAlign: 'center' }}>
-                ضيف أول وجبة، والسعرات والبروتين هيتحسبوا منها على طول.
+                مفيش سعرات ولا بروتين محسوبين لحد ما تسجّل. ضيف وجبة بنفسك، أو ابدأ من قالب المصدر الخمس وجبات وتعدّلهم.
               </Text>
               <View testID="meal-add" style={{ alignSelf: 'stretch' }}>
                 <PrimaryButton label="أضف وجبة" fullWidth icon={<PlusGlyph size={12} color={t.color.textInverse} />} onPress={() => setDraft(blankDraft())} />
+              </View>
+              <View testID="meal-restore" style={{ alignSelf: 'stretch' }}>
+                <SecondaryButton label="ابدأ من قالب المصدر" fullWidth onPress={() => resetMeals()} />
               </View>
             </View>
           </GlassPanel>
@@ -256,6 +260,7 @@ function MealEditor({
 }) {
   const t = useTokens();
   const editing = draft.id !== null;
+  const [confirming, setConfirming] = React.useState(false);
   return (
     <View testID="meal-editor" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(12, 14, 16, 0.72)', justifyContent: 'flex-end' }}>
       <View style={{ backgroundColor: t.color.surface, borderTopLeftRadius: t.radius.xl, borderTopRightRadius: t.radius.xl, borderWidth: 1, borderColor: t.color.line, padding: 16, gap: 12 }}>
@@ -285,6 +290,10 @@ function MealEditor({
           </View>
         </View>
 
+        <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim, lineHeight: 15 }}>
+          السعرات والبروتين بتكتبهم بإيدك — مش بيتحسبوا أوتوماتيك من المكونات.
+        </Text>
+
         <View testID="meal-save" style={{ marginTop: 2 }}>
           <PrimaryButton label={editing ? 'حفظ التعديل' : 'أضف الوجبة'} fullWidth onPress={onSave} />
         </View>
@@ -294,7 +303,11 @@ function MealEditor({
           </View>
           {editing ? (
             <View style={{ flex: 1 }} testID="meal-delete">
-              <GhostButton label="احذف الوجبة" fullWidth onPress={onDelete} />
+              <GhostButton
+                label={confirming ? 'متأكد؟ احذف' : 'احذف الوجبة'}
+                fullWidth
+                onPress={() => (confirming ? onDelete() : setConfirming(true))}
+              />
             </View>
           ) : null}
         </View>

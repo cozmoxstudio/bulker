@@ -1,5 +1,5 @@
 import React from 'react';
-import { Profile, demoProfile, demoLogs, meals as mealTemplate } from './data';
+import { Profile, demoProfile, demoLogs, meals as mealTemplate, computeWater } from './data';
 
 /**
  * The one profile the app is running on.
@@ -43,6 +43,15 @@ export function useProfile(): [Profile, (patch: Partial<Profile>) => void] {
 /** Today's water target: the base plus the training hour, when today trains. */
 export const trainingMinutesToday = (isTrainingDay: boolean) => (isTrainingDay ? 60 : 0);
 
+/**
+ * The water target, rounded once to a tenth of a litre and used as-is everywhere.
+ *
+ * Every screen and every sum reads this number, so the target, the remaining
+ * figure and the glass count can never disagree with each other.
+ */
+export const waterTargetMl = (profile: Profile, trainingMinutes: number) =>
+  Math.floor((computeWater(profile, trainingMinutes) / 1000) * 10) * 100;
+
 export const logs = demoLogs;
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -69,16 +78,22 @@ export type Meal = {
 const templateMeals = (): Meal[] =>
   mealTemplate.map((m, i) => ({ id: `t${i + 1}`, name: m.name, detail: m.detail, kcal: m.kcal, protein: m.protein, fromTemplate: true }));
 
-const MEAL_KEY = 'bulker.meals.v1';
+/** One day's meals, keyed by the day: tomorrow starts empty on its own. */
+const dayKey = () => {
+  const d = new Date();
+  const m = `${d.getMonth() + 1}`.padStart(2, '0');
+  const day = `${d.getDate()}`.padStart(2, '0');
+  return `bulker.meals.v2.${d.getFullYear()}-${m}-${day}`;
+};
 
 const readMeals = (): Meal[] => {
   try {
-    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(MEAL_KEY);
-    if (!raw) return templateMeals();
+    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(dayKey());
+    if (!raw) return [];
     const parsed = JSON.parse(raw) as Meal[];
-    return Array.isArray(parsed) ? parsed : templateMeals();
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
-    return templateMeals();
+    return [];
   }
 };
 
@@ -87,7 +102,7 @@ const mealListeners = new Set<() => void>();
 
 const commitMeals = () => {
   try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(MEAL_KEY, JSON.stringify(mealList));
+    if (typeof localStorage !== 'undefined') localStorage.setItem(dayKey(), JSON.stringify(mealList));
   } catch {
     /* private mode: the edit still holds for this session */
   }

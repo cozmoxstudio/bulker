@@ -8,7 +8,7 @@ import {
   PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon,
 } from '../src/index';
 import { weekDays, activity, stepsWeek, weight, waterLog, waterTotalMl, trainingCount, restCount, waterCupMl, waterSegmentsFor, computeTargets, computeWater } from './data';
-import { useProfile, trainingMinutesToday, useMeals, mealTotals } from './store';
+import { useProfile, trainingMinutesToday, useMeals, mealTotals, waterTargetMl } from './store';
 
 /**
  * Home.
@@ -157,7 +157,7 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   const t = useTokens();
   const [profile] = useProfile();
   const targets = computeTargets(profile);
-  const waterTarget = computeWater(profile, trainingMinutesToday(!rest));
+  const waterTarget = waterTargetMl(profile, trainingMinutesToday(!rest));
   const workout = rest ? { done: 0, total: 0 } : activity.workout;
   const eatenKcal = mealTotals(useMeals()).kcal;
   const rows = [
@@ -177,7 +177,7 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
     },
     {
       label: 'مياه',
-      value: <Ratio a={waterMl % 500 === 0 ? dec(waterMl / 1000, 1) : dec(waterMl / 1000, 2)} b={dec(waterTarget / 1000, 1)} unit="لتر" />,
+      value: <Ratio a={dec(waterMl / 1000, 1)} b={dec(waterTarget / 1000, 1)} unit="لتر" />,
       ratio: waterMl / waterTarget,
     },
     {
@@ -239,14 +239,13 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
   const SEGMENTS = waterSegmentsFor(target);
   const filled = Math.floor(ml / waterCupMl);
   const left = Math.max(0, target - ml);
-  // a quarter litre is 0.25, so two decimals whenever one would round it away
-  const litres = ml % 500 === 0 ? dec(ml / 1000, 1) : dec(ml / 1000, 2);
+  const litres = dec(ml / 1000, 1);
   return (
     <GlassPanel padding="lg" intensity={50} style={{ flex: 1 }}>
       <View style={{ gap: 6 }}>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>مياه متبقية</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-          <Num size={25}>{dec(left / 1000, left % 500 === 0 ? 1 : 2)}</Num>
+          <Num size={25}>{dec(left / 1000, 1)}</Num>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>لتر</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 3 }}>
@@ -295,8 +294,8 @@ function StepsCard() {
             <Num size={11} color={t.color.textDim}>{int(target)}</Num>
           </Text>
         </View>
-        <BarStrip values={stepsWeek} height={44} target={target} printToday={false} />
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>آخر 7 أيام · الهدف خط متقطع</Text>
+        <BarStrip values={stepsWeek} height={92} target={target} printToday={false} labels={stepsWeek.map((_, i) => weekDays[i]?.label ?? '')} />
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>آخر 7 أيام · الخط المتقطع هو الهدف</Text>
       </View>
     </GlassPanel>
   );
@@ -575,7 +574,7 @@ export function Home({
               <CaloriesCard />
             </Pressable>
             <Pressable testID="home-water" style={{ flex: 1 }} onPress={() => go?.('water')}>
-              <WaterCard ml={waterMl} target={computeWater(profile, trainingMinutesToday(!rest))} onAdd={addWater} added={waterAdded} />
+              <WaterCard ml={waterMl} target={waterTargetMl(profile, trainingMinutesToday(!rest))} onAdd={addWater} added={waterAdded} />
             </Pressable>
           </View>
           <Pressable testID="home-steps" onPress={() => go?.('steps-gate')}>
