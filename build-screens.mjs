@@ -7,10 +7,11 @@ await esbuild.build({
   outfile: 'gallery/dist/screens.js',
   format: 'iife',
   jsx: 'automatic',
+  loader: { '.js': 'jsx' },
   target: ['chrome110'],
   minify: false,
   logLevel: 'error',
-  alias: { 'react-native': 'react-native-web', 'react-native-svg': './gallery/shim/react-native-svg.tsx' },
+  alias: { 'expo-blur': './gallery/shim/expo-blur.tsx', 'react-native': 'react-native-web', 'react-native-svg': './gallery/shim/react-native-svg.tsx' },
   define: { 'process.env.NODE_ENV': '"production"', __DEV__: 'false' },
 });
 console.log('screens built');

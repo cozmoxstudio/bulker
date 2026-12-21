@@ -84,3 +84,9 @@ Drawn from Views in `src/primitives/glyphs.tsx`: plus, minus, check, chevron,
 close, search, home, plan, progress, settings, user, back, dumbbell. No icon font
 is a dependency. If Bulker needs a wide icon set later, an icon font or SVG set
 is the right upgrade; these cover the app as it stands.
+
+## Runtime dependencies added
+
+| Package | Version | Licence | Why |
+|---|---|---|---|
+| expo-blur | 15.0.7 | MIT (read from the package's `license` field, 21 Dec 2026) | Real backdrop blur for `GlassPanel`, `GlassChip` and `GlassTabBar`. Native blur on iOS/Android; the package's own web build (CSS `backdrop-filter`) in the gallery. Nothing hand-rolls a blur. |

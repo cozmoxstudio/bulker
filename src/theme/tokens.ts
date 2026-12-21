@@ -32,6 +32,17 @@ export const color = {
   accentSoft: 'rgba(224, 109, 31, 0.14)',
   accentLine: 'rgba(224, 109, 31, 0.38)',
 
+  // Surface depth. The gradient every screen sits on, and the glass used by
+  // panels, chips and the tab bar. The gradient steps are Steel Slate #3B4954
+  // darkened toward black - a darker step of the brand slate, not a new hue.
+  canvasDeep: '#05070A',
+  gradientTop: '#17242F',
+  gradientMid: '#0B1218',
+  gradientBottom: '#05070A',
+  glassFill: 'rgba(30, 39, 47, 0.42)',
+  glassBorder: 'rgba(244, 245, 246, 0.18)',
+  glassHighlight: 'rgba(244, 245, 246, 0.06)',
+
   success: '#4F8A6B',
   successSoft: 'rgba(79, 138, 107, 0.16)',
   warn: '#C9A227',

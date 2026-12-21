@@ -16,7 +16,7 @@ await esbuild.build({
   target: ['chrome110'],
   minify: false,
   logLevel: 'info',
-  alias: { 'react-native': 'react-native-web', 'react-native-svg': './gallery/shim/react-native-svg.tsx' },
+  alias: { 'expo-blur': './gallery/shim/expo-blur.tsx', 'react-native': 'react-native-web', 'react-native-svg': './gallery/shim/react-native-svg.tsx' },
   define: { 'process.env.NODE_ENV': '"production"', __DEV__: 'false' },
   loader: { '.ttf': 'file' },
 });
