@@ -21,7 +21,13 @@ export function LabeledProgressBar({ label, percent, value }: { label: string; p
     <View style={{ gap: 6 }}>
       <View style={{ flexDirection: dirRow(direction), justifyContent: 'space-between' }}>
         <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textMuted }}>{label}</Text>
-        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.caption, color: tokens.color.text }}>{value ?? formatPercent(percent / 100)}</Text>
+        {/* the value is one LTR-isolated run, so a ratio keeps its first number on the left
+            and a trailing Arabic unit stays at the right instead of jumping to the front */}
+        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.caption, color: tokens.color.text }}>
+          {'\u2066'}
+          {value ?? formatPercent(percent / 100)}
+          {'\u2069'}
+        </Text>
       </View>
       <ProgressBar percent={percent} />
     </View>

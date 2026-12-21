@@ -4,7 +4,7 @@ import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
   GlassPanel, GlassChip, SectionHeaderRow, LabeledProgressBar, NumberField, SuffixInput,
-  PrimaryButton, SecondaryButton, GhostButton, IconButton, CalorieRing, BackGlyph, PlusGlyph, MinusGlyph,
+  PrimaryButton, SecondaryButton, GhostButton, IconButton, CalorieRing, BackGlyph, PlusGlyph, MinusGlyph, CheckGlyph,
 } from '../src/index';
 
 /**
@@ -99,7 +99,7 @@ export function NutritionScreen() {
           <View style={{ flex: 1 }}>
             <SuffixInput value="" suffix="جم بروتين" placeholder="اختياري" />
           </View>
-          <IconButton label="أضف" size="sm" tone="primary" icon={<PlusGlyph size={12} color={t.color.textInverse} />} onPress={() => {}} />
+          <IconButton label="أضف" size="sm" tone="primary" icon={<CheckGlyph size={13} color={t.color.textInverse} />} onPress={() => {}} />
         </View>
       </View>
 
