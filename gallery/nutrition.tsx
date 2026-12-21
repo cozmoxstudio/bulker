@@ -109,10 +109,9 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
       {/* manual entry: calories, protein optional */}
       <View style={{ marginTop: 12 }}>
         <SectionHeaderRow title="إدخال يدوي" action="البروتين اختياري" />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
-          <View style={{ flex: 1 }}>
-            <NumberField value={quickKcal} onChange={setQuickKcal} min={0} max={3000} step={50} suffix="سعرة" />
-          </View>
+        <View style={{ gap: 8, paddingHorizontal: 4 }}>
+          <NumberField value={quickKcal} onChange={setQuickKcal} min={0} max={3000} step={50} suffix="سعرة" />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ flex: 1 }}>
             <TextField
               testID="quick-protein"
@@ -136,6 +135,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
               setQuickProtein('');
             }}
           />
+          </View>
         </View>
       </View>
 

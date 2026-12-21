@@ -1,0 +1,25 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage','--font-render-hinting=none','--force-color-profile=srgb']});
+const p = await b.newPage();
+await p.setViewport({width:430,height:900,deviceScaleFactor:2});
+await p.goto('http://127.0.0.1:8765/screens.html',{waitUntil:'networkidle0',timeout:60000});
+await p.evaluate(()=>document.fonts.ready);
+await new Promise(r=>setTimeout(r,800));
+const el = await p.$('[data-testid="screen-home"]');
+await el.scrollIntoView();
+const out = await p.evaluate(()=>{
+  const root=document.querySelector('[data-testid="screen-home"]');
+  const sc=[...root.querySelectorAll('*')].find(n=>n.scrollHeight>n.clientHeight+20);
+  sc.scrollTop = sc.scrollHeight;
+  const rr = root.getBoundingClientRect();
+  const bar=root.querySelector('[data-testid="tabbar-wrap"]');
+  const content=root.querySelector('[data-testid="home-content"]');
+  const kids=[...content.children];
+  const rows = kids.slice(-4).map(k=>({h:Math.round(k.getBoundingClientRect().height), bottom:Math.round(k.getBoundingClientRect().bottom-rr.top)}));
+  return {barTop: Math.round(bar.getBoundingClientRect().top-rr.top), rows};
+});
+console.log(JSON.stringify(out));
+await new Promise(r=>setTimeout(r,400));
+await el.screenshot({path:'/workspace/bulker/shots/r3-home-bottom.png'});
+console.log('shot');
+await b.close();
