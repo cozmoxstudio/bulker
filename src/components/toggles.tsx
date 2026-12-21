@@ -257,6 +257,10 @@ export function Stepper({
   display?: string;
 }) {
   const { tokens, direction } = useTheme();
+  // No value yet: the placeholder gets its own centred slot with real space on
+  // both sides, and the two buttons go dim, so the control cannot read as a
+  // minus sitting next to a second minus.
+  const unset = display !== undefined;
   return (
     <View
       style={{
@@ -273,18 +277,18 @@ export function Stepper({
       }}
     >
       <Pressable onPress={onDecrement} accessibilityLabel="إنقاص" style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
-        <MinusGlyph size={12} color={tokens.color.text} />
+        <MinusGlyph size={12} color={unset ? tokens.color.textDim : tokens.color.text} />
       </Pressable>
-      <View style={{ minWidth: 52, alignItems: 'center', flexDirection: dirRow(direction), justifyContent: 'center', gap: 3 }}>
+      <View style={{ minWidth: unset ? 64 : 52, paddingHorizontal: unset ? tokens.space.md : 0, alignItems: 'center', flexDirection: dirRow(direction), justifyContent: 'center', gap: unset ? tokens.space.md : 3 }}>
         <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.bodyLg, color: display ? tokens.color.textDim : tokens.color.text, fontVariant: ['tabular-nums'] }}>
           {display ?? value}
         </Text>
         {unit ? (
-          <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim }}>{unit}</Text>
+          <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: unset ? tokens.color.textMuted : tokens.color.textDim }}>{unit}</Text>
         ) : null}
       </View>
       <Pressable onPress={onIncrement} accessibilityLabel="زيادة" style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
-        <PlusGlyph size={12} color={tokens.color.text} />
+        <PlusGlyph size={12} color={unset ? tokens.color.textDim : tokens.color.text} />
       </Pressable>
     </View>
   );
