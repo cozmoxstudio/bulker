@@ -141,8 +141,6 @@ function Nutrition() {
         <AddRow label="ضيف وجبة" />
       </View>
       <GoalBar label="بروتين" done={160} total={190} unit="جم" />
-      <SectionHeaderRow title="المية" action="1.9 لتر" />
-      <LabeledProgressBar label="هدف النهارده 3 لتر" percent={63} value="63%" />
       <CoachCard name="كابتن كريم" quote="فاضل 420 سعرة، خليها زبادي ومكسرات قبل النوم." initials="ك" />
       <View style={{ marginTop: 'auto' }} />
       <TabBar active={2} />
