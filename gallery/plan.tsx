@@ -110,7 +110,7 @@ export function PlanScreen() {
         {/* the pinned plan and where we are in it */}
         <GlassPanel padding="lg" intensity={55}>
           <View style={{ gap: 8 }}>
-            <LabeledProgressBar label="الأسبوع 3 من 8" percent={(weekOf / weeks) * 100} value={`${int(weekOf)} / ${int(weeks)}`} />
+            <LabeledProgressBar label="تقدّم الخطة · الأسبوع 3 من 8" percent={(weekOf / weeks) * 100} value="" />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>اليوم 2 من 4 · الجزء العلوي</Text>
               <View style={{ flex: 1 }} />

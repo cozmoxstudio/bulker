@@ -5,7 +5,7 @@ await p.setViewport({width:430,height:900,deviceScaleFactor:2});
 await p.goto('http://127.0.0.1:8765/screens.html',{waitUntil:'networkidle0',timeout:60000});
 await p.evaluate(()=>document.fonts.ready);
 await new Promise(r=>setTimeout(r,900));
-for (const id of ['tabs-circle','tabs','home','home-lower','home-rest','home-rest-lower','workout','plan','nutrition','profile']) {
+for (const id of ['tabs-circle','tabs','home','home-lower','home-rest','home-rest-lower','workout','plan','plan-pick','plate-stack','nutrition','profile']) {
   const h = await p.evaluateHandle((i)=>document.querySelector(`[data-testid="screen-${i}"]`), id);
   if(!h.asElement()) { console.log('missing', id); continue; }
   await h.asElement().scrollIntoView();

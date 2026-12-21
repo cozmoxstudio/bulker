@@ -7,6 +7,10 @@ import { num } from '../src/i18n/format';
 import { Home } from './home';
 import { WorkoutSession } from './workout';
 import { PlanScreen } from './plan';
+import { NutritionScreen } from './nutrition';
+import { PlanPicker } from './plan-pick';
+import { PlateStack } from './plate-stack';
+import { ProfileScreen } from './profile';
 import { weekDays } from './data';
 import {
   TopAppBar, NavBar, BottomTabBar, Tabs, SectionHeaderRow, StatTile, StreakTile, MiniStat,
@@ -228,8 +232,10 @@ export const screens = [
   { id: 'home-rest-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={589} /></GradientBackground> },
   { id: 'workout', node: <GradientBackground style={{ flex: 1 }}><WorkoutSession /></GradientBackground> },
   { id: 'plan', node: <GradientBackground style={{ flex: 1 }}><PlanScreen /></GradientBackground> },
-  { id: 'nutrition', node: <Nutrition /> },
-  { id: 'profile', node: <Profile /> },
+  { id: 'nutrition', node: <GradientBackground style={{ flex: 1 }}><NutritionScreen /></GradientBackground> },
+  { id: 'plan-pick', node: <GradientBackground style={{ flex: 1 }}><PlanPicker /></GradientBackground> },
+  { id: 'plate-stack', node: <GradientBackground style={{ flex: 1 }}><PlateStack /></GradientBackground> },
+  { id: 'profile', node: <GradientBackground style={{ flex: 1 }}><ProfileScreen /></GradientBackground> },
 ];
 
 function Root() {

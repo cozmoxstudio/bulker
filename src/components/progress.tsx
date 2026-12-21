@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
 import { row as dirRow, textAlign as dirTextAlign } from '../rtl';
-import { num, formatClock, formatPercent, formatRatio, ratioIsolate } from '../i18n/format';
+import { num, formatInt, formatClock, formatPercent, formatRatio, ratioIsolate } from '../i18n/format';
 
 export function ProgressBar({ percent, tone = 'accent' }: { percent: number; tone?: 'accent' | 'success' | 'warn' }) {
   const { tokens, direction } = useTheme();
@@ -163,11 +163,11 @@ export function CalorieRing({ eaten, target }: { eaten: number; target: number }
           <ProgressRing percent={p} size={132} stroke={12} showValue={false} />
         </View>
         <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.titleLg, color: tokens.color.text, fontVariant: ['tabular-nums'] }}>
-          {num(eaten)}
+          {formatInt(eaten)}
         </Text>
         <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>سعرة</Text>
       </View>
-      <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>من {num(target)} سعرة</Text>
+      <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>من {formatInt(target)} سعرة</Text>
     </View>
   );
 }
