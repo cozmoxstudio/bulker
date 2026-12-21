@@ -41,11 +41,14 @@ export const color = {
   /** Gradient colour at 40% down the screen: the seam a full-bleed hero fades into. */
   gradientSeam: '#10283A',
   gradientBottom: '#050A0F',
+  /** Light glass: chips, small overlays, tab-bar buttons. */
   glassFill: 'rgba(255, 255, 255, 0.14)',
+  /** Content panels: darker than the chips, so the hierarchy holds. */
+  glassFillPanel: 'rgba(255, 255, 255, 0.08)',
   glassBorder: 'rgba(159, 178, 194, 0.22)',
   /** Glass over the page field rather than over photography, e.g. the tab bar. */
   glassFillDark: 'rgba(16, 26, 36, 0.72)',
-  glassHighlight: 'rgba(244, 245, 246, 0.06)',
+  glassHighlight: 'rgba(255, 255, 255, 0.18)',
 
   success: '#4F8A6B',
   successSoft: 'rgba(79, 138, 107, 0.16)',

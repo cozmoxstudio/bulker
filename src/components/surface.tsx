@@ -7,7 +7,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Mask, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { TOPO_PATH, TOPO_TILE } from './topo';
 import { BlurView } from 'expo-blur';
 import { useTheme, useTokens } from '../theme/ThemeProvider';
@@ -65,14 +65,20 @@ function useGradientIds() {
 export function TopoTexture({
   color = '#FFFFFF',
   opacity = 0.09,
+  fade = true,
   style,
 }: {
   color?: string;
   opacity?: number;
+  /** Fade the contours out toward the bottom of the screen. */
+  fade?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const raw = React.useId();
-  const id = `topo${raw.replace(/[^a-zA-Z0-9]/g, '')}`;
+  const clean = raw.replace(/[^a-zA-Z0-9]/g, '');
+  const id = `topo${clean}`;
+  const fadeId = `topoFade${clean}`;
+  const maskId = `topoMask${clean}`;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity }, style]}>
       <Svg width="100%" height="100%">
@@ -80,8 +86,29 @@ export function TopoTexture({
           <Pattern id={id} width={TOPO_TILE} height={TOPO_TILE} patternUnits="userSpaceOnUse">
             <Path d={TOPO_PATH} stroke={color} strokeWidth={1} strokeLinecap="round" fill="none" />
           </Pattern>
+          {fade ? (
+            <React.Fragment>
+              <LinearGradient id={fadeId} x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor="#FFFFFF" stopOpacity="1" />
+                <Stop offset="0.45" stopColor="#FFFFFF" stopOpacity="1" />
+                <Stop offset="0.74" stopColor="#FFFFFF" stopOpacity="0.30" />
+                <Stop offset="0.92" stopColor="#FFFFFF" stopOpacity="0.05" />
+                <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+              </LinearGradient>
+              <Mask id={maskId}>
+                <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${fadeId})`} />
+              </Mask>
+            </React.Fragment>
+          ) : null}
         </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
+        <Rect
+          x="0"
+          y="0"
+          width="100%"
+          height="100%"
+          fill={`url(#${id})`}
+          mask={fade ? `url(#${maskId})` : undefined}
+        />
       </Svg>
     </View>
   );
@@ -151,6 +178,7 @@ export function GlassPanel({
   padding = 'xl',
   radius = 'xl',
   tint = 'dark',
+  tone = 'panel',
 }: {
   children?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -159,8 +187,17 @@ export function GlassPanel({
   padding?: SpaceKey;
   radius?: RadiusKey;
   tint?: 'light' | 'dark' | 'default';
+  /**
+   * `panel` is the content card (0.08 white); `bright` is the light overlay used
+   * for chips and small elements (0.14 white). In the reference the big cards
+   * are darker than the chips - the chips are the light element, not the cards.
+   */
+  tone?: 'panel' | 'bright';
 }) {
   const t = useTokens();
+  const raw = React.useId();
+  const gid = `glass${raw.replace(/[^a-zA-Z0-9]/g, '')}`;
+  const base = tone === 'bright' ? t.color.glassFill : t.color.glassFillPanel;
   return (
     <BlurView
       intensity={intensity}
@@ -179,19 +216,33 @@ export function GlassPanel({
       {/*
         The tint lives on its own layer: expo-blur sets its own background from
         the tint prop, so a background set on the BlurView style would be
-        overwritten on web. A child layer keeps the glass colour identical on
-        both platforms.
+        overwritten on web. The gradient inside that layer is the depth lever:
+        one flat fill reads as a grey rectangle, a faint top-down wash plus a lit
+        top edge reads as a surface.
       */}
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Svg width="100%" height="100%">
+          <Defs>
+            <LinearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.10" />
+              <Stop offset="0.55" stopColor="#FFFFFF" stopOpacity="0.025" />
+              <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill={base} />
+          <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${gid})`} />
+        </Svg>
+      </View>
       <View
         pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { backgroundColor: t.color.glassFill }]}
-      />
-      <View
-        pointerEvents="none"
-        style={[
-          StyleSheet.absoluteFill,
-          { backgroundColor: t.color.glassHighlight, height: 1 },
-        ]}
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 1,
+          backgroundColor: t.color.glassHighlight,
+        }}
       />
       {children}
     </BlurView>
