@@ -5,6 +5,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { ThemeProvider, useTokens } from '../src/theme/ThemeProvider';
 import { num } from '../src/i18n/format';
 import { Home } from './home';
+import { WorkoutSession } from './workout';
 import { weekDays } from './data';
 import {
   TopAppBar, NavBar, BottomTabBar, Tabs, SectionHeaderRow, StatTile, StreakTile, MiniStat,
@@ -224,7 +225,7 @@ export const screens = [
   { id: 'home-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="training" scroll={589} /></GradientBackground> },
   { id: 'home-rest', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={0} /></GradientBackground> },
   { id: 'home-rest-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={589} /></GradientBackground> },
-  { id: 'workout', node: <Workout /> },
+  { id: 'workout', node: <GradientBackground style={{ flex: 1 }}><WorkoutSession /></GradientBackground> },
   { id: 'plan', node: <Plan /> },
   { id: 'nutrition', node: <Nutrition /> },
   { id: 'profile', node: <Profile /> },

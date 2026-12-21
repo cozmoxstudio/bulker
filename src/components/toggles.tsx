@@ -352,6 +352,7 @@ export function TimerStepper({ seconds = 90 }: { seconds?: number }) {
         flexDirection: dirRow(direction),
         alignItems: 'center',
         justifyContent: 'space-between',
+        gap: tokens.space.md,
         borderRadius: tokens.radius.md,
         backgroundColor: tokens.color.surface,
         borderWidth: 1,
@@ -364,7 +365,7 @@ export function TimerStepper({ seconds = 90 }: { seconds?: number }) {
       <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.title, color: tokens.color.text, fontVariant: ['tabular-nums'] }}>
         {mm}:{ss}
       </Text>
-      <View style={{ flexDirection: 'row', gap: tokens.space.md }}>
+      <View style={{ flexDirection: 'row', gap: tokens.space.md, direction: 'ltr' }}>
         <MinusGlyph size={12} color={tokens.color.textDim} />
         <PlusGlyph size={12} color={tokens.color.textDim} />
       </View>
