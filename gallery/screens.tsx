@@ -12,7 +12,7 @@ import {
   AddRow, SplitStatTile, StatTileTrend, TagGroup, ProfileHeader,
   GoalBar, MacroBar, CalorieRing, TimerBar, SegmentedProgress, LabeledProgressBar,
   StepDots, PrimaryButton, SecondaryButton, GhostButton, WeekStrip, StatusDot,
-  HouseIcon, CalendarIcon, TrendIcon, PersonIcon, DumbbellIcon, BackGlyph, CloseGlyph,
+  HouseIcon, CalendarIcon, TrendIcon, PersonIcon, DumbbellIcon, BackGlyph, CloseGlyph, ActionCircle,
   DualStepper, TimerStepper, Switch,
   GradientBackground, GlassPanel, GlassChip, GlassTabBar, Pill, DumbbellGlyph, PlusGlyph,
 } from '../src/index';
@@ -194,7 +194,7 @@ function TabBars() {
   ];
   const five = (a: number) => [
     { label: 'الرئيسية', icon: <HouseIcon size={23} color={on(a === 0)} /> },
-    { label: 'التمرين', icon: <DumbbellIcon size={23} color={on(a === 1)} /> },
+    { label: 'التمرين', icon: <DumbbellIcon size={20} color={on(a === 1)} /> },
     { label: 'الخطة', icon: <CalendarIcon size={21} color={on(a === 2)} /> },
     { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={on(a === 3)} /> },
     { label: 'حسابي', icon: <PersonIcon size={24} color={on(a === 4)} /> },
@@ -212,7 +212,21 @@ function TabBars() {
   );
 }
 
+
+/** The bar's action circle on its own, at actual size, for review. */
+function ActionCircleReview() {
+  const t = useTokens();
+  return (
+    <View testID="screen-tabs-circle" style={{ width: 390, height: 150, overflow: 'hidden' }}>
+      <GradientBackground style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        <ActionCircle icon={<DumbbellIcon size={23} color={t.color.textInverse} />} label="ابدأ تمرين" />
+      </GradientBackground>
+    </View>
+  );
+}
+
 export const screens = [
+  { id: 'tabs-circle', h: 150, node: <ActionCircleReview /> },
   { id: 'tabs', h: 456, node: <TabBars /> },
   { id: 'home', node: <GradientBackground style={{ flex: 1 }}><Home mode="training" scroll={0} /></GradientBackground> },
   { id: 'home-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="training" scroll={589} /></GradientBackground> },

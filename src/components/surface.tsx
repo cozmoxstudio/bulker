@@ -429,6 +429,46 @@ export function GlassChip({
  * Glass tab bar: rounded icon buttons on a frosted bar, one accent active state,
  * and a floating accent action button sitting above the bar with a soft glow.
  */
+/**
+ * The bar's primary action: an accent circle. Exported so the gallery can show
+ * exactly the circle the bar draws, rather than a copy of its styles.
+ */
+export function ActionCircle({
+  icon,
+  label,
+  onPress,
+  size = 48,
+  style,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  onPress?: () => void;
+  size?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const t = useTokens();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={[
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: t.color.accent,
+          alignItems: 'center',
+          justifyContent: 'center',
+        },
+        style,
+      ]}
+    >
+      {icon}
+    </Pressable>
+  );
+}
+
 export function GlassTabBar({
   items,
   active,
@@ -455,27 +495,20 @@ export function GlassTabBar({
     <View testID="tabbar-wrap" style={[{ paddingHorizontal: t.space.lg, paddingBottom: t.space.md }, style]}>
       <View style={{ paddingTop: fab && !fabInline ? fabSize + 8 : 0 }}>
         {fab && !fabInline ? (
-          <Pressable
+          <ActionCircle
+            icon={fab.icon}
+            label={fab.label}
             onPress={fab.onPress}
-            accessibilityRole="button"
-            accessibilityLabel={fab.label}
+            size={fabSize}
             style={{
               position: 'absolute',
               top: 0,
               [fabSide]: t.space.md,
-              width: fabSize,
-              height: fabSize,
-              borderRadius: fabSize / 2,
-              backgroundColor: t.color.accent,
-              alignItems: 'center',
-              justifyContent: 'center',
               zIndex: 2,
               borderWidth: 2,
               borderColor: 'rgba(244, 245, 246, 0.14)',
             }}
-          >
-            {fab.icon}
-          </Pressable>
+          />
         ) : null}
         <BlurView
           intensity={70}
@@ -496,23 +529,7 @@ export function GlassTabBar({
             pointerEvents="none"
             style={[StyleSheet.absoluteFill, { backgroundColor: t.color.glassFillDark }]}
           />
-          {fab && fabInline ? (
-            <Pressable
-              onPress={fab.onPress}
-              accessibilityRole="button"
-              accessibilityLabel={fab.label}
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: 24,
-                backgroundColor: t.color.accent,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              {fab.icon}
-            </Pressable>
-          ) : null}
+          {fab && fabInline ? <ActionCircle icon={fab.icon} label={fab.label} onPress={fab.onPress} /> : null}
           {items.map((it, i) => {
             const on = i === active;
             return (

@@ -7,6 +7,7 @@
  * licence notice. One set, one grid (24x24), one cap and join style.
  */
 import React from 'react';
+import { View } from 'react-native';
 import Svg, { Circle, Path, Polyline, Rect } from 'react-native-svg';
 
 export type NavIconProps = {
@@ -48,16 +49,34 @@ export function HouseIcon(props: NavIconProps) {
   );
 }
 
-/** التمرين — dumbbell. The one icon that says what the app is for. */
-export function DumbbellIcon(props: NavIconProps) {
+/**
+ * التمرين — dumbbell. The one icon that says what the app is for.
+ *
+ * Lucide draws it on the diagonal, which is fine at list size and reads as a
+ * zigzag inside a filled 48pt circle. The path is ~27 units corner to corner,
+ * longer than the 24-unit box, so it cannot be rotated inside the viewBox
+ * without clipping; the whole icon is rotated instead, and the ink is allowed
+ * to run past the box (it stays well inside the circle).
+ */
+export function DumbbellIcon({ rotate = -45, ...props }: NavIconProps & { rotate?: number }) {
   return (
-    <Frame {...props}>
-      <Path d="M14.4 14.4 9.6 9.6" />
-      <Path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" />
-      <Path d="m21.5 21.5-1.4-1.4" />
-      <Path d="M3.9 3.9 2.5 2.5" />
-      <Path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" />
-    </Frame>
+    <View
+      style={{
+        width: props.size ?? 24,
+        height: props.size ?? 24,
+        alignItems: 'center',
+        justifyContent: 'center',
+        transform: rotate ? [{ rotate: `${rotate}deg` }] : undefined,
+      }}
+    >
+      <Frame {...props}>
+        <Path d="M14.4 14.4 9.6 9.6" />
+        <Path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" />
+        <Path d="m21.5 21.5-1.4-1.4" />
+        <Path d="M3.9 3.9 2.5 2.5" />
+        <Path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" />
+      </Frame>
+    </View>
   );
 }
 
