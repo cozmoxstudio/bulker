@@ -26,3 +26,4 @@ export * from './components/avatars';
 export * from './components/tables';
 export * from './components/selectors';
 export * from './components/pickers';
+export * from './components/plot';

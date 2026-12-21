@@ -4,6 +4,7 @@ import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import { GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon } from '../src/index';
 import { waterLog, waterTotalMl, waterWeek, lastSeven, todayLabel } from './data';
+import { BarStrip } from '../src/index';
 
 /**
  * سجل المياه — the screen behind the water card.
@@ -143,32 +144,15 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
         </View>
         <GlassPanel padding="lg" intensity={45}>
           <View style={{ gap: 8 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: 104 }}>
-              {weekNow.map((v, i) => {
-                const isToday = i === weekNow.length - 1;
-                const h = v === null ? 6 : Math.max(6, Math.round((v / (TARGET / 1000)) * 104));
-                return (
-                  <View key={i} style={{ flex: 1, justifyContent: 'flex-end' }}>
-                    <View
-                      style={{
-                        height: h,
-                        borderRadius: 5,
-                        backgroundColor: v === null ? 'transparent' : isToday ? t.color.accent : t.color.surfaceRaised,
-                        borderWidth: 1,
-                        borderColor: v === null ? t.color.line : isToday ? t.color.accent : t.color.lineStrong,
-                      }}
-                    />
-                  </View>
-                );
-              })}
-            </View>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              {lastSeven.map((label, i) => (
-                <View key={label} style={{ flex: 1, alignItems: 'center' }}>
-                  <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: i === lastSeven.length - 1 ? t.color.accent : t.color.textDim }}>{label}</Text>
-                </View>
-              ))}
-            </View>
+            <BarStrip
+              values={weekNow.map((v) => v ?? 0)}
+              labels={lastSeven}
+              height={150}
+              target={TARGET / 1000}
+              targetLabel="2.5"
+              average={avgLitres}
+              format={(v) => dec(v, 1)}
+            />
           </View>
         </GlassPanel>
       </View>

@@ -6,6 +6,7 @@ import {
   GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, FootprintsIcon, LabeledProgressBar,
 } from '../src/index';
 import { stepsWeek, lastSeven } from './data';
+import { BarStrip, HourBuckets } from '../src/index';
 
 /**
  * الخطوات — the screen behind the steps card, and the permission gate in front of it.
@@ -153,40 +154,13 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
         </View>
         <GlassPanel padding="lg" intensity={45}>
           <View style={{ gap: 8 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: 118 }}>
-              {stepsWeek.map((v, i) => {
-                const isToday = i === stepsWeek.length - 1;
-                return (
-                  <View key={i} style={{ flex: 1, justifyContent: 'flex-end' }}>
-                    <View
-                      style={{
-                        height: Math.max(6, Math.round((v / max) * 118)),
-                        borderRadius: 5,
-                        backgroundColor: isToday ? t.color.accent : t.color.surfaceRaised,
-                        borderWidth: 1,
-                        borderColor: isToday ? t.color.accent : t.color.lineStrong,
-                      }}
-                    />
-                  </View>
-                );
-              })}
-            </View>
-            {/* Arabic in SVG text does not shape reliably, so the labels are RN Text, one cell per bar */}
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              {lastSeven.map((label, i) => (
-                <View key={label} style={{ flex: 1, alignItems: 'center' }}>
-                  <Text
-                    style={{
-                      fontFamily: t.fonts.body,
-                      fontSize: 10,
-                      color: i === lastSeven.length - 1 ? t.color.accent : t.color.textDim,
-                    }}
-                  >
-                    {label}
-                  </Text>
-                </View>
-              ))}
-            </View>
+            <BarStrip
+              values={stepsWeek}
+              labels={lastSeven}
+              height={86}
+              target={10000}
+              targetLabel={int(10000)}
+            />
             <View style={{ height: 1, backgroundColor: t.color.line, marginTop: 4 }} />
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
               <View style={{ flex: 1, gap: 1 }}>
@@ -214,35 +188,9 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
         </View>
         <GlassPanel padding="lg" intensity={45}>
           <View style={{ gap: 8 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 5, height: 64 }}>
-              {todayByHour.map((v, i) => {
-                const peak = Math.max(...todayByHour);
-                return (
-                  <View key={i} style={{ flex: 1, justifyContent: 'flex-end' }}>
-                    <View
-                      style={{
-                        height: v === 0 ? 3 : Math.max(5, Math.round((v / peak) * 64)),
-                        borderRadius: 3,
-                        backgroundColor: v === 0 ? t.color.line : i === 5 ? t.color.accent : t.color.surfaceRaised,
-                        borderWidth: v === 0 ? 0 : 1,
-                        borderColor: i === 5 ? t.color.accent : t.color.lineStrong,
-                      }}
-                    />
-                  </View>
-                );
-              })}
-            </View>
-            <View style={{ flexDirection: 'row', gap: 5 }}>
-              {hourLabels.map((l, i) => (
-                <View key={l} style={{ flex: 1, alignItems: 'center' }}>
-                  <Text style={{ fontFamily: t.fonts.body, fontSize: 9, color: t.color.textDim }}>{i % 3 === 0 ? l : ''}</Text>
-                </View>
-              ))}
-            </View>
+            <HourBuckets values={todayByHour} labels={hourLabels} peakIndex={5} height={62} />
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-              {'أكتر حركة كانت بعد العصر · '}
-              <Num size={11} color={t.color.textDim}>{int(1460)}</Num>
-              {' خطوة'}
+              {'أكتر حركة كانت بعد العصر · العمود الملوّن'}
             </Text>
           </View>
         </GlassPanel>

@@ -4,7 +4,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
-  GlassPanel, GlassChip, IconButton, SectionHeaderRow, LineChart, Stepper, TimerStepper, ChipToggle,
+  GlassPanel, GlassChip, IconButton, SectionHeaderRow, LineChart, TrendLine, Stepper, TimerStepper, ChipToggle,
   PrimaryButton, GhostButton, StepDots, CloseGlyph, CheckGlyph,
 } from '../src/index';
 
@@ -237,15 +237,9 @@ export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
       <View style={{ marginTop: 12 }}>
         <SectionHeaderRow title="أداء التمرين" action="آخر 8 جلسات" />
         <View style={{ paddingHorizontal: 4 }}>
-          <LineChart values={history} height={54} />
+          <TrendLine values={history} start={history[0]} height={54} caption="أعلى وزن في كل جلسة" />
         </View>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, paddingHorizontal: 4 }}>
-          {'أعلى وزن في كل جلسة · من '}
-          <Num size={11} color={t.color.textMuted}>{dec(Math.min(...history))}</Num>
-          {' إلى '}
-          <Num size={11} color={t.color.textMuted}>{dec(history[history.length - 1])}</Num>
-          {' كجم'}
-        </Text>
+
       </View>
 
       <View style={{ flex: 1 }} />

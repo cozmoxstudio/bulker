@@ -4,7 +4,7 @@ import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
   GlassPanel, GlassChip, SectionHeaderRow, LabeledProgressBar, NumberField, SuffixInput,
-  PrimaryButton, SecondaryButton, GhostButton, IconButton, CalorieRing, BackGlyph, PlusGlyph, MinusGlyph, CheckGlyph,
+  PrimaryButton, SecondaryButton, GhostButton, IconButton, HalfGauge, CalorieRing, Rail, BackGlyph, PlusGlyph, MinusGlyph, CheckGlyph,
 } from '../src/index';
 
 /**
@@ -67,7 +67,14 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
       {/* today's calorie target */}
       <GlassPanel padding="lg" intensity={55} style={{ marginTop: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <CalorieRing eaten={eaten.kcal} target={target.kcal} />
+          <HalfGauge percent={(eaten.kcal / target.kcal) * 100} size={136} stroke={10}>
+            <Num size={26}>{int(eaten.kcal)}</Num>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
+              {'من '}
+              <Num size={10} color={t.color.textDim}>{int(target.kcal)}</Num>
+              {' سعرة'}
+            </Text>
+          </HalfGauge>
           <View style={{ flex: 1, gap: 6 }}>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>متبقي من هدف اليوم</Text>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
@@ -80,13 +87,13 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
 
       {/* the three targets, one bar each */}
       <View style={{ gap: 10, marginTop: 12 }}>
-        <LabeledProgressBar label="سعرات" percent={(eaten.kcal / target.kcal) * 100} value={`${int(eaten.kcal)} / ${int(target.kcal)}`} />
-        <LabeledProgressBar
+        <Rail label="سعرات" value={`${int(eaten.kcal)} / ${int(target.kcal)}`} ratio={eaten.kcal / target.kcal} active />
+        <Rail
           label={`بروتين · ${dec(1.8)} جم/كجم من ${dec(weight)}`}
-          percent={(eaten.protein / target.protein) * 100}
           value={`${int(eaten.protein)} / ${int(target.protein)} جم`}
+          ratio={eaten.protein / target.protein}
         />
-        <LabeledProgressBar label="مياه" percent={(eaten.water / target.water) * 100} value={`${dec(eaten.water)} / ${dec(target.water)} لتر`} />
+        <Rail label="مياه" value={`${dec(eaten.water)} / ${dec(target.water)} لتر`} ratio={eaten.water / target.water} />
       </View>
 
       {/* manual entry: calories, protein optional */}

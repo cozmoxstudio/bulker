@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
-  GlassPanel, GlassChip, GlassTabBar, TopAppBar, SectionHeaderRow, LineChart, LabeledProgressBar,
+  GlassPanel, GlassChip, GlassTabBar, TopAppBar, SectionHeaderRow, LineChart, BarStrip, LabeledProgressBar,
   PrimaryButton, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, TrendIcon as TrendUp,
 } from '../src/index';
 
@@ -130,18 +130,11 @@ export function PlanScreen({ go }: { go?: (s: any) => void } = {}) {
           </View>
         </GlassPanel>
 
-        <SectionHeaderRow title="تمرين النهارده" />
-        <View style={{ gap: 6 }}>
-          {day.map((e, i) => (
-            <TargetRow key={e.name} exercise={e} index={i + 1} />
-          ))}
-        </View>
-
         {/* performance: weekly training volume for the pinned plan */}
-        <View style={{ marginTop: 2 }}>
+        <View style={{ marginTop: 10, marginBottom: 4 }}>
           <SectionHeaderRow title="حجم التدريب" action="4 أسابيع" />
           <View style={{ paddingHorizontal: 4 }}>
-            <LineChart values={volumeWeeks} height={40} />
+            <BarStrip values={volumeWeeks} labels={['أ1', 'أ2', 'أ3', 'أ4']} height={34} format={(v) => dec(v, 1)} />
           </View>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, paddingHorizontal: 4 }}>
             {'إجمالي الحجم في الأسبوع · من '}
@@ -151,6 +144,13 @@ export function PlanScreen({ go }: { go?: (s: any) => void } = {}) {
             {' طن'}
           </Text>
         </View>
+        <SectionHeaderRow title="تمرين النهارده" />
+        <View style={{ gap: 6 }}>
+          {day.map((e, i) => (
+            <TargetRow key={e.name} exercise={e} index={i + 1} />
+          ))}
+        </View>
+
       </View>
 
       <View style={{ position: 'absolute', left: 16, right: 16, bottom: 88 }}>

@@ -5,7 +5,7 @@ import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
-  PlusGlyph, CheckGlyph, DumbbellGlyph, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon,
+  PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon,
 } from '../src/index';
 import { weekDays, activity, stepsWeek, weight, waterLog, waterTotalMl, trainingCount, restCount } from './data';
 
@@ -187,10 +187,13 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
 
   return (
     <GlassPanel padding="lg" intensity={55}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <GlowRing percent={percent} size={118} stroke={9} trackColor={TRACK} showValue={false} label="نشاط اليوم">
-          <Num size={27}>{`${int(percent)}%`}</Num>
-        </GlowRing>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View style={{ alignItems: 'center' }}>
+          <HalfGauge percent={percent} size={122} stroke={9}>
+            <Num size={24}>{`${int(percent)}%`}</Num>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>نشاط اليوم</Text>
+          </HalfGauge>
+        </View>
         <View style={{ flex: 1, gap: 10 }}>
           {rows.map((r) => (
             <ActivityRow key={r.label} label={r.label} value={r.value} ratio={r.ratio} />
@@ -243,17 +246,21 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
           </Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 3 }}>
-          {Array.from({ length: Math.round(target / CUP) }).map((_, i) => (
-            <View
-              key={i}
-              style={{
-                flex: 1,
-                height: 4,
-                borderRadius: 2,
-                backgroundColor: i < cups ? t.color.accent : TRACK,
-              }}
-            />
-          ))}
+          {Array.from({ length: Math.round(target / CUP) }).map((_, i) => {
+            const filled = i < cups;
+            const edge = i === cups - 1; // the glass just finished: the one accent datum
+            return (
+              <View
+                key={i}
+                style={{
+                  flex: 1,
+                  height: 6,
+                  borderRadius: 2,
+                  backgroundColor: edge ? t.color.accent : filled ? 'rgba(224, 109, 31, 0.42)' : TRACK,
+                }}
+              />
+            );
+          })}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', marginTop: 2 }}>
           <QuickAdd testID="water-add" label={added ? 'اتضاف' : '250'} done={added} onPress={onAdd} />
@@ -284,15 +291,8 @@ function StepsCard() {
             <Num size={11} color={t.color.textDim}>{int(target)}</Num>
           </Text>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 48 }}>
-          {stepsWeek.map((v, i) => {
-            const today = i === stepsWeek.length - 1;
-            return (
-              <View key={i} style={{ flex: 1, height: Math.round(8 + (v / max) * 34), borderRadius: 3, backgroundColor: today ? t.color.accent : 'rgba(184, 190, 196, 0.28)' }} />
-            );
-          })}
-        </View>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>آخر 7 أيام</Text>
+        <BarStrip values={stepsWeek} height={44} target={target} printToday={false} />
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>آخر 7 أيام · الهدف خط متقطع</Text>
       </View>
     </GlassPanel>
   );
@@ -347,17 +347,8 @@ function WeightCard() {
           <Num size={25}>{dec(weight.now, 1)}</Num>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>كجم</Text>
         </View>
-        <View style={{ height: h, marginTop: 2 }}>
-          <Svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none">
-            <Defs>
-              <LinearGradient id="weightArea" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={t.color.accent} stopOpacity="0.22" />
-                <Stop offset="1" stopColor={t.color.accent} stopOpacity="0" />
-              </LinearGradient>
-            </Defs>
-            <Polygon points={`${inset},${h} ${pts.join(' ')} ${w - inset},${h}`} fill="url(#weightArea)" />
-            <Polyline points={pts.join(' ')} fill="none" stroke={t.color.accent} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-          </Svg>
+        <View style={{ marginTop: 2 }}>
+          <TrendLine values={weight.week} start={weight.start} goal={weight.goal} height={58} />
         </View>
         <View style={{ gap: 5, marginTop: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
