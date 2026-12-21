@@ -94,18 +94,26 @@ function Workout() {
   );
 }
 
+// One per-day state feeds every completion surface on this screen: the circles,
+// the bar under them, and (on Home) the plan card. They cannot disagree.
+const weekDays: { label: string; state: 'done' | 'missed' | 'today' | 'rest' }[] = [
+  { label: 'سبت', state: 'done' },
+  { label: 'حد', state: 'done' },
+  { label: 'اتنين', state: 'rest' },
+  { label: 'تلات', state: 'done' },
+  { label: 'أربع', state: 'today' },
+  { label: 'خميس', state: 'rest' },
+  { label: 'جمعة', state: 'rest' },
+];
+
 function Plan() {
   const t = useTokens();
   return (
     <Screen>
       <TopAppBar title="الخطة" subtitle="تضخيم · 12 أسبوع" />
       <Tabs items={['الأسبوع', 'الشهر', 'السجل']} active={0} />
-      <WeekStrip days={[
-        { label: 'سبت', state: 'done' }, { label: 'حد', state: 'done' }, { label: 'اتنين', state: 'rest' },
-        { label: 'تلات', state: 'done' }, { label: 'أربع', state: 'today' }, { label: 'خميس', state: 'rest' },
-        { label: 'جمعة', state: 'rest' },
-      ]} />
-      <SegmentedProgress segments={6} done={4} />
+      <WeekStrip days={weekDays} />
+      <SegmentedProgress segments={weekDays.length} done={weekDays.filter((d) => d.state === 'done').length} />
       <SectionHeaderRow title="أيام التمرين" action="تعديل" />
       <View style={{ gap: 2 }}>
         <NumberedRow index={1} title="دفع · صدر وكتف" meta="6 تمارين" />
