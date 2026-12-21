@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Bulker",
+    "slug": "bulker",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#1C1F22",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.bulker.app",
+      "edgeToEdgeEnabled": true
+    },
+    "extra": {
+      "supportsRTL": true
+    }
+  }
+}
