@@ -1,11 +1,13 @@
 import React from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import { View, Text, ScrollView, Pressable } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
-import { num, formatInt } from '../src/i18n/format';
+import { num, formatInt, repsIsolate } from '../src/i18n/format';
 import {
   GlassPanel, GlassChip, GlassTabBar, TopAppBar, SectionHeaderRow, LineChart, BarStrip, LabeledProgressBar,
   PrimaryButton, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, TrendIcon as TrendUp,
+  DumbbellGlyph, ChevronGlyph,
 } from '../src/index';
+import { ExerciseTracker, PlannedExercise } from './exercise';
 
 /**
  * الخطة — the plan screen once a plan is pinned.
@@ -48,17 +50,20 @@ const day: DayExercise[] = [
   { name: 'بايسبس بار', muscle: 'الذراع', weight: 25, sets: 3, reps: '12', rir: 2 },
 ];
 
-/** One exercise of today's session: name, the work, and the weight to put on the bar. */
-function TargetRow({ exercise, index }: { exercise: DayExercise; index: number }) {
+/** One exercise of today's session: its picture, name, the work, and the weight for the bar. */
+function TargetRow({ exercise, index, onPress }: { exercise: DayExercise; index: number; onPress?: () => void }) {
   const t = useTokens();
   return (
-    <View
+    <Pressable
+      testID={`plan-exercise-${index}`}
+      accessibilityRole="button"
+      onPress={onPress}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
         gap: 10,
-        paddingVertical: 5,
-        paddingHorizontal: 12,
+        paddingVertical: 4,
+        paddingHorizontal: 10,
         borderRadius: t.radius.md,
         backgroundColor: t.color.surfaceGlass,
         borderWidth: 1,
@@ -66,10 +71,26 @@ function TargetRow({ exercise, index }: { exercise: DayExercise; index: number }
       }}
     >
       <View
+        testID={`plan-media-${index}`}
         style={{
-          width: 20,
-          height: 20,
-          borderRadius: 10,
+          width: 38,
+          height: 38,
+          borderRadius: t.radius.sm,
+          backgroundColor: 'rgba(20, 23, 26, 0.5)',
+          borderWidth: 1,
+          borderStyle: 'dashed',
+          borderColor: t.color.lineStrong,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <DumbbellGlyph size={17} color={t.color.textDim} />
+      </View>
+      <View
+        style={{
+          width: 18,
+          height: 18,
+          borderRadius: 9,
           alignItems: 'center',
           justifyContent: 'center',
           borderWidth: 1.5,
@@ -82,7 +103,7 @@ function TargetRow({ exercise, index }: { exercise: DayExercise; index: number }
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{exercise.name}</Text>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
           {`${exercise.muscle} · `}
-          <Num size={11} color={t.color.textDim}>{`${int(exercise.sets)} × ${exercise.reps}`}</Num>
+          <Num size={11} color={t.color.textDim}>{`${int(exercise.sets)} × ${repsIsolate(exercise.reps)}`}</Num>
           {' · RIR '}
           <Num size={11} color={t.color.textDim}>{int(exercise.rir)}</Num>
         </Text>
@@ -91,16 +112,29 @@ function TargetRow({ exercise, index }: { exercise: DayExercise; index: number }
         <Num size={16}>{int(exercise.weight)}</Num>
         <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim }}>كجم</Text>
       </View>
-    </View>
+      <ChevronGlyph size={11} color={t.color.textDim} dir="start" />
+    </Pressable>
   );
 }
 
 export function PlanScreen({ go }: { go?: (s: any) => void } = {}) {
   const t = useTokens();
+  const [openTracker, setOpenTracker] = React.useState<number | null>(null);
   const totalSets = day.reduce((sum, e) => sum + e.sets, 0);
   const volumeWeeks = [8.2, 9.1, 9.6, 10.4];
   const weekOf = 3;
   const weeks = 8;
+
+  // every row opens its own tracker, pre-filled with that exercise's plan
+  if (openTracker !== null) {
+    return (
+      <ExerciseTracker
+        exercise={day[openTracker] as PlannedExercise}
+        index={openTracker}
+        onClose={() => setOpenTracker(null)}
+      />
+    );
+  }
 
   return (
     <View style={{ flex: 1 }}>
@@ -134,13 +168,13 @@ export function PlanScreen({ go }: { go?: (s: any) => void } = {}) {
             subtitle={`${dec(volumeWeeks[0])} → ${dec(volumeWeeks[volumeWeeks.length - 1])} طن · 4 أسابيع`}
           />
           <View style={{ paddingHorizontal: 4 }}>
-            <BarStrip values={volumeWeeks} labels={['أ1', 'أ2', 'أ3', 'أ4']} height={62} printAll plate format={(v) => dec(v, 1)} />
+            <BarStrip values={volumeWeeks} labels={['أ1', 'أ2', 'أ3', 'أ4']} height={56} printAll plate format={(v) => dec(v, 1)} />
           </View>
         </View>
-        <SectionHeaderRow title="تمرين النهارده" />
+        <SectionHeaderRow title="تمرين النهارده" subtitle="الصور من exercises-dataset © Gym visual" />
         <View style={{ gap: 5 }}>
           {day.map((e, i) => (
-            <TargetRow key={e.name} exercise={e} index={i + 1} />
+            <TargetRow key={e.name} exercise={e} index={i + 1} onPress={() => setOpenTracker(i)} />
           ))}
         </View>
       </ScrollView>

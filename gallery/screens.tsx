@@ -7,6 +7,7 @@ import { num } from '../src/i18n/format';
 import { Home } from './home';
 import { WorkoutSession } from './workout';
 import { PlanScreen } from './plan';
+import { ExerciseTracker } from './exercise';
 import { NutritionScreen } from './nutrition';
 import { PlanPicker } from './plan-pick';
 import { PlateStack } from './plate-stack';
@@ -234,6 +235,7 @@ export const screens = [
   { id: 'home-rest-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={589} /></GradientBackground> },
   { id: 'workout', node: <GradientBackground style={{ flex: 1 }}><WorkoutSession /></GradientBackground> },
   { id: 'plan', node: <GradientBackground style={{ flex: 1 }}><PlanScreen /></GradientBackground> },
+  { id: 'exercise', node: <GradientBackground style={{ flex: 1 }}><ExerciseTracker exercise={{ name: 'بنش برس مستوي', muscle: 'الصدر', weight: 80, sets: 4, reps: '8-10', rir: 2 }} recorded={[{ weight: 80, reps: 10, rir: 2, done: true }, { weight: 82.5, reps: 8, rir: 3, done: true }]} mediaLabel="Barbell Bench Press" /></GradientBackground> },
   { id: 'nutrition', node: <GradientBackground style={{ flex: 1 }}><NutritionScreen /></GradientBackground> },
   { id: 'plan-pick', node: <GradientBackground style={{ flex: 1 }}><PlanPicker /></GradientBackground> },
   { id: 'plate-stack', node: <GradientBackground style={{ flex: 1 }}><PlateStack /></GradientBackground> },
