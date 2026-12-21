@@ -233,7 +233,7 @@ export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
       {/* next set entry */}
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
         <View style={{ flex: 1 }}>
-          <Stepper value={exercise.weight ?? 0} unit="كجم" />
+          <Stepper value={exercise.weight ?? 0} display={exercise.weight === null ? '—' : undefined} unit="كجم" />
         </View>
         <View style={{ flex: 1 }}>
           <Stepper value={exercise.highReps} unit="تكرار" />
