@@ -1,0 +1,6 @@
+@font-face { font-family: 'AlanSans'; src: url('./fonts/AlanSans-Black.ttf') format('truetype'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'AlanSans-Bold'; src: url('./fonts/AlanSans-Bold.ttf') format('truetype'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'IBMPlexSansArabic'; src: url('./fonts/IBMPlexSansArabic-Regular.ttf') format('truetype'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'IBMPlexSansArabic-Medium'; src: url('./fonts/IBMPlexSansArabic-Medium.ttf') format('truetype'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'IBMPlexSansArabic-SemiBold'; src: url('./fonts/IBMPlexSansArabic-SemiBold.ttf') format('truetype'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'IBMPlexSansArabic-Bold'; src: url('./fonts/IBMPlexSansArabic-Bold.ttf') format('truetype'); font-weight: 100 900; font-display: block; }

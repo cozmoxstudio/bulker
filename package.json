@@ -1,0 +1,22 @@
+{
+  "name": "@bulker/ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bulker design system — React Native components, dark theme, RTL-first",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "gallery": "node build.mjs",
+    "shot": "node shot.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-native": ">=0.73"
+  },
+  "devDependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-native-web": "0.19.13",
+    "puppeteer-core": "^23.0.0"
+  }
+}

@@ -1,0 +1,27 @@
+# Sources and licences
+
+Every component in this library was **written here**, in React Native + TypeScript.
+No component was copied from a source library. What came from the sources is the
+*design language* and, where noted, the interaction pattern: the layout, states and
+motion were read on the live site and rebuilt with Bulker's tokens.
+
+Verified 21 December 2026, on the sites' own licence pages.
+
+| Source | Licence, as read on the site | Free source available? | Used for |
+|---|---|---|---|
+| boardui.com | Free source published on GitHub under **MIT** (`boardui.com/license`, updated 2 Dec 2026). Pro source is paid and forbids redistribution. | Yes, for the free set only | Visual language for dashboard cards, stat tiles, charts. Pro-only components ignored. |
+| beautifului.dev | **MIT**, Copyright (c) 2026 Shane Levine (`beautifului.dev/license`) | Yes | Visual language for agent-facing primitives: approval cards, thinking traces, streaming text, loaders. |
+| bencho.dev | **Paid.** Free tier = 44 blocks viewable live; "Full source code" is a Pro feature at €79/year (`bencho.dev/pricing`). No licence text grants reuse of the free blocks. | No | Interaction patterns only (drag sliders, reveal, vote, gauge). Nothing copied. |
+| transitions.dev | Free set viewable; several transitions marked **Pro only** (`transitions.dev`). Client-rendered, no source files to download. | No | Motion timing and feel. Every transition re-implemented from scratch with Animated. |
+| uiverse.io | Reported by another agent as MIT per element. **Not verified here** — its terms page did not load. | Not verified | Nothing used yet. |
+
+## What this means for shipping Bulker
+
+- Nothing in this repo is copied code, so no licence text needs to travel with it beyond this record.
+- Do not paste BoardUI Pro or Bencho Pro source into this repo later: both forbid it.
+- If we ever do copy MIT source (BoardUI free set, Beautiful UI), the MIT notice goes in this file and in the file's header.
+
+## Fonts
+
+- **Alan Sans** — SIL Open Font License 1.1, Google Fonts. Files: `assets/fonts/AlanSans-*.ttf`.
+- **IBM Plex Sans Arabic** — SIL Open Font License 1.1, Google Fonts. Files: `assets/fonts/IBMPlexSansArabic-*.ttf`.
