@@ -22,6 +22,8 @@ import { NutritionScreen } from './nutrition';
 import { PlanPicker } from './plan-pick';
 import { PlateStack } from './plate-stack';
 import { ProfileScreen } from './profile';
+import { WaterLog } from './water-log';
+import { StepsScreen, StepsGate } from './steps';
 
 function App() {
   const t = useTokens();
@@ -52,6 +54,8 @@ function App() {
           {screen === 'profile' ? <ProfileScreen go={go} /> : null}
           {screen === 'picker' ? <PlanPicker onBack={() => go('profile')} onChoose={() => go('plan')} /> : null}
           {screen === 'stack' ? <PlateStack onBack={() => go('home')} /> : null}
+          {screen === 'water' ? <WaterLog onBack={() => go('home')} /> : null}
+          {screen === 'steps' ? <StepsScreen onBack={() => go('home')} /> : null}
         </View>
       </GradientBackground>
     </View>

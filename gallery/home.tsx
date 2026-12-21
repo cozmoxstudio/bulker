@@ -5,7 +5,7 @@ import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
-  PlusGlyph, DumbbellGlyph, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon,
+  PlusGlyph, CheckGlyph, DumbbellGlyph, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon,
 } from '../src/index';
 import { weekDays, activity, stepsWeek, weight } from './data';
 
@@ -92,10 +92,13 @@ function BellGlyph({ size = 18, color }: { size?: number; color: string }) {
 }
 
 /** Accent quick-add control: one tap logs a fixed amount. */
-function QuickAdd({ label, onPress }: { label: string; onPress?: () => void }) {
+function QuickAdd({ label, onPress, done, testID }: { label: string; onPress?: () => void; done?: boolean; testID?: string }) {
   const t = useTokens();
   return (
-    <View
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      onPress={onPress}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
@@ -103,14 +106,14 @@ function QuickAdd({ label, onPress }: { label: string; onPress?: () => void }) {
         paddingHorizontal: 9,
         height: 28,
         borderRadius: 14,
-        backgroundColor: t.color.accentSoft,
+        backgroundColor: done ? t.color.accent : t.color.accentSoft,
         borderWidth: 1,
         borderColor: t.color.accentLine,
       }}
     >
-      <PlusGlyph size={12} color={t.color.accent} />
-      <Num size={11} color={t.color.accent}>{label}</Num>
-    </View>
+      {done ? <CheckGlyph size={12} color={t.color.textInverse} /> : <PlusGlyph size={12} color={t.color.accent} />}
+      <Num size={11} color={done ? t.color.textInverse : t.color.accent}>{label}</Num>
+    </Pressable>
   );
 }
 
@@ -149,7 +152,7 @@ function ActivityRow({
 }
 
 /** The screen's headline element: the share of today's tasks that are done. */
-function ActivityCard({ rest }: { rest: boolean }) {
+function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   const t = useTokens();
   const workout = rest ? { done: 0, total: 0 } : activity.workout;
   const rows = [
@@ -169,8 +172,8 @@ function ActivityCard({ rest }: { rest: boolean }) {
     },
     {
       label: 'مياه',
-      value: <Ratio a={dec(activity.water.ml / 1000, 1)} b={dec(activity.water.target / 1000, 1)} unit="لتر" />,
-      ratio: activity.water.ml / activity.water.target,
+      value: <Ratio a={waterMl % 500 === 0 ? dec(waterMl / 1000, 1) : dec(waterMl / 1000, 2)} b={dec(activity.water.target / 1000, 1)} unit="لتر" />,
+      ratio: waterMl / activity.water.target,
     },
     {
       label: 'خطوات',
@@ -221,17 +224,18 @@ function CaloriesCard() {
   );
 }
 
-function WaterCard() {
+function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; onAdd?: () => void; added?: boolean }) {
   const t = useTokens();
-  const { ml, target } = activity.water;
   const CUP = 250;
   const cups = ml / CUP; // 1.5 لتر = 6 أكواب; the row and the number share this
+  // a quarter litre is 0.25, so two decimals whenever one would round it away
+  const litres = ml % 500 === 0 ? dec(ml / 1000, 1) : dec(ml / 1000, 2);
   return (
     <GlassPanel padding="lg" intensity={50} style={{ flex: 1 }}>
       <View style={{ gap: 6 }}>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>مياه</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-          <Num size={25}>{dec(ml / 1000, 1)}</Num>
+          <Num size={25}>{litres}</Num>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
             {'من '}
             <Num size={11} color={t.color.textDim}>{dec(target / 1000, 1)}</Num>
@@ -251,8 +255,8 @@ function WaterCard() {
             />
           ))}
         </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-start', marginTop: 2 }}>
-          <QuickAdd label="250" />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', marginTop: 2 }}>
+          <QuickAdd testID="water-add" label={added ? 'اتضاف' : '250'} done={added} onPress={onAdd} />
         </View>
       </View>
     </GlassPanel>
@@ -494,7 +498,7 @@ function TopControls() {
   );
 }
 
-export type ScreenName = 'home' | 'workout' | 'plan' | 'nutrition' | 'profile' | 'picker' | 'stack';
+export type ScreenName = 'home' | 'workout' | 'plan' | 'nutrition' | 'profile' | 'picker' | 'stack' | 'water' | 'steps';
 
 export function Home({
   mode = 'training',
@@ -511,6 +515,16 @@ export function Home({
 }) {
   const t = useTokens();
   const rest = mode === 'rest';
+  const [waterMl, setWaterMl] = React.useState(activity.water.ml);
+  const [waterAdded, setWaterAdded] = React.useState(false);
+  const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const addWater = () => {
+    setWaterMl((ml) => ml + 250);
+    setWaterAdded(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setWaterAdded(false), 1600);
+  };
+  React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   return (
     <View style={{ flex: 1, overflow: 'hidden' }}>
       <View testID="home-scroll" style={{ flex: 1, overflow: 'hidden', ...(live ? { overflowY: 'auto' } : null) }}>
@@ -555,16 +569,18 @@ export function Home({
         </View>
 
         <View style={{ paddingHorizontal: 16, marginTop: -26, gap: 12 }}>
-          <ActivityCard rest={rest} />
+          <ActivityCard rest={rest} waterMl={waterMl} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <Pressable testID="home-calories" style={{ flex: 1 }} onPress={() => go?.('nutrition')}>
               <CaloriesCard />
             </Pressable>
-            <View style={{ flex: 1 }}>
-              <WaterCard />
-            </View>
+            <Pressable testID="home-water" style={{ flex: 1 }} onPress={() => go?.('water')}>
+              <WaterCard ml={waterMl} target={activity.water.target} onAdd={addWater} added={waterAdded} />
+            </Pressable>
           </View>
-          <View testID="home-steps"><StepsCard /></View>
+          <Pressable testID="home-steps" onPress={() => go?.('steps')}>
+            <StepsCard />
+          </Pressable>
           <View testID="home-week"><WeekCard /></View>
           <WeightCard />
           <Pressable testID="home-session" onPress={() => go?.(rest ? 'stack' : 'workout')}>

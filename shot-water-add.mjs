@@ -1,0 +1,21 @@
+import puppeteer from 'puppeteer-core';
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage','--font-render-hinting=none','--force-color-profile=srgb','--hide-scrollbars']});
+const p=await b.newPage();
+p.on('pageerror',e=>console.log('pageerror:',String(e).slice(0,300)));
+await p.setViewport({width:390,height:844,deviceScaleFactor:2});
+await p.goto('file:///workspace/bulker/gallery/record-app.html',{waitUntil:'networkidle0'});
+await p.evaluate(()=>document.fonts.ready);
+await sleep(900);
+// the water card sits below the fold on Home; scroll it into view, then tap the + chip only
+await p.evaluate(()=>{ const el=document.querySelector('[data-testid="water-add"]'); el.scrollIntoView({block:'center'}); });
+await sleep(400);
+const before = await p.evaluate(()=>document.querySelector('[data-testid="screen-home"]').innerText.includes('1.5'));
+await p.click('[data-testid="water-add"]');
+await sleep(350);
+const stillHome = !!(await p.$('[data-testid="screen-home"]'));
+const txt = await p.evaluate(()=>document.querySelector('[data-testid="screen-home"]').innerText.slice(0,400));
+await p.screenshot({path:'/downloads/home-water-add.png'});
+console.log('home before 1.5:', before, '| still home after tap:', stillHome);
+console.log('water text:', JSON.stringify(txt.split('\n').filter(l=>l.includes('مياه')||l.includes('لتر')||l.includes('اتضاف')).slice(0,6)));
+await b.close();

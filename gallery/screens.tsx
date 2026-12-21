@@ -11,6 +11,8 @@ import { NutritionScreen } from './nutrition';
 import { PlanPicker } from './plan-pick';
 import { PlateStack } from './plate-stack';
 import { ProfileScreen } from './profile';
+import { WaterLog } from './water-log';
+import { StepsScreen, StepsGate } from './steps';
 import { weekDays } from './data';
 import {
   TopAppBar, NavBar, BottomTabBar, Tabs, SectionHeaderRow, StatTile, StreakTile, MiniStat,
@@ -236,6 +238,9 @@ export const screens = [
   { id: 'plan-pick', node: <GradientBackground style={{ flex: 1 }}><PlanPicker /></GradientBackground> },
   { id: 'plate-stack', node: <GradientBackground style={{ flex: 1 }}><PlateStack /></GradientBackground> },
   { id: 'profile', node: <GradientBackground style={{ flex: 1 }}><ProfileScreen /></GradientBackground> },
+  { id: 'water-log', node: <GradientBackground style={{ flex: 1 }}><WaterLog /></GradientBackground> },
+  { id: 'steps-gate', node: <GradientBackground style={{ flex: 1 }}><StepsGate /></GradientBackground> },
+  { id: 'steps', node: <GradientBackground style={{ flex: 1 }}><StepsScreen /></GradientBackground> },
 ];
 
 function Root() {
