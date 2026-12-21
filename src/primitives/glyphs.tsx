@@ -53,12 +53,22 @@ export function CheckGlyph({ size = 16, color, thickness = 2.5 }: GlyphProps) {
 
 export function ChevronGlyph({ size = 16, color, thickness = 2, dir = 'end' }: GlyphProps & { dir?: 'start' | 'end' | 'up' | 'down' }) {
   const { color: c } = useTokens();
-  const rot = dir === 'end' ? '-45deg' : dir === 'start' ? '135deg' : dir === 'up' ? '45deg' : '-135deg';
-  const ink = color ?? c.textMuted;
+  // A chevron is one corner: two borders of a square, rotated. Two crossing
+  // bars came out as a plus at small sizes, which is why nav icons all looked
+  // like the same glyph.
+  const rot = dir === 'end' ? '45deg' : dir === 'start' ? '225deg' : dir === 'up' ? '-45deg' : '135deg';
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: rot }] }}>
-      <View style={[bar(size * 0.6, thickness, ink, '45deg'), { position: 'absolute', marginLeft: -size * 0.16, marginTop: size * 0.14 }]} />
-      <View style={[bar(size * 0.6, thickness, ink, '-45deg'), { position: 'absolute', marginLeft: size * 0.16, marginTop: size * 0.14 }]} />
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          width: size * 0.5,
+          height: size * 0.5,
+          borderTopWidth: thickness,
+          borderRightWidth: thickness,
+          borderColor: color ?? c.textMuted,
+          transform: [{ rotate: rot }],
+        }}
+      />
     </View>
   );
 }

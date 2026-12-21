@@ -41,7 +41,7 @@ export function ListRow({
         {subtitle ? <Body dim style={{ fontSize: tokens.type.caption }}>{subtitle}</Body> : null}
       </View>
       {trailing}
-      {chevron ? <ChevronGlyph size={13} dir="end" /> : null}
+      {chevron ? <ChevronGlyph size={13} dir="start" /> : null}
     </Pressable>
   );
 }
@@ -153,7 +153,8 @@ export function CheckRow({
           style={{
             fontFamily: tokens.fonts.bodyMedium,
             color: done ? tokens.color.textDim : tokens.color.text,
-            textDecorationLine: done ? 'line-through' : 'none',
+            // Arabic must never carry a line-through: it cuts the descenders.
+            opacity: done ? 0.55 : 1,
           }}
         >
           {title}

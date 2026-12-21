@@ -117,7 +117,7 @@ export function ActionCard({ title, subtitle, onPress }: { title: string; subtit
         <Body style={{ fontFamily: tokens.fonts.bodySemibold }}>{title}</Body>
         {subtitle ? <Body dim style={{ fontSize: tokens.type.caption }}>{subtitle}</Body> : null}
       </View>
-      <ChevronGlyph size={14} dir="end" />
+      <ChevronGlyph size={14} dir="start" />
     </Pressable>
   );
 }
