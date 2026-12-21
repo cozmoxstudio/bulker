@@ -68,7 +68,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
       <GlassPanel padding="lg" intensity={55} style={{ marginTop: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <HalfGauge percent={(eaten.kcal / target.kcal) * 100} size={136} stroke={10}>
-            <Num size={26}>{int(eaten.kcal)}</Num>
+            <Num size={29}>{int(eaten.kcal)}</Num>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
               {'من '}
               <Num size={10} color={t.color.textDim}>{int(target.kcal)}</Num>
@@ -78,8 +78,8 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
           <View style={{ flex: 1, gap: 6 }}>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>متبقي من هدف اليوم</Text>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
-              <Num size={31}>{int(remaining)}</Num>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, marginBottom: 5 }}>سعرة</Text>
+              <Num size={19} color={t.color.textMuted}>{int(remaining)}</Num>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, marginBottom: 3 }}>سعرة</Text>
             </View>
           </View>
         </View>
@@ -106,7 +106,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
           <View style={{ flex: 1 }}>
             <SuffixInput value="" suffix="جم بروتين" placeholder="اختياري" />
           </View>
-          <IconButton label="أضف" size="sm" tone="primary" icon={<CheckGlyph size={13} color={t.color.textInverse} />} onPress={() => {}} />
+          <IconButton label="أضف" size="sm" tone="primary" icon={<PlusGlyph size={12} color={t.color.textInverse} />} onPress={() => {}} />
         </View>
       </View>
 

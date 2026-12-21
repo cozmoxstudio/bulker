@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
@@ -57,7 +57,7 @@ function TargetRow({ exercise, index }: { exercise: DayExercise; index: number }
         flexDirection: 'row',
         alignItems: 'center',
         gap: 10,
-        paddingVertical: 7,
+        paddingVertical: 5,
         paddingHorizontal: 12,
         borderRadius: t.radius.md,
         backgroundColor: t.color.surfaceGlass,
@@ -103,55 +103,47 @@ export function PlanScreen({ go }: { go?: (s: any) => void } = {}) {
   const weeks = 8;
 
   return (
-    <View style={{ flex: 1, paddingBottom: 96 }}>
+    <View style={{ flex: 1 }}>
       <TopAppBar title="الخطة" subtitle="Upper / Lower · متوسّط · 4 أيام · مثبتة" />
 
-      <View style={{ paddingHorizontal: 16, gap: 12 }}>
+      {/* the list scrolls clear of the sticky start button and the tab bar */}
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 0, paddingBottom: 132, gap: 10 }} showsVerticalScrollIndicator={false}>
         {/* the pinned plan and where we are in it */}
         <GlassPanel padding="lg" intensity={55}>
           <View style={{ gap: 8 }}>
             <LabeledProgressBar label="تقدّم الخطة · الأسبوع 3 من 8" percent={(weekOf / weeks) * 100} value="" />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>اليوم 2 من 4 · الجزء العلوي</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>اليوم 2 من 4</Text>
               <View style={{ flex: 1 }} />
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
                 <Num size={11} color={t.color.textMuted}>{int(day.length)}</Num>
                 {' تمارين · '}
                 <Num size={11} color={t.color.textMuted}>{int(totalSets)}</Num>
-                {' مجموعات'}
+                {' مجموعة'}
               </Text>
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'stretch' }}>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>مؤقت الراحة</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>· راحة</Text>
               <Num size={11} color={t.color.textMuted}>01:30</Num>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>بين المجموعات</Text>
-              <View style={{ flex: 1 }} />
             </View>
           </View>
         </GlassPanel>
 
         {/* performance: weekly training volume for the pinned plan */}
-        <View style={{ marginTop: 10, marginBottom: 4 }}>
-          <SectionHeaderRow title="حجم التدريب" action="4 أسابيع" />
+        <View>
+          <SectionHeaderRow
+            title="حجم التدريب"
+            subtitle={`${dec(volumeWeeks[0])} → ${dec(volumeWeeks[volumeWeeks.length - 1])} طن · 4 أسابيع`}
+          />
           <View style={{ paddingHorizontal: 4 }}>
-            <BarStrip values={volumeWeeks} labels={['أ1', 'أ2', 'أ3', 'أ4']} height={34} format={(v) => dec(v, 1)} />
+            <BarStrip values={volumeWeeks} labels={['أ1', 'أ2', 'أ3', 'أ4']} height={62} printAll plate format={(v) => dec(v, 1)} />
           </View>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, paddingHorizontal: 4 }}>
-            {'إجمالي الحجم في الأسبوع · من '}
-            <Num size={11} color={t.color.textMuted}>{dec(volumeWeeks[0])}</Num>
-            {' إلى '}
-            <Num size={11} color={t.color.textMuted}>{dec(volumeWeeks[volumeWeeks.length - 1])}</Num>
-            {' طن'}
-          </Text>
         </View>
         <SectionHeaderRow title="تمرين النهارده" />
-        <View style={{ gap: 6 }}>
+        <View style={{ gap: 5 }}>
           {day.map((e, i) => (
             <TargetRow key={e.name} exercise={e} index={i + 1} />
           ))}
         </View>
-
-      </View>
+      </ScrollView>
 
       <View style={{ position: 'absolute', left: 16, right: 16, bottom: 88 }}>
         <PrimaryButton label="ابدأ تمرين النهارده" fullWidth onPress={() => {}} />

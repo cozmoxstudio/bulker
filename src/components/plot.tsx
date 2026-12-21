@@ -24,7 +24,7 @@ function usePlotColors() {
   return {
     tokens,
     track: 'rgba(244, 245, 246, 0.13)',
-    steel: 'rgba(184, 190, 196, 0.34)',
+    steel: 'rgba(184, 190, 196, 0.5)',
     steelStrong: 'rgba(184, 190, 196, 0.55)',
     accent: tokens.color.accent,
     chalk: tokens.color.text,
@@ -83,6 +83,8 @@ export function BarStrip({
   average,
   averageLabel,
   printToday = true,
+  printAll = false,
+  plate = false,
   format = (v: number) => formatInt(v),
 }: {
   values: number[];
@@ -93,6 +95,10 @@ export function BarStrip({
   average?: number;
   averageLabel?: string;
   printToday?: boolean;
+  /** Print the value over every bar, not only today's. */
+  printAll?: boolean;
+  /** Sit the plot on its own dark plate instead of straight on the app texture. */
+  plate?: boolean;
   format?: (v: number) => string;
 }) {
   const c = usePlotColors();
@@ -100,10 +106,16 @@ export function BarStrip({
   const max = Math.max(...values, target ?? 0, 1) * 1.12;
   // RTL: the first child sits at the right, so today (last in the data) goes first.
   const order = values.map((_, i) => n - 1 - i);
-  const top = Math.max(6, ...values.map((v) => Math.round((v / max) * height)));
+  const pad = printAll ? 18 : 14;
   return (
     <View>
-      <View style={{ position: 'relative', height: height + 14, paddingTop: 14 }}>
+      <View style={{ position: 'relative', height: height + pad, paddingTop: pad }}>
+        {plate ? (
+          <View
+            pointerEvents="none"
+            style={{ position: 'absolute', left: -6, right: -6, bottom: -6, top: 4, borderRadius: 12, backgroundColor: 'rgba(20, 23, 26, 0.45)' }}
+          />
+        ) : null}
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height }}>
           {target ? <Rule at={Math.min(1, target / max)} label={targetLabel} color={c.steelStrong} /> : null}
           {average ? <Rule at={Math.min(1, average / max)} label={averageLabel} labelSide="end" color={c.track} /> : null}
@@ -114,7 +126,18 @@ export function BarStrip({
               const h = v > 0 ? Math.max(4, Math.round((v / max) * height)) : 2;
               return (
                 <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
-                  {today && printToday && v > 0 ? (
+                  {printAll && v > 0 ? (
+                    <Text
+                      style={{
+                        fontFamily: c.tokens.fonts.numerals,
+                        fontSize: 9,
+                        color: today ? c.chalk : c.muted,
+                        marginBottom: today ? 2 : 3,
+                      }}
+                    >
+                      {format(v)}
+                    </Text>
+                  ) : today && printToday && v > 0 ? (
                     <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: 10, color: c.chalk, marginBottom: 3 }}>{format(v)}</Text>
                   ) : null}
                   {today && v > 0 ? <View style={{ width: 10, height: 2, backgroundColor: c.chalk, marginBottom: 2 }} /> : null}
@@ -240,7 +263,7 @@ export function VolumeRows({
                     width: `${(r.value / max) * 100}%`,
                     borderTopLeftRadius: 3,
                     borderBottomLeftRadius: 3,
-                    backgroundColor: active ? c.accent : c.steelStrong,
+                    backgroundColor: active ? c.accent : 'rgba(244, 245, 246, 0.46)',
                   }}
                 />
               ) : (
@@ -265,6 +288,8 @@ export function TrendLine({
   height = 92,
   format = (v: number) => num(v.toFixed(1)),
   caption = 'متوسط 7 أيام',
+  unit,
+  showValue = true,
 }: {
   values: number[];
   start: number;
@@ -272,23 +297,34 @@ export function TrendLine({
   height?: number;
   format?: (v: number) => string;
   caption?: string;
+  /** Printed after the latest value only, e.g. «كجم». */
+  unit?: string;
+  /** Off when the card around the plot already prints the latest value. */
+  showValue?: boolean;
 }) {
   const c = usePlotColors();
   const W = 260;
   const lo = Math.min(start, ...values);
   const hi = Math.max(goal ?? 0, ...values);
   const span = Math.max(0.1, hi - lo);
-  const x = (i: number) => (values.length === 1 ? W / 2 : 4 + (i / (values.length - 1)) * (W - 8));
-  const y = (v: number) => height - ((v - lo) / span) * height;
+  // the plot is inset by the end dot's radius so the dot is never clipped
+  const DOT = 6;
+  const x = (i: number) => (values.length === 1 ? W / 2 : DOT + (i / (values.length - 1)) * (W - DOT * 2));
+  const y = (v: number) => Math.min(height - DOT, Math.max(DOT, height - ((v - lo) / span) * height));
   const d = values.map((v, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
   const last = values[values.length - 1];
   return (
     <View>
+      {showValue ? (
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: 20, color: c.chalk }}>{format(last)}</Text>
-        {goal ? <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: 10, color: c.dim }}>{`الهدف ${formatInt(goal)}`}</Text> : <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: 10, color: c.dim }}>{caption}</Text>}
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+          <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: 22, color: c.chalk }}>{format(last)}</Text>
+          {unit ? <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: 10, color: c.muted }}>{unit}</Text> : null}
+        </View>
+        {goal ? <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: 10, color: c.dim }}>{`الهدف ${formatInt(goal)}`}</Text> : null}
       </View>
-      <View style={{ height, marginTop: 6 }}>
+      ) : null}
+      <View style={{ height, marginTop: showValue ? 6 : 0 }}>
         <Svg width="100%" height={height} viewBox={`0 0 ${W} ${height}`}>
           {goal ? <Line x1={0} y1={y(goal)} x2={W} y2={y(goal)} stroke={c.steelStrong} strokeWidth={1} strokeDasharray="4 4" /> : null}
           <Line x1={0} y1={y(start)} x2={W} y2={y(start)} stroke={c.track} strokeWidth={1} />
@@ -296,9 +332,9 @@ export function TrendLine({
           <Circle cx={x(values.length - 1)} cy={y(last)} r={3.5} fill={c.accent} stroke={c.chalk} strokeWidth={1.5} />
         </Svg>
       </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 2 }}>
-        <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: 9, color: c.dim }}>{format(start)}</Text>
-        <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: 9, color: c.dim }}>{caption}</Text>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+        <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: 9, color: c.dim }}>{`البداية ${format(start)}`}</Text>
+        {caption ? <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: 9, color: c.dim }}>{caption}</Text> : null}
       </View>
     </View>
   );
@@ -468,7 +504,7 @@ export function Rail({
         <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: c.tokens.type.caption, color: c.muted }}>{label}</Text>
         <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: 11, color: c.chalk }}>{value}</Text>
       </View>
-      <View style={{ height: 8, borderRadius: 4, backgroundColor: c.track, overflow: 'hidden' }}>
+      <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(244, 245, 246, 0.09)', overflow: 'hidden' }}>
         <View
           style={{
             position: 'absolute',
@@ -477,7 +513,7 @@ export function Rail({
             right: 0,
             width: `${p * 100}%`,
             borderRadius: 4,
-            backgroundColor: active ? c.accent : c.steelStrong,
+            backgroundColor: active ? c.accent : 'rgba(244, 245, 246, 0.46)',
           }}
         />
         {p > 0 && p < 1 ? (

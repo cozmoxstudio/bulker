@@ -96,7 +96,7 @@ export function ListRowAvatar({
   );
 }
 
-export function SectionHeaderRow({ title, action }: { title: string; action?: string }) {
+export function SectionHeaderRow({ title, action, subtitle }: { title: string; action?: string; subtitle?: string }) {
   const { tokens, direction } = useTheme();
   return (
     <View
@@ -109,7 +109,12 @@ export function SectionHeaderRow({ title, action }: { title: string; action?: st
         paddingBottom: tokens.space.md,
       }}
     >
-      <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.label, color: tokens.color.textMuted }}>{title}</Text>
+      <View style={{ gap: 1 }}>
+        <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.label, color: tokens.color.textMuted }}>{title}</Text>
+        {subtitle ? (
+          <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim }}>{subtitle}</Text>
+        ) : null}
+      </View>
       {action ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.accent }}>{action}</Text> : null}
     </View>
   );

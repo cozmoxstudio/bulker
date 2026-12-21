@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
@@ -130,7 +130,9 @@ export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>تمرين النهارده</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>الأسبوع 3 · اليوم 2 · الجزء العلوي</Text>
         </View>
-        <View style={{ width: 32 }} />
+        <Pressable onPress={() => {}} accessibilityRole="button" style={{ width: 44, alignItems: 'flex-end', paddingVertical: 6 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>إنهاء</Text>
+        </Pressable>
       </View>
 
       {/* where we are in the session */}
@@ -237,17 +239,14 @@ export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
       <View style={{ marginTop: 12 }}>
         <SectionHeaderRow title="أداء التمرين" action="آخر 8 جلسات" />
         <View style={{ paddingHorizontal: 4 }}>
-          <TrendLine values={history} start={history[0]} height={54} caption="أعلى وزن في كل جلسة" />
+          <TrendLine values={history} start={history[0]} height={94} caption="أعلى وزن في كل جلسة" unit="كجم" />
         </View>
 
       </View>
 
       <View style={{ flex: 1 }} />
 
-      <View style={{ gap: 8 }}>
-        <PrimaryButton label="سجّل المجموعة" onPress={() => {}} />
-        <GhostButton label="إنهاء التمرين" onPress={() => {}} />
-      </View>
+      <PrimaryButton label="سجّل المجموعة" onPress={() => {}} />
     </View>
   );
 }

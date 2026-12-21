@@ -348,7 +348,7 @@ function WeightCard() {
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>كجم</Text>
         </View>
         <View style={{ marginTop: 2 }}>
-          <TrendLine values={weight.week} start={weight.start} goal={weight.goal} height={58} />
+          <TrendLine values={weight.week} start={weight.start} goal={weight.goal} height={58} showValue={false} caption="" />
         </View>
         <View style={{ gap: 5, marginTop: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
