@@ -1,14 +1,15 @@
 import React from 'react';
 import { View, Text } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
-import { row as dirRow } from '../rtl';
+import { row as dirRow, textAlign as dirTextAlign } from '../rtl';
 import { num, formatClock, formatPercent, formatRatio } from '../i18n/format';
 
 export function ProgressBar({ percent, tone = 'accent' }: { percent: number; tone?: 'accent' | 'success' | 'warn' }) {
-  const { tokens } = useTheme();
+  const { tokens, direction } = useTheme();
   const fg = tone === 'success' ? tokens.color.success : tone === 'warn' ? tokens.color.warn : tokens.color.accent;
   return (
-    <View style={{ height: 6, borderRadius: 3, backgroundColor: tokens.color.line, overflow: 'hidden' }}>
+    <View style={{ height: 6, borderRadius: 3, backgroundColor: tokens.color.line, overflow: 'hidden', flexDirection: dirRow(direction) }}>
       <View style={{ width: `${Math.min(100, Math.max(0, percent))}%`, height: '100%', borderRadius: 3, backgroundColor: fg }} />
     </View>
   );
@@ -38,29 +39,41 @@ export function SegmentedProgress({ segments, done }: { segments: number; done: 
   );
 }
 
-/** Ring built from four border arcs; no SVG needed for a single-value ring. */
-export function ProgressRing({ percent, size = 96, stroke = 8, label, showValue = true }: { percent: number; size?: number; stroke?: number; label?: string; showValue?: boolean }) {
+/** Exact ring: one stroked circle with stroke-dasharray, so any percentage is true. */
+export function ProgressRing({
+  percent,
+  size = 96,
+  stroke = 8,
+  label,
+  showValue = true,
+}: {
+  percent: number;
+  size?: number;
+  stroke?: number;
+  label?: string;
+  showValue?: boolean;
+}) {
   const { tokens } = useTheme();
   const p = Math.min(100, Math.max(0, percent));
-  const arc = (on: boolean, color: string) => (on ? color : 'transparent');
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
   return (
     <View style={{ width: size, height: size }}>
-      <View style={{ position: 'absolute', width: size, height: size, borderRadius: size / 2, borderWidth: stroke, borderColor: tokens.color.line }} />
-      <View
-        style={{
-          position: 'absolute',
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          borderWidth: stroke,
-          transform: [{ rotate: '-45deg' }],
-          borderTopColor: arc(p > 0, tokens.color.accent),
-          borderRightColor: arc(p > 25, tokens.color.accent),
-          borderBottomColor: arc(p > 50, tokens.color.accent),
-          borderLeftColor: arc(p > 75, tokens.color.accent),
-        }}
-      />
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={tokens.color.line} strokeWidth={stroke} fill="none" />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={tokens.color.accent}
+          strokeWidth={stroke}
+          fill="none"
+          strokeDasharray={`${(c * p) / 100} ${c}`}
+          strokeLinecap="round"
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        />
+      </Svg>
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
         {showValue ? (
           <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: size / 4.2, color: tokens.color.text, fontVariant: ['tabular-nums'] }}>
             {num(Math.round(p))}
@@ -109,26 +122,30 @@ export function GoalBar({ label, done, total, unit }: { label: string; done: num
 }
 
 export function MacroBar({ protein, carbs, fat }: { protein: number; carbs: number; fat: number }) {
-  const { tokens } = useTheme();
+  const { tokens, direction } = useTheme();
   const total = protein + carbs + fat || 1;
   const seg = [
-    { v: protein, c: tokens.color.chart1, label: 'بروتين' },
-    { v: carbs, c: tokens.color.chart2, label: 'كارب' },
-    { v: fat, c: tokens.color.chart4, label: 'دهون' },
+    { key: 'protein', v: protein, c: tokens.color.chart1, label: 'بروتين' },
+    { key: 'carbs', v: carbs, c: tokens.color.chart2, label: 'كارب' },
+    { key: 'fat', v: fat, c: tokens.color.chart4, label: 'دهون' },
   ];
+  // Bar and legend read from one array in one direction, so they can never drift apart.
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', gap: 2 }}>
         {seg.map((s) => (
-          <View key={s.label} style={{ width: `${(s.v / total) * 100}%`, backgroundColor: s.c }} />
+          <View key={s.key} style={{ width: `${(s.v / total) * 100}%`, backgroundColor: s.c }} />
         ))}
       </View>
-      <View style={{ flexDirection: 'row', gap: 12 }}>
+      <View style={{ gap: 4 }}>
         {seg.map((s) => (
-          <View key={s.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: s.c }} />
-            <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>
-              {s.label} {num(s.v)}g
+          <View key={s.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: s.c }} />
+            <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textMuted, flex: 1, textAlign: dirTextAlign(direction) }}>
+              {s.label}
+            </Text>
+            <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.micro, color: tokens.color.text }}>
+              {num(s.v)}g
             </Text>
           </View>
         ))}
@@ -160,9 +177,21 @@ export function TimerBar({ elapsed, total }: { elapsed: number; total: number })
   const { tokens, direction } = useTheme();
   return (
     <View style={{ gap: 6 }}>
-      <View style={{ flexDirection: dirRow(direction), justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.caption, color: tokens.color.accent }}>{formatClock(elapsed)}</Text>
-        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.caption, color: tokens.color.textDim }}>{formatClock(total)}</Text>
+      <View style={{ flexDirection: dirRow(direction) }}>
+        <Text style={{ flex: 1, textAlign: dirTextAlign(direction), fontFamily: tokens.fonts.numerals, fontSize: tokens.type.caption, color: tokens.color.accent }}>
+          {formatClock(elapsed)}
+        </Text>
+        <Text
+          style={{
+            flex: 1,
+            textAlign: dirTextAlign(direction === 'rtl' ? 'ltr' : 'rtl'),
+            fontFamily: tokens.fonts.numerals,
+            fontSize: tokens.type.caption,
+            color: tokens.color.textDim,
+          }}
+        >
+          {formatClock(total)}
+        </Text>
       </View>
       <ProgressBar percent={(elapsed / total) * 100} />
       <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>{formatRatio(elapsed, total)} ثانية</Text>

@@ -40,3 +40,17 @@ The library currently ships Alan Sans + IBM Plex Sans Arabic (per the current br
 and an acid-lime accent. Both are held pending Mohamed's confirmation; see the
 batch-2 report. Space Grotesk and Inter carry no Arabic, so the guide's type
 system cannot set an Arabic RTL app on its own.
+
+## Palette decision (21 Dec 2026)
+
+The accent is now the guide's Calibration Amber `#E06D1F`, canvas Cast Iron `#1C1F22`,
+structure Steel Slate `#3B4954`, text Chalk White `#F4F5F6`, muted text Raw Concrete
+`#B8BEC4`. The acid-lime accent and the older `#FF7A18` are both gone. There is one
+accent: semantic colours are muted and the chart ramp is the accent plus steel and
+concrete greys.
+
+## Drawing
+
+Charts and rings use **react-native-svg** (MIT, npm) which draws natively on iOS and
+Android. The gallery preview maps the same component names to DOM SVG through
+`gallery/shim/react-native-svg.tsx`; that shim is preview-only and never ships.

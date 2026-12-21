@@ -1,54 +1,55 @@
 /**
  * Bulker design tokens — dark theme.
- * Every component reads from here. No hardcoded hex anywhere else.
+ *
+ * Colours come from the Bulker Brand Style Guide (Google Doc, Bulker Drive folder,
+ * read 21 Dec 2026): Cast Iron #1C1F22, Calibration Amber #E06D1F, Steel Slate
+ * #3B4954, Chalk White #F4F5F6, Raw Concrete #B8BEC4. The intermediate surface
+ * and line steps are derived from those five; nothing here is an invented hue.
+ *
+ * ONE ACCENT. Calibration Amber is the only accent. Semantic colours are muted
+ * so they never read as a second accent, and the chart ramp is the accent plus
+ * steel and concrete greys.
  */
 
 export const color = {
-  // Base surfaces, darkest to lightest
-  canvas: '#070910',
-  surface: '#0E121B',
-  surfaceRaised: '#151A25',
-  surfaceSunken: '#0A0D14',
-  surfaceGlass: 'rgba(21, 26, 37, 0.72)',
+  canvas: '#1C1F22',
+  surface: '#23272B',
+  surfaceRaised: '#2B3035',
+  surfaceSunken: '#171A1C',
+  surfaceGlass: 'rgba(35, 39, 43, 0.72)',
 
-  // Lines
-  line: '#232A38',
-  lineSoft: '#1A2029',
-  lineStrong: '#333D50',
+  line: '#33393F',
+  lineSoft: '#282D31',
+  lineStrong: '#3B4954',
 
-  // Text
-  text: '#EEF2F7',
-  textMuted: '#98A2B5',
-  textDim: '#616B7E',
-  textInverse: '#070910',
+  text: '#F4F5F6',
+  textMuted: '#B8BEC4',
+  textDim: '#7C858C',
+  textInverse: '#1C1F22',
 
-  // Brand
-  accent: '#CDFF3A',
-  accentPressed: '#B5E62B',
-  accentSoft: 'rgba(205, 255, 58, 0.12)',
-  accentLine: 'rgba(205, 255, 58, 0.32)',
+  accent: '#E06D1F',
+  accentPressed: '#C85E17',
+  accentSoft: 'rgba(224, 109, 31, 0.14)',
+  accentLine: 'rgba(224, 109, 31, 0.38)',
 
-  // Semantic
-  success: '#35D07F',
-  successSoft: 'rgba(53, 208, 127, 0.14)',
-  warn: '#FFB020',
-  warnSoft: 'rgba(255, 176, 32, 0.14)',
-  danger: '#FF5A5F',
-  dangerSoft: 'rgba(255, 90, 95, 0.14)',
-  info: '#6AA9FF',
-  infoSoft: 'rgba(106, 169, 255, 0.14)',
+  success: '#4F8A6B',
+  successSoft: 'rgba(79, 138, 107, 0.16)',
+  warn: '#C9A227',
+  warnSoft: 'rgba(201, 162, 39, 0.16)',
+  danger: '#C0453F',
+  dangerSoft: 'rgba(192, 69, 63, 0.16)',
+  info: '#5B7FA6',
+  infoSoft: 'rgba(91, 127, 166, 0.16)',
 
-  // Data viz ramp (ordered, colour-blind safe)
-  chart1: '#CDFF3A',
-  chart2: '#6AA9FF',
-  chart3: '#B78BFF',
-  chart4: '#FF8A4C',
-  chart5: '#35D07F',
-  chart6: '#FF6FA5',
+  chart1: '#E06D1F',
+  chart2: '#8A949C',
+  chart3: '#5B7FA6',
+  chart4: '#B8BEC4',
+  chart5: '#4F8A6B',
+  chart6: '#C0453F',
 
-  // Overlays
-  scrim: 'rgba(4, 6, 10, 0.66)',
-  overlay: 'rgba(4, 6, 10, 0.86)',
+  scrim: 'rgba(15, 17, 19, 0.66)',
+  overlay: 'rgba(15, 17, 19, 0.88)',
   transparent: 'transparent',
 } as const;
 
@@ -124,23 +125,23 @@ export const motion = {
 export const elevation = {
   none: {},
   card: {
-    shadowColor: '#000000',
-    shadowOpacity: 0.35,
+    shadowColor: '#0F1113',
+    shadowOpacity: 0.4,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
     elevation: 6,
   },
   sheet: {
-    shadowColor: '#000000',
-    shadowOpacity: 0.5,
+    shadowColor: '#0F1113',
+    shadowOpacity: 0.55,
     shadowRadius: 32,
     shadowOffset: { width: 0, height: -8 },
     elevation: 14,
   },
   glow: {
     shadowColor: color.accent,
-    shadowOpacity: 0.28,
-    shadowRadius: 16,
+    shadowOpacity: 0.22,
+    shadowRadius: 14,
     shadowOffset: { width: 0, height: 0 },
     elevation: 8,
   },

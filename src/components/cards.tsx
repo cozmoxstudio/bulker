@@ -73,9 +73,11 @@ export function MediaCard({
         {uri ? (
           <Image source={{ uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
         ) : (
-          <View style={{ flex: 1 }}>
-            <View style={{ position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: tokens.color.accentSoft, top: -50, left: -40 }} />
-            <View style={{ position: 'absolute', width: 190, height: 190, borderRadius: 95, backgroundColor: tokens.color.infoSoft, bottom: -90, right: -60 }} />
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 5 }}>
+            {/* Neutral placeholder: stacked plates, no decoration that reads as art */}
+            {[26, 34, 42].map((w, i) => (
+              <View key={w} style={{ width: w, height: 4, borderRadius: 2, backgroundColor: tokens.color.lineStrong, opacity: 1 - i * 0.18 }} />
+            ))}
           </View>
         )}
         <View style={{ position: 'absolute', top: 10, right: 10 }}>

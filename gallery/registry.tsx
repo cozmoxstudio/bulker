@@ -13,6 +13,19 @@ import {
   MetricInput, SuffixInput,
 } from '../src/components/inputs';
 import {
+  BarChart, HBarChart, LineChart, AreaChart, Sparkline, DonutChart, StackedBarChart,
+  GroupedBarChart, ScatterPlot, ArcGauge, RangeBarChart, ChartLegend,
+} from '../src/components/charts';
+import {
+  Timeline, TimelineItem, ActivityFeed, ActivityItem, DateDivider, StepTimeline,
+  NoteTimeline, ProgressTimeline, SessionTimeline,
+} from '../src/components/timeline';
+import {
+  CalendarHeader, CalendarStrip, MonthGrid, CalendarDay, WeekStrip, DateCell, Heatmap, StreakGrid,
+} from '../src/components/calendar';
+import { MediaTile, MediaPickerGrid, UploadTile, PhotoStrip, VideoThumb, FileRow } from '../src/components/media';
+import { FadeInView, SlideUpView, ScalePressable, StaggerList, CountUpNumber, ShimmerBlock } from '../src/components/motion';
+import {
   Card, ElevatedCard, OutlineCard, MediaCard, ActionCard, ExerciseCard,
   PlanCard, CoachCard, AlertCard, GlassCard,
 } from '../src/components/cards';
@@ -33,12 +46,6 @@ import {
   Stepper, CircularStepper, DualStepper, TimerStepper, InlineStepper,
   CounterStepper, UnitToggle, StepDots,
 } from '../src/components/toggles';
-
-const IMG =
-  'data:image/svg+xml;utf8,' +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2434"/><stop offset="1" stop-color="#0b1018"/></linearGradient></defs><rect width="400" height="240" fill="url(#g)"/><circle cx="300" cy="60" r="70" fill="#CDFF3A" opacity="0.10"/><circle cx="90" cy="200" r="90" fill="#6AA9FF" opacity="0.07"/></svg>',
-  );
 
 export interface GalleryItem {
   name: string;
@@ -272,7 +279,7 @@ export const sections: GallerySection[] = [
       { name: 'DeltaBadgeTile', node: (<DeltaBadgeTile value="1,920 سعرة" delta="+8%" />) },
       { name: 'RingStatTile', node: (<RingStatTile label="بروتين" value="82" percent={70} />) },
       { name: 'SplitStatTile', node: (<SplitStatTile leftLabel="مجموعات" leftValue="24" rightLabel="دقايق" rightValue="52" />) },
-      { name: 'StatTileIcon', node: (<StatTileIcon label="حصة مكتملة" value="4" icon={<PlusGlyph size={12} color="#CDFF3A" />} />) },
+      { name: 'StatTileIcon', node: (<StatTileIcon label="حصة مكتملة" value="4" icon={<PlusGlyph size={12} color="#E06D1F" />} />) },
       { name: 'StreakTile', node: (<StreakTile days={12} />) },
       { name: 'CompareTile', node: (<CompareTile thisWeek="5" lastWeek="3" />) },
     ],
@@ -291,6 +298,77 @@ export const sections: GallerySection[] = [
       { name: 'MacroBar', node: (<MacroBar protein={150} carbs={210} fat={60} />) },
       { name: 'CalorieRing', node: (<CalorieRing eaten={1800} target={2400} />) },
       { name: 'TimerBar', node: (<TimerBar elapsed={45} total={90} />) },
+    ],
+  },
+  {
+    title: 'رسوم بيانية',
+    en: 'charts',
+    items: [
+      { name: 'BarChart', node: (<BarChart data={[{ label: 'س', value: 4 }, { label: 'ح', value: 6 }, { label: 'ن', value: 3 }, { label: 'ث', value: 5 }, { label: 'ر', value: 2 }]} />) },
+      { name: 'HBarChart', node: (<HBarChart data={[{ label: 'صدر', value: 24 }, { label: 'ظهر', value: 18 }, { label: 'أرجل', value: 21 }]} />) },
+      { name: 'LineChart', node: (<LineChart values={[62, 62.4, 63, 62.8, 63.6, 64, 64.4]} />) },
+      { name: 'AreaChart', node: (<AreaChart values={[12, 18, 14, 22, 26, 21, 30]} />) },
+      { name: 'Sparkline', node: (<Sparkline values={[3, 5, 4, 7, 6, 9, 8, 11]} />) },
+      { name: 'DonutChart', node: (<DonutChart data={[{ label: 'بروتين', value: 150 }, { label: 'كارب', value: 210 }, { label: 'دهون', value: 60 }]} centerValue="420" centerLabel="جرام" />) },
+      { name: 'StackedBarChart', node: (<StackedBarChart series={[{ label: 'بروتين', value: 150, color: '#E06D1F' }, { label: 'كارب', value: 210, color: '#8A949C' }, { label: 'دهون', value: 60, color: '#B8BEC4' }]} />) },
+      { name: 'GroupedBarChart', node: (<GroupedBarChart data={[{ label: 'أ1', a: 4, b: 3 }, { label: 'أ2', a: 5, b: 4 }, { label: 'أ3', a: 3, b: 5 }]} />) },
+      { name: 'ScatterPlot', node: (<ScatterPlot points={[{ x: 1, y: 2 }, { x: 2, y: 4 }, { x: 3, y: 3 }, { x: 4, y: 6 }, { x: 5, y: 5 }, { x: 6, y: 7 }]} />) },
+      { name: 'ArcGauge', node: (<ArcGauge percent={68} />) },
+      { name: 'RangeBarChart', node: (<RangeBarChart data={[{ label: 'س', low: 40, high: 80, value: 60 }, { label: 'ح', low: 50, high: 90, value: 70 }, { label: 'ن', low: 35, high: 70, value: 55 }]} />) },
+      { name: 'ChartLegend', node: (<ChartLegend items={[{ label: 'هذا الأسبوع', color: '#E06D1F' }, { label: 'الأسبوع اللي فات', color: '#8A949C' }]} />) },
+    ],
+  },
+  {
+    title: 'خط زمني',
+    en: 'timeline',
+    items: [
+      { name: 'Timeline', node: (<Timeline><TimelineItem time="07:10" title="إحماء" body="5 دقايق مشي" active /><TimelineItem time="07:20" title="بنش برس" body="4 × 8" last /></Timeline>) },
+      { name: 'TimelineItem', node: (<TimelineItem time="07:40" title="سكوات" body="4 × 10" last />) },
+      { name: 'ActivityFeed', node: (<ActivityFeed><ActivityItem actor="كابتن أحمد" action="علّق على تمرينك" time="2س" /><ActivityItem actor="أنت" action="سجلت 4 مجموعات" time="5س" /></ActivityFeed>) },
+      { name: 'ActivityItem', node: (<ActivityItem actor="النظام" action="فتح أسبوع جديد" time="1ي" />) },
+      { name: 'DateDivider', node: (<DateDivider label="النهاردة" />) },
+      { name: 'StepTimeline', node: (<StepTimeline steps={['تسجيل', 'قياسات', 'هدف', 'خطة']} current={2} />) },
+      { name: 'NoteTimeline', node: (<NoteTimeline notes={[{ time: '08:00', text: 'قيس وزنك قبل الفطار.' }, { time: '13:30', text: 'اشرب 500 مل قبل التمرين.' }]} />) },
+      { name: 'ProgressTimeline', node: (<ProgressTimeline stages={['بداية', 'ثبات', 'تقدم', 'قمة']} reached={2} />) },
+      { name: 'SessionTimeline', node: (<SessionTimeline entries={[{ time: '07:20', name: 'بنش برس', detail: '60×8' }, { time: '07:35', name: 'فلاي', detail: '20×12' }]} />) },
+    ],
+  },
+  {
+    title: 'تقويم',
+    en: 'calendar',
+    items: [
+      { name: 'CalendarHeader', node: (<CalendarHeader month="ديسمبر" year={2026} />) },
+      { name: 'CalendarStrip', node: (<CalendarStrip days={[{ d: 20, label: 'س', done: true }, { d: 21, label: 'ح', active: true, done: true }, { d: 22, label: 'ن' }, { d: 23, label: 'ث' }, { d: 24, label: 'ر' }, { d: 25, label: 'خ' }, { d: 26, label: 'ج' }]} />) },
+      { name: 'MonthGrid', node: (<MonthGrid weeks={[[0, 1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12, 13], [14, 15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27]]} active={22} />) },
+      { name: 'CalendarDay', node: (<CalendarDay day={21} count={2} active />) },
+      { name: 'WeekStrip', node: (<WeekStrip days={[{ label: 'س', state: 'done' }, { label: 'ح', state: 'today' }, { label: 'ن', state: 'missed' }, { label: 'ث', state: 'rest' }, { label: 'ر', state: 'done' }, { label: 'خ', state: 'rest' }, { label: 'ج', state: 'missed' }]} />) },
+      { name: 'DateCell', node: (<DateCell day={21} />) },
+      { name: 'Heatmap', node: (<Heatmap values={Array.from({ length: 182 }, (_, i) => (i % 5 === 0 ? 0 : (i * 7) % 9))} weeks={22} />) },
+      { name: 'StreakGrid', node: (<StreakGrid done={18} total={28} />) },
+    ],
+  },
+  {
+    title: 'وسائط',
+    en: 'media',
+    items: [
+      { name: 'MediaTile', node: (<View style={{ flexDirection: 'row', gap: 6 }}><MediaTile selected /><MediaTile /></View>) },
+      { name: 'MediaPickerGrid', node: (<MediaPickerGrid count={5} selected={2} />) },
+      { name: 'UploadTile', node: (<View style={{ flexDirection: 'row', width: 90 }}><UploadTile label="إضافة" /></View>) },
+      { name: 'PhotoStrip', node: (<PhotoStrip count={3} onAdd />) },
+      { name: 'VideoThumb', node: (<VideoThumb duration="0:42" title="شرح تمرين السكوات" />) },
+      { name: 'FileRow', node: (<FileRow name="خطة-التضخيم.pdf" size="240 كيلو" kind="PDF" />) },
+    ],
+  },
+  {
+    title: 'حركة',
+    en: 'motion',
+    items: [
+      { name: 'FadeInView', node: (<FadeInView><Body>يظهر بتلاشي</Body></FadeInView>) },
+      { name: 'SlideUpView', node: (<SlideUpView><Body>يطلع من تحت</Body></SlideUpView>) },
+      { name: 'ScalePressable', node: (<ScalePressable><View style={{ backgroundColor: '#E06D1F', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999 }}><Text style={{ color: '#1C1F22', fontFamily: 'IBMPlexSansArabic-SemiBold', fontSize: 13 }}>اضغطني</Text></View></ScalePressable>) },
+      { name: 'StaggerList', node: (<StaggerList><Body>أول عنصر</Body><Body>تاني عنصر</Body><Body>تالت عنصر</Body></StaggerList>) },
+      { name: 'CountUpNumber', node: (<CountUpNumber to={12480} />) },
+      { name: 'ShimmerBlock', node: (<View style={{ gap: 8 }}><ShimmerBlock width="70%" /><ShimmerBlock width="45%" height={10} /></View>) },
     ],
   },
 ];
