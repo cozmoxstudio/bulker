@@ -4,3 +4,4 @@
 @font-face { font-family: 'IBMPlexSansArabic-Medium'; src: url('./fonts/IBMPlexSansArabic-Medium.ttf') format('truetype'); font-weight: 100 900; font-display: block; }
 @font-face { font-family: 'IBMPlexSansArabic-SemiBold'; src: url('./fonts/IBMPlexSansArabic-SemiBold.ttf') format('truetype'); font-weight: 100 900; font-display: block; }
 @font-face { font-family: 'IBMPlexSansArabic-Bold'; src: url('./fonts/IBMPlexSansArabic-Bold.ttf') format('truetype'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'JetBrainsMono'; src: url('./fonts/JetBrainsMono-Medium.ttf') format('truetype'); font-weight: 100 900; font-display: block; }

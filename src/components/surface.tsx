@@ -288,9 +288,12 @@ export function GlowRing({
   const p = Math.min(100, Math.max(0, progress !== undefined ? progress * 100 : percent ?? 0));
   const arc = color ?? t.color.accent;
   const track = trackColor ?? t.color.lineSoft;
+  // No bloom by default: the style guide forbids glow outright. The accent
+  // stroke carries the ring; a caller that wants the old bloom passes
+  // glowOpacity explicitly.
   const layers =
     glowWidth === undefined && glowOpacity === undefined
-      ? GLOW_LAYERS
+      ? []
       : [1.45, 1.9, 2.4, glowWidth ?? 3].map((w, i) => ({
           width: w,
           opacity: (glowOpacity ?? 0.14) * [1, 0.57, 0.32, 0.16][i],
@@ -460,13 +463,8 @@ export function GlassTabBar({
               alignItems: 'center',
               justifyContent: 'center',
               zIndex: 2,
-              shadowColor: t.color.accent,
-              shadowOpacity: 0.55,
-              shadowRadius: 18,
-              shadowOffset: { width: 0, height: 6 },
-              elevation: 12,
               borderWidth: 2,
-              borderColor: 'rgba(255,255,255,0.18)',
+              borderColor: 'rgba(244, 245, 246, 0.14)',
             }}
           >
             {fab.icon}

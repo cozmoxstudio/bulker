@@ -35,20 +35,20 @@ export const color = {
   // Surface depth. The gradient every screen sits on, and the glass used by
   // panels, chips and the tab bar. The gradient steps are Steel Slate #3B4954
   // darkened toward black - a darker step of the brand slate, not a new hue.
-  canvasDeep: '#05070A',
-  gradientTop: '#0C2133',
-  gradientMid: '#0A1622',
+  canvasDeep: '#14171A',
+  gradientTop: '#252B30',
+  gradientMid: '#191D21',
   /** Gradient colour at 40% down the screen: the seam a full-bleed hero fades into. */
-  gradientSeam: '#10283A',
-  gradientBottom: '#050A0F',
-  /** Light glass: chips, small overlays, tab-bar buttons. */
-  glassFill: 'rgba(255, 255, 255, 0.14)',
-  /** Content panels: darker than the chips, so the hierarchy holds. */
-  glassFillPanel: 'rgba(255, 255, 255, 0.08)',
-  glassBorder: 'rgba(159, 178, 194, 0.22)',
+  gradientSeam: '#1C1F22',
+  gradientBottom: '#15181B',
+  /** Light glass: chips, small overlays, tab-bar buttons. Steel Slate, high alpha. */
+  glassFill: 'rgba(59, 73, 84, 0.86)',
+  /** Content panels: the same Steel Slate, low alpha, so they sit darker than chips. */
+  glassFillPanel: 'rgba(59, 73, 84, 0.46)',
+  glassBorder: 'rgba(184, 190, 196, 0.16)',
   /** Glass over the page field rather than over photography, e.g. the tab bar. */
-  glassFillDark: 'rgba(16, 26, 36, 0.72)',
-  glassHighlight: 'rgba(255, 255, 255, 0.18)',
+  glassFillDark: 'rgba(28, 31, 34, 0.82)',
+  glassHighlight: 'rgba(244, 245, 246, 0.14)',
 
   success: '#4F8A6B',
   successSoft: 'rgba(79, 138, 107, 0.16)',
@@ -190,10 +190,12 @@ export const numeralStyle = {
 } as const;
 
 export const fonts = {
-  /** Alan Sans Black — headlines and hero numerals. */
+  /** Alan Sans Black — headlines. */
   display: 'AlanSans',
-  /** Alan Sans Bold — counters, scores, tabular figures. */
-  numerals: 'AlanSans-Bold',
+  /** JetBrains Mono Medium (OFL) — every number, per the brand style guide. */
+  numerals: 'JetBrainsMono',
+  /** JetBrains Mono Medium, named explicitly where a number is set apart. */
+  mono: 'JetBrainsMono',
   body: 'IBMPlexSansArabic',
   bodyMedium: 'IBMPlexSansArabic-Medium',
   bodySemibold: 'IBMPlexSansArabic-SemiBold',
