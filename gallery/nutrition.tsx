@@ -83,13 +83,21 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>من هدف اليوم</Text>
           </HalfGauge>
           <View style={{ flex: 1, gap: 6 }}>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>
-              {remaining < 0 ? 'فوق هدف اليوم' : 'متبقي من هدف اليوم'}
-            </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
-              <Num size={19} color={t.color.textMuted}>{int(Math.abs(remaining))}</Num>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, marginBottom: 3 }}>سعرة</Text>
-            </View>
+            {eaten.kcal === 0 ? (
+              // nothing logged yet: the difference would just print the target a
+              // second time, so the line says what is actually true instead
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>لسه ما سجلتش سعرات النهارده</Text>
+            ) : (
+              <>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>
+                  {remaining < 0 ? 'فوق هدف اليوم' : 'متبقي من هدف اليوم'}
+                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
+                  <Num size={19} color={t.color.textMuted}>{int(Math.abs(remaining))}</Num>
+                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, marginBottom: 3 }}>سعرة</Text>
+                </View>
+              </>
+            )}
           </View>
         </View>
       </GlassPanel>
