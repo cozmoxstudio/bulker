@@ -494,12 +494,22 @@ function TopControls() {
   );
 }
 
-export function Home({ mode = 'training', scroll = 0 }: { mode?: 'training' | 'rest'; scroll?: number }) {
+export function Home({
+  mode = 'training',
+  scroll = 0,
+  live = false,
+}: {
+  mode?: 'training' | 'rest';
+  scroll?: number;
+  /** Gallery recording only: let the content scroll natively instead of being offset by `scroll`. */
+  live?: boolean;
+}) {
   const t = useTokens();
   const rest = mode === 'rest';
   return (
     <View style={{ flex: 1, overflow: 'hidden' }}>
-      <View testID="home-content" style={{ position: 'absolute', top: -scroll, left: 0, right: 0 }}>
+      <View testID="home-scroll" style={{ flex: 1, overflow: 'hidden', ...(live ? { overflowY: 'auto' } : null) }}>
+      <View testID="home-content" style={live ? { position: 'relative' } : { position: 'absolute', top: -scroll, left: 0, right: 0 }}>
         <View style={{ height: HERO_H, overflow: 'hidden' }}>
           <Image
             source={{ uri: './assets/hero.jpg' }}
@@ -552,6 +562,7 @@ export function Home({ mode = 'training', scroll = 0 }: { mode?: 'training' | 'r
           <CoachCard rest={rest} />
           <View style={{ height: 120 }} />
         </View>
+      </View>
       </View>
 
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 176 }}>
