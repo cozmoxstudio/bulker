@@ -78,13 +78,16 @@ export type Meal = {
 const templateMeals = (): Meal[] =>
   mealTemplate.map((m, i) => ({ id: `t${i + 1}`, name: m.name, detail: m.detail, kcal: m.kcal, protein: m.protein, fromTemplate: true }));
 
-/** One day's meals, keyed by the day: tomorrow starts empty on its own. */
-const dayKey = () => {
+/** YYYY-MM-DD for today, so every day-keyed store rolls over together. */
+const dayStamp = () => {
   const d = new Date();
   const m = `${d.getMonth() + 1}`.padStart(2, '0');
   const day = `${d.getDate()}`.padStart(2, '0');
-  return `bulker.meals.v2.${d.getFullYear()}-${m}-${day}`;
+  return `${d.getFullYear()}-${m}-${day}`;
 };
+
+/** One day's meals, keyed by the day: tomorrow starts empty on its own. */
+const dayKey = () => `bulker.meals.v2.${dayStamp()}`;
 
 const readMeals = (): Meal[] => {
   try {
@@ -145,6 +148,77 @@ export function useMeals(): Meal[] {
     mealListeners.add(listener);
     return () => {
       mealListeners.delete(listener);
+    };
+  }, []);
+  return snapshot;
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * Today's water.
+ *
+ * The same shape as the meals store: one list per day, kept in localStorage,
+ * starting empty. Before this, water was a module-level sample array of four
+ * entries, so every screen opened on 1.44 L of water he never drank, التغذية
+ * read a frozen copy of that number, and the two screens could not agree.
+ *
+ * Every water surface (Home's card, التغذية, سجل المياه) reads and writes here,
+ * so a glass added anywhere is the same glass everywhere, and tomorrow starts
+ * at zero.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+export type WaterEntry = { time: string; amount: number; kind: string };
+
+const waterKey = () => `bulker.water.v1.${dayStamp()}`;
+
+const readWater = (): WaterEntry[] => {
+  try {
+    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(waterKey());
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as WaterEntry[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+let waterList: WaterEntry[] = readWater();
+const waterListeners = new Set<() => void>();
+
+const commitWater = () => {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(waterKey(), JSON.stringify(waterList));
+  } catch {
+    /* private mode: the entry still holds for this session */
+  }
+  waterListeners.forEach((l) => l());
+};
+
+export const getWaterLog = () => waterList;
+
+/** What the day adds up to: the only source of the drunk half of every water figure. */
+export const waterMlTotal = (list: WaterEntry[] = waterList) => list.reduce((sum, e) => sum + e.amount, 0);
+
+export function logWater(amount: number, kind: string) {
+  const now = new Date();
+  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  waterList = [...waterList, { time, amount, kind }];
+  commitWater();
+}
+
+/** Take the last entry back. Nothing to undo is a no-op, not an error. */
+export function undoWater() {
+  if (waterList.length === 0) return;
+  waterList = waterList.slice(0, -1);
+  commitWater();
+}
+
+export function useWater(): WaterEntry[] {
+  const [snapshot, setSnapshot] = React.useState(waterList);
+  React.useEffect(() => {
+    const listener = () => setSnapshot(waterList);
+    waterListeners.add(listener);
+    return () => {
+      waterListeners.delete(listener);
     };
   }, []);
   return snapshot;

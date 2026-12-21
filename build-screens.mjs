@@ -1,5 +1,25 @@
 import { createRequire } from 'node:module';
+import { mkdirSync, copyFileSync, readdirSync, existsSync, readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
+
+/**
+ * Fonts the gallery loads live in ./gallery/fonts (gitignored), copied from
+ * assets/fonts. Every @font-face in gallery/fonts.css is checked here, so a face
+ * that is referenced but never shipped fails the build instead of falling back
+ * silently to a system font in the browser (that is how the numerals ran on a
+ * fallback monospace while the tokens said JetBrains Mono).
+ */
+mkdirSync('gallery/fonts', { recursive: true });
+for (const f of readdirSync('assets/fonts').filter((f) => f.endsWith('.ttf'))) {
+  copyFileSync(`assets/fonts/${f}`, `gallery/fonts/${f}`);
+}
+const missing = [...readFileSync('gallery/fonts.css', 'utf8').matchAll(/url\('\.\/fonts\/([^']+)'\)/g)]
+  .map((m) => m[1])
+  .filter((f) => !existsSync(`gallery/fonts/${f}`));
+if (missing.length) {
+  console.error('fonts.css references faces that are not in assets/fonts:', missing.join(', '));
+  process.exit(1);
+}
 const esbuild = require('/usr/lib/node_modules/tsx/node_modules/esbuild');
 await esbuild.build({
   entryPoints: ['gallery/screens.tsx'],

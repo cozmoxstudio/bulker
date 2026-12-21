@@ -42,7 +42,7 @@ function useButtonSkin(tone: ButtonTone, pressed: boolean) {
     case 'outline':
       return { bg: pressed ? c.accentSoft : 'transparent', fg: c.accent, borderColor: c.accentLine, borderWidth: 1.5 };
     case 'danger':
-      return { bg: pressed ? 'rgba(255,90,95,0.24)' : c.dangerSoft, fg: c.danger, borderColor: 'rgba(255,90,95,0.36)', borderWidth: 1 };
+      return { bg: pressed ? 'rgba(255,90,95,0.24)' : c.dangerSoft, fg: c.dangerText, borderColor: 'rgba(255,90,95,0.36)', borderWidth: 1 };
     case 'ghost':
     default:
       return { bg: pressed ? c.surfaceRaised : 'transparent', fg: c.textMuted, borderColor: 'transparent', borderWidth: 0 };
@@ -215,6 +215,8 @@ export function IconButton({
       accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}
+      // the visible disc can be 32px; the target never drops under 44px
+      hitSlop={Math.max(0, Math.ceil((44 - dim) / 2))}
       style={({ pressed }) => ({
         width: dim,
         height: dim,

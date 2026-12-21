@@ -55,6 +55,7 @@ Verified 21 December 2026, on the sites' own licence pages.
 
 - **Alan Sans** — SIL Open Font License 1.1, Google Fonts. Files: `assets/fonts/AlanSans-*.ttf`.
 - **IBM Plex Sans Arabic** — SIL Open Font License 1.1, Google Fonts. Files: `assets/fonts/IBMPlexSansArabic-*.ttf`.
+- **JetBrains Mono** — SIL Open Font License 1.1, JetBrains. File: `assets/fonts/JetBrainsMono-Medium.ttf` (the guide's 500 metrics).
 
 ## Brand guide (read 21 Dec 2026)
 

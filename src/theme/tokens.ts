@@ -24,7 +24,9 @@ export const color = {
 
   text: '#F4F5F6',
   textMuted: '#B8BEC4',
-  textDim: '#7C858C',
+  /** Secondary text. Raised from #7C858C: it read 3.55:1 on surfaceRaised
+   *  and 4.0:1 on surface, under the 4.5:1 floor for small text. */
+  textDim: '#929BA3',
   textInverse: '#1C1F22',
 
   accent: '#E06D1F',
@@ -55,6 +57,8 @@ export const color = {
   warn: '#C9A227',
   warnSoft: 'rgba(201, 162, 39, 0.16)',
   danger: '#C0453F',
+  /** The red for text on dangerSoft: #C0453F reads 2.6:1 there, this 4.7:1. */
+  dangerText: '#E87A72',
   dangerSoft: 'rgba(192, 69, 63, 0.16)',
   info: '#5B7FA6',
   infoSoft: 'rgba(91, 127, 166, 0.16)',

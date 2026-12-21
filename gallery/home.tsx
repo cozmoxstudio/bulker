@@ -7,8 +7,8 @@ import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
   PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon,
 } from '../src/index';
-import { weekDays, activity, stepsWeek, weight, waterLog, waterTotalMl, trainingCount, restCount, waterCupMl, waterSegmentsFor, computeTargets, computeWater } from './data';
-import { useProfile, trainingMinutesToday, useMeals, mealTotals, waterTargetMl } from './store';
+import { weekDays, lastSeven, activity, stepsWeek, weight, trainingCount, restCount, waterCupMl, waterSegmentsFor, computeTargets, computeWater, todaySession } from './data';
+import { useProfile, trainingMinutesToday, useMeals, mealTotals, waterTargetMl, useWater, waterMlTotal, logWater } from './store';
 
 /**
  * Home.
@@ -294,7 +294,10 @@ function StepsCard() {
             <Num size={11} color={t.color.textDim}>{int(target)}</Num>
           </Text>
         </View>
-        <BarStrip values={stepsWeek} height={92} target={target} printToday={false} labels={stepsWeek.map((_, i) => weekDays[i]?.label ?? '')} />
+        {/* stepsWeek runs oldest → today, so its labels are the trailing seven days
+            ending today. weekDays is the calendar week (starts Saturday), which put
+            today's bar under Friday's name. */}
+        <BarStrip values={stepsWeek} height={92} target={target} printToday={false} labels={lastSeven} />
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>آخر 7 أيام · الخط المتقطع هو الهدف</Text>
       </View>
     </GlassPanel>
@@ -510,15 +513,13 @@ export function Home({
   const t = useTokens();
   const rest = mode === 'rest';
   const [profile] = useProfile();
-  const [waterMl, setWaterMl] = React.useState(waterTotalMl());
+  // The day's water is the store's, the same one التغذية and سجل المياه write to.
+  const water = useWater();
+  const waterMl = waterMlTotal(water);
   const [waterAdded, setWaterAdded] = React.useState(false);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const addWater = () => {
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    waterLog.push({ time: `${hh}:${mm}`, amount: waterCupMl, kind: 'كوب' });
-    setWaterMl(waterTotalMl());
+    logWater(waterCupMl, 'كوب');
     setWaterAdded(true);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setWaterAdded(false), 1600);
@@ -562,7 +563,13 @@ export function Home({
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
                 {rest ? 'يوم راحة' : 'صباح الخير'}
               </Text>
-              <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: 20, color: t.color.text }}>مستخدم</Text>
+              {/* There is no name in the profile, and "مستخدم" is a placeholder, not a
+                  greeting. The second line carries the day's session instead. */}
+              {rest ? null : (
+                <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: 20, color: t.color.text }}>
+                  {`تمرين ${todaySession.name}`}
+                </Text>
+              )}
             </View>
           </View>
         </View>

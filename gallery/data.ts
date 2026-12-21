@@ -364,20 +364,11 @@ export const stepsWeek = [6200, 7800, 4100, 9000, 5500, 4300, 7420];
 /** Litres per day, oldest → today; today's slot is the live total. Log values. */
 export const waterWeek: (number | null)[] = [1.8, 2.2, 1.4, 2.4, 1.5, 1.2, null];
 
-/** The day's water, shared by Home's card and the log behind it, so a glass
- *  added on Home is the same glass the log lists.
+/** The day's water lives in gallery/store.ts, keyed by the date and starting
+ *  empty, so Home's card, التغذية and سجل المياه all read the same glasses.
  *  Cup size is an app choice (S3 asks for a glass and a bottle, no sizes):
  *  the target over the rack's ten segments gives 240 ml a glass, 720 ml a bottle. */
 export type WaterEntry = { time: string; amount: number; kind: string };
-
-export const waterLog: WaterEntry[] = [
-  { time: '07:40', amount: 240, kind: 'كوب' },
-  { time: '09:15', amount: 240, kind: 'كوب' },
-  { time: '11:50', amount: 720, kind: 'زجاجة' },
-  { time: '13:20', amount: 240, kind: 'كوب' },
-];
-
-export const waterTotalMl = () => waterLog.reduce((sum, e) => sum + e.amount, 0);
 
 /** One glass is 240 ml and the rack draws one segment per glass, so the count
  *  follows the target: 10 segments on the demo profile, 13 on a training day. */
@@ -582,7 +573,7 @@ export const provenance: Record<string, Provenance> = {
   'activity.steps': { status: 'sample', where: 'Health Connect + هدف افتراضي من التطبيق' },
   'stepsWeek': { status: 'sample', where: 'Health Connect' },
   'waterWeek': { status: 'sample', where: 'سجل المستخدم' },
-  'waterLog': { status: 'sample', where: 'سجل المستخدم' },
+  'water (today)': { status: 'sample', where: 'سجل المستخدم — gallery/store.ts، لكل يوم' },
   'weight.week': { status: 'sample', where: 'weightLog' },
   'plan': { status: 'sourced', source: 'S1', where: '§4' },
   'planDays': { status: 'sourced', source: 'S1', where: '§4 — أيام 1 و2 و4 و5' },

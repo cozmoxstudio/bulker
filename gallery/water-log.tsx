@@ -3,8 +3,8 @@ import { View, Text, Pressable } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import { GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon } from '../src/index';
-import { waterLog, waterTotalMl, waterWeek, lastSeven, todayLabel, waterCupMl, waterBottleMl, waterSegmentsFor, computeWater } from './data';
-import { useProfile, trainingMinutesToday } from './store';
+import { waterWeek, lastSeven, todayLabel, waterCupMl, waterBottleMl, waterSegmentsFor, computeWater } from './data';
+import { useProfile, trainingMinutesToday, useWater, waterMlTotal, logWater, undoWater } from './store';
 import { BarStrip } from '../src/index';
 
 /**
@@ -39,30 +39,22 @@ function Num({ children, size = 13, color }: { children: React.ReactNode; size?:
 
 const CUP = waterCupMl;
 
-const log = waterLog;
+
 
 export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
   const [profile] = useProfile();
-  const [, bump] = React.useState(0);
+  const log = useWater();
   const TARGET = computeWater(profile, trainingMinutesToday(true));
   const SEGMENTS = waterSegmentsFor(TARGET);
-  const total = waterTotalMl();
+  const total = waterMlTotal(log);
   const filled = Math.floor(total / CUP);
   // today's bar is today's total, not a frozen number: add a glass and the bar grows
   const weekNow = waterWeek.map((v, i) => (i === waterWeek.length - 1 ? total / 1000 : v));
   const done = weekNow.filter((v): v is number => v !== null);
   const avgLitres = done.reduce((a, b) => a + b, 0) / done.length;
-  const add = (amount: number, kind: string) => {
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    waterLog.push({ time: `${hh}:${mm}`, amount, kind });
-    bump((n) => n + 1);
-  };
-  const undo = () => {
-    if (waterLog.length > 1) { waterLog.pop(); bump((n) => n + 1); }
-  };
+  const add = (amount: number, kind: string) => logWater(amount, kind);
+  const undo = () => undoWater();
 
   return (
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}>
