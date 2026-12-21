@@ -36,27 +36,32 @@ await sleep(1200);
 
 const has = async (testid) => (await p.$(`[data-testid="${testid}"]`)) !== null;
 
-/** Real click on a real element, verified by the screen that should follow. */
+/** Real click on a real element. Deterministic: poll until the expected screen is
+ * actually on screen before the next step, and retry the click if it did not land. */
+const screensNow = () =>
+  p.evaluate(() => Array.from(document.querySelectorAll('[data-testid^="screen-"]')).map((e) => e.getAttribute('data-testid')));
+async function waitForScreen(expect, ms) {
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    if (await has(`screen-${expect}`)) return true;
+    await sleep(100);
+  }
+  return false;
+}
 async function click(sel, expect) {
-  const el = await p.waitForSelector(sel, { timeout: 8000 });
+  const el = await p.waitForSelector(sel, { timeout: 10000 });
   const centre = await el.evaluate((e) => {
     const r = e.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   });
-  const attempts = [
-    ['element', async () => el.click()],
-    ['centre', async () => p.mouse.click(centre.x, centre.y)],
-    ['centre -2', async () => p.mouse.click(centre.x, centre.y)],
-  ];
-  for (const [how, run] of attempts) {
-    await run();
-    for (let i = 0; i < 20; i++) {
-      if (await has(`screen-${expect}`)) {
-        console.log(`click ${sel} -> ${expect} (${how}) at centre`, centre.x.toFixed(1), centre.y.toFixed(1));
-        return;
-      }
-      await sleep(60);
+  for (let attempt = 1; attempt <= 6; attempt++) {
+    if (attempt % 2 === 1) await el.click().catch(() => {});
+    else await p.mouse.click(centre.x, centre.y).catch(() => {});
+    if (await waitForScreen(expect, 3000)) {
+      console.log(`click ${sel} -> ${expect} (attempt ${attempt}) at centre`, centre.x.toFixed(1), centre.y.toFixed(1));
+      return;
     }
+    console.log(`  miss ${sel} -> ${expect} (attempt ${attempt}); on screen:`, JSON.stringify(await screensNow()));
   }
   throw new Error(`click ${sel} did not reach screen-${expect}`);
 }
@@ -75,16 +80,20 @@ const geom = await p.evaluate((s) => {
 }, SEL);
 console.log('wheel ratio', ratio.toFixed(2), 'max', geom.max);
 
-const client = await p.createCDPSession();
+// Frames come from a real screenshot loop rather than a screencast: a screencast
+// only emits on compositor updates, and a screen that swaps in while the
+// compositor is idle produced no frames at all. Polling the real page cannot
+// miss a screen, and it captures at 2x (780x1688).
 const frames = [];
-client.on('Page.screencastFrame', async (ev) => {
-  frames.push({ t: ev.metadata.timestamp, data: ev.data });
-  try {
-    await client.send('Page.screencastFrameAck', { sessionId: ev.sessionId });
-  } catch {}
-});
-await client.send('Page.enable');
-await client.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: 780, maxHeight: 1688, everyNthFrame: 1 });
+let stop = false;
+const shoot = (async () => {
+  while (!stop) {
+    const t = Date.now();
+    const buf = await p.screenshot({ type: 'jpeg', quality: 92 });
+    frames.push({ t, data: buf.toString('base64') });
+    await sleep(90);
+  }
+})();
 
 const t0 = Date.now();
 const at = async (ms) => {
@@ -171,11 +180,12 @@ if (PART === 'a') {
 }
 console.log('timeline', JSON.stringify(marks.map(([t, d]) => [Number(t.toFixed(2)), d])));
 
-await client.send('Page.stopScreencast');
+stop = true;
+await shoot;
 await b.close();
 
 frames.sort((a, b2) => a.t - b2.t);
-const span = frames[frames.length - 1].t - frames[0].t;
+const span = (frames[frames.length - 1].t - frames[0].t) / 1000;
 console.log('part', PART, 'frames', frames.length, 'captured', span.toFixed(2), 's ->', (span / SLOW).toFixed(2), 's playback');
 
 let prev = null;
@@ -183,7 +193,7 @@ const lines = [];
 frames.forEach((f, i) => {
   const name = `f${String(i).padStart(5, '0')}.jpg`;
   fs.writeFileSync(`${OUT}/${name}`, Buffer.from(f.data, 'base64'));
-  if (prev !== null) lines.push(`file '${name}'`, `duration ${Math.max(0.001, (f.t - prev) / SLOW).toFixed(4)}`);
+  if (prev !== null) lines.push(`file '${name}'`, `duration ${Math.max(0.001, (f.t - prev) / 1000 / SLOW).toFixed(4)}`);
   prev = f.t;
 });
 lines.push(`file 'f${String(frames.length - 1).padStart(5, '0')}.jpg'`, 'duration 0.4');
