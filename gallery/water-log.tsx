@@ -169,21 +169,19 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
 
       {/* the same two amounts as التغذية, plus taking the last one back */}
       <View style={{ gap: 10, marginTop: 16 }}>
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>إضافة سريعة</Text>
+          <Pressable testID="water-presets-edit" accessibilityRole="button" hitSlop={10} onPress={() => setEditing(true)}>
+            <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.label, color: t.color.accent }}>تعديل</Text>
+          </Pressable>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <View style={{ flex: 1 }}>
             <PrimaryButton label={`${presets[0].label} ${int(presets[0].amount)} مل`} fullWidth onPress={() => add(presets[0].amount, presets[0].label)} />
           </View>
           <View style={{ flex: 1 }}>
             <GhostButton label={`${presets[1].label} ${int(presets[1].amount)} مل`} onPress={() => add(presets[1].amount, presets[1].label)} />
           </View>
-          <IconButton
-            testID="water-presets-edit"
-            label="تعديل أزرار الإضافة"
-            size="sm"
-            tone="ghost"
-            icon={<PencilGlyph size={15} color={t.color.textMuted} />}
-            onPress={() => setEditing(true)}
-          />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <GhostButton label="تراجع" onPress={undo} />
@@ -251,12 +249,3 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
   );
 }
 
-/** A pencil, the one thing this screen needed and the library did not have. */
-function PencilGlyph({ size = 15, color }: { size?: number; color?: string }) {
-  return (
-    <View style={{ width: size, height: size, transform: [{ rotate: '45deg' }] }}>
-      <View style={{ position: 'absolute', start: size * 0.3, top: 0, width: size * 0.36, height: size * 0.78, borderRadius: 1, backgroundColor: color }} />
-      <View style={{ position: 'absolute', start: size * 0.34, top: size * 0.74, width: size * 0.28, height: size * 0.24, backgroundColor: color, borderBottomLeftRadius: 1, borderBottomRightRadius: 1 }} />
-    </View>
-  );
-}
