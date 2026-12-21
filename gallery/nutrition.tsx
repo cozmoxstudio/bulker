@@ -158,61 +158,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
             >
               <View style={{ flex: 1, gap: 1 }}>
                 <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{m.name}</Text>
-                <Text numberOfLines={1} style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{m.detail}</Text>
-              </View>
-              <View style={{ alignItems: 'flex-start' }}>
-                <Num size={13}>{int(m.kcal)}</Num>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim }}>
-                  {'سعرة'}
-                  {m.protein === null ? null : (
-                    <>
-                      {' · '}
-                      <Num size={10} color={t.color.textDim}>{int(m.protein)}</Num>
-                      {' جم'}
-                    </>
-                  )}
-                </Text>
-              </View>
-              <View
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 14,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderWidth: 1,
-                  borderColor: t.color.accentLine,
-                }}
-              >
-                <PlusGlyph size={11} color={t.color.accent} />
-              </View>
-            </View>
-          ))}
-        </View>
-      </View>
-
-      {/* saved meals, one tap each */}
-      <View style={{ marginTop: 12 }}>
-        <SectionHeaderRow title="وجبات محفوظة" action={`${int(meals.length)} وجبات`} />
-        <View style={{ gap: 6, paddingHorizontal: 4 }}>
-          {meals.map((m) => (
-            <View
-              key={m.name}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 10,
-                paddingVertical: 8,
-                paddingHorizontal: 12,
-                borderRadius: t.radius.md,
-                backgroundColor: t.color.surfaceGlass,
-                borderWidth: 1,
-                borderColor: t.color.lineSoft,
-              }}
-            >
-              <View style={{ flex: 1, gap: 1 }}>
-                <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{m.name}</Text>
-                <Text numberOfLines={1} style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{m.detail}</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: 17 }}>{m.detail}</Text>
               </View>
               <View style={{ alignItems: 'flex-start' }}>
                 <Num size={13}>{int(m.kcal)}</Num>
