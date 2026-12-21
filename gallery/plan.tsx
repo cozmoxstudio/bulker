@@ -171,7 +171,7 @@ export function PlanScreen({ go }: { go?: (s: any) => void } = {}) {
         <View>
           <SectionHeaderRow
             title="حجم التدريب"
-            subtitle="مجموعات صعبة لكل عضلة في الأسبوع · الحد الأدنى 10"
+            subtitle="مجموعات صعبة لكل عضلة في الأسبوع · الخط المتقطع هو الحد الأدنى 10"
           />
           <View style={{ paddingHorizontal: 4 }}>
             <BarStrip
@@ -182,7 +182,6 @@ export function PlanScreen({ go }: { go?: (s: any) => void } = {}) {
               plate
               accentIndex={null}
               target={10}
-              targetLabel="الحد 10"
               format={(v) => int(v)}
             />
           </View>

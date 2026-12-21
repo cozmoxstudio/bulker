@@ -105,8 +105,8 @@ export function ExerciseTracker({
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Image
             testID="exercise-media"
-            source={{ uri: `./assets/exercises/art/${exercise.mediaId}.png` }}
-            style={{ width: 132, height: 132, borderRadius: t.radius.md, backgroundColor: 'rgba(20, 23, 26, 0.5)' }}
+            source={{ uri: `./assets/exercises/anim/${exercise.mediaId}.gif` }}
+            style={{ width: 132, height: 132, borderRadius: t.radius.md, backgroundColor: '#2B3035' }}
             resizeMode="cover"
           />
           <View style={{ flex: 1, gap: 3 }}>

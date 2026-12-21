@@ -177,7 +177,6 @@ export function ProfileScreen({ go }: { go?: (s: any) => void } = {}) {
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <Stat label="BMI" value={dec(bmi)} unit="كجم/م²" />
               <View style={{ flex: 1 }} />
-              <Stat label="الوصول للهدف" value={`${int(reach)}%`} unit="" />
             </View>
             <LabeledProgressBar label="نسبة الوصول للهدف" percent={reach} value={`${int(reach)}%`} />
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>

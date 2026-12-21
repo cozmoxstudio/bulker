@@ -80,6 +80,7 @@ export function BarStrip({
   height = 48,
   target,
   targetLabel,
+  targetLabelSide = 'start',
   average,
   averageLabel,
   printToday = true,
@@ -93,6 +94,8 @@ export function BarStrip({
   height?: number;
   target?: number;
   targetLabel?: string;
+  /** Which end of the rule carries its name. */
+  targetLabelSide?: 'start' | 'end';
   average?: number;
   averageLabel?: string;
   printToday?: boolean;
@@ -120,7 +123,7 @@ export function BarStrip({
           />
         ) : null}
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height }}>
-          {target ? <Rule at={Math.min(1, target / max)} label={targetLabel} color={c.steelStrong} /> : null}
+          {target ? <Rule at={Math.min(1, target / max)} label={targetLabel} labelSide={targetLabelSide} color={c.steelStrong} /> : null}
           {average ? <Rule at={Math.min(1, average / max)} label={averageLabel} labelSide="end" color={c.track} /> : null}
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 5, height }}>
             {order.map((i) => {

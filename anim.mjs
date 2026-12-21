@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const p = await b.newPage();
+await p.setViewport({width:430,height:900,deviceScaleFactor:1});
+await p.goto('http://127.0.0.1:8765/screens.html',{waitUntil:'networkidle0',timeout:60000});
+await new Promise(r=>setTimeout(r,1200));
+const el = await p.$('[data-testid="screen-exercise"]');
+await el.scrollIntoView();
+await new Promise(r=>setTimeout(r,400));
+const a = await el.screenshot({encoding:'base64'});
+await new Promise(r=>setTimeout(r,1400));
+const c = await el.screenshot({encoding:'base64'});
+console.log('identical:', a===c, 'len', a.length);
+await b.close();
