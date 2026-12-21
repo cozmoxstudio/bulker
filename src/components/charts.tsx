@@ -7,31 +7,33 @@ import { num } from '../i18n/format';
 
 const W = 300;
 
-/** Vertical bars with a baseline and value labels. */
+/**
+ * Vertical bars. Axis labels are RN Text under the SVG, not SVG text: SVG text
+ * does not shape Arabic reliably, and a flex row centres each label under its
+ * own slot.
+ */
 export function BarChart({ data, height = 120 }: { data: { label: string; value: number }[]; height?: number }) {
   const { tokens, direction } = useTheme();
   const max = Math.max(...data.map((d) => d.value), 1);
-  const bw = (W - 8) / data.length - 6;
+  const slot = (W - 8) / data.length;
+  const bw = slot - 6;
   return (
     <View style={{ gap: 6 }}>
       <Svg width="100%" height={height} viewBox={`0 0 ${W} ${height}`}>
-        <Line x1={0} y1={height - 18} x2={W} y2={height - 18} stroke={tokens.color.line} strokeWidth={1} />
+        <Line x1={0} y1={height - 6} x2={W} y2={height - 6} stroke={tokens.color.line} strokeWidth={1} />
         {data.map((d, i) => {
-          const h = ((height - 26) * d.value) / max;
-          const x = 4 + i * (bw + 6);
-          return (
-            <G key={d.label}>
-              <Rect x={x} y={height - 18 - h} width={bw} height={h} rx={4} fill={tokens.color.chart1} />
-              <SvgText x={x + bw / 2} y={height - 4} fontSize={9} fill={tokens.color.textDim} textAnchor="middle">
-                {d.label}
-              </SvgText>
-            </G>
-          );
+          const h = (height - 14) * (d.value / max);
+          const x = 4 + i * slot + 3;
+          return <Rect key={d.label} x={x} y={height - 6 - h} width={bw} height={h} rx={4} fill={tokens.color.chart1} />;
         })}
       </Svg>
-      <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim, textAlign: dirTextAlign(direction) }}>
-        أعلى قيمة {num(max)}
-      </Text>
+      <View style={{ flexDirection: dirRow(direction) }}>
+        {data.map((d) => (
+          <Text key={d.label} style={{ flex: 1, textAlign: 'center', fontFamily: tokens.fonts.body, fontSize: 9, color: tokens.color.textDim }}>
+            {d.label}
+          </Text>
+        ))}
+      </View>
     </View>
   );
 }
@@ -189,30 +191,36 @@ export function StackedBarChart({ series, height = 12 }: { series: { label: stri
   );
 }
 
-/** Grouped bars: two series side by side per category. */
+/** Grouped bars: two series side by side per category, labels in RN text. */
 export function GroupedBarChart({ data, height = 120 }: { data: { label: string; a: number; b: number }[]; height?: number }) {
-  const { tokens } = useTheme();
+  const { tokens, direction } = useTheme();
   const max = Math.max(...data.flatMap((d) => [d.a, d.b]), 1);
   const slot = (W - 8) / data.length;
   const bw = slot / 2 - 4;
   return (
-    <Svg width="100%" height={height} viewBox={`0 0 ${W} ${height}`}>
-      <Line x1={0} y1={height - 16} x2={W} y2={height - 16} stroke={tokens.color.line} strokeWidth={1} />
-      {data.map((d, i) => {
-        const x = 4 + i * slot;
-        const ha = ((height - 24) * d.a) / max;
-        const hb = ((height - 24) * d.b) / max;
-        return (
-          <G key={d.label}>
-            <Rect x={x} y={height - 16 - ha} width={bw} height={ha} rx={3} fill={tokens.color.chart1} />
-            <Rect x={x + bw + 3} y={height - 16 - hb} width={bw} height={hb} rx={3} fill={tokens.color.chart2} />
-            <SvgText x={x + slot / 2} y={height - 3} fontSize={8} fill={tokens.color.textDim} textAnchor="middle">
-              {d.label}
-            </SvgText>
-          </G>
-        );
-      })}
-    </Svg>
+    <View style={{ gap: 6 }}>
+      <Svg width="100%" height={height} viewBox={`0 0 ${W} ${height}`}>
+        <Line x1={0} y1={height - 6} x2={W} y2={height - 6} stroke={tokens.color.line} strokeWidth={1} />
+        {data.map((d, i) => {
+          const x = 4 + i * slot;
+          const ha = (height - 14) * (d.a / max);
+          const hb = (height - 14) * (d.b / max);
+          return (
+            <G key={d.label}>
+              <Rect x={x} y={height - 6 - ha} width={bw} height={ha} rx={3} fill={tokens.color.chart1} />
+              <Rect x={x + bw + 3} y={height - 6 - hb} width={bw} height={hb} rx={3} fill={tokens.color.chart2} />
+            </G>
+          );
+        })}
+      </Svg>
+      <View style={{ flexDirection: dirRow(direction) }}>
+        {data.map((d) => (
+          <Text key={d.label} style={{ flex: 1, textAlign: 'center', fontFamily: tokens.fonts.body, fontSize: 9, color: tokens.color.textDim }}>
+            {d.label}
+          </Text>
+        ))}
+      </View>
+    </View>
   );
 }
 

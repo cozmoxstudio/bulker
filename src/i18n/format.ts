@@ -23,6 +23,13 @@ export function num(value: number | string): string {
   return s.replace(/[0-9]/g, (d) => ARABIC[Number(d)]);
 }
 
+/** 12480 -> "12,480". Every whole number shown in the UI goes through this. */
+export function formatInt(value: number | string): string {
+  const n = typeof value === 'string' ? Number(String(value).replace(/[^0-9.-]/g, '')) : value;
+  if (Number.isNaN(n)) return num(value);
+  return num(n.toLocaleString('en-US', { maximumFractionDigits: 2, useGrouping: true }));
+}
+
 /** 90 -> "01:30" */
 export function formatClock(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60);

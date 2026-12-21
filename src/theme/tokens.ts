@@ -42,11 +42,11 @@ export const color = {
   infoSoft: 'rgba(91, 127, 166, 0.16)',
 
   chart1: '#E06D1F',
-  chart2: '#8A949C',
-  chart3: '#5B7FA6',
-  chart4: '#B8BEC4',
-  chart5: '#4F8A6B',
-  chart6: '#C0453F',
+  chart2: '#9AA3AB',
+  chart3: '#6B757D',
+  chart4: '#C9CFD4',
+  chart5: '#7F8B94',
+  chart6: '#4E575E',
 
   scrim: 'rgba(15, 17, 19, 0.66)',
   overlay: 'rgba(15, 17, 19, 0.88)',

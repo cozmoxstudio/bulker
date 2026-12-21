@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 import { row as dirRow, textAlign as dirTextAlign } from '../rtl';
-import { num } from '../i18n/format';
+import { num, formatInt } from '../i18n/format';
 import { Body } from '../primitives/base';
 import { ChevronGlyph } from '../primitives/glyphs';
 import { ProgressRing } from './progress';
@@ -64,7 +64,7 @@ export function KpiBlock({ label, value, caption }: { label: string; value: stri
   return (
     <View style={{ gap: 2 }}>
       <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textMuted, textAlign: dirTextAlign(direction) }}>{label}</Text>
-      <Text style={{ fontFamily: tokens.fonts.display, fontSize: tokens.type.displayLg, color: tokens.color.text, fontVariant: ['tabular-nums'], textAlign: dirTextAlign(direction) }}>{num(value)}</Text>
+      <Text style={{ fontFamily: tokens.fonts.display, fontSize: tokens.type.displayLg, color: tokens.color.text, fontVariant: ['tabular-nums'], textAlign: dirTextAlign(direction) }}>{formatInt(value)}</Text>
       {caption ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim, textAlign: dirTextAlign(direction) }}>{caption}</Text> : null}
     </View>
   );

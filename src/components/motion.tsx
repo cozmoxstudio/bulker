@@ -2,6 +2,7 @@ import React from 'react';
 import { Animated, Easing, Pressable, View, Text, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 import { textAlign as dirTextAlign } from '../rtl';
+import { formatInt } from '../i18n/format';
 
 /**
  * Motion primitives. Timing and curves are Bulker's own, not copied from any
@@ -74,7 +75,7 @@ export function CountUpNumber({ to, duration = 700, size = 31 }: { to: number; d
   }, [to, duration]);
   return (
     <Text style={{ fontFamily: tokens.fonts.display, fontSize: size, color: tokens.color.text, fontVariant: ['tabular-nums'], textAlign: dirTextAlign(direction) }}>
-      {value}
+      {formatInt(value)}
     </Text>
   );
 }

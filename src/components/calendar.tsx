@@ -49,8 +49,22 @@ export function CalendarStrip({ days }: { days: { d: number; label: string; acti
   );
 }
 
-export function MonthGrid({ weeks, active = 0 }: { weeks: number[][]; active?: number }) {
+/**
+ * Month grid computed from a real year and month, so its columns can never sit
+ * a day off from the strip. Week starts Sunday, matching the header.
+ */
+export function MonthGrid({ year, month, active }: { year: number; month: number; active?: number }) {
   const { tokens } = useTheme();
+  const first = new Date(year, month - 1, 1);
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const lead = first.getDay();
+  const cells: (number | null)[] = [
+    ...Array.from({ length: lead }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+  while (cells.length % 7 !== 0) cells.push(null);
+  const weeks: (number | null)[][] = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
   return (
     <View style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row' }}>
@@ -63,7 +77,7 @@ export function MonthGrid({ weeks, active = 0 }: { weeks: number[][]; active?: n
       {weeks.map((week, wi) => (
         <View key={wi} style={{ flexDirection: 'row', gap: 2 }}>
           {week.map((d, di) => {
-            const isActive = wi * 7 + di === active;
+            const isActive = d === active;
             return (
               <View
                 key={`${wi}-${di}`}
@@ -73,7 +87,7 @@ export function MonthGrid({ weeks, active = 0 }: { weeks: number[][]; active?: n
                   borderRadius: tokens.radius.xs,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: isActive ? tokens.color.accent : d === 0 ? 'transparent' : tokens.color.surfaceSunken,
+                  backgroundColor: isActive ? tokens.color.accent : d ? tokens.color.surfaceSunken : 'transparent',
                 }}
               >
                 {d ? (
