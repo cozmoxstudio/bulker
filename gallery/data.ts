@@ -16,11 +16,13 @@ export const weekDays: { label: string; state: DayState }[] = [
 export const activity = {
   workout: { done: 3, total: 3 },
   calories: { eaten: 2180, target: 2600 },
-  water: { ml: 1600, target: 2500 },
+  water: { ml: 1500, target: 2500 },
   steps: { count: 7420, target: 10000 },
 };
 
-export const stepsWeek = [6200, 7800, 4100, 9000, 7400, 5500, 7420];
+// One entry per day in weekDays order (سبت first). Wednesday (أربع) is today,
+// so its value is the same 7,420 the steps card shows.
+export const stepsWeek = [6200, 7800, 4100, 9000, 7420, 5500, 4300];
 
 export const weight = {
   now: 82.4,

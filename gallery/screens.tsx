@@ -182,9 +182,9 @@ function Profile() {
 
 export const screens = [
   { id: 'home', node: <GradientBackground style={{ flex: 1 }}><Home mode="training" scroll={0} /></GradientBackground> },
-  { id: 'home-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="training" scroll={552} /></GradientBackground> },
+  { id: 'home-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="training" scroll={589} /></GradientBackground> },
   { id: 'home-rest', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={0} /></GradientBackground> },
-  { id: 'home-rest-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={552} /></GradientBackground> },
+  { id: 'home-rest-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={589} /></GradientBackground> },
   { id: 'workout', node: <Workout /> },
   { id: 'plan', node: <Plan /> },
   { id: 'nutrition', node: <Nutrition /> },

@@ -47,7 +47,7 @@ export const color = {
   glassFillPanel: 'rgba(59, 73, 84, 0.46)',
   glassBorder: 'rgba(184, 190, 196, 0.16)',
   /** Glass over the page field rather than over photography, e.g. the tab bar. */
-  glassFillDark: 'rgba(28, 31, 34, 0.82)',
+  glassFillDark: 'rgba(28, 31, 34, 0.97)',
   glassHighlight: 'rgba(244, 245, 246, 0.14)',
 
   success: '#4F8A6B',

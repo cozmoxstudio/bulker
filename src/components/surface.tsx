@@ -433,11 +433,18 @@ export function GlassTabBar({
   items,
   active,
   fab,
+  fabInline = false,
   style,
 }: {
   items: { label: string; icon: React.ReactNode }[];
   active: number;
   fab?: { icon: React.ReactNode; label: string; onPress?: () => void };
+  /**
+   * Put the action inside the bar instead of floating it above. A floating
+   * button overlaps whatever the screen has scrolled to that point; inline it
+   * never covers content.
+   */
+  fabInline?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTokens();
@@ -445,9 +452,9 @@ export function GlassTabBar({
   const fabSide = startSide(direction);
   const fabSize = 56;
   return (
-    <View style={[{ paddingHorizontal: t.space.lg, paddingBottom: t.space.md }, style]}>
-      <View style={{ paddingTop: fab ? fabSize + 8 : 0 }}>
-        {fab ? (
+    <View testID="tabbar-wrap" style={[{ paddingHorizontal: t.space.lg, paddingBottom: t.space.md }, style]}>
+      <View style={{ paddingTop: fab && !fabInline ? fabSize + 8 : 0 }}>
+        {fab && !fabInline ? (
           <Pressable
             onPress={fab.onPress}
             accessibilityRole="button"
@@ -489,6 +496,23 @@ export function GlassTabBar({
             pointerEvents="none"
             style={[StyleSheet.absoluteFill, { backgroundColor: t.color.glassFillDark }]}
           />
+          {fab && fabInline ? (
+            <Pressable
+              onPress={fab.onPress}
+              accessibilityRole="button"
+              accessibilityLabel={fab.label}
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: 24,
+                backgroundColor: t.color.accent,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {fab.icon}
+            </Pressable>
+          ) : null}
           {items.map((it, i) => {
             const on = i === active;
             return (

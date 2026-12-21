@@ -26,12 +26,12 @@ import { weekDays, activity, stepsWeek, weight } from './data';
 // Hero framing. The photo is 756x1344 and the hero is 390x268, so a plain
 // cover puts his face under the greeting; it is scaled and offset so the eyes
 // land at FACE_AT, below the top row and above the greeting.
-const HERO_H = 268;
+const HERO_H = 298;
 const HERO_SCALE = 1.25;
 const HERO_W = Math.round(390 * HERO_SCALE);
 const HERO_IMG_H = Math.round(HERO_W * (1344 / 756));
 const FACE_Y = 470;
-const FACE_AT = 148;
+const FACE_AT = 178;
 const HERO_TOP = -Math.round((FACE_Y / 1344) * HERO_IMG_H - FACE_AT);
 const HERO_LEFT = -Math.round((HERO_W - 390) / 2);
 
@@ -87,20 +87,6 @@ function BellGlyph({ size = 18, color }: { size?: number; color: string }) {
         strokeLinejoin="round"
       />
       <Path d="M10.1 17.7a1.9 1.9 0 0 0 3.8 0" stroke={color} strokeWidth={1.6} fill="none" strokeLinecap="round" />
-    </Svg>
-  );
-}
-
-function DropGlyph({ size = 13, color }: { size?: number; color: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path
-        d="M12 3.4c3.2 3.9 5.2 6.4 5.2 8.8a5.2 5.2 0 0 1-10.4 0c0-2.4 2-4.9 5.2-8.8Z"
-        stroke={color}
-        strokeWidth={1.7}
-        fill="none"
-        strokeLinejoin="round"
-      />
     </Svg>
   );
 }
@@ -238,14 +224,12 @@ function CaloriesCard() {
 function WaterCard() {
   const t = useTokens();
   const { ml, target } = activity.water;
-  const cups = Math.round(ml / 250);
+  const CUP = 250;
+  const cups = ml / CUP; // 1.5 لتر = 6 أكواب; the row and the number share this
   return (
     <GlassPanel padding="lg" intensity={50} style={{ flex: 1 }}>
       <View style={{ gap: 6 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <DropGlyph color={t.color.textMuted} />
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>مياه</Text>
-        </View>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>مياه</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
           <Num size={25}>{dec(ml / 1000, 1)}</Num>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
@@ -255,7 +239,7 @@ function WaterCard() {
           </Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 3 }}>
-          {Array.from({ length: 10 }).map((_, i) => (
+          {Array.from({ length: Math.round(target / CUP) }).map((_, i) => (
             <View
               key={i}
               style={{
@@ -296,14 +280,15 @@ function StepsCard() {
             <Num size={11} color={t.color.textDim}>{int(target)}</Num>
           </Text>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 34 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 48 }}>
           {stepsWeek.map((v, i) => {
-            const today = i === stepsWeek.length - 1;
+            const today = i === weekDays.findIndex((d) => d.state === 'today');
             return (
-              <View key={i} style={{ flex: 1, height: Math.round(6 + (v / max) * 26), borderRadius: 3, backgroundColor: today ? t.color.accent : 'rgba(184, 190, 196, 0.28)' }} />
+              <View key={i} style={{ flex: 1, height: Math.round(8 + (v / max) * 34), borderRadius: 3, backgroundColor: today ? t.color.accent : 'rgba(184, 190, 196, 0.28)' }} />
             );
           })}
         </View>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>آخر 7 أيام</Text>
       </View>
     </GlassPanel>
   );
@@ -375,7 +360,8 @@ function WeightCard() {
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
               {'الهدف '}
               <Num size={11} color={t.color.textMuted}>{int(weight.goal)}</Num>
-              {' كجم'}
+              {' كجم · بدأت من '}
+              <Num size={11} color={t.color.textMuted}>{int(weight.start)}</Num>
             </Text>
             <Num size={11}>{`${int(goalPercent)}%`}</Num>
           </View>
@@ -442,7 +428,7 @@ function SessionCard({ rest }: { rest: boolean }) {
   );
 }
 
-function CoachCard() {
+function CoachCard({ rest }: { rest: boolean }) {
   const t = useTokens();
   return (
     <GlassPanel padding="lg" intensity={45}>
@@ -460,7 +446,9 @@ function CoachCard() {
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>كابتن كريم</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: 20 }}>
-            النهارده بنش تقيل، سخّن كويس وابدأ بـ 60% من أقصى وزن.
+            {rest
+              ? 'يوم راحة، خد مشي خفيف ونام بدري. بكرة بنش تقيل.'
+              : 'النهارده بنش تقيل، سخّن كويس وابدأ بـ 60% من أقصى وزن.'}
           </Text>
         </View>
       </View>
@@ -468,15 +456,13 @@ function CoachCard() {
   );
 }
 
-/** The wordmark. Stand-in: the style guide's logo file is not in my hands yet. */
+/**
+ * Bulker's own logo mark, from "Bulker Logo - Dark Background" in the brand
+ * Drive folder: the stacked B with the accent top, silver middle and white
+ * base. Cropped to the mark, background keyed out, so it sits on the hero.
+ */
 function Logo() {
-  const t = useTokens();
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <View style={{ width: 6, height: 14, borderRadius: 1, backgroundColor: t.color.accent }} />
-      <Text style={{ fontFamily: t.fonts.display, fontSize: 15, letterSpacing: 1.6, color: t.color.text }}>BULKER</Text>
-    </View>
-  );
+  return <Image source={{ uri: './assets/logo-mark.png' }} style={{ width: 26, height: 33 }} resizeMode="contain" />;
 }
 
 function TopControls() {
@@ -502,7 +488,7 @@ function TopControls() {
           alignItems: 'center', justifyContent: 'center',
         }}
       >
-        <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: 14, color: t.color.text }}>م</Text>
+        <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: 16, color: t.color.text }}>م</Text>
       </View>
     </View>
   );
@@ -553,18 +539,18 @@ export function Home({ mode = 'training', scroll = 0 }: { mode?: 'training' | 'r
           </View>
         </View>
 
-        <View style={{ paddingHorizontal: 16, marginTop: -26, gap: 10 }}>
+        <View style={{ paddingHorizontal: 16, marginTop: -26, gap: 12 }}>
           <ActivityCard rest={rest} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <CaloriesCard />
             <WaterCard />
           </View>
-          <StepsCard />
-          <WeekCard />
+          <View testID="home-steps"><StepsCard /></View>
+          <View testID="home-week"><WeekCard /></View>
           <WeightCard />
           <SessionCard rest={rest} />
-          <CoachCard />
-          <View style={{ height: 168 }} />
+          <CoachCard rest={rest} />
+          <View style={{ height: 120 }} />
         </View>
       </View>
 
@@ -590,7 +576,8 @@ export function Home({ mode = 'training', scroll = 0 }: { mode?: 'training' | 'r
           { label: 'التقدم', icon: <ProgressGlyph size={20} color={t.color.textMuted} /> },
           { label: 'حسابي', icon: <UserGlyph size={20} color={t.color.textMuted} /> },
         ]}
-        fab={{ label: rest ? 'سجّل نشاط' : 'ابدأ تمرين', icon: <PlusGlyph size={22} color={t.color.textInverse} /> }}
+        fab={{ label: rest ? 'سجّل نشاط' : 'ابدأ تمرين', icon: <PlusGlyph size={20} color={t.color.textInverse} /> }}
+        fabInline
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
       />
     </View>
