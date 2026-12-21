@@ -45,7 +45,7 @@ const meals = [
   { name: 'بيض وشوفان', detail: '3 بيضات · 60 جم شوفان', kcal: 480, protein: 26 },
 ];
 
-export function NutritionScreen() {
+export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
   const target = { kcal: 2600, protein: 148, water: 2.5 };
   const eaten = { kcal: 2180, protein: 96, water: 1.5 };
@@ -56,7 +56,7 @@ export function NutritionScreen() {
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 14 }}>
       {/* header */}
       <View style={{ flexDirection: 'row', alignItems: 'center', height: 40 }}>
-        <IconButton label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => {}} />
+        <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>التغذية والمياه</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>النهارده · الجزء العلوي</Text>
@@ -69,10 +69,10 @@ export function NutritionScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <CalorieRing eaten={eaten.kcal} target={target.kcal} />
           <View style={{ flex: 1, gap: 6 }}>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>هدف اليوم</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>متبقي من هدف اليوم</Text>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
               <Num size={31}>{int(remaining)}</Num>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, marginBottom: 5 }}>سعرة متبقية</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, marginBottom: 5 }}>سعرة</Text>
             </View>
           </View>
         </View>

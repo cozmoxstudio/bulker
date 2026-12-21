@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage','--hide-scrollbars'] });
+const p = await b.newPage();
+p.on('pageerror', (e) => console.log('pageerror:', String(e).slice(0,600)));
+p.on('console', (m) => { if (m.type()==='error') console.log('console error:', m.text().slice(0,400)); });
+await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
+await p.goto('file:///workspace/bulker/gallery/record-app.html', { waitUntil: 'networkidle0', timeout: 30000 });
+await sleep(900);
+await p.click('[data-testid="tab-1"]');
+await sleep(1200);
+const ids = await p.evaluate(() => Array.from(document.querySelectorAll('[data-testid]')).map(e => e.getAttribute('data-testid')).filter(t => t.startsWith('screen')||t.startsWith('tab')));
+console.log('after click tab-1:', JSON.stringify(ids));
+await b.close();

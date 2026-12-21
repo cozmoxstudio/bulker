@@ -195,6 +195,7 @@ export function IconButton({
   tone = 'secondary',
   disabled,
   onPress,
+  testID,
 }: {
   label: string;
   icon: React.ReactNode;
@@ -202,12 +203,14 @@ export function IconButton({
   tone?: ButtonTone;
   disabled?: boolean;
   onPress?: () => void;
+  testID?: string;
 }) {
   const { tokens } = useTheme();
   const dim = heights[size];
   const skin = useButtonSkin(tone, false);
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       disabled={disabled}

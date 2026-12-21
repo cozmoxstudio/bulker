@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import Svg, { Ellipse, Rect } from 'react-native-svg';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
@@ -61,7 +61,7 @@ function Stack({ count }: { count: number }) {
   );
 }
 
-export function PlateStack() {
+export function PlateStack({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
   const stacked = 12;
   const best = 18;
@@ -69,9 +69,9 @@ export function PlateStack() {
   return (
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', height: 40 }}>
-        <View style={{ width: 32, alignItems: 'flex-end' }}>
+        <Pressable testID="stack-back" style={{ width: 32, alignItems: 'flex-end' }} onPress={() => onBack?.()}>
           <ChevronGlyph size={18} color={t.color.text} />
-        </View>
+        </Pressable>
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>يوم راحة</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>لعبة قصيرة · من غير عقوبات</Text>
@@ -106,7 +106,7 @@ export function PlateStack() {
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, textAlign: 'center', lineHeight: 18 }}>
           {'اللعبة للراحة بس. لو مش عايز تكمل، اقفلها وارجع لليوم عادي.'}
         </Text>
-        <GhostButton label="خلصت الجلسة" onPress={() => {}} />
+        <GhostButton label="خلصت الجلسة" onPress={() => onBack?.()} />
       </View>
     </View>
   );

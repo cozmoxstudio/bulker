@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage','--hide-scrollbars'] });
+const p = await b.newPage();
+p.on('console', (m) => console.log('console:', m.type(), m.text().slice(0,300)));
+p.on('pageerror', (e) => console.log('pageerror:', String(e).slice(0,400)));
+await p.goto('file:///workspace/bulker/gallery/record-app.html', { waitUntil: 'networkidle0', timeout: 30000 });
+await new Promise(r=>setTimeout(r,1500));
+const ids = await p.evaluate(() => Array.from(document.querySelectorAll('[data-testid]')).map(e => e.getAttribute('data-testid')));
+console.log('testids:', JSON.stringify(ids));
+console.log('root html len', (await p.evaluate(() => document.getElementById('root').innerHTML.length)));
+await b.close();

@@ -439,16 +439,19 @@ export function ActionCircle({
   onPress,
   size = 48,
   style,
+  testID,
 }: {
   icon: React.ReactNode;
   label: string;
   onPress?: () => void;
   size?: number;
   style?: StyleProp<ViewStyle>;
+  testID?: string;
 }) {
   const t = useTokens();
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -476,7 +479,7 @@ export function GlassTabBar({
   fabInline = false,
   style,
 }: {
-  items: { label: string; icon: React.ReactNode }[];
+  items: { label: string; icon: React.ReactNode; onPress?: () => void }[];
   active: number;
   fab?: { icon: React.ReactNode; label: string; onPress?: () => void };
   /**
@@ -496,6 +499,7 @@ export function GlassTabBar({
       <View style={{ paddingTop: fab && !fabInline ? fabSize + 8 : 0 }}>
         {fab && !fabInline ? (
           <ActionCircle
+            testID="fab"
             icon={fab.icon}
             label={fab.label}
             onPress={fab.onPress}
@@ -529,12 +533,14 @@ export function GlassTabBar({
             pointerEvents="none"
             style={[StyleSheet.absoluteFill, { backgroundColor: t.color.glassFillDark }]}
           />
-          {fab && fabInline ? <ActionCircle icon={fab.icon} label={fab.label} onPress={fab.onPress} /> : null}
+          {fab && fabInline ? <ActionCircle testID="fab" icon={fab.icon} label={fab.label} onPress={fab.onPress} /> : null}
           {items.map((it, i) => {
             const on = i === active;
             return (
               <Pressable
                 key={it.label}
+                testID={`tab-${i}`}
+                onPress={it.onPress}
                 accessibilityRole="tab"
                 accessibilityLabel={it.label}
                 accessibilityState={{ selected: on }}

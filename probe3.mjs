@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core';
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage','--hide-scrollbars']});
+const p=await b.newPage();
+p.on('pageerror',e=>console.log('pageerror:',String(e).slice(0,300)));
+await p.setViewport({width:390,height:844,deviceScaleFactor:2});
+await p.goto('file:///workspace/bulker/gallery/record-app.html',{waitUntil:'networkidle0'});
+await sleep(900);
+await p.click('[data-testid="tab-1"]');
+await sleep(1500);
+console.log('screen-plan?', !!(await p.$('[data-testid="screen-plan"]')), 'screen-home?', !!(await p.$('[data-testid="screen-home"]')));
+await p.screenshot({path:'/downloads/probe-plan.png'});
+const txt = await p.evaluate(() => document.body.innerText.slice(0,200));
+console.log('text:', JSON.stringify(txt));
+await b.close();

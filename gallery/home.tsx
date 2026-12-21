@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
+import { View, Text, Image, StyleSheet, Pressable } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop, Path, Polyline, Polygon } from 'react-native-svg';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
@@ -494,15 +494,20 @@ function TopControls() {
   );
 }
 
+export type ScreenName = 'home' | 'workout' | 'plan' | 'nutrition' | 'profile' | 'picker' | 'stack';
+
 export function Home({
   mode = 'training',
   scroll = 0,
   live = false,
+  go,
 }: {
   mode?: 'training' | 'rest';
   scroll?: number;
   /** Gallery recording only: let the content scroll natively instead of being offset by `scroll`. */
   live?: boolean;
+  /** Gallery recording only: real navigation, so the video is driven by clicks on the screen itself. */
+  go?: (s: ScreenName) => void;
 }) {
   const t = useTokens();
   const rest = mode === 'rest';
@@ -552,13 +557,19 @@ export function Home({
         <View style={{ paddingHorizontal: 16, marginTop: -26, gap: 12 }}>
           <ActivityCard rest={rest} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <CaloriesCard />
-            <WaterCard />
+            <Pressable testID="home-calories" style={{ flex: 1 }} onPress={() => go?.('nutrition')}>
+              <CaloriesCard />
+            </Pressable>
+            <View style={{ flex: 1 }}>
+              <WaterCard />
+            </View>
           </View>
           <View testID="home-steps"><StepsCard /></View>
           <View testID="home-week"><WeekCard /></View>
           <WeightCard />
-          <SessionCard rest={rest} />
+          <Pressable testID="home-session" onPress={() => go?.(rest ? 'stack' : 'workout')}>
+            <SessionCard rest={rest} />
+          </Pressable>
           <CoachCard rest={rest} />
           <View style={{ height: 120 }} />
         </View>
@@ -582,12 +593,12 @@ export function Home({
       <GlassTabBar
         active={0}
         items={[
-          { label: 'الرئيسية', icon: <HouseIcon size={23} color={t.color.accent} /> },
-          { label: 'الخطة', icon: <ClipboardIcon size={22} color={t.color.textMuted} /> },
-          { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={t.color.textMuted} /> },
-          { label: 'حسابي', icon: <PersonIcon size={24} color={t.color.textMuted} /> },
+          { label: 'الرئيسية', icon: <HouseIcon size={23} color={t.color.accent} />, onPress: () => go?.('home') },
+          { label: 'الخطة', icon: <ClipboardIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('plan') },
+          { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={t.color.textMuted} />, onPress: () => go?.('home') },
+          { label: 'حسابي', icon: <PersonIcon size={24} color={t.color.textMuted} />, onPress: () => go?.('profile') },
         ]}
-        fab={{ label: rest ? 'سجّل نشاط' : 'ابدأ تمرين', icon: <DumbbellIcon size={23} color={t.color.textInverse} /> }}
+        fab={{ label: rest ? 'سجّل نشاط' : 'ابدأ تمرين', icon: <DumbbellIcon size={23} color={t.color.textInverse} />, onPress: () => go?.(rest ? 'stack' : 'workout') }}
         fabInline
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
       />

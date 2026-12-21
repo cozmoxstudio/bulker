@@ -63,7 +63,7 @@ function Stat({ label, value, unit }: { label: string; value: string; unit: stri
   );
 }
 
-export function ProfileScreen() {
+export function ProfileScreen({ go }: { go?: (s: any) => void } = {}) {
   const t = useTokens();
   const weight = 82.4;
   const heightCm = 178;
@@ -128,7 +128,9 @@ export function ProfileScreen() {
 
         <GlassPanel padding="xxs" intensity={45}>
           <View>
-            <ListRow title="تغيير الخطة" subtitle="من غير ما يتسح السجل" trailing={<ChevronBack />} />
+            <View testID="profile-change-plan">
+              <ListRow title="تغيير الخطة" subtitle="من غير ما يتسح السجل" trailing={<ChevronBack />} onPress={() => go?.('picker')} />
+            </View>
             <View style={{ height: 1, backgroundColor: t.color.line, marginHorizontal: t.space.xl }} />
             <ListRow title="تغيير الهدف" subtitle="الوزن المستهدف 88 كجم" trailing={<ChevronBack />} />
             <View style={{ height: 1, backgroundColor: t.color.line, marginHorizontal: t.space.xl }} />
@@ -155,12 +157,12 @@ export function ProfileScreen() {
       <GlassTabBar
         active={3}
         items={[
-          { label: 'الرئيسية', icon: <HouseIcon size={23} color={t.color.textMuted} /> },
-          { label: 'الخطة', icon: <ClipboardIcon size={22} color={t.color.textMuted} /> },
-          { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={t.color.textMuted} /> },
-          { label: 'حسابي', icon: <PersonIcon size={24} color={t.color.accent} /> },
+          { label: 'الرئيسية', icon: <HouseIcon size={23} color={t.color.textMuted} />, onPress: () => go?.('home') },
+          { label: 'الخطة', icon: <ClipboardIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('plan') },
+          { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={t.color.textMuted} />, onPress: () => go?.('home') },
+          { label: 'حسابي', icon: <PersonIcon size={24} color={t.color.accent} />, onPress: () => go?.('profile') },
         ]}
-        fab={{ label: 'ابدأ تمرين', icon: <DumbbellIcon size={23} color={t.color.textInverse} /> }}
+        fab={{ label: 'ابدأ تمرين', icon: <DumbbellIcon size={23} color={t.color.textInverse} />, onPress: () => go?.('workout') }}
         fabInline
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
       />

@@ -95,7 +95,7 @@ function TargetRow({ exercise, index }: { exercise: DayExercise; index: number }
   );
 }
 
-export function PlanScreen() {
+export function PlanScreen({ go }: { go?: (s: any) => void } = {}) {
   const t = useTokens();
   const totalSets = day.reduce((sum, e) => sum + e.sets, 0);
   const volumeWeeks = [8.2, 9.1, 9.6, 10.4];
@@ -160,12 +160,12 @@ export function PlanScreen() {
       <GlassTabBar
         active={1}
         items={[
-          { label: 'الرئيسية', icon: <HouseIcon size={23} color={t.color.textMuted} /> },
-          { label: 'الخطة', icon: <ClipboardIcon size={22} color={t.color.accent} /> },
-          { label: 'التقدم', icon: <TrendUp size={23} strokeWidth={2.4} color={t.color.textMuted} /> },
-          { label: 'حسابي', icon: <PersonIcon size={24} color={t.color.textMuted} /> },
+          { label: 'الرئيسية', icon: <HouseIcon size={23} color={t.color.textMuted} />, onPress: () => go?.('home') },
+          { label: 'الخطة', icon: <ClipboardIcon size={22} color={t.color.accent} />, onPress: () => go?.('plan') },
+          { label: 'التقدم', icon: <TrendUp size={23} strokeWidth={2.4} color={t.color.textMuted} />, onPress: () => go?.('home') },
+          { label: 'حسابي', icon: <PersonIcon size={24} color={t.color.textMuted} />, onPress: () => go?.('profile') },
         ]}
-        fab={{ label: 'ابدأ تمرين', icon: <DumbbellIcon size={23} color={t.color.textInverse} /> }}
+        fab={{ label: 'ابدأ تمرين', icon: <DumbbellIcon size={23} color={t.color.textInverse} />, onPress: () => go?.('workout') }}
         fabInline
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
       />

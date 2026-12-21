@@ -103,7 +103,7 @@ function SetRow({
   );
 }
 
-export function WorkoutSession() {
+export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
   const t = useTokens();
   const exercise = {
     name: 'بنش برس مستوي',
@@ -125,7 +125,7 @@ export function WorkoutSession() {
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 14 }}>
       {/* session header */}
       <View style={{ flexDirection: 'row', alignItems: 'center', height: 40 }}>
-        <IconButton label="إغلاق" size="sm" tone="ghost" icon={<CloseGlyph size={13} color={t.color.textMuted} />} onPress={() => {}} />
+        <IconButton testID="back" label="إغلاق" size="sm" tone="ghost" icon={<CloseGlyph size={13} color={t.color.textMuted} />} onPress={() => onClose?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>تمرين النهارده</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>الأسبوع 3 · اليوم 2 · الجزء العلوي</Text>

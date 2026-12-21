@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
-  GlassPanel, GlassChip, TopAppBar, SectionHeaderRow, PrimaryButton, OutlineButton, Badge, CheckGlyph, TrendIcon,
+  GlassPanel, GlassChip, SectionHeaderRow, PrimaryButton, OutlineButton, Badge, CheckGlyph, TrendIcon, IconButton, BackGlyph,
 } from '../src/index';
 
 /**
@@ -72,11 +72,19 @@ const plans: Plan[] = [
   },
 ];
 
-export function PlanPicker() {
+export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose?: () => void } = {}) {
   const t = useTokens();
   return (
     <View style={{ flex: 1, paddingBottom: 20 }}>
-      <TopAppBar title="اختار خطة" subtitle="على حسب مستواك والأيام اللي اخترتها" />
+      {/* header: same shape as التغذية, with the RTL back chevron every sub-screen has */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', height: 40, paddingHorizontal: 16, marginTop: 8 }}>
+        <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
+        <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>اختار خطة</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>على حسب مستواك والأيام اللي اخترتها</Text>
+        </View>
+        <View style={{ width: 32 }} />
+      </View>
       <View style={{ flex: 1, paddingHorizontal: 16, gap: 14, paddingBottom: 8 }}>
         {plans.map((p) => {
           const rec = p.state === 'recommended';
@@ -111,7 +119,7 @@ export function PlanPicker() {
                 ) : null}
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   {rec ? (
-                    <PrimaryButton label="اختار الخطة دي" fullWidth onPress={() => {}} />
+                    <PrimaryButton label="اختار الخطة دي" onPress={() => onChoose?.()} fullWidth onPress={() => {}} />
                   ) : (
                     <OutlineButton label="راجعها الأول" fullWidth onPress={() => {}} />
                   )}
@@ -121,7 +129,7 @@ export function PlanPicker() {
           );
         })}
 
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingHorizontal: 4, marginTop: 'auto', paddingTop: 16 }}>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingHorizontal: 4, marginTop: 20 }}>
           <View style={{ width: 14, height: 14, marginTop: 2 }}>
             <TrendIcon size={14} color={t.color.textDim} />
           </View>
