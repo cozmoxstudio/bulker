@@ -3,6 +3,7 @@ import { Pressable, View, Text } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 import { row as dirRow } from '../rtl';
 import { Body } from '../primitives/base';
+import { num } from '../i18n/format';
 import { CheckGlyph, MinusGlyph, PlusGlyph } from '../primitives/glyphs';
 
 export function Switch({ on, onChange, label = 'مفتاح' }: { on: boolean; onChange: (v: boolean) => void; label?: string }) {
@@ -413,8 +414,9 @@ export function CounterStepper({ value, total }: { value: number; total: number 
         <MinusGlyph size={9} color={tokens.color.textMuted} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 2 }}>
-        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.body, color: tokens.color.text }}>{value}</Text>
-        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.micro, color: tokens.color.textDim }}>/{total}</Text>
+        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.body, color: tokens.color.text }}>
+          {'\u2066'}{num(value)}<Text style={{ fontSize: tokens.type.micro, color: tokens.color.textDim }}>{`/${num(total)}`}</Text>{'\u2069'}
+        </Text>
       </View>
       <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: tokens.color.accent, alignItems: 'center', justifyContent: 'center' }}>
         <PlusGlyph size={9} color={tokens.color.textInverse} />

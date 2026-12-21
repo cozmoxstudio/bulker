@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
 import { row as dirRow, textAlign as dirTextAlign } from '../rtl';
-import { num, formatClock, formatPercent, formatRatio } from '../i18n/format';
+import { num, formatClock, formatPercent, formatRatio, ratioIsolate } from '../i18n/format';
 
 export function ProgressBar({ percent, tone = 'accent' }: { percent: number; tone?: 'accent' | 'success' | 'warn' }) {
   const { tokens, direction } = useTheme();
@@ -96,7 +96,7 @@ export function RadialGauge({ value, max = 100, unit }: { value: number; max?: n
     <View style={{ alignItems: 'center', gap: 4 }}>
       <ProgressRing percent={p} size={120} stroke={10} />
       <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim }}>
-        {num(value)} / {num(max)} {unit ?? ''}
+        {ratioIsolate(num(value), num(max), unit)}
       </Text>
     </View>
   );
@@ -110,9 +110,8 @@ export function GoalBar({ label, done, total, unit }: { label: string; done: num
       <View style={{ flexDirection: dirRow(direction), justifyContent: 'space-between', alignItems: 'baseline' }}>
         <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textMuted }}>{label}</Text>
         <View style={{ flexDirection: dirRow(direction), alignItems: 'baseline', gap: 3 }}>
-          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.body, color: tokens.color.text }}>{num(done)}</Text>
-          <Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>
-            / {num(total)} {unit ?? ''}
+          <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.body, color: tokens.color.text }}>
+            {'\u2066'}{num(done)}<Text style={{ fontFamily: tokens.fonts.body, fontSize: 10, color: tokens.color.textDim }}>{` / ${num(total)}${unit ? ' ' + unit : ''}`}</Text>{'\u2069'}
           </Text>
         </View>
       </View>

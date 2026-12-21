@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 import { row as dirRow, textAlign as dirTextAlign } from '../rtl';
 import { ChevronGlyph } from '../primitives/glyphs';
-import { num } from '../i18n/format';
+import { num, ratioIsolate } from '../i18n/format';
 
 export function Tabs({ items, active }: { items: string[]; active: number }) {
   const { tokens, direction } = useTheme();
@@ -193,7 +193,7 @@ export function StepHeader({ step, total, title }: { step: number; total: number
       <View style={{ flexDirection: dirRow(direction), justifyContent: 'space-between' }}>
         <Text style={{ fontFamily: tokens.fonts.bodySemibold, fontSize: tokens.type.body, color: tokens.color.text }}>{title}</Text>
         <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.caption, color: tokens.color.textDim }}>
-          {num(step)} / {num(total)}
+          {ratioIsolate(num(step), num(total))}
         </Text>
       </View>
       <View style={{ flexDirection: dirRow(direction), height: 3, borderRadius: 2, backgroundColor: tokens.color.line, overflow: 'hidden' }}>

@@ -51,3 +51,10 @@ export function formatPercent(ratio: number): string {
 export function formatRatio(done: number, total: number): string {
   return `${num(done)} من ${num(total)}`;
 }
+
+// A ratio reads left-to-right even inside an RTL sentence: the numbers are a
+// math expression, not Arabic words. The isolates stop the bidi algorithm
+// reordering it, so every ratio in the library reads the same way.
+export function ratioIsolate(done: string, total: string, unit?: string): string {
+  return `\u2066${done} / ${total}\u2069${unit ? ' ' + unit : ''}`;
+}
