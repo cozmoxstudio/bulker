@@ -1,10 +1,10 @@
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
-import {GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon, Num } from '../src/index';
+import {GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon, Num, BottomSheet, TextField, NumberField, FieldLabel, CloseGlyph } from '../src/index';
 import { waterWeek, lastSeven, todayLabel, waterCupMl, waterBottleMl, waterSegmentsFor, computeWater } from './data';
-import { useProfile, trainingMinutesToday, useWater, waterMlTotal, logWater, undoWater, setWaterTotal } from './store';
+import { useProfile, trainingMinutesToday, useWater, waterMlTotal, logWater, undoWater, setWaterTotal, useWaterPresets, setWaterPreset } from './store';
 import { BarStrip } from '../src/index';
 import { SloshGauge } from '../src/components/SloshGauge';
 
@@ -42,6 +42,11 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
 
   // While a finger is on the gauge the screen shows the dragged level, not the
   // stored one; the store is written once, on release, so a drag is one entry.
+  const presets = useWaterPresets();
+  // The quick-add row is his: a name and an amount per button, edited in place in
+  // the sheet below and written straight to the store as he types.
+  const [editing, setEditing] = React.useState(false);
+  const [custom, setCustom] = React.useState(300);
   const [preview, setPreview] = React.useState<number | null>(null);
   const shownMl = preview ?? total;
   const level = TARGET > 0 ? Math.max(0, Math.min(100, (shownMl / TARGET) * 100)) : 0;
@@ -164,13 +169,21 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
 
       {/* the same two amounts as التغذية, plus taking the last one back */}
       <View style={{ gap: 10, marginTop: 16 }}>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
           <View style={{ flex: 1 }}>
-            <PrimaryButton label={`كوب ${int(CUP)} مل`} fullWidth onPress={() => add(CUP, 'كوب')} />
+            <PrimaryButton label={`${presets[0].label} ${int(presets[0].amount)} مل`} fullWidth onPress={() => add(presets[0].amount, presets[0].label)} />
           </View>
           <View style={{ flex: 1 }}>
-            <GhostButton label={`زجاجة ${int(waterBottleMl)} مل`} onPress={() => add(waterBottleMl, 'زجاجة')} />
+            <GhostButton label={`${presets[1].label} ${int(presets[1].amount)} مل`} onPress={() => add(presets[1].amount, presets[1].label)} />
           </View>
+          <IconButton
+            testID="water-presets-edit"
+            label="تعديل أزرار الإضافة"
+            size="sm"
+            tone="ghost"
+            icon={<PencilGlyph size={15} color={t.color.textMuted} />}
+            onPress={() => setEditing(true)}
+          />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <GhostButton label="تراجع" onPress={undo} />
@@ -178,6 +191,72 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
           <GlassChip label={`الهدف ${dec(TARGET / 1000, 1)} لتر · ${int(SEGMENTS)} أجزاء من ${int(CUP)} مل`} />
         </View>
       </View>
+
+      {editing ? (
+        <View style={StyleSheet.absoluteFill}>
+          <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: t.color.scrim }]} onPress={() => setEditing(false)} />
+          <View style={{ position: 'absolute', start: 0, end: 0, bottom: 0, paddingBottom: 10 }}>
+            <BottomSheet title="أزرار الإضافة">
+              <View style={{ gap: 14 }}>
+                {presets.map((p, i) => (
+                  <View key={i} style={{ gap: 8 }}>
+                    <FieldLabel>{i === 0 ? 'الزر الأول' : 'الزر الثاني'}</FieldLabel>
+                    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                      <View style={{ flex: 1 }}>
+                        <TextField
+                          value={p.label}
+                          onChangeText={(v) => setWaterPreset(i, { label: v })}
+                          placeholder="الاسم"
+                          maxLength={12}
+                        />
+                      </View>
+                      <View style={{ width: 148 }}>
+                        <NumberField
+                          value={p.amount}
+                          onChange={(n) => setWaterPreset(i, { amount: n })}
+                          min={30}
+                          max={2000}
+                          step={30}
+                          suffix="مل"
+                        />
+                      </View>
+                    </View>
+                  </View>
+                ))}
+
+                <View style={{ gap: 8 }}>
+                  <FieldLabel>كمية مش جاهزة</FieldLabel>
+                  <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                    <View style={{ width: 148 }}>
+                      <NumberField value={custom} onChange={setCustom} min={10} max={3000} step={10} suffix="مل" />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <PrimaryButton
+                        label={`سجّل ${int(custom)} مل`}
+                        fullWidth
+                        onPress={() => {
+                          add(custom, 'كمية');
+                          setEditing(false);
+                        }}
+                      />
+                    </View>
+                  </View>
+                </View>
+              </View>
+            </BottomSheet>
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** A pencil, the one thing this screen needed and the library did not have. */
+function PencilGlyph({ size = 15, color }: { size?: number; color?: string }) {
+  return (
+    <View style={{ width: size, height: size, transform: [{ rotate: '45deg' }] }}>
+      <View style={{ position: 'absolute', start: size * 0.3, top: 0, width: size * 0.36, height: size * 0.78, borderRadius: 1, backgroundColor: color }} />
+      <View style={{ position: 'absolute', start: size * 0.34, top: size * 0.74, width: size * 0.28, height: size * 0.24, backgroundColor: color, borderBottomLeftRadius: 1, borderBottomRightRadius: 1 }} />
     </View>
   );
 }

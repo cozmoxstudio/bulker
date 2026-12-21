@@ -1,5 +1,5 @@
 import React from 'react';
-import { Profile, demoProfile, demoLogs, meals as mealTemplate, computeWater } from './data';
+import { Profile, demoProfile, demoLogs, meals as mealTemplate, computeWater, waterCupMl, waterBottleMl } from './data';
 
 /**
  * The one profile the app is running on.
@@ -242,6 +242,68 @@ export function undoWater() {
   if (waterList.length === 0) return;
   waterList = waterList.slice(0, -1);
   commitWater();
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * The quick-add buttons on the water screen.
+ *
+ * His cup is not the app's cup: the two buttons are a name and an amount he sets,
+ * kept in localStorage beside the day's water rather than in Profile, because
+ * Profile is the coaching engine's input (see data.ts) and this is UI state.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+export type WaterPreset = { label: string; amount: number };
+
+const presetKey = 'bulker.water.presets.v1';
+const defaultPresets = (): WaterPreset[] => [
+  { label: 'كوب', amount: waterCupMl },
+  { label: 'زجاجة', amount: waterBottleMl },
+];
+
+const readPresets = (): WaterPreset[] => {
+  try {
+    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(presetKey);
+    if (!raw) return defaultPresets();
+    const parsed = JSON.parse(raw) as WaterPreset[];
+    if (!Array.isArray(parsed) || parsed.length === 0) return defaultPresets();
+    return parsed.map((p, i) => ({
+      label: typeof p?.label === 'string' && p.label.trim() ? p.label : defaultPresets()[i]?.label ?? 'كمية',
+      amount: Number.isFinite(p?.amount) ? Math.max(10, Math.round(p.amount)) : defaultPresets()[i]?.amount ?? 250,
+    }));
+  } catch {
+    return defaultPresets();
+  }
+};
+
+let presetList: WaterPreset[] = readPresets();
+const presetListeners = new Set<() => void>();
+
+const commitPresets = () => {
+  if (typeof localStorage !== 'undefined') localStorage.setItem(presetKey, JSON.stringify(presetList));
+  presetListeners.forEach((l) => l());
+};
+
+/** Edit one button. Written as it is typed, so there is no save step to forget. */
+export function setWaterPreset(index: number, patch: Partial<WaterPreset>) {
+  presetList = presetList.map((p, i) => {
+    if (i !== index) return p;
+    const label = patch.label === undefined ? p.label : patch.label;
+    const amount = patch.amount === undefined ? p.amount : Math.max(10, Math.min(2000, Math.round(patch.amount)));
+    return { label, amount };
+  });
+  commitPresets();
+}
+
+export function useWaterPresets(): WaterPreset[] {
+  const [snapshot, setSnapshot] = React.useState(presetList);
+  React.useEffect(() => {
+    const listener = () => setSnapshot(presetList);
+    presetListeners.add(listener);
+    return () => {
+      presetListeners.delete(listener);
+    };
+  }, []);
+  return snapshot;
 }
 
 export function useWater(): WaterEntry[] {
