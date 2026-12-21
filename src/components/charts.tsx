@@ -4,6 +4,7 @@ import Svg, { Path, Circle, Rect, Line, G, Text as SvgText, Defs, LinearGradient
 import { useTheme } from '../theme/ThemeProvider';
 import { row as dirRow, textAlign as dirTextAlign } from '../rtl';
 import { num } from '../i18n/format';
+import { Num } from '../primitives/base';
 
 const W = 300;
 
@@ -272,7 +273,7 @@ export function ArcGauge({ percent, size = 150 }: { percent: number; size?: numb
           strokeDasharray={`${(c * p) / 100} ${c}`}
         />
       </Svg>
-      <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.title, color: tokens.color.text, marginTop: -14 }}>{num(Math.round(p))}</Text>
+      <Num size={tokens.type.title} style={{ marginTop: -14 }}>{num(Math.round(p))}</Num>
     </View>
   );
 }

@@ -4,6 +4,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
 import { row as dirRow, textAlign as dirTextAlign } from '../rtl';
 import { num, formatInt, formatClock, formatPercent, formatRatio, ratioIsolate } from '../i18n/format';
+import { Num } from '../primitives/base';
 
 export function ProgressBar({ percent, tone = 'accent' }: { percent: number; tone?: 'accent' | 'success' | 'warn' }) {
   const { tokens, direction } = useTheme();
@@ -168,9 +169,7 @@ export function CalorieRing({ eaten, target }: { eaten: number; target: number }
         <View style={{ position: 'absolute' }}>
           <ProgressRing percent={p} size={132} stroke={12} showValue={false} />
         </View>
-        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.titleLg, color: tokens.color.text, fontVariant: ['tabular-nums'] }}>
-          {formatInt(eaten)}
-        </Text>
+        <Num size={tokens.type.titleLg}>{formatInt(eaten)}</Num>
         <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>سعرة</Text>
       </View>
       <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: tokens.color.textDim }}>من {formatInt(target)} سعرة</Text>

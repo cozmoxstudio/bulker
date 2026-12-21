@@ -92,3 +92,43 @@ export function Surface({
     </View>
   );
 }
+
+/**
+ * A number set in the app's numeral face. Below display size the mono face earns
+ * its place: equal advances keep rows, charts and tables in line. From 24 px up
+ * the mono period takes a whole digit's advance, which opens a gap at display
+ * size («0 . 0»), so the display face sets the number instead, with tabular
+ * figures so a value keeps its width when it changes.
+ */
+const DISPLAY_NUMERAL_SIZE = 24;
+
+export function Num({
+  children,
+  size = 13,
+  color,
+  style,
+}: {
+  children: React.ReactNode;
+  size?: number;
+  color?: string;
+  style?: TextStyle;
+}) {
+  const { tokens } = useTheme();
+  const display = size >= DISPLAY_NUMERAL_SIZE;
+  return (
+    <Text
+      style={[
+        {
+          fontFamily: display ? tokens.fonts.display : tokens.fonts.numerals,
+          fontSize: size,
+          color: color ?? tokens.color.text,
+          fontFeatureSettings: '"locl" 0',
+          fontVariant: ['tabular-nums'],
+        },
+        style,
+      ]}
+    >
+      {children}
+    </Text>
+  );
+}
