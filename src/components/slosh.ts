@@ -241,7 +241,9 @@ uniform vec4 uWave;
 uniform float uTime;
 out vec4 color;
 void main() {
-  vec2 fragCoord = gl_FragCoord.xy;
+  // gl_FragCoord counts from the bottom, Skia's fragCoord from the top: flip so
+  // this shader and the SkSL see the same coordinate space.
+  vec2 fragCoord = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
 ${BODY}
   color = vec4(uInk * alpha, alpha);
 }

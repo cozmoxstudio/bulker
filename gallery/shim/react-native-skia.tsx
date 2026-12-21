@@ -120,7 +120,9 @@ export const Canvas = React.forwardRef<unknown, { style?: Record<string, unknown
       if (!water.current) water.current = createWater(canvas);
       water.current?.configure(w, h, ratio);
       if (uniforms) {
-        water.current?.draw(uniforms.uSize, uniforms.uInk, uniforms.uWave, uniforms.uTime);
+        // the shader works in the canvas's own pixels, so the size it gets is the
+        // backing store, not the CSS box (the app passes logical units, as Skia does)
+        water.current?.draw([canvas.width, canvas.height], uniforms.uInk, uniforms.uWave, uniforms.uTime);
       }
     });
 
