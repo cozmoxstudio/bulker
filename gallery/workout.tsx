@@ -7,6 +7,7 @@ import {
   GlassPanel, GlassChip, IconButton, SectionHeaderRow, LineChart, TrendLine, Stepper, TimerStepper, ChipToggle,
   PrimaryButton, GhostButton, StepDots, CloseGlyph, CheckGlyph,
 } from '../src/index';
+import { todaySession, progression } from './data';
 
 /**
  * التمرين — the session screen, the one the action circle opens.
@@ -97,7 +98,7 @@ function SetRow({
         {done ? 'مسجّلة' : now ? 'المجموعة الحالية' : 'بعد كده'}
       </Text>
       <Num size={14} color={done ? t.color.text : now ? t.color.accent : t.color.textMuted}>
-        {`${int(weight)} × ${int(reps)}`}
+        {weight > 0 ? `${int(weight)} × ${int(reps)}` : `— × ${int(reps)}`}
       </Num>
     </View>
   );
@@ -105,20 +106,26 @@ function SetRow({
 
 export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
   const t = useTokens();
+  // the session's first exercise, as the programme has it (S1 §4)
+  const planned = todaySession.exercises[0];
+  const repRange = planned.reps.split(/[-–—]/).map((v) => parseInt(v, 10)).filter((v) => Number.isFinite(v));
   const exercise = {
-    name: 'بنش برس مستوي',
-    muscle: 'الصدر',
-    sets: 4,
-    lowReps: 8,
-    highReps: 10,
-    rir: 2,
-    weight: 80,
+    name: planned.name,
+    muscle: planned.muscle,
+    sets: planned.sets,
+    lowReps: repRange[0],
+    highReps: repRange.length > 1 ? repRange[1] : repRange[0],
+    rir: parseInt(String(planned.rir).split(/[-–—]/)[0], 10),
+    weight: planned.weight, // null: the calibration week sets no absolute weight
+    restS: planned.restS,
   };
+  // a log, not a plan: the sets already put in this session
   const logged = [
-    { weight: 80, reps: 10 },
-    { weight: 80, reps: 8 },
+    { weight: 40, reps: 9 },
+    { weight: 40, reps: 8 },
   ];
-  const history = [72.5, 75, 77.5, 77.5, 80, 80, 82.5, 82.5];
+  // a log: the top set of each of the last eight sessions
+  const history = [30, 32.5, 35, 35, 37.5, 40, 40, 40];
   const volume = logged.reduce((sum, s) => sum + s.weight * s.reps, 0);
 
   return (
@@ -128,7 +135,7 @@ export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
         <IconButton testID="back" label="إغلاق" size="sm" tone="ghost" icon={<CloseGlyph size={13} color={t.color.textMuted} />} onPress={() => onClose?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>تمرين النهارده</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>الأسبوع 3 · اليوم 2 · الجزء العلوي</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`الأسبوع 3 · ${todaySession.name}`}</Text>
         </View>
         <Pressable onPress={() => {}} accessibilityRole="button" style={{ width: 44, alignItems: 'flex-end', paddingVertical: 6 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>إنهاء</Text>
@@ -160,8 +167,14 @@ export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', marginTop: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
-            <Num size={39}>{int(exercise.weight)}</Num>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, marginBottom: 7 }}>كجم</Text>
+            {exercise.weight === null ? (
+              <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: 26, color: t.color.text, marginBottom: 3 }}>معايرة</Text>
+            ) : (
+              <>
+                <Num size={39}>{int(exercise.weight)}</Num>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, marginBottom: 7 }}>كجم</Text>
+              </>
+            )}
           </View>
           <View style={{ flex: 1 }} />
           <View style={{ alignItems: 'flex-start', gap: 4, paddingBottom: 4 }}>
@@ -181,6 +194,9 @@ export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
             </View>
           </View>
         </View>
+        {exercise.weight === null ? (
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, marginTop: 2 }}>{progression.weekOne}</Text>
+        ) : null}
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, marginTop: 2 }}>
           {'الهدف '}
           <Num size={11} color={t.color.textMuted}>{`${int(exercise.lowReps)}-${int(exercise.highReps)}`}</Num>
@@ -206,7 +222,7 @@ export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
             <SetRow
               key={i}
               index={i + 1}
-              weight={row ? row.weight : exercise.weight}
+              weight={row ? row.weight : exercise.weight ?? 0}
               reps={row ? row.reps : i === logged.length ? exercise.highReps : exercise.lowReps}
               state={state}
             />
@@ -217,7 +233,7 @@ export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
       {/* next set entry */}
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
         <View style={{ flex: 1 }}>
-          <Stepper value={exercise.weight} unit="كجم" />
+          <Stepper value={exercise.weight ?? 0} unit="كجم" />
         </View>
         <View style={{ flex: 1 }}>
           <Stepper value={exercise.highReps} unit="تكرار" />
@@ -231,7 +247,7 @@ export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
         ))}
         <View style={{ flex: 1 }} />
         <View style={{ width: 156 }}>
-          <TimerStepper seconds={90} />
+          <TimerStepper seconds={exercise.restS} />
         </View>
       </View>
 
@@ -239,7 +255,14 @@ export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
       <View style={{ marginTop: 12 }}>
         <SectionHeaderRow title="أداء التمرين" action="آخر 8 جلسات" />
         <View style={{ paddingHorizontal: 4 }}>
-          <TrendLine values={history} start={history[0]} height={94} caption="أعلى وزن في كل جلسة" unit="كجم" />
+          <TrendLine
+            values={history}
+            start={history[0]}
+            height={94}
+            caption="أعلى وزن في كل جلسة"
+            unit="كجم"
+            format={(v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1))}
+          />
         </View>
 
       </View>

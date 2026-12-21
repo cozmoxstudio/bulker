@@ -14,7 +14,7 @@ import { PlateStack } from './plate-stack';
 import { ProfileScreen } from './profile';
 import { WaterLog } from './water-log';
 import { StepsScreen, StepsGate } from './steps';
-import { weekDays } from './data';
+import { weekDays, todaySession } from './data';
 import {
   TopAppBar, NavBar, BottomTabBar, Tabs, SectionHeaderRow, StatTile, StreakTile, MiniStat,
   PlanCard, ExerciseCard, CoachCard, ActionCard, NumberedRow, CheckRow, ListRow, ListRowSwitch,
@@ -235,7 +235,7 @@ export const screens = [
   { id: 'home-rest-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={589} /></GradientBackground> },
   { id: 'workout', node: <GradientBackground style={{ flex: 1 }}><WorkoutSession /></GradientBackground> },
   { id: 'plan', node: <GradientBackground style={{ flex: 1 }}><PlanScreen /></GradientBackground> },
-  { id: 'exercise', node: <GradientBackground style={{ flex: 1 }}><ExerciseTracker exercise={{ name: 'بنش برس مستوي', muscle: 'الصدر', weight: 80, sets: 4, reps: '8-10', rir: 2 }} recorded={[{ weight: 80, reps: 10, rir: 2, done: true }, { weight: 82.5, reps: 8, rir: 3, done: true }]} mediaLabel="Barbell Bench Press" /></GradientBackground> },
+  { id: 'exercise', node: <GradientBackground style={{ flex: 1 }}><ExerciseTracker exercise={todaySession.exercises[0]} recorded={[{ weight: 40, reps: 9, rir: 2, done: true }, { weight: 40, reps: 8, rir: 3, done: true }]} /></GradientBackground> },
   { id: 'nutrition', node: <GradientBackground style={{ flex: 1 }}><NutritionScreen /></GradientBackground> },
   { id: 'plan-pick', node: <GradientBackground style={{ flex: 1 }}><PlanPicker /></GradientBackground> },
   { id: 'plate-stack', node: <GradientBackground style={{ flex: 1 }}><PlateStack /></GradientBackground> },

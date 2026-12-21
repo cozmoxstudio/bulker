@@ -6,6 +6,7 @@ import {
   GlassPanel, GlassTabBar, SectionHeaderRow, ListRow, LabeledProgressBar, DangerButton,
   HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, ChevronGlyph, UploadTile,
 } from '../src/index';
+import { profile, plan } from './data';
 
 /**
  * حسابي.
@@ -16,9 +17,9 @@ import {
  * history; before-and-after progress photos; notification settings; and deleting
  * the account.
  *
- * BMI here is 82.4 / 1.78² = 26.0, and the goal percentage is the prompt's own
- * formula against Home's numbers: start 78 kg, goal 88 kg, now 82.4 kg, so
- * (82.4 − 78) / (88 − 78) = 44%.
+ * The four numbers are the engine's own worked example (S2 p3): 64.5 kg now,
+ * 178 cm, BMI 20.4, and the goal percentage is its published 24% —
+ * (64.5 − 61.2) / (75 − 61.2) = 0.239.
  */
 
 const int = (v: number) => formatInt(v);
@@ -65,11 +66,11 @@ function Stat({ label, value, unit }: { label: string; value: string; unit: stri
 
 export function ProfileScreen({ go }: { go?: (s: any) => void } = {}) {
   const t = useTokens();
-  const weight = 82.4;
-  const heightCm = 178;
+  const weight = profile.weightKg;
+  const heightCm = profile.heightCm;
   const bmi = weight / Math.pow(heightCm / 100, 2);
-  const start = 78;
-  const goal = 88;
+  const start = profile.startWeightKg;
+  const goal = profile.goalWeightKg;
   const reach = Math.round(((weight - start) / (goal - start)) * 100);
 
   return (
@@ -81,7 +82,7 @@ export function ProfileScreen({ go }: { go?: (s: any) => void } = {}) {
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.title, color: t.color.text }}>محمد إبراهيم</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>عضو من ديسمبر 2026 · خطة Upper / Lower</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`عضو من ديسمبر 2026 · خطة ${plan.name}`}</Text>
         </View>
       </View>
 
@@ -132,7 +133,7 @@ export function ProfileScreen({ go }: { go?: (s: any) => void } = {}) {
               <ListRow title="تغيير الخطة" subtitle="من غير ما يتسح السجل" trailing={<ChevronBack />} onPress={() => go?.('picker')} />
             </View>
             <View style={{ height: 1, backgroundColor: t.color.line, marginHorizontal: t.space.xl }} />
-            <ListRow title="تغيير الهدف" subtitle="الوزن المستهدف 88 كجم" trailing={<ChevronBack />} />
+            <ListRow title="تغيير الهدف" subtitle={`الوزن المستهدف ${int(goal)} كجم`} trailing={<ChevronBack />} />
             <View style={{ height: 1, backgroundColor: t.color.line, marginHorizontal: t.space.xl }} />
             <ListRow title="إعدادات الإشعارات" subtitle="التمرين · المياه · المراجعة الأسبوعية" trailing={<ChevronBack />} />
           </View>

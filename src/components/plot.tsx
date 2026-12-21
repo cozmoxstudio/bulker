@@ -85,6 +85,7 @@ export function BarStrip({
   printToday = true,
   printAll = false,
   plate = false,
+  accentIndex,
   format = (v: number) => formatInt(v),
 }: {
   values: number[];
@@ -99,6 +100,8 @@ export function BarStrip({
   printAll?: boolean;
   /** Sit the plot on its own dark plate instead of straight on the app texture. */
   plate?: boolean;
+  /** Which bar carries the accent. Default: the last (today). null: none. */
+  accentIndex?: number | null;
   format?: (v: number) => string;
 }) {
   const c = usePlotColors();
@@ -121,7 +124,7 @@ export function BarStrip({
           {average ? <Rule at={Math.min(1, average / max)} label={averageLabel} labelSide="end" color={c.track} /> : null}
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 5, height }}>
             {order.map((i) => {
-              const today = i === n - 1;
+              const today = accentIndex === null ? false : i === (accentIndex ?? n - 1);
               const v = values[i];
               const h = v > 0 ? Math.max(4, Math.round((v / max) * height)) : 2;
               return (
@@ -167,7 +170,7 @@ export function BarStrip({
                 textAlign: 'center',
                 fontFamily: c.tokens.fonts.body,
                 fontSize: 9,
-                color: i === n - 1 ? c.accent : c.dim,
+                color: accentIndex === null ? c.dim : i === (accentIndex ?? n - 1) ? c.accent : c.dim,
               }}
             >
               {labels[i]}

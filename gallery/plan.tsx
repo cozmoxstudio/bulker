@@ -1,13 +1,14 @@
 import React from 'react';
-import { View, Text, ScrollView, Pressable } from 'react-native';
+import { View, Text, ScrollView, Pressable, Image } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
-import { num, formatInt, repsIsolate } from '../src/i18n/format';
+import { num, formatInt, repsIsolate, ltrRun } from '../src/i18n/format';
 import {
-  GlassPanel, GlassChip, GlassTabBar, TopAppBar, SectionHeaderRow, LineChart, BarStrip, LabeledProgressBar,
+  GlassPanel, GlassTabBar, TopAppBar, SectionHeaderRow, BarStrip, LabeledProgressBar,
   PrimaryButton, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, TrendIcon as TrendUp,
-  DumbbellGlyph, ChevronGlyph,
+  ChevronGlyph,
 } from '../src/index';
-import { ExerciseTracker, PlannedExercise } from './exercise';
+import { ExerciseTracker } from './exercise';
+import { todaySession, plan, weeklyVolumeSets, exerciseMedia, PlanExercise } from './data';
 
 /**
  * الخطة — the plan screen once a plan is pinned.
@@ -17,6 +18,11 @@ import { ExerciseTracker, PlannedExercise } from './exercise';
  * sets, reps, RIR, the rest timer and performance charts. That is this screen,
  * in that order. The plan picker (before a plan is chosen, with the recommended
  * plan and the reason for it) is a separate state of the same tab.
+ *
+ * Everything here is read from gallery/data.ts: the session, its exercises, the
+ * sets and reps and RIR, and the per-muscle weekly volume. The source sets no
+ * absolute weight — week one is a calibration week — so the weight column says
+ * «معايرة» and the tracker is where the real number is entered.
  */
 
 const int = (v: number) => formatInt(v);
@@ -39,19 +45,18 @@ function Num({ children, size = 13, color }: { children: React.ReactNode; size?:
   );
 }
 
-type DayExercise = { name: string; muscle: string; weight: number; sets: number; reps: string; rir: number };
-
-const day: DayExercise[] = [
-  { name: 'بنش برس مستوي', muscle: 'الصدر', weight: 80, sets: 4, reps: '8-10', rir: 2 },
-  { name: 'سحب أرضي بالبار', muscle: 'الظهر', weight: 60, sets: 4, reps: '10', rir: 2 },
-  { name: 'كتف أمامي بالدمبل', muscle: 'الكتف', weight: 14, sets: 3, reps: '10', rir: 2 },
-  { name: 'فلاي دمبل', muscle: 'الصدر', weight: 20, sets: 3, reps: '12', rir: 2 },
-  { name: 'سحب علوي', muscle: 'الظهر', weight: 55, sets: 3, reps: '10-12', rir: 3 },
-  { name: 'بايسبس بار', muscle: 'الذراع', weight: 25, sets: 3, reps: '12', rir: 2 },
+/** The plan's volume as sets per muscle per week, in the order S1 §4 lists it. */
+const muscleVolume = [
+  { label: 'صدر', value: weeklyVolumeSets.chest },
+  { label: 'ظهر', value: weeklyVolumeSets.back },
+  { label: 'فخذ', value: weeklyVolumeSets.quads },
+  { label: 'خلفية', value: weeklyVolumeSets.hamstrings },
+  { label: 'سمانة', value: weeklyVolumeSets.calves },
+  { label: 'بطن', value: weeklyVolumeSets.abs },
 ];
 
 /** One exercise of today's session: its picture, name, the work, and the weight for the bar. */
-function TargetRow({ exercise, index, onPress }: { exercise: DayExercise; index: number; onPress?: () => void }) {
+function TargetRow({ exercise, index, onPress }: { exercise: PlanExercise; index: number; onPress?: () => void }) {
   const t = useTokens();
   return (
     <Pressable
@@ -70,22 +75,12 @@ function TargetRow({ exercise, index, onPress }: { exercise: DayExercise; index:
         borderColor: t.color.lineSoft,
       }}
     >
-      <View
+      <Image
         testID={`plan-media-${index}`}
-        style={{
-          width: 38,
-          height: 38,
-          borderRadius: t.radius.sm,
-          backgroundColor: 'rgba(20, 23, 26, 0.5)',
-          borderWidth: 1,
-          borderStyle: 'dashed',
-          borderColor: t.color.lineStrong,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <DumbbellGlyph size={17} color={t.color.textDim} />
-      </View>
+        source={{ uri: `./${exerciseMedia.thumbDir}/${exercise.mediaId}.jpg` }}
+        style={{ width: 38, height: 38, borderRadius: t.radius.sm, backgroundColor: 'rgba(20, 23, 26, 0.5)' }}
+        resizeMode="cover"
+      />
       <View
         style={{
           width: 18,
@@ -100,18 +95,22 @@ function TargetRow({ exercise, index, onPress }: { exercise: DayExercise; index:
         <Num size={10} color={t.color.textDim}>{index}</Num>
       </View>
       <View style={{ flex: 1, gap: 1 }}>
-        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{exercise.name}</Text>
+        <Text numberOfLines={1} style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{exercise.name}</Text>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
           {`${exercise.muscle} · `}
           <Num size={11} color={t.color.textDim}>{`${int(exercise.sets)} × ${repsIsolate(exercise.reps)}`}</Num>
           {' · RIR '}
-          <Num size={11} color={t.color.textDim}>{int(exercise.rir)}</Num>
+          <Num size={11} color={t.color.textDim}>{ltrRun(exercise.rir)}</Num>
         </Text>
       </View>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Num size={16}>{int(exercise.weight)}</Num>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim }}>كجم</Text>
-      </View>
+      {exercise.weight === null ? (
+        <Text style={{ fontFamily: t.fonts.body, fontSize: 11, color: t.color.textMuted }}>معايرة</Text>
+      ) : (
+        <View style={{ alignItems: 'flex-start' }}>
+          <Num size={16}>{int(exercise.weight)}</Num>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim }}>كجم</Text>
+        </View>
+      )}
       <ChevronGlyph size={11} color={t.color.textDim} dir="start" />
     </Pressable>
   );
@@ -120,34 +119,32 @@ function TargetRow({ exercise, index, onPress }: { exercise: DayExercise; index:
 export function PlanScreen({ go }: { go?: (s: any) => void } = {}) {
   const t = useTokens();
   const [openTracker, setOpenTracker] = React.useState<number | null>(null);
+  const day = todaySession.exercises;
   const totalSets = day.reduce((sum, e) => sum + e.sets, 0);
-  const volumeWeeks = [8.2, 9.1, 9.6, 10.4];
+  const rests = day.map((e) => e.restS);
+  const restRange = `${int(Math.min(...rests))}–${int(Math.max(...rests))}`;
   const weekOf = 3;
-  const weeks = 8;
+  const weeks = plan.weeks;
 
   // every row opens its own tracker, pre-filled with that exercise's plan
   if (openTracker !== null) {
-    return (
-      <ExerciseTracker
-        exercise={day[openTracker] as PlannedExercise}
-        index={openTracker}
-        onClose={() => setOpenTracker(null)}
-      />
-    );
+    return <ExerciseTracker exercise={day[openTracker]} index={openTracker} onClose={() => setOpenTracker(null)} />;
   }
 
   return (
     <View style={{ flex: 1 }}>
-      <TopAppBar title="الخطة" subtitle="Upper / Lower · متوسّط · 4 أيام · مثبتة" />
+      <TopAppBar title="الخطة" subtitle={`${plan.name} · ${plan.level} · ${int(plan.daysPerWeek)} أيام · مثبتة`} />
 
       {/* the list scrolls clear of the sticky start button and the tab bar */}
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 0, paddingBottom: 132, gap: 10 }} showsVerticalScrollIndicator={false}>
         {/* the pinned plan and where we are in it */}
         <GlassPanel padding="lg" intensity={55}>
           <View style={{ gap: 8 }}>
-            <LabeledProgressBar label="تقدّم الخطة · الأسبوع 3 من 8" percent={(weekOf / weeks) * 100} value="" />
+            <LabeledProgressBar label={`تقدّم الخطة · الأسبوع ${int(weekOf)} من ${int(weeks)}`} percent={(weekOf / weeks) * 100} value="" />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>اليوم 2 من 4</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
+                {`الجلسة ${int(todaySession.session)} من ${int(plan.daysPerWeek)} · ${todaySession.name}`}
+              </Text>
               <View style={{ flex: 1 }} />
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
                 <Num size={11} color={t.color.textMuted}>{int(day.length)}</Num>
@@ -156,22 +153,32 @@ export function PlanScreen({ go }: { go?: (s: any) => void } = {}) {
                 {' مجموعة'}
               </Text>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>· راحة</Text>
-              <Num size={11} color={t.color.textMuted}>01:30</Num>
+              <Num size={11} color={t.color.textMuted}>{`${restRange} ث`}</Num>
             </View>
           </View>
         </GlassPanel>
 
-        {/* performance: weekly training volume for the pinned plan */}
+        {/* the plan's own volume: hard sets per muscle per week, against the source's floor */}
         <View>
           <SectionHeaderRow
             title="حجم التدريب"
-            subtitle={`${dec(volumeWeeks[0])} → ${dec(volumeWeeks[volumeWeeks.length - 1])} طن · 4 أسابيع`}
+            subtitle="مجموعات صعبة لكل عضلة في الأسبوع · الحد الأدنى 10"
           />
           <View style={{ paddingHorizontal: 4 }}>
-            <BarStrip values={volumeWeeks} labels={['أ1', 'أ2', 'أ3', 'أ4']} height={56} printAll plate format={(v) => dec(v, 1)} />
+            <BarStrip
+              values={muscleVolume.map((m) => m.value)}
+              labels={muscleVolume.map((m) => m.label)}
+              height={48}
+              printAll
+              plate
+              accentIndex={null}
+              target={10}
+              targetLabel="الحد 10"
+              format={(v) => int(v)}
+            />
           </View>
         </View>
-        <SectionHeaderRow title="تمرين النهارده" subtitle="الصور من exercises-dataset © Gym visual" />
+        <SectionHeaderRow title="تمرين النهارده" subtitle={`الصور ${exerciseMedia.attribution}`} />
         <View style={{ gap: 5 }}>
           {day.map((e, i) => (
             <TargetRow key={e.name} exercise={e} index={i + 1} onPress={() => setOpenTracker(i)} />

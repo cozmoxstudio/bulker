@@ -67,6 +67,11 @@ export function rangeIsolate(lo: string | number, hi: string | number): string {
 
 /** "8-10" or "10" as one LTR run, so a rep range never flips or loses its top end. */
 export function repsIsolate(reps: string): string {
-  const parts = String(reps).split('-');
-  return parts.length > 1 ? rangeIsolate(parts[0], parts[1]) : `\u2066${num(parts[0])}\u2069`;
+  const parts = String(reps).split(/[-–—]/);
+  return parts.length > 1 ? rangeIsolate(parts[0].trim(), parts[1].trim()) : `\u2066${num(parts[0].trim())}\u2069`;
+}
+
+/** Any short latin/digit run as one isolated unit, e.g. a RIR range "1–2". */
+export function ltrRun(value: string | number): string {
+  return `\u2066${num(String(value))}\u2069`;
 }

@@ -1,37 +1,27 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, Image } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
-import { num, formatInt, repsIsolate } from '../src/i18n/format';
+import { num, formatInt, formatClock, repsIsolate, ltrRun } from '../src/i18n/format';
 import {
   GlassPanel, SectionHeaderRow, IconButton, Stepper, TimerStepper, ChipToggle, PrimaryButton,
-  CheckGlyph, CloseGlyph, DumbbellGlyph,
+  CheckGlyph, CloseGlyph,
 } from '../src/index';
+import { PlanExercise, exerciseMedia, progression } from './data';
 
 /**
  * تمرين — the tracker for one exercise of the plan.
  *
- * The build prompt asks for the session to record what was actually done, set by
- * set. The plan only knows the target; this screen is where the target becomes
- * the record: every set row carries the real weight, reps and RIR, the plan's
- * numbers are the row's starting point and can be overwritten, and a tick marks
- * a set as done.
+ * The plan knows the target; this screen is where the target becomes the record.
+ * Every set row carries the real weight, reps and RIR, the plan's reps and RIR
+ * are the row's starting point and can be overwritten, and a tick marks a set as
+ * done. It opens from any row of the plan, not only the current exercise, so the
+ * numbers the app keeps come from the bar and not from the programme.
  *
- * It opens from any row of the plan, not only the current exercise, so the
- * numbers the app holds come from the bar and not from the programme.
+ * The weight is the one value the source does not give: week one is a
+ * calibration week, so the rows start empty and the weight is what he lifts.
  *
- * The box at the head of the card is the exercise's picture from the exercises
- * dataset; until the mapping lands it draws a placeholder in the same box, so
- * nothing moves when the media is wired in.
+ * The picture comes from the exercises dataset, 180×180 with its attribution.
  */
-
-export type PlannedExercise = {
-  name: string;
-  muscle: string;
-  weight: number;
-  sets: number;
-  reps: string;
-  rir: number;
-};
 
 type SetEntry = { weight: number; reps: number; rir: number; done: boolean };
 
@@ -39,8 +29,15 @@ const int = (v: number) => formatInt(v);
 
 /** The plan's target for the set, which is also the row's starting value. */
 function planReps(reps: string, setIndex: number): number {
-  const [lo, hi] = reps.split('-').map((v) => parseInt(v, 10));
-  return Number.isFinite(hi) ? (setIndex === 0 ? hi : lo) : lo;
+  const parts = reps.split(/[-–—]/).map((v) => parseInt(v, 10)).filter((v) => Number.isFinite(v));
+  if (!parts.length) return 0;
+  return parts.length > 1 ? (setIndex === 0 ? parts[1] : parts[0]) : parts[0];
+}
+
+/** "1–2" -> 1: the start of the RIR range is the row's value. */
+function planRir(rir: string): number {
+  const first = parseInt(String(rir).split(/[-–—]/)[0], 10);
+  return Number.isFinite(first) ? first : 0;
 }
 
 export function ExerciseTracker({
@@ -48,24 +45,19 @@ export function ExerciseTracker({
   index,
   onClose,
   recorded,
-  mediaLabel,
-  attribution = 'الصورة من exercises-dataset · © Gym visual',
 }: {
-  exercise: PlannedExercise;
+  exercise: PlanExercise;
   index?: number;
   onClose?: () => void;
-  /** Sets already recorded for this exercise, by position. */
+  /** Sets already recorded for this exercise, by position — a log, not a plan. */
   recorded?: SetEntry[];
-  /** Caption under the thumbnail, e.g. the dataset's English name. */
-  mediaLabel?: string;
-  attribution?: string;
 }) {
   const t = useTokens();
   const [entries, setEntries] = useState<SetEntry[]>(() =>
     Array.from({ length: exercise.sets }, (_, i) => ({
-      weight: exercise.weight,
+      weight: 0,
       reps: planReps(exercise.reps, i),
-      rir: exercise.rir,
+      rir: planRir(exercise.rir),
       done: false,
       ...(recorded?.[i] ?? {}),
     })),
@@ -97,36 +89,26 @@ export function ExerciseTracker({
       <View style={{ flexDirection: 'row', alignItems: 'center', height: 40 }}>
         <IconButton testID="tracker-close" label="إغلاق" size="sm" tone="ghost" icon={<CloseGlyph size={13} color={t.color.textMuted} />} onPress={() => onClose?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{exercise.name}</Text>
+          <Text numberOfLines={1} style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{exercise.name}</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
             {`${exercise.muscle} · `}
             <Num size={11} color={t.color.textDim}>{int(exercise.sets)}</Num>
-            {' مجموعات'}
+            {' مجموعات · راحة '}
+            <Num size={11} color={t.color.textDim}>{formatClock(exercise.restS)}</Num>
           </Text>
         </View>
         <View style={{ width: 32 }} />
       </View>
 
-      {/* the exercise's visual, the plan's target, and what has been recorded */}
+      {/* the exercise's picture, and the plan's target for it */}
       <GlassPanel padding="lg" intensity={55} style={{ marginTop: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View
+          <Image
             testID="exercise-media"
-            style={{
-              width: 132,
-              height: 132,
-              borderRadius: t.radius.md,
-              backgroundColor: 'rgba(20, 23, 26, 0.5)',
-              borderWidth: 1,
-              borderStyle: 'dashed',
-              borderColor: t.color.lineStrong,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <DumbbellGlyph size={38} color={t.color.textDim} />
-            <Text style={{ fontFamily: t.fonts.body, fontSize: 9, color: t.color.textDim, marginTop: 6 }}>GIF</Text>
-          </View>
+            source={{ uri: `./${exerciseMedia.gifDir}/${exercise.mediaId}.gif` }}
+            style={{ width: 132, height: 132, borderRadius: t.radius.md, backgroundColor: 'rgba(20, 23, 26, 0.5)' }}
+            resizeMode="cover"
+          />
           <View style={{ flex: 1, gap: 3 }}>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>المخطط</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
@@ -134,14 +116,18 @@ export function ExerciseTracker({
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>تكرار</Text>
             </View>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-              <Num size={11} color={t.color.textMuted}>{int(exercise.weight)}</Num>
-              {' كجم · RIR '}
-              <Num size={11} color={t.color.textMuted}>{int(exercise.rir)}</Num>
+              {'RIR '}
+              <Num size={11} color={t.color.textMuted}>{ltrRun(exercise.rir)}</Num>
+              {' · راحة '}
+              <Num size={11} color={t.color.textMuted}>{formatClock(exercise.restS)}</Num>
+            </Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
+              {exercise.weight === null ? progression.weekOne : `${int(exercise.weight)} كجم`}
             </Text>
           </View>
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: 9, color: t.color.textDim, marginTop: 8 }}>
-          {mediaLabel ? `${mediaLabel} · ${attribution}` : attribution}
+          {`${exercise.mediaId} · ${exerciseMedia.attribution}`}
         </Text>
       </GlassPanel>
 
@@ -186,8 +172,14 @@ export function ExerciseTracker({
                   <Num size={9} color={isSel ? t.color.accent : t.color.textDim}>{i + 1}</Num>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3, width: 64 }}>
-                  <Num size={15} color={e.done ? t.color.text : t.color.textMuted}>{int(e.weight)}</Num>
-                  <Text style={{ fontFamily: t.fonts.body, fontSize: 9, color: t.color.textDim }}>كجم</Text>
+                  {e.weight > 0 ? (
+                    <>
+                      <Num size={15} color={e.done ? t.color.text : t.color.textMuted}>{dec(e.weight)}</Num>
+                      <Text style={{ fontFamily: t.fonts.body, fontSize: 9, color: t.color.textDim }}>كجم</Text>
+                    </>
+                  ) : (
+                    <Text style={{ fontFamily: t.fonts.body, fontSize: 11, color: t.color.textDim }}>معايرة</Text>
+                  )}
                 </View>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: 10, color: t.color.textDim }}>×</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3, width: 60 }}>
@@ -242,7 +234,7 @@ export function ExerciseTracker({
         ))}
       </View>
 
-      {/* edit the selected set: the plan's numbers are the starting point */}
+      {/* edit the selected set: the plan's reps and RIR are the starting point */}
       <View style={{ marginTop: 14, gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
@@ -252,10 +244,9 @@ export function ExerciseTracker({
           <View style={{ flex: 1 }} />
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
             {'المخطط '}
-            <Num size={11} color={t.color.textDim}>{int(exercise.weight)}</Num>
-            {' كجم · '}
             <Num size={11} color={t.color.textDim}>{repsIsolate(exercise.reps)}</Num>
-            {' تكرار'}
+            {' تكرار · RIR '}
+            <Num size={11} color={t.color.textDim}>{ltrRun(exercise.rir)}</Num>
           </Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -283,7 +274,7 @@ export function ExerciseTracker({
           ))}
           <View style={{ flex: 1 }} />
           <View style={{ width: 150 }}>
-            <TimerStepper seconds={90} />
+            <TimerStepper seconds={exercise.restS} />
           </View>
         </View>
       </View>
@@ -294,6 +285,9 @@ export function ExerciseTracker({
     </View>
   );
 }
+
+/** 40 -> "40", 42.5 -> "42.5": a weight never shows a decimal it does not have. */
+const dec = (v: number, d = 1) => (Number.isInteger(v) ? num(String(v)) : num(v.toFixed(d)));
 
 function Num({ children, size = 13, color }: { children: React.ReactNode; size?: number; color?: string }) {
   const t = useTokens();

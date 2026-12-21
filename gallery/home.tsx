@@ -229,8 +229,11 @@ function CaloriesCard() {
 
 function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; onAdd?: () => void; added?: boolean }) {
   const t = useTokens();
-  const CUP = 250;
-  const cups = ml / CUP; // 1.5 لتر = 6 أكواب; the row and the number share this
+  // The rack is ten segments of the day's target: 2,400 ml / 10 = 240 ml each,
+  // so the row and the number above it describe the same water.
+  const SEGMENTS = 10;
+  const perSegment = target / SEGMENTS;
+  const filled = Math.floor(ml / perSegment);
   // a quarter litre is 0.25, so two decimals whenever one would round it away
   const litres = ml % 500 === 0 ? dec(ml / 1000, 1) : dec(ml / 1000, 2);
   return (
@@ -246,9 +249,9 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
           </Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 3 }}>
-          {Array.from({ length: Math.round(target / CUP) }).map((_, i) => {
-            const filled = i < cups;
-            const edge = i === cups - 1; // the glass just finished: the one accent datum
+          {Array.from({ length: SEGMENTS }).map((_, i) => {
+            const isFilled = i < filled;
+            const edge = i === filled - 1; // the last finished segment: the one accent datum
             return (
               <View
                 key={i}
@@ -256,7 +259,7 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
                   flex: 1,
                   height: 6,
                   borderRadius: 2,
-                  backgroundColor: edge ? t.color.accent : filled ? 'rgba(224, 109, 31, 0.42)' : TRACK,
+                  backgroundColor: edge ? t.color.accent : isFilled ? 'rgba(224, 109, 31, 0.42)' : TRACK,
                 }}
               />
             );
