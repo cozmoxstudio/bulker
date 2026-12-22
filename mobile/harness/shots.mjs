@@ -9,9 +9,14 @@ await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
 await page.goto('file:///workspace/bulker/mobile/harness/index.html?v=' + Date.now(), { waitUntil: 'domcontentloaded' });
 await page.evaluate(() => document.fonts.ready);
 await new Promise((r) => setTimeout(r, 1200));
-await page.screenshot({ path: `${OUT}/390x844-onboarding.png` });
-const field = await page.$('[data-testid="ob-name"]');
-if (field) await field.type('محمد');
+const CLIP = { x: 0, y: 0, width: 390, height: 844 };
+await page.screenshot({ path: `${OUT}/390x844-onboarding.png`, clip: CLIP });
+for (const [id, value] of [['ob-name', 'محمد'], ['ob-age', '23'], ['ob-height', '178'], ['ob-weight', '64.5']]) {
+  const f = await page.$(`[data-testid="${id}"]`);
+  if (f) await f.type(value);
+}
+await new Promise((r) => setTimeout(r, 300));
+await page.screenshot({ path: `${OUT}/390x844-onboarding-filled.png`, clip: CLIP });
 await page.evaluate(() => {
   const btn = [...document.querySelectorAll('[role="button"]')].find((el) => (el.innerText || '').includes('يلا نبدأ'));
   if (btn) btn.click();
@@ -24,6 +29,6 @@ const opened = await page.evaluate(() => {
   return true;
 });
 await new Promise((r) => setTimeout(r, 800));
-await page.screenshot({ path: `${OUT}/390x844-profile.png` });
+await page.screenshot({ path: `${OUT}/390x844-profile.png`, clip: CLIP });
 console.log('profile opened:', opened);
 await browser.close();

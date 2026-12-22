@@ -618,7 +618,7 @@ export function Home({
         items={[
           { label: 'الرئيسية', icon: <HouseIcon size={22} color={t.color.accent} />, onPress: () => go?.('home') },
           { label: 'الخطة', icon: <ClipboardIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('plan') },
-          { label: 'التقدم', icon: <TrendIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('home') },
+          { label: 'التقدم', icon: <TrendIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('steps') },
           { label: 'حسابي', icon: <PersonIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('profile') },
         ]}
         fab={{ label: rest ? 'سجّل نشاط' : 'ابدأ تمرين', icon: <DumbbellIcon size={22} color={t.color.text} />, onPress: () => go?.(rest ? 'stack' : 'workout'), tone: 'neutral' }}

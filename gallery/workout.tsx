@@ -1,260 +1,116 @@
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
+import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, ProgressBar, PrimaryButton } from '../src/index';
 import { num, formatInt } from '../src/i18n/format';
-import {
-  GlassPanel, GlassChip, IconButton, SectionHeaderRow, LineChart, TrendLine, Stepper, TimerStepper, ChipToggle,
-  PrimaryButton, GhostButton, StepDots, CloseGlyph, CheckGlyph, Num,
-} from '../src/index';
-import { todaySession, progression } from './data';
+import { todaySession } from './data';
 
 /**
- * التمرين — the session screen, the one the action circle opens.
+ * التمرين — today's session, set by set.
  *
- * The build prompt puts the session inside the plan screen and names what it has
- * to carry: today's exercise with the weight for it, sets and reps and RIR, a
- * rest timer, performance charts, logging each set, then finishing the session.
- * It also says to use the big-number treatment of the reference's running screen
- * here — and only here, since the app is for building muscle, not running.
- *
- * So this screen is one exercise at a time, with the working weight as the
- * largest thing on it, the sets you have already logged under it, the rest timer
- * beside the set you are about to do, and the exercise's own progression chart
- * underneath. Everything on it is one session of one plan day.
+ * The session is the plan's own day one (علوي أ). Tapping a set marks it done for
+ * this visit; the weights stay empty on purpose, because nothing is persisted for
+ * them yet and a remembered weight that was never lifted is worse than a blank.
+ * The footer says exactly that instead of showing a fake "last time" column.
  */
 
-const int = (v: number) => formatInt(v);
-const dec = (v: number, d = 1) => num(v.toFixed(d));
-
-/** One logged (or pending) set: index, weight x reps, and whether it is done. */
-function SetRow({
-  index,
-  weight,
-  reps,
-  state,
-}: {
-  index: number;
-  weight: number;
-  reps: number;
-  state: 'done' | 'now' | 'next';
-}) {
+export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
-  const done = state === 'done';
-  const now = state === 'now';
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 10,
-        paddingVertical: 9,
-        paddingHorizontal: 12,
-        borderRadius: t.radius.md,
-        backgroundColor: now ? t.color.accentSoft : 'transparent',
-        borderWidth: now ? 1 : 0,
-        borderColor: now ? t.color.accentLine : 'transparent',
-      }}
-    >
-      <View
-        style={{
-          width: 20,
-          height: 20,
-          borderRadius: 10,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: done ? t.color.accent : 'transparent',
-          borderWidth: done ? 0 : 1.5,
-          borderColor: now ? t.color.accent : t.color.lineStrong,
-        }}
-      >
-        {done ? <CheckGlyph size={10} color={t.color.textInverse} /> : <Num size={10} color={now ? t.color.accent : t.color.textDim}>{index}</Num>}
-      </View>
-      <Text
-        style={{
-          flex: 1,
-          fontFamily: t.fonts.body,
-          fontSize: t.type.caption,
-          color: done ? t.color.textMuted : t.color.textDim,
-        }}
-      >
-        {done ? 'مسجّلة' : now ? 'المجموعة الحالية' : 'بعد كده'}
-      </Text>
-      <Num size={14} color={done ? t.color.text : now ? t.color.accent : t.color.textMuted}>
-        {weight > 0 ? `${int(weight)} × ${int(reps)}` : `— × ${int(reps)}`}
-      </Num>
-    </View>
-  );
-}
+  const session = todaySession;
+  const [done, setDone] = React.useState<Record<string, number>>({});
 
-export function WorkoutSession({ onClose }: { onClose?: () => void } = {}) {
-  const t = useTokens();
-  // the session's first exercise, as the programme has it (S1 §4)
-  const planned = todaySession.exercises[0];
-  const repRange = planned.reps.split(/[-–—]/).map((v) => parseInt(v, 10)).filter((v) => Number.isFinite(v));
-  const exercise = {
-    name: planned.name,
-    muscle: planned.muscle,
-    sets: planned.sets,
-    lowReps: repRange[0],
-    highReps: repRange.length > 1 ? repRange[1] : repRange[0],
-    rir: parseInt(String(planned.rir).split(/[-–—]/)[0], 10),
-    weight: planned.weight, // null: the calibration week sets no absolute weight
-    restS: planned.restS,
+  const totalSets = session.exercises.reduce((s, e) => s + e.sets, 0);
+  const doneSets = Object.values(done).reduce((a, b) => a + b, 0);
+
+  const tapSet = (key: string, index: number, sets: number) => {
+    setDone((prev) => {
+      const current = prev[key] ?? 0;
+      const next = current === index + 1 ? index : Math.max(current, index + 1);
+      return { ...prev, [key]: Math.min(next, sets) };
+    });
   };
-  // a log, not a plan: the sets already put in this session
-  const logged = [
-    { weight: 40, reps: 9 },
-    { weight: 40, reps: 8 },
-  ];
-  // a log: the top set of each of the last eight sessions
-  const history = [30, 32.5, 35, 35, 37.5, 40, 40, 40];
-  const volume = logged.reduce((sum, s) => sum + s.weight * s.reps, 0);
 
   return (
-    <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 14 }}>
-      {/* session header */}
+    <ScrollView
+      testID="workout-screen"
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, gap: 12 }}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
-        <IconButton testID="back" label="إغلاق" size="sm" tone="ghost" icon={<CloseGlyph size={13} color={t.color.textMuted} />} onPress={() => onClose?.()} />
+        <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>تمرين النهارده</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`الأسبوع 3 · ${todaySession.name}`}</Text>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>التمرين</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{session.name}</Text>
         </View>
-        <Pressable onPress={() => {}} accessibilityRole="button" style={{ width: 44, alignItems: 'flex-end', paddingVertical: 6 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>إنهاء</Text>
-        </Pressable>
+        <View style={{ width: 32 }} />
       </View>
 
-      {/* where we are in the session */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
-        <StepDots count={6} current={3} />
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-          {'التمرين '}
-          <Num size={11} color={t.color.textMuted}>{int(3)}</Num>
-          {' من '}
-          <Num size={11} color={t.color.textMuted}>{int(6)}</Num>
-        </Text>
-        <View style={{ flex: 1 }} />
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>مضى</Text>
-        <GlassChip label="22:00" />
-      </View>
-
-      {/* the working set: biggest numbers on the screen */}
-      <GlassPanel padding="lg" intensity={55} style={{ marginTop: 12 }}>
-        <View style={{ gap: 2 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>التمرين الحالي</Text>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.title, color: t.color.text }}>{exercise.name}</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-            {`${exercise.muscle} · ${int(exercise.sets)} مجموعات`}
-          </Text>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', marginTop: 6 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
-            {exercise.weight === null ? (
-              <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.title, color: t.color.text, marginBottom: 3 }}>معايرة</Text>
-            ) : (
-              <>
-                <Num size={39}>{int(exercise.weight)}</Num>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, marginBottom: 7 }}>كجم</Text>
-              </>
-            )}
-          </View>
+      <GlassPanel padding="lg" intensity={55}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Num size={t.type.title}>{formatInt(doneSets)}</Num>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{`من ${formatInt(totalSets)} مجموعة`}</Text>
           <View style={{ flex: 1 }} />
-          <View style={{ alignItems: 'flex-start', gap: 4, paddingBottom: 4 }}>
-            <View style={{ flexDirection: 'row', gap: 6 }}>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>المتبقي</Text>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
-                <Num size={11} color={t.color.textMuted}>{int(exercise.sets - logged.length)}</Num>
-                {' مجموعات'}
-              </Text>
-            </View>
-            <View style={{ flexDirection: 'row', gap: 6 }}>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>الحجم المسجّل</Text>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
-                <Num size={11} color={t.color.textMuted}>{int(volume)}</Num>
-                {' كجم'}
-              </Text>
-            </View>
-          </View>
+          <GlassChip label={`${formatInt(session.exercises.length)} تمرين`} />
         </View>
-        {exercise.weight === null ? (
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, marginTop: 2 }}>{progression.weekOne}</Text>
-        ) : null}
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, marginTop: 2 }}>
-          {'الهدف '}
-          <Num size={11} color={t.color.textMuted}>{`${int(exercise.lowReps)}-${int(exercise.highReps)}`}</Num>
-          {' تكرار · RIR '}
-          <Num size={11} color={t.color.textMuted}>{int(exercise.rir)}</Num>
+        <View style={{ marginTop: 10 }}>
+          <ProgressBar percent={(doneSets / totalSets) * 100} />
+        </View>
+      </GlassPanel>
+
+      {session.exercises.map((ex, i) => {
+        const key = `${ex.mediaId}-${i}`;
+        const doneHere = done[key] ?? 0;
+        return (
+          <GlassPanel key={key} padding="lg" intensity={45}>
+            <View style={{ gap: 8 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+                <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.text, flex: 1 }}>{ex.name}</Text>
+                <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.textMuted }}>{`${formatInt(ex.sets)} × ${ex.reps}`}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{ex.muscle}</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{`RIR ${ex.rir}`}</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{`راحة ${formatInt(ex.restS)} ث`}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 6, marginTop: 2 }}>
+                {Array.from({ length: ex.sets }).map((_, s) => {
+                  const on = s < doneHere;
+                  return (
+                    <Pressable
+                      key={s}
+                      testID={`set-${key}-${s}`}
+                      onPress={() => tapSet(key, s, ex.sets)}
+                      style={{
+                        flex: 1,
+                        height: 34,
+                        borderRadius: t.radius.sm,
+                        borderWidth: 1,
+                        borderColor: on ? t.color.accentLine : t.color.glassBorder,
+                        backgroundColor: on ? t.color.accentSoft : 'transparent',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.micro, color: on ? t.color.accent : t.color.textDim }}>
+                        {formatInt(s + 1)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          </GlassPanel>
+        );
+      })}
+
+      <GlassPanel padding="lg" intensity={40}>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
+          الأوزان مش محفوظة لسه: الشاشة دي بتسجّل المجموعات اللي خلصتها في الجلسة الحالية بس، ومش بتدّعي إنها فاكرة وزن من مرة فاتت.
         </Text>
       </GlassPanel>
 
-      {/* sets: logged, current, remaining */}
-      <View style={{ marginTop: 12, gap: 2 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2, paddingBottom: 4 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>المجموعات</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            <Num size={11} color={t.color.textMuted}>{int(logged.length)}</Num>
-            {' من '}
-            <Num size={11} color={t.color.textMuted}>{int(exercise.sets)}</Num>
-          </Text>
-        </View>
-        {Array.from({ length: exercise.sets }).map((_, i) => {
-          const row = logged[i];
-          const state = i < logged.length ? 'done' : i === logged.length ? 'now' : 'next';
-          return (
-            <SetRow
-              key={i}
-              index={i + 1}
-              weight={row ? row.weight : exercise.weight ?? 0}
-              reps={row ? row.reps : i === logged.length ? exercise.highReps : exercise.lowReps}
-              state={state}
-            />
-          );
-        })}
-      </View>
-
-      {/* next set entry */}
-      <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
-        <View style={{ flex: 1 }}>
-          <Stepper value={exercise.weight ?? 0} display={exercise.weight === null ? '—' : undefined} unit="كجم" />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Stepper value={exercise.highReps} unit="تكرار" />
-        </View>
-      </View>
-
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>RIR</Text>
-        {[1, 2, 3].map((r) => (
-          <ChipToggle key={r} label={String(r)} selected={r === exercise.rir} />
-        ))}
-        <View style={{ flex: 1 }} />
-        <View style={{ width: 156 }}>
-          <TimerStepper seconds={exercise.restS} />
-        </View>
-      </View>
-
-      {/* this exercise's own progression */}
-      <View style={{ marginTop: 12 }}>
-        <SectionHeaderRow title="أداء التمرين" action="آخر 8 جلسات" />
-        <View style={{ paddingHorizontal: 4 }}>
-          <TrendLine
-            values={history}
-            start={history[0]}
-            height={94}
-            caption="أعلى وزن في كل جلسة"
-            unit="كجم"
-            format={(v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1))}
-          />
-        </View>
-
-      </View>
-
-      <View style={{ flex: 1 }} />
-
-      <PrimaryButton label="سجّل المجموعة" onPress={() => {}} />
-    </View>
+      <PrimaryButton label={doneSets === totalSets ? 'خلصت التمرين' : 'كمّل'} onPress={() => onBack?.()} />
+    </ScrollView>
   );
 }
-
-const StyleSheetAbsolute = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 } as const;

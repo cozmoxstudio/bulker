@@ -49,8 +49,11 @@ for (const size of SIZES) {
     // first run asks for the four numbers before Home; a returning user has them stored
     const onFirstRun = await page.$('[data-testid="onboarding"]');
     if (onFirstRun) {
-      const field = await page.$('[data-testid="ob-name"]');
-      if (field) await field.type('محمد');
+      for (const [id, value] of [['ob-name', 'محمد'], ['ob-age', '23'], ['ob-height', '178'], ['ob-weight', '64.5']]) {
+        const field = await page.$(`[data-testid="${id}"]`);
+        if (!field) throw new Error(`onboarding: ${id} not found`);
+        await field.type(value);
+      }
       const started = await page.evaluate(() => {
         const btn = [...document.querySelectorAll('[role="button"]')].find((el) => (el.innerText || '').includes('يلا نبدأ'));
         if (!btn) return false;

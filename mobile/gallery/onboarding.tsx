@@ -40,17 +40,26 @@ export function bmiBand(bmi: number): string {
 
 export function Onboarding({ onDone }: { onDone: (v: OnboardingValues) => void }) {
   const t = useTokens();
+  // nothing is prefilled: every number on this screen has to come from him
   const [name, setName] = React.useState('');
-  const [age, setAge] = React.useState(23);
-  const [heightCm, setHeightCm] = React.useState(178);
-  const [weightKg, setWeightKg] = React.useState(64.5);
-  const [touched, setTouched] = React.useState(false);
+  const [ageText, setAgeText] = React.useState('');
+  const [heightText, setHeightText] = React.useState('');
+  const [weightText, setWeightText] = React.useState('');
 
-  const bmi = bmiOf(heightCm, weightKg);
-  const valid = name.trim().length > 0 && age >= 13 && age <= 90 && heightCm >= 120 && heightCm <= 230 && weightKg >= 30 && weightKg <= 250;
+  const age = Number(ageText.replace(',', '.'));
+  const heightCm = Number(heightText.replace(',', '.'));
+  const weightKg = Number(weightText.replace(',', '.'));
+
+  const hasAge = ageText.trim() !== '' && Number.isFinite(age) && age >= 13 && age <= 90;
+  const hasHeight = heightText.trim() !== '' && Number.isFinite(heightCm) && heightCm >= 120 && heightCm <= 230;
+  const hasWeight = weightText.trim() !== '' && Number.isFinite(weightKg) && weightKg >= 30 && weightKg <= 250;
+  const allNumbers = hasAge && hasHeight && hasWeight;
+
+  // the BMI only exists once all three are his own numbers
+  const bmi = allNumbers ? bmiOf(heightCm, weightKg) : null;
+  const valid = name.trim().length > 0 && allNumbers;
 
   const submit = () => {
-    setTouched(true);
     if (!valid) return;
     onDone({ name: name.trim(), age, heightCm, weightKg });
   };
@@ -78,45 +87,58 @@ export function Onboarding({ onDone }: { onDone: (v: OnboardingValues) => void }
 
           <View style={{ gap: 6 }}>
             <FieldLabel>السن</FieldLabel>
-            <NumberField value={age} onChange={setAge} min={13} max={90} suffix="سنة" />
+            <TextField value={ageText} onChangeText={setAgeText} placeholder="مثال 23" keyboardType="number-pad" maxLength={2} testID="ob-age" />
+            {ageText !== '' && !hasAge ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.warn }}>السن من 13 لـ90.</Text> : null}
           </View>
 
           <View style={{ gap: 6 }}>
-            <FieldLabel>الطول</FieldLabel>
-            <NumberField value={heightCm} onChange={setHeightCm} min={120} max={230} suffix="سم" />
+            <FieldLabel>الطول (سم)</FieldLabel>
+            <TextField value={heightText} onChangeText={setHeightText} placeholder="مثال 178" keyboardType="number-pad" maxLength={3} testID="ob-height" />
+            {heightText !== '' && !hasHeight ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.warn }}>الطول من 120 لـ230 سم.</Text> : null}
           </View>
 
           <View style={{ gap: 6 }}>
-            <FieldLabel>الوزن</FieldLabel>
-            <NumberField value={weightKg} onChange={setWeightKg} min={30} max={250} step={0.5} suffix="كجم" />
+            <FieldLabel>الوزن (كجم)</FieldLabel>
+            <TextField value={weightText} onChangeText={setWeightText} placeholder="مثال 64.5" keyboardType="decimal-pad" maxLength={5} testID="ob-weight" />
+            {weightText !== '' && !hasWeight ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.warn }}>الوزن من 30 لـ250 كجم.</Text> : null}
           </View>
         </View>
       </GlassPanel>
 
       <GlassPanel padding="lg" intensity={45}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{ gap: 2 }}>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>مؤشر كتلة الجسم</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-              <Num size={t.type.titleLg}>{num(bmi.toFixed(1))}</Num>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>BMI</Text>
+        {bmi === null ? (
+          <Text testID="bmi-empty" style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
+            مؤشر كتلة الجسم هيظهر هنا لما تكتب السن والطول والوزن.
+          </Text>
+        ) : (
+          <>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <View style={{ gap: 2 }}>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>مؤشر كتلة الجسم</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+                  <Num size={t.type.titleLg}>{num(bmi.toFixed(1))}</Num>
+                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>BMI</Text>
+                </View>
+              </View>
+              <View style={{ flex: 1 }} />
+              <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.textMuted }}>{bmiBand(bmi)}</Text>
             </View>
-          </View>
-          <View style={{ flex: 1 }} />
-          <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.textMuted }}>{bmiBand(bmi)}</Text>
-        </View>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 8, lineHeight: t.type.microSm * t.leading.normal }}>
-          {`الوزن ÷ (الطول بالمتر)² = ${num(weightKg.toFixed(1))} ÷ ${num((heightCm / 100).toFixed(2))}²`}
-        </Text>
+            {/* the arithmetic is one LTR run: without the isolate, bidi reorders it into nonsense */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{'الوزن ÷ (الطول بالمتر)² ='}</Text>
+              <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.microSm, color: t.color.textDim, writingDirection: 'ltr' }}>
+                {`\u2066${num(weightKg.toFixed(1))} ÷ ${num((heightCm / 100).toFixed(2))}²\u2069`}
+              </Text>
+            </View>
+          </>
+        )}
       </GlassPanel>
 
-      {!valid && touched ? (
-        <Text testID="ob-error" style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.warn }}>
-          {name.trim().length === 0 ? 'اكتب اسمك الأول.' : 'راجع الأرقام: السن 13–90، الطول 120–230 سم، الوزن 30–250 كجم.'}
-        </Text>
+      {name.trim().length === 0 ? (
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>اكتب اسمك عشان نكمل.</Text>
       ) : null}
 
-      <PrimaryButton label="يلا نبدأ" onPress={submit} />
+      <PrimaryButton label="يلا نبدأ" onPress={submit} disabled={!valid} />
 
       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, textAlign: 'center', lineHeight: t.type.microSm * t.leading.normal }}>
         {canPersist

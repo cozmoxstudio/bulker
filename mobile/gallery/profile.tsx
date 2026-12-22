@@ -3,7 +3,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { GlassPanel, PrimaryButton, GhostButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow } from '../lib/index';
 import { num, formatInt } from '../lib/i18n/format';
-import { computeTargets, computeBmr, computeTdee, computeWater, plan } from './data';
+import { computeTargets, computeBmr, computeTdee, computeWater } from './data';
 import { useProfile } from './store';
 import { bmiOf, bmiBand } from './onboarding';
 
@@ -94,7 +94,6 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
           <InfoRow label="السن" value={`${formatInt(profile.age)} سنة`} />
           <InfoRow label="الطول" value={`${formatInt(profile.heightCm)} سم`} />
           <InfoRow label="الوزن" value={`${num(profile.weightKg.toFixed(1))} كجم`} />
-          <InfoRow label="الوزن الهدف" value={`${num(profile.goalWeightKg.toFixed(1))} كجم`} />
           <View style={{ marginTop: 12 }}>
             <PrimaryButton label="عدّل البيانات" onPress={() => { setDraft(profile); setEditing(true); }} />
           </View>
@@ -103,19 +102,13 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
 
       <GlassPanel padding="lg" intensity={45}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text, marginBottom: 8 }}>الأرقام المحسوبة منك</Text>
-        <InfoRow label="السعرات اليومية" value={`${formatInt(targets.kcal)} سعرة`} />
-        <InfoRow label="البروتين" value={`${formatInt(targets.proteinG)} جم`} />
+        <InfoRow label="السعرات اليومية" value={`${formatInt(Math.round(targets.kcal))} سعرة`} />
+        <InfoRow label="البروتين" value={`${formatInt(Math.round(targets.proteinG))} جم`} />
         <InfoRow label="المياه" value={`${num((computeWater(profile, 0) / 1000).toFixed(1))} لتر`} />
-        <InfoRow label="BMR" value={`${formatInt(computeBmr(profile))} سعرة`} />
-        <InfoRow label="TDEE" value={`${formatInt(computeTdee(profile))} سعرة`} />
+        <InfoRow label="BMR" value={`${formatInt(Math.round(computeBmr(profile)))} سعرة`} />
+        <InfoRow label="TDEE" value={`${formatInt(Math.round(computeTdee(profile)))} سعرة`} />
       </GlassPanel>
 
-      <GlassPanel padding="lg" intensity={40}>
-        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text, marginBottom: 4 }}>الخطة</Text>
-        <InfoRow label="النوع" value={plan.name} />
-        <InfoRow label="المستوى" value={plan.level} />
-        <InfoRow label="أيام الأسبوع" value={`${formatInt(plan.daysPerWeek)} أيام`} />
-      </GlassPanel>
     </ScrollView>
   );
 }

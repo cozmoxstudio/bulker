@@ -24,6 +24,9 @@ import { WaterLog } from './gallery/water-log';
 import { StepsScreen, StepsGate } from './gallery/steps';
 import { Onboarding, OnboardingValues } from './gallery/onboarding';
 import { ProfileScreen } from './gallery/profile';
+import { PlanScreen } from './gallery/plan';
+import { WorkoutScreen } from './gallery/workout';
+import { NutritionScreen } from './gallery/nutrition';
 import { loadProfile, saveProfile } from './gallery/persist';
 import { ErrorBoundary } from './ErrorBoundary';
 
@@ -33,7 +36,7 @@ I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
 
 /** What this build can actually draw. Everything else keeps you where you are. */
-const BUILT: ScreenName[] = ['home', 'water', 'steps', 'steps-gate', 'profile'];
+const BUILT: ScreenName[] = ['home', 'water', 'steps', 'steps-gate', 'profile', 'plan', 'workout', 'nutrition'];
 
 /**
  * A tap that does nothing reads as a broken app. Four of the eight destinations are
@@ -127,6 +130,9 @@ function Shell() {
               {screen === 'steps-gate' ? <StepsGate onBack={() => go('home')} onAllow={() => go('steps')} /> : null}
               {screen === 'steps' ? <StepsScreen onBack={() => go('home')} /> : null}
               {screen === 'profile' ? <ProfileScreen onBack={() => go('home')} /> : null}
+              {screen === 'plan' ? <PlanScreen onBack={() => go('home')} /> : null}
+              {screen === 'workout' ? <WorkoutScreen onBack={() => go('home')} /> : null}
+              {screen === 'nutrition' ? <NutritionScreen onBack={() => go('home')} /> : null}
             </ErrorBoundary>
             {notice ? (
               <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 92, alignItems: 'center' }}>

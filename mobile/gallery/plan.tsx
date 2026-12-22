@@ -1,0 +1,108 @@
+import React from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { useTokens } from '../lib/theme/ThemeProvider';
+import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar } from '../lib/index';
+import { num, formatInt } from '../lib/i18n/format';
+import { plan, planDays } from './data';
+
+/**
+ * الخطة — the programme itself, session by session.
+ *
+ * Everything on this screen is the source document's own: the split, the days,
+ * the exercise order, sets, rep ranges, RIR and rest. The weight column is
+ * deliberately empty — the document sets no absolute load, and week one is a
+ * calibration week, so inventing a number here would be a lie the app then
+ * repeats on every set.
+ */
+
+const fmtRest = (s: number) => (s >= 120 ? `${num((s / 60).toFixed(s % 60 === 0 ? 0 : 1))} د` : `${formatInt(s)} ث`);
+
+export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
+  const t = useTokens();
+  const [open, setOpen] = React.useState<number>(planDays[0].session);
+
+  const totalSets = planDays.reduce((sum, d) => sum + d.setsTotal, 0);
+
+  return (
+    <ScrollView
+      testID="plan-screen"
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, gap: 12 }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
+        <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
+        <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>الخطة</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`${plan.name} · ${plan.level}`}</Text>
+        </View>
+        <View style={{ width: 32 }} />
+      </View>
+
+      <GlassPanel padding="lg" intensity={55}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Num size={t.type.title}>{formatInt(plan.daysPerWeek)}</Num>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>أيام في الأسبوع</Text>
+          <View style={{ flex: 1 }} />
+          <GlassChip label={`${formatInt(plan.weeks)} أسبوع`} />
+        </View>
+        <View style={{ marginTop: 10, gap: 6 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`${formatInt(totalSets)} مجموعة في الدورة`}</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`ديلود كل ${formatInt(plan.deloadEveryWeeks)} أسابيع`}</Text>
+          </View>
+          <ProgressBar percent={100} />
+        </View>
+      </GlassPanel>
+
+      {planDays.map((day) => {
+        const expanded = open === day.session;
+        return (
+          <GlassPanel key={day.session} padding="lg" intensity={expanded ? 55 : 40}>
+            <View
+              testID={`plan-day-${day.session}`}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
+              onStartShouldSetResponder={() => true}
+              onResponderRelease={() => setOpen(expanded ? -1 : day.session)}
+            >
+              <View style={{ gap: 2 }}>
+                <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{day.name}</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
+                  {`اليوم ${formatInt(day.programDay)} · ${formatInt(day.exercises.length)} تمرين · ${formatInt(day.setsTotal)} مجموعة`}
+                </Text>
+              </View>
+              <View style={{ flex: 1 }} />
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.body, color: t.color.textMuted }}>{expanded ? '−' : '+'}</Text>
+            </View>
+
+            {expanded ? (
+              <View style={{ marginTop: 12, gap: 10 }}>
+                {day.exercises.map((ex, i) => (
+                  <View key={ex.mediaId + i} style={{ gap: 4, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: 'rgba(244,245,246,0.07)', paddingTop: i === 0 ? 0 : 10 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+                      <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.text, flex: 1 }}>{ex.name}</Text>
+                      <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.textMuted }}>{`${formatInt(ex.sets)} × ${ex.reps}`}</Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', gap: 10 }}>
+                      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{ex.muscle}</Text>
+                      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{`RIR ${ex.rir}`}</Text>
+                      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{`راحة ${fmtRest(ex.restS)}`}</Text>
+                    </View>
+                  </View>
+                ))}
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 4, lineHeight: t.type.microSm * t.leading.normal }}>
+                  الوزن مش محدد في الخطة عن قصد: الأسبوع الأول معايرة، والوزن بيتسجل من اللي بترفعه فعلًا.
+                </Text>
+              </View>
+            ) : null}
+          </GlassPanel>
+        );
+      })}
+
+      <GlassPanel padding="lg" intensity={40}>
+        <InfoRow label="المصدر" value="نموذج علوي/سفلي 4 أيام" />
+        <InfoRow label="مدة الالتزام" value={`${formatInt(plan.weeks)} أسبوع`} />
+      </GlassPanel>
+    </ScrollView>
+  );
+}
