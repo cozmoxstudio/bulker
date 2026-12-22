@@ -1,0 +1,62 @@
+# Build the Android APK on GitHub, so a build attempt costs minutes instead of one of
+# the fifteen EAS builds a month. It is also the first real test of the native side:
+# `expo prebuild` applies the Health Connect config plugin, which EAS never reached
+# because that build died in the JavaScript bundle phase.
+#
+# assembleDebug on purpose: a debug APK installs on the phone without a keystore, and
+# the goal here is a build محمد can install today, not a store release.
+name: android
+
+on:
+  push:
+    branches: [screens]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Every import must be a dependency
+        run: node check-deps.mjs
+
+      - name: Generate the native project (this is where a config plugin fails)
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Show what the plugin put in the manifest
+        run: |
+          echo "--- health permissions ---"
+          grep -n "health\|ACTIVITY_RECOGNITION" android/app/src/main/AndroidManifest.xml || echo "NONE FOUND"
+          echo "--- sdk versions ---"
+          grep -nE "compileSdk|targetSdk|minSdk" android/build.gradle || true
+
+      - name: Build the APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bulker-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

@@ -26,6 +26,7 @@ function usePlotColors() {
     track: 'rgba(244, 245, 246, 0.13)',
     steel: 'rgba(184, 190, 196, 0.5)',
     steelStrong: 'rgba(184, 190, 196, 0.55)',
+    canvas: tokens.color.canvasDeep,
     accent: tokens.color.accent,
     chalk: tokens.color.text,
     dim: tokens.color.textDim,
@@ -338,12 +339,15 @@ export function TrendLine({
           {goal ? <Line x1={0} y1={y(goal)} x2={W} y2={y(goal)} stroke={c.steelStrong} strokeWidth={1} strokeDasharray="4 4" /> : null}
           <Line x1={0} y1={y(start)} x2={W} y2={y(start)} stroke={c.track} strokeWidth={1} />
           <Path d={d} stroke={c.steelStrong} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+          {/* two marked ends: where he started (hollow) and where he is (accent),
+              so the dot on the line answers "where am I" instead of leaving it open */}
+          <Circle cx={x(0)} cy={y(values[0])} r={3.5} fill={c.canvas} stroke={c.steelStrong} strokeWidth={1.5} />
           <Circle cx={x(values.length - 1)} cy={y(last)} r={3.5} fill={c.accent} stroke={c.chalk} strokeWidth={1.5} />
         </Svg>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
         <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.dim }}>{`البداية ${format(start)}`}</Text>
-        {caption ? <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: c.tokens.type.microSm, color: c.dim }}>{caption}</Text> : null}
+        <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: c.tokens.type.microSm, color: c.dim }}>{caption ? caption : `دلوقتي ${format(last)}`}</Text>
       </View>
     </View>
   );
