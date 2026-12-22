@@ -10,7 +10,7 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-type Props = { children: React.ReactNode };
+type Props = { children: React.ReactNode; onReset?: () => void };
 type State = { error: Error | null; info: string; seen: number };
 
 export class ErrorBoundary extends React.Component<Props, State> {
@@ -53,6 +53,21 @@ export class ErrorBoundary extends React.Component<Props, State> {
           >
             <Text style={{ color: '#1C1F22', fontSize: 15, fontFamily: 'IBMPlexSansArabic-SemiBold' }}>جرّب تاني</Text>
           </Pressable>
+          {/*
+            "جرّب تاني" re-renders the same screen, so a screen that always throws leaves
+            the app stuck on this card: tap, throw, tap, throw. The way out goes home.
+          */}
+          {this.props.onReset ? (
+            <Pressable
+              onPress={() => {
+                this.setState({ error: null, info: '', seen: this.state.seen + 1 });
+                this.props.onReset?.();
+              }}
+              style={{ paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(244, 245, 246, 0.18)', alignItems: 'center' }}
+            >
+              <Text style={{ color: '#F4F5F6', fontSize: 15, fontFamily: 'IBMPlexSansArabic-SemiBold' }}>رجوع للرئيسية</Text>
+            </Pressable>
+          ) : null}
         </ScrollView>
       </View>
     );

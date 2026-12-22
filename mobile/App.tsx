@@ -11,9 +11,10 @@
  * rendered or deliberately ignored: an unbuilt screen leaves you where you are
  * instead of emptying the app.
  */
-import React, { useState } from 'react';
-import { I18nManager, StatusBar, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { I18nManager, StatusBar, Text, View } from 'react-native';
 import { useFonts } from 'expo-font';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemeProvider } from './lib/theme/ThemeProvider';
 import { fontAssets } from './lib/theme/fonts';
 import { GradientBackground } from './lib/index';
@@ -30,32 +31,96 @@ I18nManager.forceRTL(true);
 /** What this build can actually draw. Everything else keeps you where you are. */
 const BUILT: ScreenName[] = ['home', 'water', 'steps', 'steps-gate'];
 
-function App() {
-  const [fontsLoaded] = useFonts(fontAssets);
+/**
+ * A tap that does nothing reads as a broken app. Four of the eight destinations are
+ * still being built, so `go` keeps you on Home - and on the phone that looked like
+ * "I have to tap twice and nothing opens". Every unbuilt screen now answers with its
+ * name and says so, then the pill goes away by itself.
+ */
+const SCREEN_LABEL: Partial<Record<ScreenName, string>> = {
+  water: 'المياه',
+  steps: 'الخطوات',
+  'steps-gate': 'الخطوات',
+  workout: 'التمرين',
+  plan: 'الخطة',
+  nutrition: 'التغذية',
+  profile: 'الحساب',
+  stack: 'سجل التمرين',
+  picker: 'اختيار الخطة',
+};
+
+function Shell() {
   const [screen, setScreen] = useState<ScreenName>('home');
+  /*
+   * The tab bar sat under the Android back/home buttons: `edgeToEdgeEnabled: false`
+   * keeps the window out of the system bars on most phones, but Android 15 forces
+   * edge-to-edge anyway, so the setting alone is not a guarantee. One inset, applied
+   * at the shell, moves every bottom-anchored thing (the bar, the water screen's
+   * add row) clear of the system buttons on both kinds of device.
+   */
+  const insets = useSafeAreaInsets();
+  const [notice, setNotice] = useState<string | null>(null);
 
-  const go = (next: ScreenName) => setScreen(BUILT.includes(next) ? next : 'home');
+  const go = (next: ScreenName) => {
+    if (BUILT.includes(next)) {
+      setScreen(next);
+      return;
+    }
+    setNotice(SCREEN_LABEL[next] ?? 'الشاشة دي');
+  };
 
-  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#1C1F22' }} />;
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = setTimeout(() => setNotice(null), 1900);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   return (
     <ErrorBoundary>
       <ThemeProvider direction="rtl">
         <StatusBar barStyle="light-content" />
         <GradientBackground style={{ flex: 1 }}>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, paddingBottom: insets.bottom }}>
             {/* each screen gets its own boundary: one screen failing must not take
                 the shell down with it, which is what a blank app looked like */}
-            <ErrorBoundary key={screen}>
+            <ErrorBoundary key={screen} onReset={() => setScreen('home')}>
               {screen === 'home' ? <Home mode="training" live go={go} /> : null}
               {screen === 'water' ? <WaterLog onBack={() => go('home')} /> : null}
               {screen === 'steps-gate' ? <StepsGate onBack={() => go('home')} onAllow={() => go('steps')} /> : null}
               {screen === 'steps' ? <StepsScreen onBack={() => go('home')} /> : null}
             </ErrorBoundary>
+            {notice ? (
+              <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 92, alignItems: 'center' }}>
+                <View
+                  style={{
+                    backgroundColor: 'rgba(28, 31, 34, 0.94)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(244, 245, 246, 0.16)',
+                    borderRadius: 999,
+                    paddingHorizontal: 18,
+                    paddingVertical: 10,
+                  }}
+                >
+                  <Text style={{ color: '#F4F5F6', fontFamily: 'IBMPlexSansArabic', fontSize: 13 }}>
+                    {`${notice} لسه بتتبني`}
+                  </Text>
+                </View>
+              </View>
+            ) : null}
           </View>
         </GradientBackground>
       </ThemeProvider>
     </ErrorBoundary>
+  );
+}
+
+function App() {
+  const [fontsLoaded] = useFonts(fontAssets);
+  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#1C1F22' }} />;
+  return (
+    <SafeAreaProvider>
+      <Shell />
+    </SafeAreaProvider>
   );
 }
 

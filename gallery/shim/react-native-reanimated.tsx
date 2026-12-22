@@ -77,4 +77,13 @@ export function useAnimatedStyle<T>(fn: () => T): T {
   return fn();
 }
 
-export const Animated = { View, Text, Image, ScrollView };
+/**
+ * reanimated 4 exports the Animated namespace as the DEFAULT export only - its
+ * lib/module/index.js does `import * as Animated ... export default Animated` and
+ * never re-exports it by name. This shim used to expose it as a named export, so
+ * `import { Animated }` looked fine in the browser preview and threw
+ * "Cannot read property 'View' of undefined" on the phone. The shim now matches the
+ * package's real shape: default only.
+ */
+const Animated = { View, Text, Image, ScrollView };
+export default Animated;

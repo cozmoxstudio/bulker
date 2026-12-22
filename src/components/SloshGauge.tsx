@@ -35,7 +35,11 @@ import {
   type GestureResponderEvent,
 } from 'react-native';
 import { Canvas, Fill, Shader, Skia } from '@shopify/react-native-skia';
-import { Animated, runOnJS, useAnimatedStyle, useDerivedValue, useFrameCallback, useSharedValue } from 'react-native-reanimated';
+// reanimated 4 dropped the named `Animated` export (lib/module/index.js: `import * as
+// Animated ... export default Animated`), so `import { Animated }` was undefined and the
+// first `Animated.View` threw "Cannot read property 'View' of undefined" on the phone.
+// The namespace is the default export now; the hooks are still named.
+import Animated, { runOnJS, useAnimatedStyle, useDerivedValue, useFrameCallback, useSharedValue } from 'react-native-reanimated';
 import { useTokens } from '../theme/ThemeProvider';
 import { Num } from '../primitives/base';
 import {

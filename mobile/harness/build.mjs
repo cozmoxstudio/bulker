@@ -25,6 +25,7 @@ await esbuild.build({
   alias: {
     'react': '../../node_modules/react', 'react-dom': '../../node_modules/react-dom',
     'expo-font': './shim/expo-font.ts',
+    'react-native-safe-area-context': './shim/react-native-safe-area-context.tsx',
     'expo-status-bar': './shim/expo-status-bar.tsx',
     'expo-blur': '../../gallery/shim/expo-blur.tsx',
     'react-native': 'react-native-web',
