@@ -539,7 +539,31 @@ export function GlassTabBar({
             pointerEvents="none"
             style={[StyleSheet.absoluteFill, { backgroundColor: t.color.glassFillDark }]}
           />
-          {fab && fabInline ? <ActionCircle testID="fab" icon={fab.icon} label={fab.label} onPress={fab.onPress} tone={fab.tone} /> : null}
+          {/*
+            Inline, the action is a fifth destination, so it is drawn as one: the same
+            48pt hit area and radius as the tabs, with the label's icon at the same
+            size. As a filled circle it read as a floating button glued into the bar.
+          */}
+          {fab && fabInline ? (
+            <Pressable
+              testID="fab"
+              onPress={fab.onPress}
+              accessibilityRole="button"
+              accessibilityLabel={fab.label}
+              style={{
+                flex: 1,
+                height: 48,
+                borderRadius: t.radius.lg,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: t.color.glassFill,
+                borderWidth: t.border.hair,
+                borderColor: t.color.glassBorder,
+              }}
+            >
+              {fab.icon}
+            </Pressable>
+          ) : null}
           {items.map((it, i) => {
             const on = i === active;
             return (

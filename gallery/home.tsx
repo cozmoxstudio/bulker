@@ -53,13 +53,21 @@ const dec = (v: number, d = 1) => num(v.toFixed(d));
 export function Track({ value, color }: { value: number; color?: string }) {
   const t = useTokens();
   return (
-    <View style={{ height: 4, borderRadius: 2, backgroundColor: TRACK, overflow: 'hidden', flexDirection: 'row' }}>
+    <View style={{ height: 4, borderRadius: 2, backgroundColor: TRACK, overflow: 'hidden' }}>
+      {/*
+        Anchored to the logical start, not laid out as a row: the row version filled
+        from the left while every other bar in the app filled from the right, so the
+        same day read as two different things on one screen.
+      */}
       <View
         style={{
+          position: 'absolute',
+          start: 0,
+          top: 0,
+          bottom: 0,
           width: `${Math.max(0, Math.min(100, Math.round(value * 100)))}%`,
           // same rule as the library bar: a non-zero day is never invisible
           minWidth: value > 0 ? 3 : 0,
-          height: 4,
           borderRadius: 2,
           backgroundColor: color ?? t.color.accent,
         }}
@@ -328,7 +336,8 @@ function WeightCard() {
     const y = h - inset - ((v - min) / (max - min)) * (h - inset * 2);
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
-  const goalPercent = Math.round(((weight.now - weight.start) / (weight.goal - weight.start)) * 100);
+  // share of the change he has actually made since the first logged weight
+  const gainPercent = Math.max(0, Math.round(((weight.now - weight.start) / Math.max(0.1, weight.start)) * 100));
   return (
     <GlassPanel padding="lg" intensity={50}>
       <View style={{ gap: 8 }}>
@@ -349,15 +358,20 @@ function WeightCard() {
         </View>
         <View style={{ gap: 5, marginTop: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+            {/*
+              No goal weight until he sets one: the demo's 75 kg was shown as if it
+              were his target. The line keeps what is real (where he started, where he
+              is now) and the track compares today with the start, not with a fiction.
+            */}
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-              {'الهدف '}
-              <Num size={11} color={t.color.textMuted}>{int(weight.goal)}</Num>
-              {' كجم · بدأت من '}
-              <Num size={11} color={t.color.textMuted}>{int(weight.start)}</Num>
+              {'بدايتك '}
+              <Num size={11} color={t.color.textMuted}>{dec(weight.start, 1)}</Num>
+              {' كجم · دلوقتي '}
+              <Num size={11} color={t.color.textMuted}>{dec(weight.now, 1)}</Num>
             </Text>
-            <Num size={11}>{`${int(goalPercent)}%`}</Num>
+            <Num size={11}>{`+${dec(weight.now - weight.start, 1)}`}</Num>
           </View>
-          <Track value={goalPercent / 100} />
+          <Track value={gainPercent / 100} />
         </View>
       </View>
     </GlassPanel>
@@ -533,7 +547,7 @@ export function Home({
       <Scroll
         testID="home-scroll"
         style={{ flex: 1, overflow: 'hidden' }}
-        {...(live ? { showsVerticalScrollIndicator: false, contentContainerStyle: { paddingBottom: 12 } } : {})}
+        {...(live ? { showsVerticalScrollIndicator: false, contentContainerStyle: { paddingBottom: 132 } } : {})}
       >
       <View testID="home-content" style={live ? { position: 'relative' } : { position: 'absolute', top: -scroll, left: 0, right: 0 }}>
         <View style={{ height: HERO_H, overflow: 'hidden' }}>
@@ -546,8 +560,10 @@ export function Home({
             <Svg width="100%" height="100%">
               <Defs>
                 <LinearGradient id="homeScrimTop" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor={t.color.gradientBottom} stopOpacity="0.52" />
-                  <Stop offset="0.40" stopColor={t.color.gradientBottom} stopOpacity="0.24" />
+                  {/* the photo now fills the top of the frame with barbell and plates:
+                      the row and the logo need a darker bed than a 0.52 wash */}
+                  <Stop offset="0" stopColor={t.color.gradientBottom} stopOpacity="0.82" />
+                  <Stop offset="0.34" stopColor={t.color.gradientBottom} stopOpacity="0.42" />
                   <Stop offset="1" stopColor={t.color.gradientBottom} stopOpacity="0.06" />
                 </LinearGradient>
                 <LinearGradient id="homeScrimBottom" x1="0" y1="0" x2="0" y2="1">
