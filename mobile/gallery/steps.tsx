@@ -7,6 +7,7 @@ import {
   Num,
 } from '../lib/index';
 import { stepsWeek, lastSeven } from './data';
+import { healthStatus, askForSteps, readStepsDays, type HealthStatus } from './health';
 import { BarStrip, HourBuckets } from '../lib/index';
 
 /**
@@ -103,10 +104,65 @@ const hourLabels = ['6ص', '8ص', '10ص', '12م', '2م', '4م', '6م', '8م', '1
 
 export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
-  const today = stepsWeek[stepsWeek.length - 1];  // the same 7,420 the Home card shows
+  /*
+   * The numbers on this screen come from the phone, or the screen says it has none.
+   * It used to draw a sample week (7,420 today) as if it were his, which is exactly
+   * the "وهمي" he called out. The week array below is only ever the real read.
+   */
+  const [status, setStatus] = React.useState<HealthStatus>('unsupported');
+  const [week, setWeek] = React.useState<number[] | null>(null);
+  const [busy, setBusy] = React.useState(false);
+
+  React.useEffect(() => {
+    let alive = true;
+    (async () => {
+      const s = await healthStatus();
+      if (!alive) return;
+      setStatus(s);
+      if (s === 'granted') {
+        const days = await readStepsDays(7);
+        if (alive && days.length) setWeek(days);
+      }
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  const connect = async () => {
+    setBusy(true);
+    const s = await askForSteps();
+    setStatus(s);
+    if (s === 'granted') {
+      const days = await readStepsDays(7);
+      if (days.length) setWeek(days);
+    }
+    setBusy(false);
+  };
+
+  if (status !== 'granted' || !week) {
+    return (
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+        <Header onBack={onBack} />
+        <GlassPanel padding="lg" intensity={55} style={{ marginTop: 16 }}>
+          <View style={{ gap: 10 }}>
+            <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>
+              {status === 'unsupported' ? 'Health Connect مش متاح على الجهاز' : 'لسه مربوطش بـHealth Connect'}
+            </Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
+              {status === 'unsupported'
+                ? 'الخطوات بتتقرا من Health Connect. لو مش متثبت أو مش متاح على الموبايل، مفيش أرقام تتعرض — ومش بنعرض أرقام من عندنا.'
+                : 'الصلاحية بتدّي التطبيق يقرا عدد خطواتك النهارده وآخر ٧ أيام من Health Connect. من غيرها مفيش أرقام.'}
+            </Text>
+            {status !== 'unsupported' ? <PrimaryButton label={busy ? 'بيفتح الصلاحية…' : 'اربط Health Connect'} onPress={connect} disabled={busy} /> : null}
+          </View>
+        </GlassPanel>
+      </ScrollView>
+    );
+  }
+
+  const today = week[week.length - 1];
   const target = 10000;
-  const best = Math.max(...stepsWeek);
-  const avg = Math.round(stepsWeek.reduce((a, b) => a + b, 0) / stepsWeek.length);
+  const best = Math.max(...week);
+  const avg = Math.round(week.reduce((a, b) => a + b, 0) / week.length);
   const max = Math.max(best, target);
 
   return (

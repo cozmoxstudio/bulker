@@ -68,6 +68,29 @@ export async function askForSteps(): Promise<HealthStatus> {
   }
 }
 
+/** The last `days` daily totals, oldest first. Empty when the read fails. */
+export async function readStepsDays(days: number): Promise<number[]> {
+  const hc = loadModule();
+  if (!hc) return [];
+  try {
+    const out: number[] = [];
+    for (let i = days - 1; i >= 0; i -= 1) {
+      const start = new Date();
+      start.setDate(start.getDate() - i);
+      start.setHours(0, 0, 0, 0);
+      const end = new Date(start);
+      end.setHours(23, 59, 59, 999);
+      const { records } = await hc.readRecords('Steps', {
+        timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: end.toISOString() },
+      });
+      out.push(Array.isArray(records) ? records.reduce((sum, r) => sum + (Number.isFinite(r.count) ? r.count : 0), 0) : 0);
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 /** Today's step total, or null when there is nothing honest to show. */
 export async function readTodaySteps(): Promise<number | null> {
   const hc = loadModule();
