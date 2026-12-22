@@ -161,7 +161,9 @@ export function GradientBackground({
           <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${ids.cool})`} />
         </Svg>
       </View>
-      {texture ? <TopoTexture /> : null}
+      {/* the contours are a bed for the page, not a pattern to read through: at 0.09
+          they competed with the numbers on the transparent screens */}
+      {texture ? <TopoTexture opacity={0.05} /> : null}
       {children}
     </View>
   );

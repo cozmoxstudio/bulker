@@ -24,9 +24,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
+          # no lockfile in this repo yet, so no npm cache key to key off
           node-version: 20
-          cache: npm
-          cache-dependency-path: mobile/package-lock.json
 
       - uses: actions/setup-java@v4
         with:
