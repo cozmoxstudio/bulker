@@ -70,9 +70,24 @@ jobs:
 
       - name: Build the APK
         run: |
+          # The failure has to be readable without log access: the step summary is
+          # part of the run itself, so it is readable from the run page and the API.
+          set -o pipefail
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
+          status=$?
+          if [ $status -ne 0 ]; then
+            {
+              echo "## Gradle failed (exit $status)"
+              echo '```'
+              grep -n -i -E "error:|FAILURE:|What went wrong|Caused by|> Task .* FAILED|Execution failed" /tmp/build.log | tail -40 || true
+              echo '--- last 60 lines ---'
+              tail -60 /tmp/build.log || true
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $status
 
       - uses: actions/upload-artifact@v4
         with:
