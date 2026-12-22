@@ -1,0 +1,17 @@
+# What the Android build actually needs is mobile/. Everything listed here is source
+# the builder never reads: the web harness, the root library and its browser gallery
+# (mobile/ carries its own synced copies), the reference art, screenshots, and any
+# local dependencies or git data. Without this the upload carries ~15 MB and does not
+# finish inside one session; the paths are rooted so mobile/gallery and mobile/lib stay.
+.git
+**/node_modules
+/.expo
+/.easignore
+/shots
+/reference
+/gallery
+/assets
+/src
+/lib
+/mobile/harness
+*.log
