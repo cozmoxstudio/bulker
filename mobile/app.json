@@ -18,6 +18,15 @@
       }
     },
     "owner": "cozmox",
-    "sdkVersion": "58.0.0"
+    "sdkVersion": "58.0.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/2021879f-2961-4c46-8f32-3fab9893398e",
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    }
   }
 }

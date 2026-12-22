@@ -36,4 +36,28 @@ await esbuild.build({
   define: { 'process.env.NODE_ENV': '"development"', __DEV__: 'true' },
 });
 
+await esbuild.build({
+  entryPoints: ['barlab.tsx'],
+  bundle: true,
+  outfile: 'dist/barlab.js',
+  format: 'iife',
+  jsx: 'automatic',
+  target: ['chrome110'],
+  logLevel: 'warning',
+  loader: { '.ttf': 'file', '.jpg': 'dataurl', '.png': 'dataurl', '.js': 'jsx' },
+  alias: {
+    'react': '../../node_modules/react', 'react-dom': '../../node_modules/react-dom',
+    'react-dom/client': '../../node_modules/react-dom/client',
+    'expo-font': './shim/expo-font.ts',
+    'react-native-safe-area-context': './shim/react-native-safe-area-context.tsx',
+    'expo-status-bar': './shim/expo-status-bar.tsx',
+    'expo-blur': '../../gallery/shim/expo-blur.tsx',
+    'react-native': 'react-native-web',
+    'react-native-svg': '../../gallery/shim/react-native-svg.tsx',
+    '@shopify/react-native-skia': '../../gallery/shim/react-native-skia.tsx',
+    'react-native-reanimated': '../../gallery/shim/react-native-reanimated.tsx',
+  },
+  define: { 'process.env.NODE_ENV': '"development"', __DEV__: 'true' },
+});
+
 console.log('harness built');

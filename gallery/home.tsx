@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet, Pressable } from 'react-native';
+import { View, Text, Image, StyleSheet, Pressable, ScrollView } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop, Path, Polyline, Polygon } from 'react-native-svg';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
@@ -43,13 +43,15 @@ const int = (v: number) => formatInt(v);
 const dec = (v: number, d = 1) => num(v.toFixed(d));
 
 /** A 4px progress track. */
-function Track({ value, color }: { value: number; color?: string }) {
+export function Track({ value, color }: { value: number; color?: string }) {
   const t = useTokens();
   return (
     <View style={{ height: 4, borderRadius: 2, backgroundColor: TRACK, overflow: 'hidden', flexDirection: 'row' }}>
       <View
         style={{
           width: `${Math.max(0, Math.min(100, Math.round(value * 100)))}%`,
+          // same rule as the library bar: a non-zero day is never invisible
+          minWidth: value > 0 ? 3 : 0,
           height: 4,
           borderRadius: 2,
           backgroundColor: color ?? t.color.accent,
@@ -510,9 +512,22 @@ export function Home({
     timer.current = setTimeout(() => setWaterAdded(false), 1600);
   };
   React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  // one tree, two wrappers: a real ScrollView in the app, a plain View when the
+  // gallery drives the offset frame by frame
+  const Scroll: React.ComponentType<any> = live ? ScrollView : View;
   return (
     <View style={{ flex: 1, overflow: 'hidden' }}>
-      <View testID="home-scroll" style={{ flex: 1, overflow: 'hidden', ...(live ? { overflowY: 'auto' } : null) }}>
+      {/*
+        The screen scrolls. It used to be a plain View with `overflowY: 'auto'`, which
+        is a browser style: on a phone the content was simply cut off at 844px and the
+        week card and the coach card could never be reached. `live` is the real app, so
+        that is a ScrollView; the gallery recording still drives frames from `scroll`.
+      */}
+      <Scroll
+        testID="home-scroll"
+        style={{ flex: 1, overflow: 'hidden' }}
+        {...(live ? { showsVerticalScrollIndicator: false, contentContainerStyle: { paddingBottom: 12 } } : {})}
+      >
       <View testID="home-content" style={live ? { position: 'relative' } : { position: 'absolute', top: -scroll, left: 0, right: 0 }}>
         <View style={{ height: HERO_H, overflow: 'hidden' }}>
           <Image
@@ -582,7 +597,7 @@ export function Home({
           <View style={{ height: 196 }} />
         </View>
       </View>
-      </View>
+      </Scroll>
 
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 176 }}>
         <Svg width="100%" height="100%">

@@ -11,7 +11,20 @@ export function ProgressBar({ percent, tone = 'accent' }: { percent: number; ton
   const fg = tone === 'success' ? tokens.color.success : tone === 'warn' ? tokens.color.warn : tokens.color.accent;
   return (
     <View style={{ height: 6, borderRadius: 3, backgroundColor: tokens.color.line, overflow: 'hidden', flexDirection: dirRow(direction) }}>
-      <View style={{ width: `${Math.min(100, Math.max(0, percent))}%`, height: '100%', borderRadius: 3, backgroundColor: fg }} />
+      {/*
+        A 1% day is a real day: at 0.3% of a 390px track the fill was 1.2px and
+        invisible, so any non-zero value keeps a 3px sliver. Zero stays zero, and
+        anything over 100 is clamped, so the fill can never leave the track.
+      */}
+      <View
+        style={{
+          width: `${Math.min(100, Math.max(0, percent))}%`,
+          minWidth: percent > 0 ? 3 : 0,
+          height: '100%',
+          borderRadius: 3,
+          backgroundColor: fg,
+        }}
+      />
     </View>
   );
 }
