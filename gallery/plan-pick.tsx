@@ -18,6 +18,8 @@ import {
 const int = (v: number) => formatInt(v);
 
 type Plan = {
+  /** The store key this card writes when he picks it. */
+  id: 'upperLower' | 'fullBody' | 'ppl';
   name: string;
   arabic: string;
   level: string;
@@ -29,6 +31,7 @@ type Plan = {
 
 const plans: Plan[] = [
   {
+    id: 'upperLower',
     name: 'Upper / Lower',
     arabic: 'علوي / سفلي',
     level: 'متوسط',
@@ -38,6 +41,7 @@ const plans: Plan[] = [
     state: 'recommended',
   },
   {
+    id: 'fullBody',
     name: 'Full Body',
     arabic: 'جسم كامل',
     level: 'مبتدئ',
@@ -46,6 +50,7 @@ const plans: Plan[] = [
     state: 'draft',
   },
   {
+    id: 'ppl',
     name: 'Push / Pull / Legs',
     arabic: 'دفع / سحب / أرجل',
     level: 'متوسط',
@@ -55,7 +60,7 @@ const plans: Plan[] = [
   },
 ];
 
-export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose?: () => void } = {}) {
+export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose?: (id: Plan['id']) => void } = {}) {
   const t = useTokens();
   return (
     <View style={{ flex: 1, paddingBottom: 20 }}>
@@ -106,9 +111,9 @@ export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose
                 ) : null}
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   {rec ? (
-                    <PrimaryButton label="اختار الخطة دي" onPress={() => onChoose?.()} fullWidth onPress={() => {}} />
+                    <PrimaryButton label="اختار الخطة دي" onPress={() => onChoose?.(p.id)} fullWidth />
                   ) : (
-                    <OutlineButton label="راجعها الأول" fullWidth onPress={() => {}} />
+                    <OutlineButton label="اختار الخطة دي كمان" fullWidth onPress={() => onChoose?.(p.id)} />
                   )}
                 </View>
               </View>

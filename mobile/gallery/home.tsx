@@ -7,8 +7,9 @@ import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
   PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num,
 } from '../lib/index';
-import { weekDays, lastSeven, activity, stepsWeek, weight, trainingCount, restCount, waterCupMl, waterSegmentsFor, computeTargets, computeWater, todaySession } from './data';
-import { useProfile, trainingMinutesToday, useMeals, mealTotals, waterTargetMl, useWater, waterMlTotal, logWater } from './store';
+import { weekDays, trainingCount, restCount, waterCupMl, waterSegmentsFor, computeTargets, computeWater, todaySession } from './data';
+import { useProfile, trainingMinutesToday, useMeals, mealTotals, waterTargetMl, useWater, waterMlTotal, logWater, useSetsToday, setsDoneTotal, usePlanChoice, useWeightHistory } from './store';
+import { useStepsWeek, seriesFromLog } from './measure';
 
 /**
  * Home.
@@ -158,17 +159,31 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   const [profile] = useProfile();
   const targets = computeTargets(profile);
   const waterTarget = waterTargetMl(profile, trainingMinutesToday(!rest));
-  const workout = rest ? { done: 0, total: 0 } : activity.workout;
+  /*
+   * Every row here is a measurement or an input of his, never a number the code
+   * made up. Training reads the sets he actually tapped today and the session's
+   * own size; with no plan chosen there is no session to count, so the row says
+   * so instead of showing a ratio against a plan he never picked.
+   */
+  const planChoice = usePlanChoice();
+  const sets = useSetsToday();
+  const doneSets = setsDoneTotal(sets);
+  const totalSets = todaySession.exercises.reduce((sum, e) => sum + e.sets, 0);
+  const steps = useStepsWeek();
+  const stepsToday = steps.slots[steps.slots.length - 1]?.value ?? null;
   const eatenKcal = mealTotals(useMeals()).kcal;
+  const dim = { fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim } as const;
   const rows = [
     {
       label: 'تمرين',
       value: rest ? (
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>راحة</Text>
+        <Text style={dim}>راحة</Text>
+      ) : planChoice === null ? (
+        <Text style={dim}>مفيش خطة</Text>
       ) : (
-        <Ratio a={int(workout.done)} b={int(workout.total)} />
+        <Ratio a={int(doneSets)} b={int(totalSets)} />
       ),
-      ratio: rest ? 0 : workout.done / workout.total,
+      ratio: rest || planChoice === null ? 0 : doneSets / totalSets,
     },
     {
       label: 'سعرات',
@@ -182,8 +197,8 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
     },
     {
       label: 'خطوات',
-      value: <Ratio a={int(activity.steps.count)} b={int(activity.steps.target)} />,
-      ratio: activity.steps.count / activity.steps.target,
+      value: stepsToday === null ? <Text style={dim}>مفيش قياس</Text> : <Num size={12} color={t.color.text}>{int(stepsToday)}</Num>,
+      ratio: 0,
     },
   ];
   // One named measure, not an average of four: calories against today's target.
@@ -204,6 +219,10 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
           ))}
         </View>
       </View>
+      {/* Where the two targets come from: his own inputs, not a number the app picked. */}
+      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, marginTop: 10 }}>
+        السعرات والمياه محسوبين من وزنك وطولك وسنك ومستوى نشاطك
+      </Text>
     </GlassPanel>
   );
 }
@@ -274,30 +293,63 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
 
 function StepsCard() {
   const t = useTokens();
-  const { count, target } = activity.steps;
-  const max = Math.max(...stepsWeek, target);
+  const steps = useStepsWeek();
+  const today = steps.slots[steps.slots.length - 1]?.value ?? null;
+  const caption = { fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim } as const;
+
+  /*
+   * Three states, and the chart is only one of them. A bar needs a measurement
+   * behind it: with no Health Connect, no permission, or no records, the card
+   * says which of those it is and draws no bars at all.
+   */
+  if (!steps.hasData) {
+    const why =
+      steps.status === 'loading'
+        ? 'بنجيب قياساتك'
+        : steps.status === 'granted'
+          ? 'مفيش قياسات لآخر 7 أيام'
+          : 'Health Connect مش متاح';
+    return (
+      <GlassPanel padding="lg" intensity={50}>
+        <View style={{ gap: 8 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>خطوات</Text>
+          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>{why}</Text>
+          <Text style={caption}>
+            {steps.status === 'granted' ? 'الرسم بيتغذى على خطوات اليوم من Health Connect' : 'من غير مصدر مش بنرسم أرقام'}
+          </Text>
+        </View>
+      </GlassPanel>
+    );
+  }
+
   return (
     <GlassPanel padding="lg" intensity={50}>
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>خطوات</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-            {'فاضل '}
-            <Num size={11} color={t.color.textDim}>{int(target - count)}</Num>
-          </Text>
+          <Text style={caption}>{`${int(steps.measured.length)} من 7 أيام فيها قياس`}</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <Num size={25}>{int(count)}</Num>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-            {'من '}
-            <Num size={11} color={t.color.textDim}>{int(target)}</Num>
-          </Text>
+          {today === null ? (
+            <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.textMuted }}>النهارده لسه</Text>
+          ) : (
+            <>
+              <Num size={25}>{int(today)}</Num>
+              <Text style={caption}>خطوة النهارده</Text>
+            </>
+          )}
         </View>
-        {/* stepsWeek runs oldest → today, so its labels are the trailing seven days
-            ending today. weekDays is the calendar week (starts Saturday), which put
-            today's bar under Friday's name. */}
-        <BarStrip values={stepsWeek} height={92} target={target} printToday={false} labels={lastSeven} />
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>آخر 7 أيام · الخط المتقطع هو الهدف</Text>
+        {/* A day with no record stays an empty slot: it is not a zero-step day. */}
+        <View testID="home-steps-bars">
+        <BarStrip
+          values={steps.slots.map((s) => s.value ?? 0)}
+          missing={steps.slots.map((s) => s.value === null)}
+          height={92}
+          printToday={false}
+          labels={steps.slots.map((s) => s.label)}
+        />
+        </View>
+        <Text style={caption}>آخر 7 أيام · من Health Connect · اليوم الفاضي معناها مفيش قياس</Text>
       </View>
     </GlassPanel>
   );
@@ -328,52 +380,54 @@ function WeekCard() {
 
 function WeightCard() {
   const t = useTokens();
-  const w = 300;
-  const h = 58;
-  const min = Math.min(...weight.week) - 0.15;
-  const max = Math.max(...weight.week) + 0.15;
-  const inset = 3;
-  const pts = weight.week.map((v, i) => {
-    const x = inset + (i / (weight.week.length - 1)) * (w - inset * 2);
-    const y = h - inset - ((v - min) / (max - min)) * (h - inset * 2);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  // share of the change he has actually made since the first logged weight
-  const gainPercent = Math.max(0, Math.round(((weight.now - weight.start) / Math.max(0.1, weight.start)) * 100));
+  const [profile] = useProfile();
+  /*
+   * The line is drawn from weights he saved, not from a series in the code. Until
+   * there are two of them there is no line to draw, so the card shows the weight
+   * he entered and says what starts the curve.
+   */
+  const series = seriesFromLog(useWeightHistory(), 1);
+  const points = series.measured;
+  const caption = { fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim } as const;
+
+  if (points.length < 2) {
+    return (
+      <GlassPanel padding="lg" intensity={50}>
+        <View style={{ gap: 6 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>الوزن</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+            <Num size={25}>{dec(profile.weightKg, 1)}</Num>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>كجم</Text>
+          </View>
+          <Text style={caption}>
+            {points.length === 0 ? 'مفيش وزن متسجل · أول وزن تسجّله بيبدأ المنحنى' : 'سجّل وزنك في يوم تاني عشان يبدأ المنحنى'}
+          </Text>
+        </View>
+      </GlassPanel>
+    );
+  }
+
+  const first = points[0];
+  const last = points[points.length - 1];
   return (
     <GlassPanel padding="lg" intensity={50}>
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>الوزن · متوسط 7 أيام</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
-            {/* One LTR run, so the sign stays attached to the number. */}
-            <Num size={11} color={t.color.accent}>{`+${dec(weight.now - weight.week[0], 1)}`}</Num>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.accent }}>كجم آخر 7 أيام</Text>
-          </View>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>الوزن</Text>
+          <Text style={caption}>{`${int(points.length)} قياس متسجل`}</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <Num size={25}>{dec(weight.now, 1)}</Num>
+          <Num size={25}>{dec(last, 1)}</Num>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>كجم</Text>
         </View>
         <View style={{ marginTop: 2 }}>
-          <TrendLine values={weight.week} start={weight.start} goal={weight.goal} height={58} showValue={false} caption="" />
+          <TrendLine values={points} start={first} height={58} showValue={false} caption="" />
         </View>
-        <View style={{ gap: 5, marginTop: 2 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-            {/*
-              No goal weight until he sets one: the demo's 75 kg was shown as if it
-              were his target. The line keeps what is real (where he started, where he
-              is now) and the track compares today with the start, not with a fiction.
-            */}
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-              {'من البداية '}
-              <Num size={11} color={t.color.textMuted}>{`+${dec(weight.now - weight.start, 1)}`}</Num>
-              {' كجم · دلوقتي '}
-              <Num size={11} color={t.color.textMuted}>{dec(weight.now, 1)}</Num>
-            </Text>
-          </View>
-          <Track value={gainPercent / 100} />
-        </View>
+        <Text style={caption}>
+          {'من أول قياس '}
+          <Num size={11} color={t.color.textMuted}>{`${last - first >= 0 ? '+' : ''}${dec(last - first, 1)}`}</Num>
+          {' كجم'}
+        </Text>
       </View>
     </GlassPanel>
   );
@@ -381,6 +435,29 @@ function WeightCard() {
 
 function SessionCard({ rest }: { rest: boolean }) {
   const t = useTokens();
+  const planChoice = usePlanChoice();
+  const sets = useSetsToday();
+  const doneSets = setsDoneTotal(sets);
+  const totalSets = todaySession.exercises.reduce((sum, e) => sum + e.sets, 0);
+  const caption = { fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim } as const;
+
+  /*
+   * No plan chosen means no session to name. The card used to print «قوة الجزء
+   * العلوي» and a 45-minute length whether or not he had a plan, which is the
+   * app inventing the thing he came to it for.
+   */
+  if (!rest && planChoice === null) {
+    return (
+      <GlassPanel padding="lg" intensity={50}>
+        <View style={{ gap: 10 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>تمرين النهارده</Text>
+          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>مفيش خطة مختارة</Text>
+          <Text style={caption}>الخطة بتتفتح لما تختار واحدة من تبويب الخطة</Text>
+        </View>
+      </GlassPanel>
+    );
+  }
+
   return (
     <GlassPanel padding="lg" intensity={50}>
       <View style={{ gap: 10 }}>
@@ -389,9 +466,11 @@ function SessionCard({ rest }: { rest: boolean }) {
             {rest ? 'يوم راحة' : 'تمرين النهارده'}
           </Text>
           {rest ? null : (
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-              <Num size={11} color={t.color.textDim}>{'45'}</Num>
-              {' دقيقة'}
+            <Text style={caption}>
+              <Num size={11} color={t.color.textDim}>{int(doneSets)}</Num>
+              {' من '}
+              <Num size={11} color={t.color.textDim}>{int(totalSets)}</Num>
+              {' مجموعة'}
             </Text>
           )}
         </View>
@@ -408,11 +487,11 @@ function SessionCard({ rest }: { rest: boolean }) {
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>
-              {rest ? 'مشي خفيف' : 'قوة الجزء العلوي'}
+              {rest ? 'مشي خفيف' : todaySession.name}
             </Text>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-              <Num size={11} color={t.color.textMuted}>{rest ? '20' : '6'}</Num>
-              {rest ? ' دقيقة · النبض هادي' : ' تمارين · صدر وظهر وكتف'}
+            <Text style={caption}>
+              <Num size={11} color={t.color.textMuted}>{int(rest ? 0 : todaySession.exercises.length)}</Num>
+              {rest ? ' يوم مش في الخطة' : ' تمارين'}
             </Text>
           </View>
         </View>
@@ -427,7 +506,7 @@ function SessionCard({ rest }: { rest: boolean }) {
           }}
         >
           <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: rest ? t.color.accent : t.color.textInverse }}>
-            {rest ? 'سجّل نشاط خفيف' : 'ابدأ تمرين'}
+            {rest ? 'سجّل نشاط خفيف' : doneSets > 0 ? 'كمّل التمرين' : 'ابدأ تمرين'}
           </Text>
         </View>
       </View>
@@ -522,6 +601,8 @@ export function Home({
   const t = useTokens();
   const rest = mode === 'rest';
   const [profile] = useProfile();
+  // The greeting names a session only when he has chosen a plan.
+  const planChoice = usePlanChoice();
   // The day's water is the store's, the same one التغذية and سجل المياه write to.
   const water = useWater();
   const waterMl = waterMlTotal(water);
@@ -591,7 +672,7 @@ export function Home({
                   greeting. The second line carries the day's session instead. */}
               {rest ? null : (
                 <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>
-                  {`تمرين ${todaySession.name}`}
+                  {planChoice === null ? 'مفيش خطة مختارة' : `تمرين ${todaySession.name}`}
                 </Text>
               )}
             </View>

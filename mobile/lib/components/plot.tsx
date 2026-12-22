@@ -90,9 +90,18 @@ export function BarStrip({
   accentIndex,
   format = (v: number) => formatInt(v),
   fill = false,
+  missing,
 }: {
   values: number[];
   labels?: string[];
+  /**
+   * One flag per bar: `true` means this day has no measurement at all.
+   *
+   * A day the phone has no record for is not a zero day, and drawing it as a 2px
+   * stub makes the chart say he walked nothing. A missing day gets no bar and a
+   * dotted baseline instead, so the picture cannot be read as data it does not have.
+   */
+  missing?: boolean[];
   height?: number;
   /** Take the height the parent gives it instead of a fixed one: for a card that absorbs a screen's slack. */
   fill?: boolean;
@@ -133,10 +142,11 @@ export function BarStrip({
             {order.map((i) => {
               const today = accentIndex === null ? false : i === (accentIndex ?? n - 1);
               const v = values[i];
-              const h = v > 0 ? (fill ? `${(v / max) * 100}%` : Math.max(4, Math.round((v / max) * height))) : 2;
+              const miss = missing?.[i] ?? false;
+              const h = miss ? 0 : v > 0 ? (fill ? `${(v / max) * 100}%` : Math.max(4, Math.round((v / max) * height))) : 2;
               return (
                 <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
-                  {printAll && v > 0 ? (
+                  {printAll && !miss && v > 0 ? (
                     <Text
                       style={{
                         fontFamily: c.tokens.fonts.numerals,
@@ -147,17 +157,20 @@ export function BarStrip({
                     >
                       {format(v)}
                     </Text>
-                  ) : today && printToday && v > 0 ? (
+                  ) : today && !miss && printToday && v > 0 ? (
                     <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.chalk, marginBottom: 3 }}>{format(v)}</Text>
                   ) : null}
-                  {today && v > 0 ? <View style={{ width: 10, height: 2, backgroundColor: c.chalk, marginBottom: 2 }} /> : null}
+                  {today && !miss && v > 0 ? <View style={{ width: 10, height: 2, backgroundColor: c.chalk, marginBottom: 2 }} /> : null}
                   <View
                     style={{
                       alignSelf: 'stretch',
                       height: h,
                       borderTopLeftRadius: 3,
                       borderTopRightRadius: 3,
-                      backgroundColor: today ? c.accent : v > 0 ? c.steel : c.track,
+                      backgroundColor: miss ? 'transparent' : today ? c.accent : v > 0 ? c.steel : c.track,
+                      borderStyle: miss ? 'dotted' : 'solid',
+                      borderBottomWidth: miss ? 1 : 0,
+                      borderColor: c.track,
                     }}
                   />
                 </View>

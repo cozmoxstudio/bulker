@@ -107,3 +107,67 @@ export async function readTodaySteps(): Promise<number | null> {
     return null;
   }
 }
+
+/**
+ * The last `days` daily totals, oldest first, with `null` for a day the phone has
+ * no records for.
+ *
+ * `readStepsDays` above answers with 0 for a day it could not read, which is
+ * indistinguishable from a day he walked nothing - and a chart cannot draw the
+ * difference. This one keeps the distinction: `null` means no measurement.
+ */
+export async function readStepsWeek(days: number): Promise<(number | null)[]> {
+  const hc = loadModule();
+  if (!hc) return [];
+  try {
+    const out: (number | null)[] = [];
+    for (let i = days - 1; i >= 0; i -= 1) {
+      const start = new Date();
+      start.setDate(start.getDate() - i);
+      start.setHours(0, 0, 0, 0);
+      const end = new Date(start);
+      end.setHours(23, 59, 59, 999);
+      const { records } = await hc.readRecords('Steps', {
+        timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: end.toISOString() },
+      });
+      if (!Array.isArray(records) || records.length === 0) {
+        out.push(null);
+      } else {
+        out.push(records.reduce((sum, r) => sum + (Number.isFinite(r.count) ? r.count : 0), 0));
+      }
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Today's steps in twelve two-hour buckets, 06:00 → 06:00 next day.
+ *
+ * `null` when there is no module or the read fails; a bucket with no record is 0,
+ * because inside a day the absence of a record for a two-hour window does mean no
+ * steps were counted then. The bucket index is the hour the record starts in.
+ */
+export async function readTodayBuckets(): Promise<number[] | null> {
+  const hc = loadModule();
+  if (!hc) return null;
+  try {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    const { records } = await hc.readRecords('Steps', {
+      timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: new Date().toISOString() },
+    });
+    if (!Array.isArray(records)) return null;
+    const out = new Array(12).fill(0);
+    for (const r of records) {
+      const at = new Date(r.startTime);
+      const hour = at.getHours();
+      const bucket = Math.floor(hour / 2);
+      if (bucket >= 0 && bucket < 12) out[bucket] += Number.isFinite(r.count) ? r.count : 0;
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}

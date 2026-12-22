@@ -6,9 +6,11 @@ import {
   GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, FootprintsIcon, LabeledProgressBar,
   Num,
 } from '../lib/index';
-import { stepsWeek, lastSeven } from './data';
-import { healthStatus, askForSteps, readStepsDays, type HealthStatus } from './health';
+import { healthStatus, askForSteps, readStepsWeek, readTodayBuckets, type HealthStatus } from './health';
 import { BarStrip, HourBuckets } from '../lib/index';
+import { lastSevenDays } from './measure';
+
+const WEEKDAY_AR = ['حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'];
 
 /**
  * الخطوات — the screen behind the steps card, and the permission gate in front of it.
@@ -99,8 +101,7 @@ export function StepsGate({ onBack, onAllow }: { onBack?: () => void; onAllow?: 
   );
 }
 
-/** Two-hour buckets for today, and they add up to the same 7,420 the card shows. */
-const todayByHour = [0, 120, 780, 620, 300, 1460, 540, 980, 720, 640, 260, 1000];
+/** Two-hour bucket labels, 00:00 → 22:00; the values come from the phone. */
 const hourLabels = ['6ص', '8ص', '10ص', '12م', '2م', '4م', '6م', '8م', '10م', '12ص', '2ص', '4ص'];
 
 export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
@@ -111,7 +112,8 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
    * the "وهمي" he called out. The week array below is only ever the real read.
    */
   const [status, setStatus] = React.useState<HealthStatus>('unsupported');
-  const [week, setWeek] = React.useState<number[] | null>(null);
+  const [week, setWeek] = React.useState<(number | null)[] | null>(null);
+  const [buckets, setBuckets] = React.useState<number[] | null>(null);
   const [busy, setBusy] = React.useState(false);
 
   React.useEffect(() => {
@@ -121,8 +123,12 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
       if (!alive) return;
       setStatus(s);
       if (s === 'granted') {
-        const days = await readStepsDays(7);
-        if (alive && days.length) setWeek(days);
+        const days = await readStepsWeek(7);
+        const hours = await readTodayBuckets();
+        if (alive) {
+          if (days.length) setWeek(days);
+          setBuckets(hours);
+        }
       }
     })();
     return () => { alive = false; };
@@ -133,8 +139,10 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
     const s = await askForSteps();
     setStatus(s);
     if (s === 'granted') {
-      const days = await readStepsDays(7);
+      const days = await readStepsWeek(7);
+      const hours = await readTodayBuckets();
       if (days.length) setWeek(days);
+      setBuckets(hours);
     }
     setBusy(false);
   };
@@ -160,11 +168,13 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
     );
   }
 
+  /* Only the days the phone has a record for: a missing day is not a zero day. */
+  const measured = week.filter((v): v is number => v !== null && Number.isFinite(v));
+  const weekLabels = lastSevenDays().map((d) => WEEKDAY_AR[d.getDay()]);
   const today = week[week.length - 1];
-  const target = 10000;
-  const best = Math.max(...week);
-  const avg = Math.round(week.reduce((a, b) => a + b, 0) / week.length);
-  const max = Math.max(best, target);
+  const best = measured.length ? Math.max(...measured) : null;
+  const avg = measured.length ? Math.round(measured.reduce((a, b) => a + b, 0) / measured.length) : null;
+  const worst = measured.length ? Math.min(...measured) : null;
 
   return (
     <ScrollView
@@ -180,19 +190,19 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>النهارده</Text>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-              {'فاضل '}
-              <Num size={11} color={t.color.textDim}>{int(target - today)}</Num>
+              {measured.length === 0 ? 'مفيش قياسات' : `${int(measured.length)} من 7 أيام فيها قياس`}
             </Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-            <Num size={34}>{int(today)}</Num>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-              {'من '}
-              <Num size={12} color={t.color.textDim}>{int(target)}</Num>
-              {' خطوة'}
-            </Text>
+            {today === null ? (
+              <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.textMuted }}>النهارده لسه</Text>
+            ) : (
+              <>
+                <Num size={34}>{int(today)}</Num>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>خطوة النهارده</Text>
+              </>
+            )}
           </View>
-          <LabeledProgressBar label="تقدّم اليوم" percent={(today / target) * 100} value="" />
         </View>
       </GlassPanel>
 
@@ -204,26 +214,33 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
         </View>
         <GlassPanel padding="lg" intensity={45}>
           <View style={{ gap: 8 }}>
+            {measured.length === 0 ? (
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
+                مفيش قياسات في آخر 7 أيام، فمفيش رسم. أول ما Health Connect يرجع سجلات، الرسم هيتبني عليها.
+              </Text>
+            ) : (
+            <View testID="steps-week-bars">
             <BarStrip
-              values={stepsWeek}
-              labels={lastSeven}
+              values={week.map((v) => v ?? 0)}
+              missing={week.map((v) => v === null)}
+              labels={weekLabels}
               height={86}
-              target={10000}
-              targetLabel={int(10000)}
             />
+            </View>
+            )}
             <View style={{ height: 1, backgroundColor: t.color.line, marginTop: 4 }} />
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
               <View style={{ flex: 1, gap: 1 }}>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>أفضل يوم</Text>
-                <Num size={13}>{int(best)}</Num>
+                <Num size={13}>{best === null ? '—' : int(best)}</Num>
               </View>
               <View style={{ flex: 1, gap: 1 }}>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>المتوسط</Text>
-                <Num size={13}>{int(avg)}</Num>
+                <Num size={13}>{avg === null ? '—' : int(avg)}</Num>
               </View>
               <View style={{ flex: 1, gap: 1 }}>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>أقل يوم</Text>
-                <Num size={13}>{int(Math.min(...stepsWeek))}</Num>
+                <Num size={13}>{worst === null ? '—' : int(worst)}</Num>
               </View>
             </View>
           </View>
@@ -238,10 +255,18 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
         </View>
         <GlassPanel padding="lg" intensity={45}>
           <View style={{ gap: 8 }}>
-            <HourBuckets values={todayByHour} labels={hourLabels} peakIndex={5} height={62} />
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-              {'أكتر حركة كانت بعد العصر · العمود الملوّن'}
-            </Text>
+            {buckets && buckets.some((v) => v > 0) ? (
+              <>
+                <HourBuckets values={buckets} labels={hourLabels} peakIndex={buckets.indexOf(Math.max(...buckets))} height={62} />
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
+                  {'أعلى ساعتين في اليوم · العمود الملوّن · من Health Connect'}
+                </Text>
+              </>
+            ) : (
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: t.type.micro * t.leading.normal }}>
+                مفيش قياسات لكل ساعتين لحد دلوقتي، فمفيش رسم. أول ما Health Connect يرجع سجلات النهارده الرسم هيظهر.
+              </Text>
+            )}
           </View>
         </GlassPanel>
       </View>

@@ -104,7 +104,10 @@ for (const size of SIZES) {
         // the bar is icon-only by design, so count its tabs instead of reading labels
         const tabs = [...root.querySelectorAll('[role="tab"]')].filter((el) => el.getBoundingClientRect().height > 20);
         if (tabs.length < 4) missing.push(`tabs:${tabs.length}/4`);
-        if (root.querySelectorAll('*').length < 350) missing.push('nodes:<350');
+        // 300, not 350: the sample step chart and the made-up session rows are gone,
+        // and with no Health Connect the steps card is an empty state, so the honest
+        // Home is a little smaller than the one that carried demo data.
+        if (root.querySelectorAll('*').length < 300) missing.push('nodes:<300');
       } else if (!crash && root) {
         // every other screen still has to draw something substantial
         if (root.querySelectorAll('*').length < 40) missing.push('nodes:<40');

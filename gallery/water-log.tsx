@@ -4,7 +4,8 @@ import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon, Num, BottomSheet, TextField, NumberField, FieldLabel, CloseGlyph } from '../src/index';
 import { waterWeek, lastSeven, todayLabel, waterCupMl, waterBottleMl, waterSegmentsFor, computeWater } from './data';
-import { useProfile, trainingMinutesToday, useWater, waterMlTotal, logWater, undoWater, setWaterTotal, useWaterPresets, setWaterPreset } from './store';
+import { useProfile, trainingMinutesToday, useWater, waterMlTotal, logWater, undoWater, setWaterTotal, useWaterPresets, setWaterPreset, useWaterHistory } from './store';
+import { seriesFromLog } from './measure';
 import { BarStrip } from '../src/index';
 import { SloshGauge } from '../src/components/SloshGauge';
 
@@ -39,14 +40,18 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
    * so the other six slots are empty rather than filled with sample litres, and the
    * average is computed from the days that actually have a number.
    */
-  const WEEKDAY_AR = ['حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'];
-  const todayDow = new Date().getDay();
-  const toSaturday = (todayDow + 1) % 7; // 0 when today is Saturday
-  const weekSlots = Array.from({ length: 7 }, (_, i) => {
-    const dow = (6 + i) % 7;
-    const isToday = i === toSaturday;
-    return { label: WEEKDAY_AR[dow], value: isToday ? total / 1000 : null, isToday };
-  });
+  /*
+   * Every day he logged water is a point; a day he did not is an empty slot. The
+   * store keeps the totals day by day, and today is always the live log, so this
+   * week fills itself in as he uses the app instead of being written in the code.
+   */
+  const waterHistory = useWaterHistory();
+  const waterSeries = seriesFromLog(waterHistory, 1);
+  const weekSlots = waterSeries.slots.map((s2) => ({
+    label: s2.label,
+    value: s2.value === null ? null : s2.value / 1000,
+    isToday: s2.isToday,
+  }));
   const done = weekSlots.map((s2) => s2.value).filter((v): v is number => v !== null && v > 0);
   const avgLitres = done.length ? done.reduce((a, b) => a + b, 0) / done.length : null;
   const add = (amount: number, kind: string) => logWater(amount, kind);

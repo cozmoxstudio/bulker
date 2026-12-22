@@ -18,7 +18,9 @@ const listeners = new Set<() => void>();
 export const getProfile = () => current;
 
 export function updateProfile(patch: Partial<Profile>) {
+  const weightChanged = typeof patch.weightKg === 'number' && patch.weightKg !== current.weightKg;
   current = { ...current, ...patch };
+  if (weightChanged && typeof patch.weightKg === 'number') recordWeight(patch.weightKg);
   listeners.forEach((l) => l());
 }
 
@@ -190,6 +192,7 @@ const commitWater = () => {
   } catch {
     /* private mode: the entry still holds for this session */
   }
+  recordWaterTotal(waterMlTotal());
   waterListeners.forEach((l) => l());
 };
 
@@ -313,6 +316,201 @@ export function useWater(): WaterEntry[] {
     waterListeners.add(listener);
     return () => {
       waterListeners.delete(listener);
+    };
+  }, []);
+  return snapshot;
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * The logs a chart can be drawn from.
+ *
+ * Every chart on the screens draws one of these, and nothing else. A series is
+ * written only when the thing it measures actually happens: a day gets a water
+ * total when water is logged, a weight when he saves a weight, a set count when
+ * he taps a set. A day with no entry stays absent, which the chart draws as an
+ * empty slot rather than a zero.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+type History = { water: Record<string, number>; weight: Record<string, number>; sets: Record<string, number> };
+
+const historyKey = 'bulker.history.v1';
+
+const readHistory = (): History => {
+  try {
+    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(historyKey);
+    const parsed = raw ? (JSON.parse(raw) as Partial<History>) : {};
+    return { water: parsed.water ?? {}, weight: parsed.weight ?? {}, sets: parsed.sets ?? {} };
+  } catch {
+    return { water: {}, weight: {}, sets: {} };
+  }
+};
+
+let history: History = readHistory();
+const historyListeners = new Set<() => void>();
+
+const commitHistory = () => {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(historyKey, JSON.stringify(history));
+  } catch {
+    /* private mode: the series still holds for this session */
+  }
+  historyListeners.forEach((l) => l());
+};
+
+/** Today's water total, as the day's point in the water chart. */
+export function recordWaterTotal(ml: number) {
+  const day = dayStamp();
+  if (history.water[day] === ml) return;
+  history = { ...history, water: { ...history.water, [day]: ml } };
+  commitHistory();
+}
+
+/** A weight he saved, as the day's point on the weight line. */
+export function recordWeight(kg: number) {
+  const day = dayStamp();
+  if (history.weight[day] === kg) return;
+  history = { ...history, weight: { ...history.weight, [day]: kg } };
+  commitHistory();
+}
+
+/** Sets he tapped today, as the day's point in the training chart. */
+export function recordSets(done: number) {
+  const day = dayStamp();
+  if (history.sets[day] === done) return;
+  history = { ...history, sets: { ...history.sets, [day]: done } };
+  commitHistory();
+}
+
+function useHistorySnapshot(): History {
+  const [snapshot, setSnapshot] = React.useState(history);
+  React.useEffect(() => {
+    const listener = () => setSnapshot(history);
+    historyListeners.add(listener);
+    return () => {
+      historyListeners.delete(listener);
+    };
+  }, []);
+  return snapshot;
+}
+
+/** Water per day, ml, keyed `YYYY-MM-DD`; today is always the live log. */
+export function useWaterHistory(): Record<string, number> {
+  const snapshot = useHistorySnapshot();
+  const log = useWater();
+  return { ...snapshot.water, [dayStamp()]: waterMlTotal(log) };
+}
+
+/** Weight per day, kg, keyed `YYYY-MM-DD`. */
+export function useWeightHistory(): Record<string, number> {
+  return useHistorySnapshot().weight;
+}
+
+/** Sets per day, keyed `YYYY-MM-DD`. */
+export function useSetsHistory(): Record<string, number> {
+  return useHistorySnapshot().sets;
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * Today's session progress.
+ *
+ * The workout screen used to keep its set count in component state, so leaving
+ * the screen reset it and Home had no way to read the same number. One store for
+ * both: the screen writes here on every tap, Home reads it, and a day's count is
+ * also the point the training chart draws.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+const setsKey = () => `bulker.sets.v1.${dayStamp()}`;
+
+const readSets = (): Record<string, number> => {
+  try {
+    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(setsKey());
+    const parsed = raw ? (JSON.parse(raw) as Record<string, number>) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+};
+
+let setsToday: Record<string, number> = readSets();
+const setsListeners = new Set<() => void>();
+
+const commitSets = () => {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(setsKey(), JSON.stringify(setsToday));
+  } catch {
+    /* private mode: the count still holds for this session */
+  }
+  recordSets(Object.values(setsToday).reduce((a, b) => a + b, 0));
+  setsListeners.forEach((l) => l());
+};
+
+export const setsDoneTotal = (sets: Record<string, number> = setsToday) => Object.values(sets).reduce((a, b) => a + b, 0);
+
+export function setExerciseSets(key: string, count: number) {
+  setsToday = { ...setsToday, [key]: Math.max(0, count) };
+  commitSets();
+}
+
+export function useSetsToday(): Record<string, number> {
+  const [snapshot, setSnapshot] = React.useState(setsToday);
+  React.useEffect(() => {
+    const listener = () => setSnapshot(setsToday);
+    setsListeners.add(listener);
+    return () => {
+      setsListeners.delete(listener);
+    };
+  }, []);
+  return snapshot;
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * The plan he chose.
+ *
+ * The app can recommend a plan from his inputs, but a recommendation is not his
+ * plan: until he picks one, no screen names a session or counts its sets. `null`
+ * is the honest state, and it is where a new install starts.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+export type PlanChoice = 'upperLower' | 'fullBody' | 'ppl' | null;
+
+const planKey = 'bulker.plan.choice.v1';
+
+const readPlanChoice = (): PlanChoice => {
+  try {
+    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(planKey);
+    return raw === 'upperLower' || raw === 'fullBody' || raw === 'ppl' ? raw : null;
+  } catch {
+    return null;
+  }
+};
+
+let planChoice: PlanChoice = readPlanChoice();
+const planListeners = new Set<() => void>();
+
+export function getPlanChoice(): PlanChoice {
+  return planChoice;
+}
+
+export function choosePlan(choice: PlanChoice) {
+  planChoice = choice;
+  try {
+    if (typeof localStorage !== 'undefined') {
+      if (choice) localStorage.setItem(planKey, choice);
+      else localStorage.removeItem(planKey);
+    }
+  } catch {
+    /* private mode: the choice still holds for this session */
+  }
+  planListeners.forEach((l) => l());
+}
+
+export function usePlanChoice(): PlanChoice {
+  const [snapshot, setSnapshot] = React.useState(planChoice);
+  React.useEffect(() => {
+    const listener = () => setSnapshot(planChoice);
+    planListeners.add(listener);
+    return () => {
+      planListeners.delete(listener);
     };
   }, []);
   return snapshot;

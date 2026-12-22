@@ -4,31 +4,51 @@ import { useTokens } from '../src/theme/ThemeProvider';
 import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, ProgressBar, PrimaryButton } from '../src/index';
 import { num, formatInt } from '../src/i18n/format';
 import { todaySession } from './data';
+import { useSetsToday, setExerciseSets, usePlanChoice } from './store';
 
 /**
  * التمرين — today's session, set by set.
  *
- * The session is the plan's own day one (علوي أ). Tapping a set marks it done for
- * this visit; the weights stay empty on purpose, because nothing is persisted for
- * them yet and a remembered weight that was never lifted is worse than a blank.
- * The footer says exactly that instead of showing a fake "last time" column.
+ * The session is the chosen plan's own day one. Tapping a set writes the count to
+ * the store, so the number survives leaving the screen and Home reads the same
+ * one; before this it lived in component state and reset on unmount, which is how
+ * Home ended up showing a count nobody had tapped.
+ * The weights stay empty on purpose: a remembered weight that was never lifted is
+ * worse than a blank, so the footer says so instead of showing a fake "last time".
  */
 
 export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
   const session = todaySession;
-  const [done, setDone] = React.useState<Record<string, number>>({});
+  const planChoice = usePlanChoice();
+  const done = useSetsToday();
 
   const totalSets = session.exercises.reduce((s, e) => s + e.sets, 0);
   const doneSets = Object.values(done).reduce((a, b) => a + b, 0);
 
   const tapSet = (key: string, index: number, sets: number) => {
-    setDone((prev) => {
-      const current = prev[key] ?? 0;
-      const next = current === index + 1 ? index : Math.max(current, index + 1);
-      return { ...prev, [key]: Math.min(next, sets) };
-    });
+    const current = done[key] ?? 0;
+    const next = current === index + 1 ? index : Math.max(current, index + 1);
+    setExerciseSets(key, Math.min(next, sets));
   };
+
+  /* No plan, no session: the screen says it instead of counting sets of a plan he
+     never chose. */
+  if (planChoice === null) {
+    return (
+      <ScrollView testID="workout-screen" style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, gap: 12 }}>
+        <GlassPanel padding="lg" intensity={50}>
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>مفيش خطة مختارة</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
+              اختار خطة الأول من تبويب الخطة، وبعدها التمرين هيبقى له أيام ومجموعات.
+            </Text>
+            <PrimaryButton label="رجوع" onPress={() => onBack?.()} />
+          </View>
+        </GlassPanel>
+      </ScrollView>
+    );
+  }
 
   return (
     <ScrollView

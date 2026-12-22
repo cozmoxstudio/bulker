@@ -4,6 +4,8 @@ import { useTokens } from '../src/theme/ThemeProvider';
 import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar } from '../src/index';
 import { num, formatInt } from '../src/i18n/format';
 import { plan, planDays } from './data';
+import { usePlanChoice, choosePlan } from './store';
+import { PlanPicker } from './plan-pick';
 
 /**
  * الخطة — the programme itself, session by session.
@@ -19,7 +21,15 @@ const fmtRest = (s: number) => (s >= 120 ? `${num((s / 60).toFixed(s % 60 === 0 
 
 export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
+  const planChoice = usePlanChoice();
   const [open, setOpen] = React.useState<number>(planDays[0].session);
+
+  /* Before a plan is chosen this tab is the picker, not a plan: the programme
+     below is the one the guide recommends, and showing it as his before he picks
+     it is the app deciding for him. */
+  if (planChoice === null) {
+    return <PlanPicker onBack={onBack} onChoose={(id) => choosePlan(id)} />;
+  }
 
   const totalSets = planDays.reduce((sum, d) => sum + d.setsTotal, 0);
 
