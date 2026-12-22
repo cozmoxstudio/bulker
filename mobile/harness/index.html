@@ -7,7 +7,18 @@
     <link rel="stylesheet" href="../../gallery/fonts.css" />
     <style>
       html, body { margin: 0; padding: 0; background: #070910; }
-      #root { width: 100vw; height: 100vh; overflow: hidden; }
+      /* a block #root gives the app's flex:1 root nothing to fill, so the tree grew to
+         1638px and the pinned tab bar landed below the fold; as a flex column it fills 844 */
+      #root { width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+      /*
+        CSS gives a flex item min-height:auto, so a column of tall screens refuses to
+        shrink below its content and grows past the 844 viewport - the tab bar, pinned
+        to the bottom of that column, lands at y=1566 and never paints. Yoga has no
+        such rule: on the phone the same tree is clipped to the screen. Zeroing it here
+        makes the browser lay out the way the device does, which is the whole point of
+        rendering App.tsx instead of the gallery.
+      */
+      #root div { min-height: 0; }
       * { box-sizing: border-box; }
     </style>
   </head>

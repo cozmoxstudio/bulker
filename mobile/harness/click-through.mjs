@@ -56,13 +56,50 @@ for (const size of SIZES) {
       const targets = [...document.querySelectorAll('[role="button"], [role="tab"], [role="adjustable"], [tabindex="0"]')]
         .filter((el) => el.getBoundingClientRect().width > 0)
         .map((el) => (el.getAttribute('aria-label') || el.innerText || el.getAttribute('data-testid') || el.tagName).replace(/\s+/g, ' ').trim().slice(0, 40));
-      return { text, len: text.length, nodes: root ? root.querySelectorAll('*').length : 0, crash, targets };
+      // A tree that exists is not a screen that works: the tab bar was in the DOM the
+      // whole time, pressable, while it painted 700px below the fold. Every screen now
+      // has to show the parts it is made of, not just have nodes.
+      const visible = (el) => {
+        if (!el) return 'missing';
+        const b = el.getBoundingClientRect();
+        if (b.width < 8 || b.height < 8) return `collapsed ${Math.round(b.width)}x${Math.round(b.height)}`;
+        if (b.bottom <= 0 || b.top >= innerHeight) return `off-screen top=${Math.round(b.top)}`;
+        return null;
+      };
+      const isHome = !!root?.querySelector('[data-testid="home-calories"]');
+      const missing = [];
+      if (isHome) {
+        const tabbar = visible(root.querySelector('[data-testid="tabbar-wrap"]'));
+        if (tabbar) missing.push('tabbar:' + tabbar);
+        else {
+          const b = root.querySelector('[data-testid="tabbar-wrap"]').getBoundingClientRect();
+          if (b.bottom > innerHeight + 1) missing.push(`tabbar:below viewport (bottom=${Math.round(b.bottom)} of ${innerHeight})`);
+          if (b.height < 40) missing.push('tabbar:too short ' + Math.round(b.height));
+        }
+        // cards below the fold are legitimate; they only have to exist at full size
+        for (const id of ['home-steps', 'home-session', 'home-week']) {
+          const el = root.querySelector(`[data-testid="${id}"]`);
+          if (!el) { missing.push(`${id}:missing`); continue; }
+          const b = el.getBoundingClientRect();
+          if (b.height < 40) missing.push(`${id}:collapsed ${Math.round(b.height)}`);
+        }
+        if (!/صباح الخير|يوم راحة/.test(text)) missing.push('greeting:text');
+        // the bar is icon-only by design, so count its tabs instead of reading labels
+        const tabs = [...root.querySelectorAll('[role="tab"]')].filter((el) => el.getBoundingClientRect().height > 20);
+        if (tabs.length < 4) missing.push(`tabs:${tabs.length}/4`);
+        if (root.querySelectorAll('*').length < 350) missing.push('nodes:<350');
+      } else if (!crash && root) {
+        // every other screen still has to draw something substantial
+        if (root.querySelectorAll('*').length < 40) missing.push('nodes:<40');
+        if (text.length < 80) missing.push('text:<80');
+      }
+      return { text, len: text.length, nodes: root ? root.querySelectorAll('*').length : 0, crash, targets, isHome, missing };
     });
 
   await load();
   const home = await snapshot();
   await page.screenshot({ path: `${OUT}/${size.name}-home.png` });
-  report.push({ size: size.name, step: 'open', target: '-', screen: 'home', nodes: home.nodes, textLen: home.len, crash: home.crash, error: null });
+  report.push({ size: size.name, step: 'open', target: '-', screen: 'home', nodes: home.nodes, textLen: home.len, crash: home.crash, missing: home.missing, error: null });
 
   const seen = new Set();
   for (let i = 0; i < home.targets.length; i += 1) {
@@ -92,6 +129,7 @@ for (const size of SIZES) {
       textLen: after.len,
       blank,
       crash: after.crash,
+      missing: after.missing,
       error: errors.slice(0, 2).join(' | ') || null,
     };
     report.push(entry);
@@ -106,12 +144,13 @@ for (const size of SIZES) {
 
 await browser.close();
 
-const failures = report.filter((r) => r.blank || r.crash || (r.error && r.step !== 'open'));
+const failures = report.filter((r) => r.blank || r.crash || (r.missing && r.missing.length) || (r.error && r.step !== 'open'));
 writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 1));
 
 for (const row of report) {
-  const flag = row.blank ? 'BLANK' : row.crash ? 'CRASH' : row.error ? 'ERROR' : 'ok';
-  console.log(`${row.size} #${String(row.step).padStart(2)} ${flag.padEnd(5)} nodes=${String(row.nodes).padStart(4)} chars=${String(row.textLen).padStart(4)} «${row.target}» -> ${row.screenText || '(nothing)'}`);
+  const flag = row.blank ? 'BLANK' : row.crash ? 'CRASH' : row.missing && row.missing.length ? 'MISSING' : row.error ? 'ERROR' : 'ok';
+  const miss = row.missing && row.missing.length ? `  !! ${row.missing.join(', ')}` : '';
+  console.log(`${row.size} #${String(row.step).padStart(2)} ${flag.padEnd(7)} nodes=${String(row.nodes).padStart(4)} chars=${String(row.textLen).padStart(4)} «${row.target}» -> ${row.screenText || '(nothing)'}${miss}`);
 }
 console.log(`\n${report.length} presses, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);
