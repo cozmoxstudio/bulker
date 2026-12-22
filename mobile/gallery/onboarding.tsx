@@ -105,7 +105,7 @@ export function Onboarding({
       <View style={{ gap: 6 }}>
         <Text style={{ fontFamily: t.fonts.display, fontSize: t.type.titleLg, color: t.color.text }}>بولكر</Text>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
-          خمس حاجات بس، وكل رقم في التطبيق بعد كده بيتحسب منهم: السعرات، الماية، البروتين، وطول الخطة.
+          خمس حاجات بس، وكل رقم في التطبيق بعد كده بيتحسب منهم: السعرات، المياه، البروتين، وطول الخطة.
         </Text>
       </View>
 
@@ -148,7 +148,7 @@ export function Onboarding({
               ))}
             </View>
             {activity === null ? (
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>اختار واحد — السعرات بتتحسب عليه.</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>اختار واحد، والسعرات بتتحسب عليه.</Text>
             ) : null}
           </View>
         </View>
