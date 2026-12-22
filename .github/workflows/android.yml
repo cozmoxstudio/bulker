@@ -3,8 +3,10 @@
 # `expo prebuild` applies the Health Connect config plugin, which EAS never reached
 # because that build died in the JavaScript bundle phase.
 #
-# assembleDebug on purpose: a debug APK installs on the phone without a keystore, and
-# the goal here is a build محمد can install today, not a store release.
+# assembleRelease, not assembleDebug: a debug APK carries no JavaScript bundle, so it
+# installs and then dies on «Unable to load script». The release build bundles the JS.
+# It is signed with the template's debug keystore for now - the goal is an APK محمد can
+# install and open today, not a store release - so it installs over the old build.
 name: android
 
 on:
@@ -48,14 +50,32 @@ jobs:
           echo "--- sdk versions ---"
           grep -nE "compileSdk|targetSdk|minSdk" android/build.gradle || true
 
+      - name: Sign the release build with the debug key
+        run: |
+          # expo prebuild regenerates this file, so the guarantee is applied after it,
+          # and it is a no-op when the template already signs release with debug.
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/build.gradle";
+            let s = fs.readFileSync(p, "utf8");
+            if (!/release\s*{[^}]*signingConfig\s+signingConfigs\.debug/.test(s)) {
+              s = s.replace(/release\s*{/, (m) => m + "\n            signingConfig signingConfigs.debug");
+              fs.writeFileSync(p, s);
+              console.log("added debug signing to release");
+            } else {
+              console.log("release already signs with the debug key");
+            }
+          '
+          grep -n "signingConfig" android/app/build.gradle || true
+
       - name: Build the APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
-          name: bulker-debug-apk
-          path: mobile/android/app/build/outputs/apk/debug/*.apk
+          name: bulker-release-apk
+          path: mobile/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
