@@ -9,11 +9,11 @@
 import React, { useState } from 'react';
 import { StatusBar, View } from 'react-native';
 import { useFonts } from 'expo-font';
-import { ThemeProvider } from '../src/theme/ThemeProvider';
-import { fontAssets } from '../src/theme/fonts';
-import { GradientBackground } from '../src/index';
-import { Home, ScreenName } from '../gallery/home';
-import { WaterLog } from '../gallery/water-log';
+import { ThemeProvider } from './lib/theme/ThemeProvider';
+import { fontAssets } from './lib/theme/fonts';
+import { GradientBackground } from './lib/index';
+import { Home, ScreenName } from './gallery/home';
+import { WaterLog } from './gallery/water-log';
 
 function App() {
   const [fontsLoaded] = useFonts(fontAssets);

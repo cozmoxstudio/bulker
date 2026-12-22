@@ -1,0 +1,615 @@
+import React from 'react';
+import { View, Text, Image, StyleSheet, Pressable } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop, Path, Polyline, Polygon } from 'react-native-svg';
+import { useTokens } from '../lib/theme/ThemeProvider';
+import { num, formatInt } from '../lib/i18n/format';
+import {
+  GlassPanel, GlassTabBar, GlowRing, WeekStrip,
+  PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num,
+} from '../lib/index';
+import { weekDays, lastSeven, activity, stepsWeek, weight, trainingCount, restCount, waterCupMl, waterSegmentsFor, computeTargets, computeWater, todaySession } from './data';
+import { useProfile, trainingMinutesToday, useMeals, mealTotals, waterTargetMl, useWater, waterMlTotal, logWater } from './store';
+
+/**
+ * Home.
+ *
+ * Order follows the Bulker build prompt: today's activity arc first (it is the
+ * screen's most important element), then the three trackers that feed it -
+ * calories, water, steps - then the week, the weight curve, today's session and
+ * the coach. A rest day is a real state of this screen, not a variant drawn
+ * afterwards: `mode="rest"` swaps the session card and the arc's workout row.
+ *
+ * Colour comes from the Brand Style Guide (Cast Iron #1C1F22, Steel Slate
+ * #3B4954, Calibration Amber #E06D1F, Chalk White #F4F5F6). The glass, the
+ * topographic texture and the depth layers come from the reference image.
+ */
+
+// Hero framing. The photo is 756x1344 and the hero is 390x268, so a plain
+// cover puts his face under the greeting; it is scaled and offset so the eyes
+// land at FACE_AT, below the top row and above the greeting.
+const HERO_H = 298;
+const HERO_SCALE = 1.25;
+const HERO_W = Math.round(390 * HERO_SCALE);
+const HERO_IMG_H = Math.round(HERO_W * (1344 / 756));
+const FACE_Y = 470;
+const FACE_AT = 178;
+const HERO_TOP = -Math.round((FACE_Y / 1344) * HERO_IMG_H - FACE_AT);
+const HERO_LEFT = -Math.round((HERO_W - 390) / 2);
+
+const TRACK = 'rgba(244, 245, 246, 0.10)';
+
+/** 7420 -> "7,420"; 82.4 -> "82.4". One place for every number on the screen. */
+const int = (v: number) => formatInt(v);
+const dec = (v: number, d = 1) => num(v.toFixed(d));
+
+/** A 4px progress track. */
+function Track({ value, color }: { value: number; color?: string }) {
+  const t = useTokens();
+  return (
+    <View style={{ height: 4, borderRadius: 2, backgroundColor: TRACK, overflow: 'hidden', flexDirection: 'row' }}>
+      <View
+        style={{
+          width: `${Math.max(0, Math.min(100, Math.round(value * 100)))}%`,
+          height: 4,
+          borderRadius: 2,
+          backgroundColor: color ?? t.color.accent,
+        }}
+      />
+    </View>
+  );
+}
+
+/** Bell and droplet, drawn here because the library has no glyph for them. */
+function BellGlyph({ size = 18, color }: { size?: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M12 3.2a5.3 5.3 0 0 0-5.3 5.3v3.1L5 14.9h14l-1.7-3.3V8.5A5.3 5.3 0 0 0 12 3.2Z"
+        stroke={color}
+        strokeWidth={1.6}
+        fill="none"
+        strokeLinejoin="round"
+      />
+      <Path d="M10.1 17.7a1.9 1.9 0 0 0 3.8 0" stroke={color} strokeWidth={1.6} fill="none" strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+/** Accent quick-add control: one tap logs a fixed amount. */
+function QuickAdd({ label, onPress, done, testID }: { label: string; onPress?: () => void; done?: boolean; testID?: string }) {
+  const t = useTokens();
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 3,
+        paddingHorizontal: 9,
+        height: 28,
+        borderRadius: 14,
+        backgroundColor: done ? t.color.accent : t.color.accentSoft,
+        borderWidth: 1,
+        borderColor: t.color.accentLine,
+      }}
+    >
+      {done ? <CheckGlyph size={12} color={t.color.textInverse} /> : <PlusGlyph size={12} color={t.color.accent} />}
+      <Num size={11} color={done ? t.color.textInverse : t.color.accent}>{label}</Num>
+    </Pressable>
+  );
+}
+
+/** "2,180 من 2,600": digits in JetBrains Mono, the word in the Arabic face. */
+function Ratio({ a, b, unit }: { a: string; b: string; unit?: string }) {
+  const t = useTokens();
+  return (
+    <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
+      <Num size={12} color={t.color.text}>{a}</Num>
+      {' من '}
+      <Num size={11} color={t.color.textDim}>{b}</Num>
+      {unit ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{` ${unit}`}</Text> : null}
+    </Text>
+  );
+}
+
+function ActivityRow({
+  label,
+  value,
+  ratio,
+}: {
+  label: string;
+  value: React.ReactNode;
+  ratio: number;
+}) {
+  const t = useTokens();
+  return (
+    <View style={{ gap: 5 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{label}</Text>
+        {value}
+      </View>
+      <Track value={ratio} />
+    </View>
+  );
+}
+
+/** The screen's headline element: the share of today's tasks that are done. */
+function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
+  const t = useTokens();
+  const [profile] = useProfile();
+  const targets = computeTargets(profile);
+  const waterTarget = waterTargetMl(profile, trainingMinutesToday(!rest));
+  const workout = rest ? { done: 0, total: 0 } : activity.workout;
+  const eatenKcal = mealTotals(useMeals()).kcal;
+  const rows = [
+    {
+      label: 'تمرين',
+      value: rest ? (
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>راحة</Text>
+      ) : (
+        <Ratio a={int(workout.done)} b={int(workout.total)} />
+      ),
+      ratio: rest ? 0 : workout.done / workout.total,
+    },
+    {
+      label: 'سعرات',
+      value: <Ratio a={int(eatenKcal)} b={int(targets.kcal)} />,
+      ratio: eatenKcal / targets.kcal,
+    },
+    {
+      label: 'مياه',
+      value: <Ratio a={dec(waterMl / 1000, 1)} b={dec(waterTarget / 1000, 1)} unit="لتر" />,
+      ratio: waterMl / waterTarget,
+    },
+    {
+      label: 'خطوات',
+      value: <Ratio a={int(activity.steps.count)} b={int(activity.steps.target)} />,
+      ratio: activity.steps.count / activity.steps.target,
+    },
+  ];
+  // One named measure, not an average of four: calories against today's target.
+  const percent = Math.round(Math.min(1, eatenKcal / targets.kcal) * 100);
+
+  return (
+    <GlassPanel padding="lg" intensity={55}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View style={{ alignItems: 'center' }}>
+          <HalfGauge percent={percent} size={122} stroke={9}>
+            <Num size={24}>{`${int(percent)}%`}</Num>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>سعرات النهارده</Text>
+          </HalfGauge>
+        </View>
+        <View style={{ flex: 1, gap: 10 }}>
+          {rows.map((r) => (
+            <ActivityRow key={r.label} label={r.label} value={r.value} ratio={r.ratio} />
+          ))}
+        </View>
+      </View>
+      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 8 }}>
+        الرينج ده للسعرات لوحدها — كل واحدة من التلاتة التانية ليها شريطها تحت.
+      </Text>
+    </GlassPanel>
+  );
+}
+
+function CaloriesCard() {
+  const t = useTokens();
+  const [profile] = useProfile();
+  const target = computeTargets(profile).kcal;
+  const eaten = mealTotals(useMeals()).kcal;
+  const left = Math.max(0, target - eaten);
+  return (
+    <GlassPanel padding="lg" intensity={50} style={{ flex: 1 }}>
+      <View style={{ gap: 6 }}>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>سعرات متبقية</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
+          <Num size={25}>{int(left)}</Num>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>سعرة</Text>
+        </View>
+        <Track value={eaten / target} />
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-start', marginTop: 2 }}>
+          <QuickAdd label="سعرة" />
+        </View>
+      </View>
+    </GlassPanel>
+  );
+}
+
+function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; onAdd?: () => void; added?: boolean }) {
+  const t = useTokens();
+  // One segment per 240 ml glass, and the count follows the target: a rest day
+  // is 2,400 ml (ten glasses), a training day 3,150 ml (thirteen and a part).
+  const SEGMENTS = waterSegmentsFor(target);
+  const filled = Math.floor(ml / waterCupMl);
+  const left = Math.max(0, target - ml);
+  const litres = dec(ml / 1000, 1);
+  return (
+    <GlassPanel padding="lg" intensity={50} style={{ flex: 1 }}>
+      <View style={{ gap: 6 }}>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>مياه متبقية</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
+          <Num size={25}>{dec(left / 1000, 1)}</Num>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>لتر</Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 3 }}>
+          {Array.from({ length: SEGMENTS }).map((_, i) => {
+            const isFilled = i < filled;
+            const edge = i === filled - 1; // the last finished segment: the one accent datum
+            return (
+              <View
+                key={i}
+                style={{
+                  flex: 1,
+                  height: 6,
+                  borderRadius: 2,
+                  backgroundColor: edge ? t.color.accent : isFilled ? 'rgba(224, 109, 31, 0.42)' : TRACK,
+                }}
+              />
+            );
+          })}
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', marginTop: 2 }}>
+          <QuickAdd testID="water-add" label={added ? 'اتضاف' : `${int(waterCupMl)}`} done={added} onPress={onAdd} />
+        </View>
+      </View>
+    </GlassPanel>
+  );
+}
+
+function StepsCard() {
+  const t = useTokens();
+  const { count, target } = activity.steps;
+  const max = Math.max(...stepsWeek, target);
+  return (
+    <GlassPanel padding="lg" intensity={50}>
+      <View style={{ gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>خطوات</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
+            {'فاضل '}
+            <Num size={11} color={t.color.textDim}>{int(target - count)}</Num>
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Num size={25}>{int(count)}</Num>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
+            {'من '}
+            <Num size={11} color={t.color.textDim}>{int(target)}</Num>
+          </Text>
+        </View>
+        {/* stepsWeek runs oldest → today, so its labels are the trailing seven days
+            ending today. weekDays is the calendar week (starts Saturday), which put
+            today's bar under Friday's name. */}
+        <BarStrip values={stepsWeek} height={92} target={target} printToday={false} labels={lastSeven} />
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>آخر 7 أيام · الخط المتقطع هو الهدف</Text>
+      </View>
+    </GlassPanel>
+  );
+}
+
+function WeekCard() {
+  const t = useTokens();
+  const training = trainingCount;
+  return (
+    <GlassPanel padding="lg" intensity={50}>
+      <View style={{ gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>الأسبوع</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
+            <Num size={11} color={t.color.textDim}>{int(training)}</Num>
+            {' تمرين · '}
+            <Num size={11} color={t.color.textDim}>{int(restCount)}</Num>
+            {' راحة'}
+          </Text>
+        </View>
+        <WeekStrip days={weekDays} />
+      </View>
+    </GlassPanel>
+  );
+}
+
+function WeightCard() {
+  const t = useTokens();
+  const w = 300;
+  const h = 58;
+  const min = Math.min(...weight.week) - 0.15;
+  const max = Math.max(...weight.week) + 0.15;
+  const inset = 3;
+  const pts = weight.week.map((v, i) => {
+    const x = inset + (i / (weight.week.length - 1)) * (w - inset * 2);
+    const y = h - inset - ((v - min) / (max - min)) * (h - inset * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const goalPercent = Math.round(((weight.now - weight.start) / (weight.goal - weight.start)) * 100);
+  return (
+    <GlassPanel padding="lg" intensity={50}>
+      <View style={{ gap: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>الوزن · متوسط 7 أيام</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
+            {/* One LTR run, so the sign stays attached to the number. */}
+            <Num size={11} color={t.color.accent}>{`+${dec(weight.now - weight.week[0], 1)}`}</Num>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.accent }}>كجم</Text>
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Num size={25}>{dec(weight.now, 1)}</Num>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>كجم</Text>
+        </View>
+        <View style={{ marginTop: 2 }}>
+          <TrendLine values={weight.week} start={weight.start} goal={weight.goal} height={58} showValue={false} caption="" />
+        </View>
+        <View style={{ gap: 5, marginTop: 2 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
+              {'الهدف '}
+              <Num size={11} color={t.color.textMuted}>{int(weight.goal)}</Num>
+              {' كجم · بدأت من '}
+              <Num size={11} color={t.color.textMuted}>{int(weight.start)}</Num>
+            </Text>
+            <Num size={11}>{`${int(goalPercent)}%`}</Num>
+          </View>
+          <Track value={goalPercent / 100} />
+        </View>
+      </View>
+    </GlassPanel>
+  );
+}
+
+function SessionCard({ rest }: { rest: boolean }) {
+  const t = useTokens();
+  return (
+    <GlassPanel padding="lg" intensity={50}>
+      <View style={{ gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
+            {rest ? 'يوم راحة' : 'تمرين النهارده'}
+          </Text>
+          {rest ? null : (
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
+              <Num size={11} color={t.color.textDim}>{'45'}</Num>
+              {' دقيقة'}
+            </Text>
+          )}
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View
+            style={{
+              width: 38, height: 38, borderRadius: 19,
+              backgroundColor: t.color.accentSoft,
+              borderWidth: 1, borderColor: t.color.accentLine,
+              alignItems: 'center', justifyContent: 'center',
+            }}
+          >
+            <DumbbellGlyph size={17} color={t.color.accent} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>
+              {rest ? 'مشي خفيف' : 'قوة الجزء العلوي'}
+            </Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
+              <Num size={11} color={t.color.textMuted}>{rest ? '20' : '6'}</Num>
+              {rest ? ' دقيقة · النبض هادي' : ' تمارين · صدر وظهر وكتف'}
+            </Text>
+          </View>
+        </View>
+        <View
+          style={{
+            height: 44, borderRadius: t.radius.md,
+            backgroundColor: rest ? 'transparent' : t.color.accent,
+            borderWidth: rest ? 1 : 0,
+            borderColor: t.color.accentLine,
+            alignItems: 'center', justifyContent: 'center',
+            flexDirection: 'row', gap: 6,
+          }}
+        >
+          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: rest ? t.color.accent : t.color.textInverse }}>
+            {rest ? 'سجّل نشاط خفيف' : 'ابدأ تمرين'}
+          </Text>
+        </View>
+      </View>
+    </GlassPanel>
+  );
+}
+
+function CoachCard({ rest }: { rest: boolean }) {
+  const t = useTokens();
+  return (
+    <GlassPanel padding="lg" intensity={45}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View
+          style={{
+            width: 32, height: 32, borderRadius: 16,
+            backgroundColor: t.color.accentSoft,
+            borderWidth: 1, borderColor: t.color.accentLine,
+            alignItems: 'center', justifyContent: 'center',
+          }}
+        >
+          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.caption, color: t.color.accent }}>ك</Text>
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>كابتن كريم</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
+            {rest
+              ? 'يوم راحة، خد مشي خفيف ونام بدري. بكرة بنش تقيل.'
+              : 'النهارده بنش تقيل، سخّن كويس وابدأ بـ 60% من أقصى وزن.'}
+          </Text>
+        </View>
+      </View>
+    </GlassPanel>
+  );
+}
+
+/**
+ * Bulker's own logo mark, from "Bulker Logo - Dark Background" in the brand
+ * Drive folder: the stacked B with the accent top, silver middle and white
+ * base. Cropped to the mark, background keyed out, so it sits on the hero.
+ */
+function Logo() {
+  return <Image source={{ uri: './assets/logo-mark.png' }} style={{ width: 26, height: 33 }} resizeMode="contain" />;
+}
+
+function TopControls() {
+  const t = useTokens();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <View
+        style={{
+          width: 36, height: 36, borderRadius: 18,
+          backgroundColor: t.color.glassFill,
+          borderWidth: 1, borderColor: t.color.glassBorder,
+          alignItems: 'center', justifyContent: 'center',
+        }}
+      >
+        <BellGlyph color={t.color.text} />
+      </View>
+      {/* The avatar slot takes his photo; initials until the file lands. */}
+      <View
+        style={{
+          width: 36, height: 36, borderRadius: 18,
+          backgroundColor: t.color.glassFill,
+          borderWidth: 1, borderColor: t.color.glassBorder,
+          alignItems: 'center', justifyContent: 'center',
+        }}
+      >
+        <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: t.color.text }}>م</Text>
+      </View>
+    </View>
+  );
+}
+
+export type ScreenName = 'home' | 'workout' | 'plan' | 'nutrition' | 'profile' | 'picker' | 'stack' | 'water' | 'steps' | 'steps-gate';
+
+export function Home({
+  mode = 'training',
+  scroll = 0,
+  live = false,
+  go,
+}: {
+  mode?: 'training' | 'rest';
+  scroll?: number;
+  /** Gallery recording only: let the content scroll natively instead of being offset by `scroll`. */
+  live?: boolean;
+  /** Gallery recording only: real navigation, so the video is driven by clicks on the screen itself. */
+  go?: (s: ScreenName) => void;
+}) {
+  const t = useTokens();
+  const rest = mode === 'rest';
+  const [profile] = useProfile();
+  // The day's water is the store's, the same one التغذية and سجل المياه write to.
+  const water = useWater();
+  const waterMl = waterMlTotal(water);
+  const [waterAdded, setWaterAdded] = React.useState(false);
+  const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const addWater = () => {
+    logWater(waterCupMl, 'كوب');
+    setWaterAdded(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setWaterAdded(false), 1600);
+  };
+  React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  return (
+    <View style={{ flex: 1, overflow: 'hidden' }}>
+      <View testID="home-scroll" style={{ flex: 1, overflow: 'hidden', ...(live ? { overflowY: 'auto' } : null) }}>
+      <View testID="home-content" style={live ? { position: 'relative' } : { position: 'absolute', top: -scroll, left: 0, right: 0 }}>
+        <View style={{ height: HERO_H, overflow: 'hidden' }}>
+          <Image
+            source={{ uri: './assets/hero.jpg' }}
+            style={{ position: 'absolute', top: HERO_TOP, left: HERO_LEFT, width: HERO_W, height: HERO_IMG_H }}
+            resizeMode="cover"
+          />
+          <View style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Svg width="100%" height="100%">
+              <Defs>
+                <LinearGradient id="homeScrimTop" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0" stopColor={t.color.gradientBottom} stopOpacity="0.52" />
+                  <Stop offset="0.40" stopColor={t.color.gradientBottom} stopOpacity="0.24" />
+                  <Stop offset="1" stopColor={t.color.gradientBottom} stopOpacity="0.06" />
+                </LinearGradient>
+                <LinearGradient id="homeScrimBottom" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0.40" stopColor={t.color.gradientSeam} stopOpacity="0" />
+                  <Stop offset="0.78" stopColor={t.color.gradientSeam} stopOpacity="0.55" />
+                  <Stop offset="1" stopColor={t.color.gradientSeam} stopOpacity="1" />
+                </LinearGradient>
+              </Defs>
+              <Rect x="0" y="0" width="100%" height="100%" fill="url(#homeScrimTop)" />
+              <Rect x="0" y="0" width="100%" height="100%" fill="url(#homeScrimBottom)" />
+            </Svg>
+          </View>
+          <View style={{ flex: 1, paddingTop: 52, paddingHorizontal: 18 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Logo />
+              <TopControls />
+            </View>
+            <View style={{ flex: 1 }} />
+            <View style={{ gap: 1, marginBottom: 34 }}>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
+                {rest ? 'يوم راحة' : 'صباح الخير'}
+              </Text>
+              {/* There is no name in the profile, and "مستخدم" is a placeholder, not a
+                  greeting. The second line carries the day's session instead. */}
+              {rest ? null : (
+                <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>
+                  {`تمرين ${todaySession.name}`}
+                </Text>
+              )}
+            </View>
+          </View>
+        </View>
+
+        <View style={{ paddingHorizontal: 16, marginTop: -26, gap: 12 }}>
+          <ActivityCard rest={rest} waterMl={waterMl} />
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Pressable testID="home-calories" style={{ flex: 1 }} onPress={() => go?.('nutrition')}>
+              <CaloriesCard />
+            </Pressable>
+            <Pressable testID="home-water" style={{ flex: 1 }} onPress={() => go?.('water')}>
+              <WaterCard ml={waterMl} target={waterTargetMl(profile, trainingMinutesToday(!rest))} onAdd={addWater} added={waterAdded} />
+            </Pressable>
+          </View>
+          <Pressable testID="home-steps" onPress={() => go?.('steps-gate')}>
+            <StepsCard />
+          </Pressable>
+          <View testID="home-week"><WeekCard /></View>
+          <WeightCard />
+          <Pressable testID="home-session" onPress={() => go?.(rest ? 'stack' : 'workout')}>
+            <SessionCard rest={rest} />
+          </Pressable>
+          <CoachCard rest={rest} />
+          {/* room for the floating workout button, which is not a tab */}
+          <View style={{ height: 196 }} />
+        </View>
+      </View>
+      </View>
+
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 176 }}>
+        <Svg width="100%" height="100%">
+          <Defs>
+            <LinearGradient id="homeBottomFade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={t.color.gradientBottom} stopOpacity="0" />
+              <Stop offset="0.34" stopColor={t.color.gradientBottom} stopOpacity="0.34" />
+              <Stop offset="0.70" stopColor={t.color.gradientBottom} stopOpacity="0.74" />
+              <Stop offset="1" stopColor={t.color.gradientBottom} stopOpacity="0.95" />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill="url(#homeBottomFade)" />
+        </Svg>
+      </View>
+
+      <GlassTabBar
+        active={0}
+        items={[
+          { label: 'الرئيسية', icon: <HouseIcon size={23} color={t.color.accent} />, onPress: () => go?.('home') },
+          { label: 'الخطة', icon: <ClipboardIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('plan') },
+          { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={t.color.textMuted} />, onPress: () => go?.('home') },
+          { label: 'حسابي', icon: <PersonIcon size={24} color={t.color.textMuted} />, onPress: () => go?.('profile') },
+        ]}
+        fab={{ label: rest ? 'سجّل نشاط' : 'ابدأ تمرين', icon: <DumbbellIcon size={23} color={t.color.text} />, onPress: () => go?.(rest ? 'stack' : 'workout'), tone: 'neutral' }}
+        fabInline
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
+      />
+    </View>
+  );
+}

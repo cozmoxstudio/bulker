@@ -1,0 +1,534 @@
+import React from 'react';
+import { View, Text } from 'react-native';
+import Svg, { Path, Circle, Line } from 'react-native-svg';
+import { useTheme } from '../theme/ThemeProvider';
+import { num, formatInt } from '../i18n/format';
+
+/**
+ * The app's chart grammar, one place.
+ *
+ * The rules these encode, taken from the reference dashboards we read:
+ *  - one accent datum per chart: the current day or the current set, never all of them;
+ *  - the value is printed on the data, the numeric axis is deleted: at most one
+ *    named reference line (goal, average) instead of a grid;
+ *  - today sits at the reading start, which in RTL is the right edge;
+ *  - history is steel, today is accent, the future is an outline, and a zero day
+ *    is a 2px stub rather than a missing slot.
+ */
+
+const ACCENT = '#E06D1F';
+const CHALK = '#F4F5F6';
+
+function usePlotColors() {
+  const { tokens } = useTheme();
+  return {
+    tokens,
+    track: 'rgba(244, 245, 246, 0.13)',
+    steel: 'rgba(184, 190, 196, 0.5)',
+    steelStrong: 'rgba(184, 190, 196, 0.55)',
+    accent: tokens.color.accent,
+    chalk: tokens.color.text,
+    dim: tokens.color.textDim,
+    muted: tokens.color.textMuted,
+  };
+}
+
+/** A dashed reference line across a plot, named at one end. */
+function Rule({
+  at,
+  label,
+  labelSide = 'start',
+  color,
+  dashed = true,
+}: {
+  at: number; // 0 at the baseline, 1 at the top of the plot
+  label?: string;
+  labelSide?: 'start' | 'end';
+  color: string;
+  dashed?: boolean;
+}) {
+  const c = usePlotColors();
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: `${at * 100}%`, height: 1 }}>
+      <View style={{ flex: 1, borderTopWidth: 1, borderStyle: dashed ? 'dashed' : 'solid', borderColor: color }} />
+      {label ? (
+        <Text
+          style={{
+            position: 'absolute',
+            top: -13,
+            ...(labelSide === 'start' ? { right: 0 } : { left: 0 }),
+            fontFamily: c.tokens.fonts.numerals,
+            fontSize: c.tokens.type.microSm,
+            color,
+          }}
+        >
+          {label}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * A week of bars, today at the right. `values` runs oldest → newest.
+ * Bars grow from a shared baseline; the goal is a named dashed rule, the average
+ * an unnamed thin one; only today's number is printed.
+ */
+export function BarStrip({
+  values,
+  labels,
+  height = 48,
+  target,
+  targetLabel,
+  targetLabelSide = 'start',
+  average,
+  averageLabel,
+  printToday = true,
+  printAll = false,
+  plate = false,
+  accentIndex,
+  format = (v: number) => formatInt(v),
+  fill = false,
+}: {
+  values: number[];
+  labels?: string[];
+  height?: number;
+  /** Take the height the parent gives it instead of a fixed one: for a card that absorbs a screen's slack. */
+  fill?: boolean;
+  target?: number;
+  targetLabel?: string;
+  /** Which end of the rule carries its name. */
+  targetLabelSide?: 'start' | 'end';
+  average?: number;
+  averageLabel?: string;
+  printToday?: boolean;
+  /** Print the value over every bar, not only today's. */
+  printAll?: boolean;
+  /** Sit the plot on its own dark plate instead of straight on the app texture. */
+  plate?: boolean;
+  /** Which bar carries the accent. Default: the last (today). null: none. */
+  accentIndex?: number | null;
+  format?: (v: number) => string;
+}) {
+  const c = usePlotColors();
+  const n = values.length;
+  const max = Math.max(...values, target ?? 0, 1) * 1.12;
+  // RTL: the first child sits at the right, so today (last in the data) goes first.
+  const order = values.map((_, i) => n - 1 - i);
+  const pad = printAll ? 18 : 14;
+  return (
+    <View style={fill ? { flex: 1 } : undefined}>
+      <View style={fill ? { position: 'relative', flex: 1, paddingTop: pad } : { position: 'relative', height: height + pad, paddingTop: pad }}>
+        {plate ? (
+          <View
+            pointerEvents="none"
+            style={{ position: 'absolute', left: -6, right: -6, bottom: -6, top: 4, borderRadius: 12, backgroundColor: 'rgba(20, 23, 26, 0.45)' }}
+          />
+        ) : null}
+        <View style={fill ? { position: 'absolute', left: 0, right: 0, bottom: 0, top: pad } : { position: 'absolute', left: 0, right: 0, bottom: 0, height }}>
+          {target ? <Rule at={Math.min(1, target / max)} label={targetLabel} labelSide={targetLabelSide} color={c.steelStrong} /> : null}
+          {average ? <Rule at={Math.min(1, average / max)} label={averageLabel} labelSide="end" color={c.track} /> : null}
+          <View style={fill ? { flexDirection: 'row', alignItems: 'stretch', gap: 5, flex: 1 } : { flexDirection: 'row', alignItems: 'flex-end', gap: 5, height }}>
+            {order.map((i) => {
+              const today = accentIndex === null ? false : i === (accentIndex ?? n - 1);
+              const v = values[i];
+              const h = v > 0 ? (fill ? `${(v / max) * 100}%` : Math.max(4, Math.round((v / max) * height))) : 2;
+              return (
+                <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
+                  {printAll && v > 0 ? (
+                    <Text
+                      style={{
+                        fontFamily: c.tokens.fonts.numerals,
+                        fontSize: c.tokens.type.microSm,
+                        color: today ? c.chalk : c.muted,
+                        marginBottom: today ? 2 : 3,
+                      }}
+                    >
+                      {format(v)}
+                    </Text>
+                  ) : today && printToday && v > 0 ? (
+                    <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.chalk, marginBottom: 3 }}>{format(v)}</Text>
+                  ) : null}
+                  {today && v > 0 ? <View style={{ width: 10, height: 2, backgroundColor: c.chalk, marginBottom: 2 }} /> : null}
+                  <View
+                    style={{
+                      alignSelf: 'stretch',
+                      height: h,
+                      borderTopLeftRadius: 3,
+                      borderTopRightRadius: 3,
+                      backgroundColor: today ? c.accent : v > 0 ? c.steel : c.track,
+                    }}
+                  />
+                </View>
+              );
+            })}
+          </View>
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: c.steelStrong }} />
+        </View>
+      </View>
+      {labels ? (
+        <View style={{ flexDirection: 'row', gap: 5, marginTop: 5 }}>
+          {order.map((i) => (
+            <Text
+              key={i}
+              style={{
+                flex: 1,
+                textAlign: 'center',
+                fontFamily: c.tokens.fonts.body,
+                fontSize: c.tokens.type.microSm,
+                color: accentIndex === null ? c.dim : i === (accentIndex ?? n - 1) ? c.accent : c.dim,
+              }}
+            >
+              {labels[i]}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+      {!labels ? <View style={{ height: 0 }} /> : null}
+    </View>
+  );
+}
+
+/**
+ * The day's completion as a 220° gauge: one track, one accent arc, a tick at the
+ * end of the track and the figure in the middle. A half gauge reads the number
+ * without asking anyone to estimate an angle, and the open bottom keeps the
+ * label out of the arc.
+ */
+export function HalfGauge({
+  percent,
+  size = 132,
+  stroke = 10,
+  children,
+}: {
+  percent: number;
+  size?: number;
+  stroke?: number;
+  children?: React.ReactNode;
+}) {
+  const c = usePlotColors();
+  const p = Math.max(0, Math.min(100, percent));
+  const r = (size - stroke) / 2;
+  const cx = size / 2;
+  const cy = size / 2;
+  const START = 160;
+  const SWEEP = 220;
+  const polar = (deg: number) => {
+    const rad = (deg * Math.PI) / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  };
+  const arc = (from: number, to: number) => {
+    const a = polar(from);
+    const b = polar(to);
+    const large = Math.abs(to - from) > 180 ? 1 : 0;
+    return `M${a.x},${a.y} A${r},${r} 0 ${large} 1 ${b.x},${b.y}`;
+  };
+  const end = polar(START + SWEEP);
+  const tip = polar(START + (SWEEP * p) / 100);
+  return (
+    <View style={{ width: size, height: size * 0.82, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size * 0.82}>
+        <Path d={arc(START, START + SWEEP)} stroke={c.track} strokeWidth={stroke} fill="none" strokeLinecap="round" />
+        {p > 0 ? (
+          <Path d={arc(START, START + (SWEEP * p) / 100)} stroke={c.accent} strokeWidth={stroke} fill="none" strokeLinecap="round" />
+        ) : null}
+        {p > 0 ? <Circle cx={tip.x} cy={tip.y} r={3.2} fill={c.chalk} /> : null}
+      </Svg>
+      <View style={{ position: 'absolute', alignItems: 'center', top: size * 0.3 }}>{children}</View>
+    </View>
+  );
+}
+
+/** Horizontal bars: Arabic labels keep their full length, the count sits at the bar end. */
+export function VolumeRows({
+  rows,
+  activeIndex,
+}: {
+  rows: { label: string; value: number; target?: number }[];
+  activeIndex?: number;
+}) {
+  const c = usePlotColors();
+  const max = Math.max(...rows.map((r) => Math.max(r.value, r.target ?? 0)), 1);
+  return (
+    <View style={{ gap: 8 }}>
+      {rows.map((r, i) => {
+        const active = i === activeIndex;
+        return (
+          <View key={r.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={{ width: 54, textAlign: 'right', fontFamily: c.tokens.fonts.body, fontSize: c.tokens.type.micro, color: active ? c.chalk : c.muted }}>
+              {r.label}
+            </Text>
+            <View style={{ flex: 1, height: 10, justifyContent: 'center' }}>
+              <View style={{ height: 1, backgroundColor: c.track }} />
+              {r.target ? (
+                <View style={{ position: 'absolute', bottom: 0, top: 0, right: `${(r.target / max) * 100}%`, width: 1, backgroundColor: c.steelStrong }} />
+              ) : null}
+              {r.value > 0 ? (
+                <View
+                  style={{
+                    position: 'absolute',
+                    right: 0,
+                    height: 10,
+                    width: `${(r.value / max) * 100}%`,
+                    borderTopLeftRadius: 3,
+                    borderBottomLeftRadius: 3,
+                    backgroundColor: active ? c.accent : 'rgba(244, 245, 246, 0.46)',
+                  }}
+                />
+              ) : (
+                <View style={{ position: 'absolute', right: 0, width: 8, height: 2, backgroundColor: c.track }} />
+              )}
+            </View>
+            <Text style={{ width: 20, fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: r.value > 0 ? c.chalk : c.dim }}>
+              {formatInt(r.value)}
+            </Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Weight over time: the curve, the start and goal rules, and the latest point. */
+export function TrendLine({
+  values,
+  start,
+  goal,
+  height = 92,
+  format = (v: number) => num(v.toFixed(1)),
+  caption = 'متوسط 7 أيام',
+  unit,
+  showValue = true,
+}: {
+  values: number[];
+  start: number;
+  goal?: number;
+  height?: number;
+  format?: (v: number) => string;
+  caption?: string;
+  /** Printed after the latest value only, e.g. «كجم». */
+  unit?: string;
+  /** Off when the card around the plot already prints the latest value. */
+  showValue?: boolean;
+}) {
+  const c = usePlotColors();
+  const W = 260;
+  const lo = Math.min(start, ...values);
+  const hi = Math.max(goal ?? 0, ...values);
+  const span = Math.max(0.1, hi - lo);
+  // the plot is inset by the end dot's radius so the dot is never clipped
+  const DOT = 6;
+  const x = (i: number) => (values.length === 1 ? W / 2 : DOT + (i / (values.length - 1)) * (W - DOT * 2));
+  const y = (v: number) => Math.min(height - DOT, Math.max(DOT, height - ((v - lo) / span) * height));
+  const d = values.map((v, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const last = values[values.length - 1];
+  return (
+    <View>
+      {showValue ? (
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+          <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.title, color: c.chalk }}>{format(last)}</Text>
+          {unit ? <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: c.tokens.type.microSm, color: c.muted }}>{unit}</Text> : null}
+        </View>
+        {goal ? <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: c.tokens.type.microSm, color: c.dim }}>{`الهدف ${formatInt(goal)}`}</Text> : null}
+      </View>
+      ) : null}
+      <View style={{ height, marginTop: showValue ? 6 : 0 }}>
+        <Svg width="100%" height={height} viewBox={`0 0 ${W} ${height}`}>
+          {goal ? <Line x1={0} y1={y(goal)} x2={W} y2={y(goal)} stroke={c.steelStrong} strokeWidth={1} strokeDasharray="4 4" /> : null}
+          <Line x1={0} y1={y(start)} x2={W} y2={y(start)} stroke={c.track} strokeWidth={1} />
+          <Path d={d} stroke={c.steelStrong} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+          <Circle cx={x(values.length - 1)} cy={y(last)} r={3.5} fill={c.accent} stroke={c.chalk} strokeWidth={1.5} />
+        </Svg>
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+        <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.dim }}>{`البداية ${format(start)}`}</Text>
+        {caption ? <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: c.tokens.type.microSm, color: c.dim }}>{caption}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
+/** One column per set: height is the load, the reps are printed inside the base. */
+export function SetColumns({
+  sets,
+  previousTop,
+  height = 96,
+}: {
+  sets: { label: string; load: number; reps: number; state: 'done' | 'current' | 'next' }[];
+  previousTop?: number;
+  height?: number;
+}) {
+  const c = usePlotColors();
+  const max = Math.max(...sets.map((s) => s.load), previousTop ?? 0, 1);
+  return (
+    <View style={{ position: 'relative', height: height + 30 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 16, height }}>
+        {previousTop ? <Rule at={previousTop / max} label={`السابق ${formatInt(previousTop)}`} color={c.steelStrong} /> : null}
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, height }}>
+          {sets.map((s) => {
+            const h = Math.max(10, Math.round((s.load / max) * height));
+            const isCurrent = s.state === 'current';
+            const isNext = s.state === 'next';
+            return (
+              <View key={s.label} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
+                <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: isNext ? c.dim : c.chalk, marginBottom: 3 }}>
+                  {formatInt(s.load)}
+                </Text>
+                <View
+                  style={{
+                    alignSelf: 'stretch',
+                    height: h,
+                    borderTopLeftRadius: 3,
+                    borderTopRightRadius: 3,
+                    borderWidth: isNext ? 1 : 0,
+                    borderStyle: isNext ? 'dashed' : 'solid',
+                    borderColor: c.track,
+                    backgroundColor: isCurrent ? c.accent : isNext ? 'transparent' : c.steelStrong,
+                    alignItems: 'center',
+                    justifyContent: 'flex-end',
+                    paddingBottom: 4,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: c.tokens.fonts.numerals,
+                      fontSize: c.tokens.type.microSm,
+                      color: isCurrent ? '#1C1F22' : c.dim,
+                    }}
+                  >
+                    {`×${formatInt(s.reps)}`}
+                  </Text>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: c.steelStrong }} />
+      </View>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 10 }}>
+        {sets.map((s) => (
+          <Text
+            key={s.label}
+            style={{
+              flex: 1,
+              textAlign: 'center',
+              fontFamily: c.tokens.fonts.body,
+              fontSize: c.tokens.type.microSm,
+              color: s.state === 'current' ? c.accent : c.dim,
+            }}
+          >
+            {s.label}
+          </Text>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** Twelve two-hour buckets: the peak is the one datum that carries the accent. */
+export function HourBuckets({
+  values,
+  labels,
+  peakIndex,
+  height = 64,
+  format = (v: number) => formatInt(v),
+}: {
+  values: number[];
+  labels: string[];
+  peakIndex: number;
+  height?: number;
+  format?: (v: number) => string;
+}) {
+  const c = usePlotColors();
+  const max = Math.max(...values, 1);
+  return (
+    <View>
+      <View style={{ position: 'relative', height: height + 14, paddingTop: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height }}>
+          {values.map((_, k) => {
+            const i = values.length - 1 - k;
+            const v = values[i];
+            const h = v > 0 ? Math.max(3, Math.round((v / max) * height)) : 2;
+            return (
+              <View key={k} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
+                {i === peakIndex ? (
+                  <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.chalk, marginBottom: 3 }}>{format(v)}</Text>
+                ) : null}
+                <View
+                  style={{
+                    alignSelf: 'stretch',
+                    height: h,
+                    borderTopLeftRadius: 2,
+                    borderTopRightRadius: 2,
+                    backgroundColor: i === peakIndex ? c.accent : v > 0 ? c.steel : c.track,
+                  }}
+                />
+              </View>
+            );
+          })}
+        </View>
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: c.steelStrong }} />
+      </View>
+      <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
+        {values.map((_, k) => {
+          const i = values.length - 1 - k;
+          return (
+          <Text
+            key={k}
+            style={{
+              flex: 1,
+              textAlign: 'center',
+              fontFamily: c.tokens.fonts.body,
+              fontSize: c.tokens.type.microSm,
+              color: i === peakIndex ? c.accent : c.dim,
+            }}
+          >
+            {i % 3 === 0 ? labels[i] : ''}
+          </Text>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** One rail: the track is the target, the fill is today, the cap marks the edge. */
+export function Rail({
+  ratio,
+  label,
+  value,
+  active = false,
+}: {
+  ratio: number;
+  label: string;
+  value: string;
+  active?: boolean;
+}) {
+  const c = usePlotColors();
+  const p = Math.max(0, Math.min(1, ratio));
+  return (
+    <View style={{ gap: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <Text style={{ fontFamily: c.tokens.fonts.body, fontSize: c.tokens.type.caption, color: c.muted }}>{label}</Text>
+        <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.micro, color: c.chalk }}>{value}</Text>
+      </View>
+      <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(244, 245, 246, 0.09)', overflow: 'hidden' }}>
+        <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            right: 0,
+            width: `${p * 100}%`,
+            borderRadius: 4,
+            backgroundColor: active ? c.accent : 'rgba(244, 245, 246, 0.46)',
+          }}
+        />
+        {p > 0 && p < 1 ? (
+          <View style={{ position: 'absolute', top: 0, bottom: 0, right: `${p * 100}%`, width: 2, backgroundColor: c.chalk }} />
+        ) : null}
+      </View>
+    </View>
+  );
+}
