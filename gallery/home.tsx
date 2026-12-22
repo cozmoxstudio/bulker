@@ -27,12 +27,19 @@ import { useProfile, trainingMinutesToday, useMeals, mealTotals, waterTargetMl, 
 // Hero framing. The photo is 756x1344 and the hero is 390x268, so a plain
 // cover puts his face under the greeting; it is scaled and offset so the eyes
 // land at FACE_AT, below the top row and above the greeting.
-const HERO_H = 252;
-const HERO_SCALE = 1.25;
+/*
+ * The photo is 1170x2080 (9:16) and the hero is a wide band, so the frame can only
+ * ever show part of the height - but it used to zoom to 1.25x as well, which cut
+ * the sides too and left a head and shoulders. At 1.0 the full width is visible and
+ * the taller band shows him from the head to below the hips; FACE_Y is where the
+ * face actually sits in this file (38.6% of the height), not a guess.
+ */
+const HERO_H = 420;
+const HERO_SCALE = 1;
 const HERO_W = Math.round(390 * HERO_SCALE);
-const HERO_IMG_H = Math.round(HERO_W * (1344 / 756));
-const FACE_Y = 470;
-const FACE_AT = 158;
+const HERO_IMG_H = Math.round(HERO_W * (2080 / 1170));
+const FACE_Y = 803;
+const FACE_AT = 168;
 const HERO_TOP = -Math.round((FACE_Y / 1344) * HERO_IMG_H - FACE_AT);
 const HERO_LEFT = -Math.round((HERO_W - 390) / 2);
 

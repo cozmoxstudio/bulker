@@ -103,6 +103,9 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
       <GlassPanel padding="lg" intensity={45}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text, marginBottom: 8 }}>الأرقام المحسوبة منك</Text>
         <InfoRow label="السعرات اليومية" value={`${formatInt(Math.round(targets.kcal))} سعرة`} />
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, paddingHorizontal: t.space.xl, paddingBottom: t.space.md, lineHeight: t.type.microSm * t.leading.normal }}>
+          {`+${formatInt(Math.round(targets.kcal - Math.round(computeTdee(profile))))} سعرة فوق احتياجك اليومي (${formatInt(Math.round(computeTdee(profile)))}): زيادة 15% لبناء العضل، بين 300 و500 سعرة.`}
+        </Text>
         <InfoRow label="البروتين" value={`${formatInt(Math.round(targets.proteinG))} جم`} />
         <InfoRow label="المياه" value={`${num((computeWater(profile, 0) / 1000).toFixed(1))} لتر`} />
         <InfoRow label="BMR" value={`${formatInt(Math.round(computeBmr(profile)))} سعرة`} />
