@@ -9,7 +9,7 @@
     "newArchEnabled": true,
     "android": {
       "package": "com.bulker.app",
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": false
     },
     "extra": {
       "supportsRTL": true,

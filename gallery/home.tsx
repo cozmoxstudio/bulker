@@ -27,12 +27,12 @@ import { useProfile, trainingMinutesToday, useMeals, mealTotals, waterTargetMl, 
 // Hero framing. The photo is 756x1344 and the hero is 390x268, so a plain
 // cover puts his face under the greeting; it is scaled and offset so the eyes
 // land at FACE_AT, below the top row and above the greeting.
-const HERO_H = 298;
+const HERO_H = 252;
 const HERO_SCALE = 1.25;
 const HERO_W = Math.round(390 * HERO_SCALE);
 const HERO_IMG_H = Math.round(HERO_W * (1344 / 756));
 const FACE_Y = 470;
-const FACE_AT = 178;
+const FACE_AT = 158;
 const HERO_TOP = -Math.round((FACE_Y / 1344) * HERO_IMG_H - FACE_AT);
 const HERO_LEFT = -Math.round((HERO_W - 390) / 2);
 
@@ -187,9 +187,6 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
           ))}
         </View>
       </View>
-      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 8 }}>
-        الرينج ده للسعرات لوحدها — كل واحدة من التلاتة التانية ليها شريطها تحت.
-      </Text>
     </GlassPanel>
   );
 }
@@ -201,7 +198,7 @@ function CaloriesCard() {
   const eaten = mealTotals(useMeals()).kcal;
   const left = Math.max(0, target - eaten);
   return (
-    <GlassPanel padding="lg" intensity={50} style={{ flex: 1 }}>
+    <GlassPanel padding="lg" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
       <View style={{ gap: 6 }}>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>سعرات متبقية</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
@@ -226,7 +223,7 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
   const left = Math.max(0, target - ml);
   const litres = dec(ml / 1000, 1);
   return (
-    <GlassPanel padding="lg" intensity={50} style={{ flex: 1 }}>
+    <GlassPanel padding="lg" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
       <View style={{ gap: 6 }}>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>مياه متبقية</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
@@ -487,6 +484,7 @@ export function Home({
   scroll = 0,
   live = false,
   go,
+  bottomInset = 0,
 }: {
   mode?: 'training' | 'rest';
   scroll?: number;
@@ -494,6 +492,8 @@ export function Home({
   live?: boolean;
   /** Gallery recording only: real navigation, so the video is driven by clicks on the screen itself. */
   go?: (s: ScreenName) => void;
+  /** Device-only: the system nav bar height, so the bar never sits under the Android buttons. */
+  bottomInset?: number;
 }) {
   const t = useTokens();
   const rest = mode === 'rest';
@@ -544,7 +544,7 @@ export function Home({
               <TopControls />
             </View>
             <View style={{ flex: 1 }} />
-            <View style={{ gap: 1, marginBottom: 34 }}>
+            <View style={{ gap: 1, marginBottom: 24 }}>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
                 {rest ? 'يوم راحة' : 'صباح الخير'}
               </Text>
@@ -562,10 +562,10 @@ export function Home({
         <View style={{ paddingHorizontal: 16, marginTop: -26, gap: 12 }}>
           <ActivityCard rest={rest} waterMl={waterMl} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Pressable testID="home-calories" style={{ flex: 1 }} onPress={() => go?.('nutrition')}>
+            <Pressable testID="home-calories" style={{ flex: 1, alignSelf: 'stretch' }} onPress={() => go?.('nutrition')}>
               <CaloriesCard />
             </Pressable>
-            <Pressable testID="home-water" style={{ flex: 1 }} onPress={() => go?.('water')}>
+            <Pressable testID="home-water" style={{ flex: 1, alignSelf: 'stretch' }} onPress={() => go?.('water')}>
               <WaterCard ml={waterMl} target={waterTargetMl(profile, trainingMinutesToday(!rest))} onAdd={addWater} added={waterAdded} />
             </Pressable>
           </View>
@@ -601,14 +601,14 @@ export function Home({
       <GlassTabBar
         active={0}
         items={[
-          { label: 'الرئيسية', icon: <HouseIcon size={23} color={t.color.accent} />, onPress: () => go?.('home') },
+          { label: 'الرئيسية', icon: <HouseIcon size={22} color={t.color.accent} />, onPress: () => go?.('home') },
           { label: 'الخطة', icon: <ClipboardIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('plan') },
-          { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={t.color.textMuted} />, onPress: () => go?.('home') },
-          { label: 'حسابي', icon: <PersonIcon size={24} color={t.color.textMuted} />, onPress: () => go?.('profile') },
+          { label: 'التقدم', icon: <TrendIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('home') },
+          { label: 'حسابي', icon: <PersonIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('profile') },
         ]}
-        fab={{ label: rest ? 'سجّل نشاط' : 'ابدأ تمرين', icon: <DumbbellIcon size={23} color={t.color.text} />, onPress: () => go?.(rest ? 'stack' : 'workout'), tone: 'neutral' }}
+        fab={{ label: rest ? 'سجّل نشاط' : 'ابدأ تمرين', icon: <DumbbellIcon size={22} color={t.color.text} />, onPress: () => go?.(rest ? 'stack' : 'workout'), tone: 'neutral' }}
         fabInline
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: bottomInset }}
       />
     </View>
   );

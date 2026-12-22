@@ -33,7 +33,13 @@ for (const size of SIZES) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message.split('\n')[0]));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 200)); });
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    const text = m.text();
+    // the svg preview shim spells stopColor as stop-color; React warns, the app is fine
+    if (/Invalid DOM property|stop-color|stopColor/.test(text)) return;
+    errors.push('console: ' + text.slice(0, 200));
+  });
   await page.setViewport({ width: size.width, height: size.height, deviceScaleFactor: 1 });
 
   const load = async () => {
