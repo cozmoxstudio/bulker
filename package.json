@@ -37,8 +37,5 @@
     "react-native-reanimated": {
       "optional": true
     }
-  },
-  "workspaces": [
-    "mobile"
-  ]
+  }
 }

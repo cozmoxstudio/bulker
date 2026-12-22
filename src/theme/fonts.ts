@@ -10,6 +10,7 @@ import { fonts } from './tokens';
  */
 export const fontAssets = {
   AlanSans: require('../../assets/fonts/AlanSans-Variable.ttf'),
+  JetBrainsMono: require('../../assets/fonts/JetBrainsMono-Medium.ttf'),
   IBMPlexSansArabic: require('../../assets/fonts/IBMPlexSansArabic-Regular.ttf'),
   'IBMPlexSansArabic-Medium': require('../../assets/fonts/IBMPlexSansArabic-Medium.ttf'),
   'IBMPlexSansArabic-SemiBold': require('../../assets/fonts/IBMPlexSansArabic-SemiBold.ttf'),
