@@ -378,11 +378,13 @@ export function GlassChip({
   icon,
   active = false,
   onPress,
+  testID,
 }: {
   label: string;
   icon?: React.ReactNode;
   active?: boolean;
   onPress?: () => void;
+  testID?: string;
 }) {
   const t = useTokens();
   const { direction } = useTheme();
@@ -398,6 +400,7 @@ export function GlassChip({
       }}
     >
       <Pressable
+        testID={testID}
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={label}

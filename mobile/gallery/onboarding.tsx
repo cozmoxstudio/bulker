@@ -1,7 +1,8 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
-import { GlassPanel, PrimaryButton, TextField, NumberField, Num, FieldLabel } from '../lib/index';
+import { GlassPanel, GlassChip, PrimaryButton, TextField, NumberField, Num, FieldLabel } from '../lib/index';
+import type { ActivityLevel } from './data';
 import { num } from '../lib/i18n/format';
 import { canPersist } from './persist';
 
@@ -22,7 +23,23 @@ export type OnboardingValues = {
   age: number;
   heightCm: number;
   weightKg: number;
+  activity: ActivityLevel;
 };
+
+/**
+ * The five levels the engine knows, in his words.
+ *
+ * The calorie target is BMR × one of these, so without this answer the target is
+ * computed from a level the app picked for him. It is one tap, and it is the only
+ * input the four numbers could not supply.
+ */
+const activityOptions: { value: ActivityLevel; label: string }[] = [
+  { value: 'sedentary', label: 'قاعد معظم اليوم' },
+  { value: 'light', label: 'خفيف' },
+  { value: 'moderate', label: 'متوسط' },
+  { value: 'high', label: 'عالي' },
+  { value: 'veryHigh', label: 'عالي جدًا' },
+];
 
 export const bmiOf = (heightCm: number, weightKg: number) => {
   const m = heightCm / 100;
@@ -45,6 +62,7 @@ export function Onboarding({ onDone }: { onDone: (v: OnboardingValues) => void }
   const [ageText, setAgeText] = React.useState('');
   const [heightText, setHeightText] = React.useState('');
   const [weightText, setWeightText] = React.useState('');
+  const [activity, setActivity] = React.useState<ActivityLevel | null>(null);
 
   const age = Number(ageText.replace(',', '.'));
   const heightCm = Number(heightText.replace(',', '.'));
@@ -57,11 +75,12 @@ export function Onboarding({ onDone }: { onDone: (v: OnboardingValues) => void }
 
   // the BMI only exists once all three are his own numbers
   const bmi = allNumbers ? bmiOf(heightCm, weightKg) : null;
-  const valid = name.trim().length > 0 && allNumbers;
+  const valid = name.trim().length > 0 && allNumbers && activity !== null;
 
   const submit = () => {
     if (!valid) return;
-    onDone({ name: name.trim(), age, heightCm, weightKg });
+    if (activity === null) return;
+    onDone({ name: name.trim(), age, heightCm, weightKg, activity });
   };
 
   return (
@@ -101,6 +120,24 @@ export function Onboarding({ onDone }: { onDone: (v: OnboardingValues) => void }
             <FieldLabel>الوزن (كجم)</FieldLabel>
             <TextField value={weightText} onChangeText={setWeightText} placeholder="مثال 64.5" keyboardType="decimal-pad" maxLength={5} testID="ob-weight" />
             {weightText !== '' && !hasWeight ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.warn }}>الوزن من 30 لـ250 كجم.</Text> : null}
+          </View>
+
+          <View style={{ gap: 8 }}>
+            <FieldLabel>نشاطك في اليوم</FieldLabel>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {activityOptions.map((o) => (
+                <GlassChip
+                  key={o.value}
+                  label={o.label}
+                  active={activity === o.value}
+                  onPress={() => setActivity(o.value)}
+                  testID={`ob-activity-${o.value}`}
+                />
+              ))}
+            </View>
+            {activity === null ? (
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>اختار واحد — السعرات بتتحسب عليه.</Text>
+            ) : null}
           </View>
         </View>
       </GlassPanel>

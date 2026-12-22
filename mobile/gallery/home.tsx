@@ -7,8 +7,8 @@ import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
   PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num,
 } from '../lib/index';
-import { weekDays, trainingCount, restCount, waterCupMl, waterSegmentsFor, computeTargets, computeWater, todaySession } from './data';
-import { useProfile, trainingMinutesToday, useMeals, mealTotals, waterTargetMl, useWater, waterMlTotal, logWater, useSetsToday, setsDoneTotal, usePlanChoice, useWeightHistory } from './store';
+import { weekDays, todayIndex, trainingCount, restCount, waterCupMl, waterSegmentsFor, computeTargets, computeWater, todaySession } from './data';
+import { useProfile, trainingMinutesToday, useMeals, mealTotals, waterTargetMl, useWater, waterMlTotal, logWater, useSetsToday, setsDoneTotal, usePlanChoice, useWeightHistory, useSetsHistory } from './store';
 import { useStepsWeek, seriesFromLog } from './measure';
 
 /**
@@ -48,6 +48,15 @@ const TRACK = 'rgba(244, 245, 246, 0.10)';
 
 /** 7420 -> "7,420"; 82.4 -> "82.4". One place for every number on the screen. */
 const int = (v: number) => formatInt(v);
+
+/** YYYY-MM-DD for one day of the Saturday-first week, so a day can be looked up in the logs. */
+function dayStampFor(weekIndex: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - (todayIndex - weekIndex));
+  const m = `${d.getMonth() + 1}`.padStart(2, '0');
+  const day = `${d.getDate()}`.padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
 const dec = (v: number, d = 1) => num(v.toFixed(d));
 
 /** A 4px progress track. */
@@ -357,7 +366,26 @@ function StepsCard() {
 
 function WeekCard() {
   const t = useTokens();
-  const training = trainingCount;
+  const planChoice = usePlanChoice();
+  const setsHistory = useSetsHistory();
+
+  /*
+   * The strip used to call every past training day "done" because it was in the
+   * past. Now a day is done only if sets were logged on it, and with no plan
+   * chosen there is no schedule to mark at all: today is the only state the app
+   * can honestly show.
+   */
+  const days = weekDays.map((d, i) => {
+    if (planChoice === null) {
+      return { label: d.label, state: i === todayIndex ? ('today' as const) : ('upcoming' as const) };
+    }
+    if (i === todayIndex) return { label: d.label, state: 'today' as const };
+    if (i > todayIndex) return { label: d.label, state: 'upcoming' as const };
+    if (d.kind === 'rest') return { label: d.label, state: 'rest' as const };
+    const stamp = dayStampFor(i);
+    return { label: d.label, state: (setsHistory[stamp] ?? 0) > 0 ? ('done' as const) : ('missed' as const) };
+  });
+
   return (
     <GlassPanel padding="lg" intensity={50}>
       <View style={{ gap: 10 }}>
@@ -366,13 +394,19 @@ function WeekCard() {
             {'الأسبوع · يبدأ السبت'}
           </Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-            <Num size={11} color={t.color.textDim}>{int(training)}</Num>
-            {' تمرين · '}
-            <Num size={11} color={t.color.textDim}>{int(restCount)}</Num>
-            {' راحة'}
+            {planChoice === null ? (
+              'مفيش خطة مختارة'
+            ) : (
+              <>
+                <Num size={11} color={t.color.textDim}>{int(trainingCount)}</Num>
+                {' تمرين · '}
+                <Num size={11} color={t.color.textDim}>{int(restCount)}</Num>
+                {' راحة'}
+              </>
+            )}
           </Text>
         </View>
-        <WeekStrip days={weekDays} />
+        <WeekStrip days={days} />
       </View>
     </GlassPanel>
   );
@@ -516,27 +550,39 @@ function SessionCard({ rest }: { rest: boolean }) {
 
 function CoachCard({ rest }: { rest: boolean }) {
   const t = useTokens();
+  const planChoice = usePlanChoice();
+  const sets = useSetsToday();
+  const doneSets = setsDoneTotal(sets);
+  const water = useWater();
+  const waterMl = waterMlTotal(water);
+  const steps = useStepsWeek();
+  const stepsToday = steps.slots[steps.slots.length - 1]?.value ?? null;
+
+  /*
+   * There is no coach. This card used to sign its line «كابتن كريم», a person who
+   * does not exist, saying a sentence that was true whether or not anything had
+   * happened. What is left is advice that names the state it is answering.
+   */
+  const line =
+    planChoice === null
+      ? 'اختار خطة من تبويب الخطة، وبعدها الصفحة دي هتقولك تعمل إيه النهارده.'
+      : rest
+        ? 'يوم راحة في خطتك. مشي خفيف ونوم بدري، وبكرة تمرين.'
+        : doneSets === 0
+          ? 'النهارده تمرين ولسه مفيش مجموعة متسجلة. افتح التمرين وابدأ.'
+          : doneSets > 0 && waterMl === 0
+            ? 'سجلت مجموعات النهارده ولسه مسجلتش مية.'
+            : stepsToday === null
+              ? 'مفيش قياس خطوات النهارده، فمش هقولك مشيت قد إيه.'
+              : 'النهارده ماشي: مجموعات ومية متسجلين.';
+
   return (
     <GlassPanel padding="lg" intensity={45}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View
-          style={{
-            width: 32, height: 32, borderRadius: 16,
-            backgroundColor: t.color.accentSoft,
-            borderWidth: 1, borderColor: t.color.accentLine,
-            alignItems: 'center', justifyContent: 'center',
-          }}
-        >
-          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.caption, color: t.color.accent }}>ك</Text>
-        </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>كابتن كريم</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
-            {rest
-              ? 'يوم راحة، خد مشي خفيف ونام بدري. بكرة بنش تقيل.'
-              : 'النهارده بنش تقيل، سخّن كويس وابدأ بـ 60% من أقصى وزن.'}
-          </Text>
-        </View>
+      <View style={{ gap: 4 }}>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>النهارده</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
+          {line}
+        </Text>
       </View>
     </GlassPanel>
   );

@@ -23,6 +23,7 @@ import { Home, ScreenName } from './gallery/home';
 import { WaterLog } from './gallery/water-log';
 import { StepsScreen, StepsGate } from './gallery/steps';
 import { Onboarding, OnboardingValues } from './gallery/onboarding';
+import type { ActivityLevel } from './gallery/data';
 import { ProfileScreen } from './gallery/profile';
 import { PlanScreen } from './gallery/plan';
 import { WorkoutScreen } from './gallery/workout';
@@ -81,7 +82,14 @@ function Shell() {
     loadProfile().then((saved) => {
       if (!alive) return;
       if (saved?.onboarded) {
-        updateProfile({ name: saved.name, age: saved.age, heightCm: saved.heightCm, weightKg: saved.weightKg });
+        updateProfile({
+          name: saved.name,
+          age: saved.age,
+          heightCm: saved.heightCm,
+          weightKg: saved.weightKg,
+          startWeightKg: saved.weightKg,
+          ...(saved.activity ? { activity: saved.activity as ActivityLevel } : {}),
+        });
         setOnboarded(true);
       }
       setReady(true);
@@ -92,7 +100,15 @@ function Shell() {
   }, []);
 
   const finishOnboarding = (v: OnboardingValues) => {
-    updateProfile({ name: v.name, age: v.age, heightCm: v.heightCm, weightKg: v.weightKg });
+    updateProfile({
+      name: v.name,
+      age: v.age,
+      heightCm: v.heightCm,
+      weightKg: v.weightKg,
+      // where he starts is his own first weight, not the demo's
+      startWeightKg: v.weightKg,
+      activity: v.activity,
+    });
     saveProfile({ ...v, onboarded: true });
     setOnboarded(true);
   };

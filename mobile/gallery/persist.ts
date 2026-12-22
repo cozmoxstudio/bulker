@@ -16,6 +16,8 @@ export type PersistedProfile = {
   age: number;
   heightCm: number;
   weightKg: number;
+  /** His own answer from أول تشغيل; absent on a profile saved before it was asked. */
+  activity?: string;
   onboarded: boolean;
 };
 
@@ -73,6 +75,7 @@ export async function loadProfile(): Promise<PersistedProfile | null> {
       age: parsed.age,
       heightCm: parsed.heightCm,
       weightKg: parsed.weightKg,
+      activity: typeof parsed.activity === 'string' ? parsed.activity : undefined,
       onboarded: Boolean(parsed.onboarded),
     };
   } catch {
