@@ -434,7 +434,9 @@ function WeightCard() {
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>كجم</Text>
           </View>
           <Text style={caption}>
-            {points.length === 0 ? 'مفيش وزن متسجل · أول وزن تسجّله بيبدأ المنحنى' : 'سجّل وزنك في يوم تاني عشان يبدأ المنحنى'}
+            {points.length === 0
+              ? 'الوزن ده من أول تشغيل · محتاج قياسين في يومين مختلفين عشان المنحنى يبدأ'
+              : 'محتاج قياس تاني في يوم مختلف عشان المنحنى يبدأ'}
           </Text>
         </View>
       </GlassPanel>
