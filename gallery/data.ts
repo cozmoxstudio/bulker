@@ -55,6 +55,8 @@ export type Sex = 'male' | 'female';
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'high' | 'veryHigh';
 
 export type Profile = {
+  /** What to call the person. Empty until the start screen asks. */
+  name?: string;
   sex: Sex;
   age: number;
   heightCm: number;
@@ -316,6 +318,7 @@ export function coachingMessages(p: Profile, logs: Logs): CoachMessage[] {
  * ──────────────────────────────────────────────────────────────────────────── */
 
 export const demoProfile: Profile = {
+  name: '',
   sex: 'male',
   age: 23,
   heightCm: 178,

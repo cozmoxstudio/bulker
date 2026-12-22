@@ -1,240 +1,121 @@
 import React from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
+import { GlassPanel, PrimaryButton, GhostButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow } from '../src/index';
 import { num, formatInt } from '../src/i18n/format';
-import {
-  GlassPanel, GlassTabBar, SectionHeaderRow, ListRow, LabeledProgressBar, DangerButton,
-  HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, ChevronGlyph, UploadTile,
-  Stepper, ChipToggle,
-  Num,
-} from '../src/index';
-import { plan, computeTargets, activityFactors, ActivityLevel, Sex } from './data';
+import { computeTargets, computeBmr, computeTdee, computeWater, plan } from './data';
 import { useProfile } from './store';
+import { bmiOf, bmiBand } from './onboarding';
 
 /**
- * حسابي.
- *
- * The build prompt lists this screen's contents: photo and username at the top;
- * weight, height, BMI and the goal percentage; a BMI calculator that says it does
- * not tell muscle from fat; changing the plan and the goal without wiping the
- * history; before-and-after progress photos; notification settings; and deleting
- * the account.
- *
- * The four numbers are the engine's own worked example (S2 p3): 64.5 kg now,
- * 178 cm, BMI 20.4, and the goal percentage is its published 24% —
- * (64.5 − 61.2) / (75 − 61.2) = 0.239.
+ * حسابي — the numbers the whole app is computed from, and the only place that
+ * changes them. Everything here is the profile object itself: edit the weight and
+ * the calorie and water targets on the other screens move with it.
  */
 
-const int = (v: number) => formatInt(v);
-const dec = (v: number, d = 1) => num(v.toFixed(d));
-
-/** A disclosure chevron that points the RTL way (left). */
-function ChevronBack() {
-  return (
-    <View style={{ transform: [{ rotate: '180deg' }] }}>
-      <ChevronGlyph size={12} color="#7C858C" />
-    </View>
-  );
-}
-
-/** One editable field: its Arabic label, then the control. */
-function ProfileField({ label, children, testID }: { label: string; children: React.ReactNode; testID?: string }) {
+export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
-  return (
-    <View testID={testID} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, width: 68 }}>{label}</Text>
-      <View style={{ flex: 1 }}>{children}</View>
-    </View>
-  );
-}
-
-function Stat({ label, value, unit }: { label: string; value: string; unit: string }) {
-  const t = useTokens();
-  return (
-    <View style={{ flex: 1, gap: 1 }}>
-      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{label}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
-        <Num size={20}>{value}</Num>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textMuted, marginBottom: 3 }}>{unit}</Text>
-      </View>
-    </View>
-  );
-}
-
-export function ProfileScreen({ go }: { go?: (s: any) => void } = {}) {
-  const t = useTokens();
-  // this screen is the input: every number below is computed from it
   const [profile, setProfile] = useProfile();
-  const weight = profile.weightKg;
-  const heightCm = profile.heightCm;
-  const computed = computeTargets(profile);
-  const bmi = computed.bmi;
-  const start = profile.startWeightKg;
-  const goal = profile.goalWeightKg;
-  const reach = computed.progressPct;
+  const [editing, setEditing] = React.useState(false);
+  const [draft, setDraft] = React.useState(profile);
+
+  const targets = computeTargets(profile);
+  const bmi = bmiOf(profile.heightCm, profile.weightKg);
+
+  const save = () => {
+    setProfile(draft);
+    setEditing(false);
+  };
 
   return (
-    <View style={{ flex: 1, paddingBottom: 96 }}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-      {/* who he is */}
-      <View style={{ paddingHorizontal: 16, paddingTop: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: t.color.surfaceRaised, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.color.lineStrong }}>
-          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.title, color: t.color.text }}>م</Text>
+    <ScrollView
+      testID="profile-screen"
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, gap: 12 }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
+        <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
+        <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>حسابي</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
+            {profile.name ? profile.name : 'من غير اسم'}
+          </Text>
         </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.title, color: t.color.text }}>مستخدم</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`عضو من ديسمبر 2026 · خطة ${plan.name}`}</Text>
-        </View>
+        <View style={{ width: 32 }} />
       </View>
 
-      <View style={{ paddingHorizontal: 16, marginTop: 14, gap: 12 }}>
-        {/* the inputs: every target in the app is computed from these */}
-        <GlassPanel padding="lg" intensity={55}>
-          <View style={{ gap: 10 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>بياناتك</Text>
-              <View style={{ flex: 1 }} />
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>من هنا بتتحسب كل الأهداف</Text>
+      <GlassPanel padding="lg" intensity={55}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <View style={{ gap: 2 }}>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>مؤشر كتلة الجسم</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+              <Num size={t.type.title}>{num(bmi.toFixed(1))}</Num>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>BMI</Text>
             </View>
-            <ProfileField label="الوزن" testID="field-weight">
-              <Stepper
-                value={weight}
-                unit="كجم"
-                onDecrement={() => setProfile({ weightKg: Math.max(30, Math.round((weight - 0.5) * 10) / 10) })}
-                onIncrement={() => setProfile({ weightKg: Math.round((weight + 0.5) * 10) / 10 })}
-              />
-            </ProfileField>
-            <ProfileField label="الطول">
-              <Stepper
-                value={heightCm}
-                unit="سم"
-                onDecrement={() => setProfile({ heightCm: Math.max(120, heightCm - 1) })}
-                onIncrement={() => setProfile({ heightCm: Math.min(220, heightCm + 1) })}
-              />
-            </ProfileField>
-            <ProfileField label="العمر">
-              <Stepper
-                value={profile.age}
-                unit="سنة"
-                onDecrement={() => setProfile({ age: Math.max(14, profile.age - 1) })}
-                onIncrement={() => setProfile({ age: Math.min(90, profile.age + 1) })}
-              />
-            </ProfileField>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, width: 68 }}>الجنس</Text>
-              <ChipToggle label="ذكر" selected={profile.sex === 'male'} onPress={() => setProfile({ sex: 'male' as Sex })} />
-              <ChipToggle label="أنثى" selected={profile.sex === 'female'} onPress={() => setProfile({ sex: 'female' as Sex })} />
+          </View>
+          <View style={{ flex: 1 }} />
+          <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.textMuted }}>{bmiBand(bmi)}</Text>
+        </View>
+      </GlassPanel>
+
+      {editing ? (
+        <GlassPanel padding="lg" intensity={50}>
+          <View style={{ gap: 14 }}>
+            <View style={{ gap: 6 }}>
+              <FieldLabel>الاسم</FieldLabel>
+              <TextField value={draft.name ?? ''} onChangeText={(v) => setDraft({ ...draft, name: v })} placeholder="اسمك" maxLength={24} />
             </View>
             <View style={{ gap: 6 }}>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>النشاط</Text>
-              <View testID="field-activity" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                {([
-                  ['sedentary', 'قليل'],
-                  ['light', 'خفيف'],
-                  ['moderate', 'متوسط'],
-                  ['high', 'عالي'],
-                  ['veryHigh', 'عالي جداً'],
-                ] as [ActivityLevel, string][]).map(([key, label]) => (
-                  <ChipToggle key={key} label={label} selected={profile.activity === key} onPress={() => setProfile({ activity: key })} />
-                ))}
+              <FieldLabel>السن</FieldLabel>
+              <NumberField value={draft.age} onChange={(n) => setDraft({ ...draft, age: n })} min={13} max={90} suffix="سنة" />
+            </View>
+            <View style={{ gap: 6 }}>
+              <FieldLabel>الطول</FieldLabel>
+              <NumberField value={draft.heightCm} onChange={(n) => setDraft({ ...draft, heightCm: n })} min={120} max={230} suffix="سم" />
+            </View>
+            <View style={{ gap: 6 }}>
+              <FieldLabel>الوزن</FieldLabel>
+              <NumberField value={draft.weightKg} onChange={(n) => setDraft({ ...draft, weightKg: n })} min={30} max={250} step={0.5} suffix="كجم" />
+            </View>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <View style={{ flex: 1 }}>
+                <PrimaryButton label="حفظ" onPress={save} />
               </View>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
-                {'معامل النشاط '}
-                <Num size={9} color={t.color.textDim}>{dec(activityFactors[profile.activity], 2)}</Num>
-              </Text>
+              <View style={{ flex: 1 }}>
+                <GhostButton label="إلغاء" onPress={() => { setDraft(profile); setEditing(false); }} />
+              </View>
             </View>
-            <ProfileField label="هدف الوزن" testID="field-goal">
-              <Stepper
-                value={goal}
-                unit="كجم"
-                onDecrement={() => setProfile({ goalWeightKg: Math.max(weight + 0.5, Math.round((goal - 0.5) * 10) / 10) })}
-                onIncrement={() => setProfile({ goalWeightKg: Math.round((goal + 0.5) * 10) / 10 })}
-              />
-            </ProfileField>
           </View>
         </GlassPanel>
-
-        {/* the four numbers the prompt asks for */}
-        <GlassPanel padding="lg" intensity={55}>
-          <View style={{ gap: 12 }}>
-            {/* weight and height are the inputs above; these two are computed from them */}
-            <View style={{ flexDirection: 'row', gap: 12 }}>
-              <Stat label="BMI" value={dec(bmi)} unit="كجم/م²" />
-              <View style={{ flex: 1 }} />
-            </View>
-            <LabeledProgressBar label="نسبة الوصول للهدف" percent={reach} value={`${int(reach)}%`} />
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-              {'بدايتك '}
-              <Num size={11} color={t.color.textMuted}>{dec(start)}</Num>
-              {' كجم · الهدف '}
-              <Num size={11} color={t.color.textMuted}>{int(goal)}</Num>
-              {' كجم'}
-            </Text>
+      ) : (
+        <GlassPanel padding="lg" intensity={50}>
+          <InfoRow label="الاسم" value={profile.name || '—'} />
+          <InfoRow label="السن" value={`${formatInt(profile.age)} سنة`} />
+          <InfoRow label="الطول" value={`${formatInt(profile.heightCm)} سم`} />
+          <InfoRow label="الوزن" value={`${num(profile.weightKg.toFixed(1))} كجم`} />
+          <InfoRow label="الوزن الهدف" value={`${num(profile.goalWeightKg.toFixed(1))} كجم`} />
+          <View style={{ marginTop: 12 }}>
+            <PrimaryButton label="عدّل البيانات" onPress={() => { setDraft(profile); setEditing(true); }} />
           </View>
         </GlassPanel>
+      )}
 
-        {/* the calculator, with its caveat */}
-        <GlassPanel padding="lg" intensity={45}>
-          <View style={{ gap: 6 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>حاسبة BMI</Text>
-              <View style={{ flex: 1 }} />
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-                <Num size={11} color={t.color.textMuted}>{dec(weight)}</Num>
-                {' ÷ ('}
-                <Num size={11} color={t.color.textMuted}>{dec(heightCm / 100, 2)}</Num>
-                {' × '}
-                <Num size={11} color={t.color.textMuted}>{dec(heightCm / 100, 2)}</Num>
-                {')'}
-              </Text>
-            </View>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: t.type.micro * t.leading.normal }}>
-              {'BMI ما بيفرقش بين العضل والدهون، فممكن يبان عالي وانت عضلاتك كتير. خده مؤشر مش حكم.'}
-            </Text>
-          </View>
-        </GlassPanel>
+      <GlassPanel padding="lg" intensity={45}>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text, marginBottom: 8 }}>الأرقام المحسوبة منك</Text>
+        <InfoRow label="السعرات اليومية" value={`${formatInt(targets.kcal)} سعرة`} />
+        <InfoRow label="البروتين" value={`${formatInt(targets.proteinG)} جم`} />
+        <InfoRow label="المياه" value={`${num((computeWater(profile, 0) / 1000).toFixed(1))} لتر`} />
+        <InfoRow label="BMR" value={`${formatInt(computeBmr(profile))} سعرة`} />
+        <InfoRow label="TDEE" value={`${formatInt(computeTdee(profile))} سعرة`} />
+      </GlassPanel>
 
-        <GlassPanel padding="xxs" intensity={45}>
-          <View>
-            <View testID="profile-change-plan">
-              <ListRow title="تغيير الخطة" subtitle="من غير ما يتسح السجل" trailing={<ChevronBack />} onPress={() => go?.('picker')} />
-            </View>
-            <View style={{ height: 1, backgroundColor: t.color.line, marginHorizontal: t.space.xl }} />
-            <ListRow title="تغيير الهدف" subtitle={`الوزن المستهدف ${int(goal)} كجم`} trailing={<ChevronBack />} />
-            <View style={{ height: 1, backgroundColor: t.color.line, marginHorizontal: t.space.xl }} />
-            <ListRow title="إعدادات الإشعارات" subtitle="التمرين · المياه · المراجعة الأسبوعية" trailing={<ChevronBack />} />
-          </View>
-        </GlassPanel>
-
-        <View>
-          <SectionHeaderRow title="صور التقدم" />
-          <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 4 }}>
-            <View style={{ width: 104 }}>
-              <UploadTile label="قبل" />
-            </View>
-            <View style={{ width: 104 }}>
-              <UploadTile label="بعد" />
-            </View>
-            <View style={{ flex: 1 }} />
-          </View>
-        </View>
-
-        <DangerButton label="مسح الحساب" onPress={() => {}} />
-      </View>
-      </ScrollView>
-
-      <GlassTabBar
-        active={3}
-        items={[
-          { label: 'الرئيسية', icon: <HouseIcon size={23} color={t.color.textMuted} />, onPress: () => go?.('home') },
-          { label: 'الخطة', icon: <ClipboardIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('plan') },
-          { label: 'التقدم', icon: <TrendIcon size={23} strokeWidth={2.4} color={t.color.textMuted} />, onPress: () => go?.('home') },
-          { label: 'حسابي', icon: <PersonIcon size={24} color={t.color.accent} />, onPress: () => go?.('profile') },
-        ]}
-        fab={{ label: 'ابدأ تمرين', icon: <DumbbellIcon size={23} color={t.color.textInverse} />, onPress: () => go?.('workout') }}
-        fabInline
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
-      />
-    </View>
+      <GlassPanel padding="lg" intensity={40}>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text, marginBottom: 4 }}>الخطة</Text>
+        <InfoRow label="النوع" value={plan.name} />
+        <InfoRow label="المستوى" value={plan.level} />
+        <InfoRow label="أيام الأسبوع" value={`${formatInt(plan.daysPerWeek)} أيام`} />
+      </GlassPanel>
+    </ScrollView>
   );
 }

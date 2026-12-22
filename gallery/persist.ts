@@ -1,0 +1,90 @@
+/**
+ * Where the profile survives a restart.
+ *
+ * The app is used from a phone with no account and no server, so the only honest
+ * place for "who I am" is the device. AsyncStorage is the native store; the
+ * gallery preview and the harness run in a browser, where localStorage is the
+ * same idea. If neither exists the value lives for the session and the screen
+ * says so, rather than pretending it was saved.
+ *
+ * The native module is imported lazily and inside a try: a build that does not
+ * carry it (an older APK, Expo Go) still runs, it just cannot persist.
+ */
+
+export type PersistedProfile = {
+  name: string;
+  age: number;
+  heightCm: number;
+  weightKg: number;
+  onboarded: boolean;
+};
+
+const KEY = 'bulker.profile.v1';
+
+type Store = {
+  get: (key: string) => Promise<string | null>;
+  set: (key: string, value: string) => Promise<void>;
+};
+
+function nativeStore(): Store | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require
+    const mod = require('@react-native-async-storage/async-storage');
+    const store = mod?.default ?? mod;
+    if (store?.getItem && store?.setItem) {
+      return { get: (k) => store.getItem(k), set: (k, v) => store.setItem(k, v) };
+    }
+  } catch {
+    // not in this build
+  }
+  return null;
+}
+
+function webStore(): Store | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    return {
+      get: async (k) => localStorage.getItem(k),
+      set: async (k, v) => {
+        localStorage.setItem(k, v);
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
+const store: Store | null = nativeStore() ?? webStore();
+
+/** True when a restart will still find the profile. */
+export const canPersist = store !== null;
+
+export async function loadProfile(): Promise<PersistedProfile | null> {
+  if (!store) return null;
+  try {
+    const raw = await store.get(KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PersistedProfile>;
+    if (typeof parsed?.age !== 'number' || typeof parsed?.heightCm !== 'number' || typeof parsed?.weightKg !== 'number') {
+      return null;
+    }
+    return {
+      name: String(parsed.name ?? ''),
+      age: parsed.age,
+      heightCm: parsed.heightCm,
+      weightKg: parsed.weightKg,
+      onboarded: Boolean(parsed.onboarded),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function saveProfile(next: PersistedProfile): Promise<void> {
+  if (!store) return;
+  try {
+    await store.set(KEY, JSON.stringify(next));
+  } catch {
+    // a full disk is not worth crashing the app over
+  }
+}

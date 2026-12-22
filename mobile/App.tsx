@@ -16,11 +16,15 @@ import { I18nManager, StatusBar, Text, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemeProvider } from './lib/theme/ThemeProvider';
+import { updateProfile } from './gallery/store';
 import { fontAssets } from './lib/theme/fonts';
 import { GradientBackground } from './lib/index';
 import { Home, ScreenName } from './gallery/home';
 import { WaterLog } from './gallery/water-log';
 import { StepsScreen, StepsGate } from './gallery/steps';
+import { Onboarding, OnboardingValues } from './gallery/onboarding';
+import { ProfileScreen } from './gallery/profile';
+import { loadProfile, saveProfile } from './gallery/persist';
 import { ErrorBoundary } from './ErrorBoundary';
 
 // The screens are RTL-first; on a device that has never been told, RN lays text out
@@ -29,7 +33,7 @@ I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
 
 /** What this build can actually draw. Everything else keeps you where you are. */
-const BUILT: ScreenName[] = ['home', 'water', 'steps', 'steps-gate'];
+const BUILT: ScreenName[] = ['home', 'water', 'steps', 'steps-gate', 'profile'];
 
 /**
  * A tap that does nothing reads as a broken app. Four of the eight destinations are
@@ -60,6 +64,35 @@ function Shell() {
    */
   const insets = useSafeAreaInsets();
   const [notice, setNotice] = useState<string | null>(null);
+  /*
+   * First run asks for the four numbers every target is computed from. It is read
+   * from the device before anything renders, so a returning user never sees the
+   * form flash. If the build cannot store it, the screen says so instead of
+   * pretending the answer survived.
+   */
+  const [ready, setReady] = useState(false);
+  const [onboarded, setOnboarded] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    loadProfile().then((saved) => {
+      if (!alive) return;
+      if (saved?.onboarded) {
+        updateProfile({ name: saved.name, age: saved.age, heightCm: saved.heightCm, weightKg: saved.weightKg });
+        setOnboarded(true);
+      }
+      setReady(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const finishOnboarding = (v: OnboardingValues) => {
+    updateProfile({ name: v.name, age: v.age, heightCm: v.heightCm, weightKg: v.weightKg });
+    saveProfile({ ...v, onboarded: true });
+    setOnboarded(true);
+  };
 
   const go = (next: ScreenName) => {
     if (BUILT.includes(next)) {
@@ -80,6 +113,11 @@ function Shell() {
       <ThemeProvider direction="rtl">
         <StatusBar barStyle="light-content" />
         <GradientBackground style={{ flex: 1 }}>
+          {!ready ? (
+            <View style={{ flex: 1 }} />
+          ) : !onboarded ? (
+            <Onboarding onDone={finishOnboarding} />
+          ) : (
           <View style={{ flex: 1, paddingBottom: insets.bottom }}>
             {/* each screen gets its own boundary: one screen failing must not take
                 the shell down with it, which is what a blank app looked like */}
@@ -88,6 +126,7 @@ function Shell() {
               {screen === 'water' ? <WaterLog onBack={() => go('home')} /> : null}
               {screen === 'steps-gate' ? <StepsGate onBack={() => go('home')} onAllow={() => go('steps')} /> : null}
               {screen === 'steps' ? <StepsScreen onBack={() => go('home')} /> : null}
+              {screen === 'profile' ? <ProfileScreen onBack={() => go('home')} /> : null}
             </ErrorBoundary>
             {notice ? (
               <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 92, alignItems: 'center' }}>
@@ -108,6 +147,7 @@ function Shell() {
               </View>
             ) : null}
           </View>
+          )}
         </GradientBackground>
       </ThemeProvider>
     </ErrorBoundary>

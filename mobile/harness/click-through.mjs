@@ -46,6 +46,20 @@ for (const size of SIZES) {
     await page.goto('file:///workspace/bulker/mobile/harness/index.html', { waitUntil: 'networkidle0' });
     await page.evaluate(() => document.fonts.ready);
     await sleep(500);
+    // first run asks for the four numbers before Home; a returning user has them stored
+    const onFirstRun = await page.$('[data-testid="onboarding"]');
+    if (onFirstRun) {
+      const field = await page.$('[data-testid="ob-name"]');
+      if (field) await field.type('محمد');
+      const started = await page.evaluate(() => {
+        const btn = [...document.querySelectorAll('[role="button"]')].find((el) => (el.innerText || '').includes('يلا نبدأ'));
+        if (!btn) return false;
+        btn.click();
+        return true;
+      });
+      if (!started) throw new Error('onboarding: start button not found');
+      await sleep(500);
+    }
   };
 
   const snapshot = () =>
