@@ -86,13 +86,15 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
                         height: 34,
                         borderRadius: t.radius.sm,
                         borderWidth: 1,
-                        borderColor: on ? t.color.accentLine : t.color.glassBorder,
-                        backgroundColor: on ? t.color.accentSoft : 'transparent',
+                        borderColor: on ? t.color.accentLine : 'rgba(244, 245, 246, 0.22)',
+                        // a resting set still has to read as a button: a faint fill and a
+                        // visible edge, quieter than the accent but not empty
+                        backgroundColor: on ? t.color.accentSoft : 'rgba(244, 245, 246, 0.05)',
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.micro, color: on ? t.color.accent : t.color.textDim }}>
+                      <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.micro, color: on ? t.color.accent : t.color.textMuted }}>
                         {formatInt(s + 1)}
                       </Text>
                     </Pressable>
