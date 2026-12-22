@@ -556,9 +556,8 @@ export function GlassTabBar({
                 borderRadius: t.radius.lg,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: t.color.glassFill,
-                borderWidth: t.border.hair,
-                borderColor: t.color.glassBorder,
+                backgroundColor: 'transparent',
+                borderWidth: 0,
               }}
             >
               {fab.icon}

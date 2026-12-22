@@ -62,7 +62,7 @@ export function Track({ value, color }: { value: number; color?: string }) {
       <View
         style={{
           position: 'absolute',
-          start: 0,
+          right: 0,
           top: 0,
           bottom: 0,
           width: `${Math.max(0, Math.min(100, Math.round(value * 100)))}%`,
@@ -346,7 +346,7 @@ function WeightCard() {
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
             {/* One LTR run, so the sign stays attached to the number. */}
             <Num size={11} color={t.color.accent}>{`+${dec(weight.now - weight.week[0], 1)}`}</Num>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.accent }}>كجم</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.accent }}>كجم آخر 7 أيام</Text>
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
@@ -364,12 +364,11 @@ function WeightCard() {
               is now) and the track compares today with the start, not with a fiction.
             */}
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-              {'بدايتك '}
-              <Num size={11} color={t.color.textMuted}>{dec(weight.start, 1)}</Num>
+              {'من البداية '}
+              <Num size={11} color={t.color.textMuted}>{`+${dec(weight.now - weight.start, 1)}`}</Num>
               {' كجم · دلوقتي '}
               <Num size={11} color={t.color.textMuted}>{dec(weight.now, 1)}</Num>
             </Text>
-            <Num size={11}>{`+${dec(weight.now - weight.start, 1)}`}</Num>
           </View>
           <Track value={gainPercent / 100} />
         </View>
