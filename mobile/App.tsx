@@ -44,10 +44,14 @@ function App() {
         <StatusBar barStyle="light-content" />
         <GradientBackground style={{ flex: 1 }}>
           <View style={{ flex: 1 }}>
-            {screen === 'home' ? <Home mode="training" live go={go} /> : null}
-            {screen === 'water' ? <WaterLog onBack={() => go('home')} /> : null}
-            {screen === 'steps-gate' ? <StepsGate onBack={() => go('home')} onAllow={() => go('steps')} /> : null}
-            {screen === 'steps' ? <StepsScreen onBack={() => go('home')} /> : null}
+            {/* each screen gets its own boundary: one screen failing must not take
+                the shell down with it, which is what a blank app looked like */}
+            <ErrorBoundary key={screen}>
+              {screen === 'home' ? <Home mode="training" live go={go} /> : null}
+              {screen === 'water' ? <WaterLog onBack={() => go('home')} /> : null}
+              {screen === 'steps-gate' ? <StepsGate onBack={() => go('home')} onAllow={() => go('steps')} /> : null}
+              {screen === 'steps' ? <StepsScreen onBack={() => go('home')} /> : null}
+            </ErrorBoundary>
           </View>
         </GradientBackground>
       </ThemeProvider>
