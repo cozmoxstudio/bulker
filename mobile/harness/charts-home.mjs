@@ -36,6 +36,8 @@ async function card(dataset, name) {
   for (const [id, v] of [['ob-name','محمد'],['ob-age','23'],['ob-height','178'],['ob-weight','64.5']]) {
     const f = await page.$(`[data-testid="${id}"]`); if (f) await f.type(v);
   }
+  const chip = await page.$('[data-testid="ob-activity-moderate"]');
+  if (chip) await chip.click();
   await page.evaluate(() => { const b=[...document.querySelectorAll('[role="button"]')].find(e=>(e.innerText||'').includes('يلا نبدأ')); if(b) b.click(); });
   await new Promise((r) => setTimeout(r, 1200));
   await page.evaluate(() => {

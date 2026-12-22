@@ -228,6 +228,9 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
             />
             </View>
             )}
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
+              الشرطة القصيرة معناها اليوم ده مفيش له سجل في Health Connect — مختلف عن يوم فيه صفر خطوة
+            </Text>
             <View style={{ height: 1, backgroundColor: t.color.line, marginTop: 4 }} />
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
               <View style={{ flex: 1, gap: 1 }}>
@@ -259,7 +262,7 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
               <>
                 <HourBuckets values={buckets} labels={hourLabels} peakIndex={buckets.indexOf(Math.max(...buckets))} height={62} />
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-                  {'أعلى ساعتين في اليوم · العمود الملوّن · من Health Connect'}
+                  {'أعلى ساعتين في اليوم · العمود الملوّن · من Health Connect · الساعة الفاضية صفر خطوة فعلًا لأن اليوم نفسه فيه سجلات'}
                 </Text>
               </>
             ) : (

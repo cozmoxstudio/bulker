@@ -161,18 +161,24 @@ export function BarStrip({
                     <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.chalk, marginBottom: 3 }}>{format(v)}</Text>
                   ) : null}
                   {today && !miss && v > 0 ? <View style={{ width: 10, height: 2, backgroundColor: c.chalk, marginBottom: 2 }} /> : null}
-                  <View
-                    style={{
-                      alignSelf: 'stretch',
-                      height: h,
-                      borderTopLeftRadius: 3,
-                      borderTopRightRadius: 3,
-                      backgroundColor: miss ? 'transparent' : today ? c.accent : v > 0 ? c.steel : c.track,
-                      borderStyle: miss ? 'dotted' : 'solid',
-                      borderBottomWidth: miss ? 1 : 0,
-                      borderColor: c.track,
-                    }}
-                  />
+                  {miss ? (
+                    /*
+                     * No record is not zero. The day keeps its column, marked with a
+                     * short muted dash on the baseline, so the chart shows a gap that
+                     * was measured as absent rather than a bar that measured nothing.
+                     */
+                    <View style={{ width: 14, height: 3, borderRadius: 1.5, backgroundColor: c.muted }} />
+                  ) : (
+                    <View
+                      style={{
+                        alignSelf: 'stretch',
+                        height: h,
+                        borderTopLeftRadius: 3,
+                        borderTopRightRadius: 3,
+                        backgroundColor: today ? c.accent : v > 0 ? c.steel : c.track,
+                      }}
+                    />
+                  )}
                 </View>
               );
             })}

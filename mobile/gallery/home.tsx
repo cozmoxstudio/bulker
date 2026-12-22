@@ -49,6 +49,17 @@ const TRACK = 'rgba(244, 245, 246, 0.10)';
 /** 7420 -> "7,420"; 82.4 -> "82.4". One place for every number on the screen. */
 const int = (v: number) => formatInt(v);
 
+/**
+ * «صباح الخير يا محمد» / «مساء الخير يا محمد», from the device clock and the name
+ * he gave at first run. No name, no invented one: the greeting stands alone.
+ */
+function greetingFor(name: string | undefined): string {
+  const hour = new Date().getHours();
+  const part = hour >= 5 && hour < 17 ? 'صباح الخير' : 'مساء الخير';
+  const who = (name ?? '').trim();
+  return who ? `${part} يا ${who}` : part;
+}
+
 /** YYYY-MM-DD for one day of the Saturday-first week, so a day can be looked up in the logs. */
 function dayStampFor(weekIndex: number): string {
   const d = new Date();
@@ -358,7 +369,7 @@ function StepsCard() {
           labels={steps.slots.map((s) => s.label)}
         />
         </View>
-        <Text style={caption}>آخر 7 أيام · من Health Connect · اليوم الفاضي معناها مفيش قياس</Text>
+        <Text style={caption}>آخر 7 أيام · من Health Connect · الشرطة القصيرة معناها اليوم ده مفيش له سجل، مش صفر خطوة</Text>
       </View>
     </GlassPanel>
   );
@@ -712,17 +723,18 @@ export function Home({
               <TopControls />
             </View>
             <View style={{ flex: 1 }} />
-            <View style={{ gap: 1, marginBottom: 24 }}>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-                {rest ? 'يوم راحة' : 'صباح الخير'}
+            <View style={{ gap: 2, marginBottom: 24 }}>
+              {/*
+                The greeting is his, and the day's state is its own line. The name is
+                the one he typed at first run; with no name the greeting stands alone
+                rather than inventing «مستخدم» or moving the plan into its place.
+              */}
+              <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>
+                {greetingFor(profile.name)}
               </Text>
-              {/* There is no name in the profile, and "مستخدم" is a placeholder, not a
-                  greeting. The second line carries the day's session instead. */}
-              {rest ? null : (
-                <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>
-                  {planChoice === null ? 'مفيش خطة مختارة' : `تمرين ${todaySession.name}`}
-                </Text>
-              )}
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
+                {rest ? 'يوم راحة' : planChoice === null ? 'مفيش خطة مختارة' : `تمرين ${todaySession.name}`}
+              </Text>
             </View>
           </View>
         </View>
