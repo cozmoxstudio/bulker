@@ -1,0 +1,15 @@
+Exercise media — attribution
+
+© Gym visual — https://gymvisual.com/
+
+The GIFs and thumbnails in this folder come from the exercises dataset at
+github.com/hasaneyldrm/exercises-dataset, which redistributes Gym visual media
+at 180x180 with attribution. The dataset's data and instruction text are MIT;
+the media is Gym visual's.
+
+The attribution string above must stay visible wherever these images appear.
+Media is 180x180, as the dataset's terms require.
+
+Files are named <dataset-id>-<media-id>.gif / .jpg, matching `mediaId`,
+`gif` and `thumb` on each exercise in gallery/data.ts and in
+bulker-exercise-map.json.

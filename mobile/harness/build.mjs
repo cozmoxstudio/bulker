@@ -1,0 +1,38 @@
+/**
+ * Bundle mobile/App.tsx for the browser, so the click-through test drives the app.
+ *
+ * Same aliases as the gallery build: every native module maps to the preview shim in
+ * gallery/shim, react-native maps to react-native-web. Images become data URLs so the
+ * page is self-contained and a missing asset shows up as a build error, not a blank.
+ */
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+
+const require = createRequire(import.meta.url);
+const esbuild = require('/usr/lib/node_modules/tsx/node_modules/esbuild');
+
+mkdirSync('dist', { recursive: true });
+
+await esbuild.build({
+  entryPoints: ['entry.tsx'],
+  bundle: true,
+  outfile: 'dist/app.js',
+  format: 'iife',
+  jsx: 'automatic',
+  target: ['chrome110'],
+  logLevel: 'warning',
+  loader: { '.ttf': 'file', '.jpg': 'dataurl', '.png': 'dataurl', '.js': 'jsx' },
+  alias: {
+    'react': '../../node_modules/react', 'react-dom': '../../node_modules/react-dom',
+    'expo-font': './shim/expo-font.ts',
+    'expo-status-bar': './shim/expo-status-bar.tsx',
+    'expo-blur': '../../gallery/shim/expo-blur.tsx',
+    'react-native': 'react-native-web',
+    'react-native-svg': '../../gallery/shim/react-native-svg.tsx',
+    '@shopify/react-native-skia': '../../gallery/shim/react-native-skia.tsx',
+    'react-native-reanimated': '../../gallery/shim/react-native-reanimated.tsx',
+  },
+  define: { 'process.env.NODE_ENV': '"development"', __DEV__: 'true' },
+});
+
+console.log('harness built');

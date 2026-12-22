@@ -448,7 +448,7 @@ function CoachCard({ rest }: { rest: boolean }) {
  * base. Cropped to the mark, background keyed out, so it sits on the hero.
  */
 function Logo() {
-  return <Image source={{ uri: './assets/logo-mark.png' }} style={{ width: 26, height: 33 }} resizeMode="contain" />;
+  return <Image source={require('./assets/logo-mark.png')} style={{ width: 26, height: 33 }} resizeMode="contain" />;
 }
 
 function TopControls() {
@@ -516,7 +516,7 @@ export function Home({
       <View testID="home-content" style={live ? { position: 'relative' } : { position: 'absolute', top: -scroll, left: 0, right: 0 }}>
         <View style={{ height: HERO_H, overflow: 'hidden' }}>
           <Image
-            source={{ uri: './assets/hero.jpg' }}
+            source={require('./assets/hero.jpg')}
             style={{ position: 'absolute', top: HERO_TOP, left: HERO_LEFT, width: HERO_W, height: HERO_IMG_H }}
             resizeMode="cover"
           />

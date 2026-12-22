@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const p = await b.newPage();
+const out = [];
+p.on('pageerror', (e) => out.push('pageerror: ' + e.message.slice(0, 300)));
+p.on('console', (m) => { if (m.type() === 'error') out.push('console: ' + m.text().slice(0, 300)); });
+await p.goto('file:///workspace/bulker/mobile/harness/index.html', { waitUntil: 'networkidle0' });
+await sleep(1200);
+console.log('root nodes:', await p.evaluate(() => document.getElementById('root').innerHTML.length));
+console.log(out.slice(0, 5).join('\n'));
+await b.close();
