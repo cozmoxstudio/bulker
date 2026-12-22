@@ -33,10 +33,22 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
   const SEGMENTS = waterSegmentsFor(TARGET);
   const total = waterMlTotal(log);
   const filled = Math.floor(total / CUP);
-  // today's bar is today's total, not a frozen number: add a glass and the bar grows
-  const weekNow = waterWeek.map((v, i) => (i === waterWeek.length - 1 ? total / 1000 : v));
-  const done = weekNow.filter((v): v is number => v !== null);
-  const avgLitres = done.reduce((a, b) => a + b, 0) / done.length;
+  /*
+   * The calendar week, Saturday first, in the order Egypt reads a week: سبت on the
+   * right, جمعة on the left. Only today has a value - the log keeps no history yet,
+   * so the other six slots are empty rather than filled with sample litres, and the
+   * average is computed from the days that actually have a number.
+   */
+  const WEEKDAY_AR = ['حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'];
+  const todayDow = new Date().getDay();
+  const toSaturday = (todayDow + 1) % 7; // 0 when today is Saturday
+  const weekSlots = Array.from({ length: 7 }, (_, i) => {
+    const dow = (6 + i) % 7;
+    const isToday = i === toSaturday;
+    return { label: WEEKDAY_AR[dow], value: isToday ? total / 1000 : null, isToday };
+  });
+  const done = weekSlots.map((s2) => s2.value).filter((v): v is number => v !== null && v > 0);
+  const avgLitres = done.length ? done.reduce((a, b) => a + b, 0) / done.length : null;
   const add = (amount: number, kind: string) => logWater(amount, kind);
   const undo = () => undoWater();
 
@@ -153,24 +165,41 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2, marginBottom: 10 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>الأسبوع</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {'المتوسط '}
-            <Num size={11} color={t.color.textDim}>{dec(avgLitres, 1)}</Num>
-            {' لتر في اليوم'}
+            {avgLitres === null ? (
+              'لسه مفيش تسجيلات'
+            ) : (
+              <>
+                {'المتوسط '}
+                <Num size={11} color={t.color.textDim}>{dec(avgLitres, 1)}</Num>
+                {' لتر في اليوم'}
+              </>
+            )}
           </Text>
         </View>
         <GlassPanel padding="lg" intensity={45} style={{ flex: 1 }}>
+          {done.length === 0 ? (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.textMuted, textAlign: 'center' }}>
+                مفيش تسجيلات الأسبوع ده
+              </Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, textAlign: 'center' }}>
+                أول كوب بتسجّله النهارده بيبدأ الرسم
+              </Text>
+            </View>
+          ) : (
           <View style={{ flex: 1 }}>
             <BarStrip
               fill
-              values={weekNow.map((v) => v ?? 0)}
-              labels={lastSeven}
+              values={weekSlots.map((w) => w.value ?? 0)}
+              labels={weekSlots.map((w) => w.label)}
               height={196}
               target={TARGET / 1000}
-              targetLabel={dec(TARGET / 1000, 1)}
+              targetLabel={`الهدف ${dec(TARGET / 1000, 1)}`}
               average={avgLitres}
               format={(v) => dec(v, 1)}
             />
           </View>
+          )}
         </GlassPanel>
       </View>
 

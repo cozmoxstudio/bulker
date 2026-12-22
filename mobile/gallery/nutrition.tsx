@@ -90,7 +90,9 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
             <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.accent }}>+</Text>
             <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.text }}>ضيف وجبة</Text>
             <View style={{ flex: 1 }} />
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>400 سعرة · 30 جم بروتين</Text>
+            {/* the two numbers are what this quick-add writes, so it says so instead of
+                reading like a fact about a meal he ate */}
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>اقتراح سريع · 400 سعرة · 30 جم</Text>
           </View>
         </GlassPanel>
       </Pressable>

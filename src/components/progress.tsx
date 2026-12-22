@@ -10,7 +10,7 @@ export function ProgressBar({ percent, tone = 'accent' }: { percent: number; ton
   const { tokens, direction } = useTheme();
   const fg = tone === 'success' ? tokens.color.success : tone === 'warn' ? tokens.color.warn : tokens.color.accent;
   return (
-    <View style={{ height: 6, borderRadius: 3, backgroundColor: tokens.color.line, overflow: 'hidden', flexDirection: dirRow(direction) }}>
+    <View style={{ height: 6, borderRadius: 3, backgroundColor: 'rgba(244, 245, 246, 0.17)', overflow: 'hidden', flexDirection: dirRow(direction) }}>
       {/*
         A 1% day is a real day: at 0.3% of a 390px track the fill was 1.2px and
         invisible, so any non-zero value keeps a 3px sliver. Zero stays zero, and
