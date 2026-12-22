@@ -45,6 +45,7 @@ export function StepsGate({ onBack, onAllow }: { onBack?: () => void; onAllow?: 
   const t = useTokens();
   return (
     <ScrollView
+      testID="steps-screen"
       style={{ flex: 1 }}
       contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
@@ -140,7 +141,7 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
 
   if (status !== 'granted' || !week) {
     return (
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+      <ScrollView testID="steps-screen" style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, flexGrow: 1 }} showsVerticalScrollIndicator={false}>
         <Header onBack={onBack} />
         <GlassPanel padding="lg" intensity={55} style={{ marginTop: 16 }}>
           <View style={{ gap: 10 }}>
@@ -167,6 +168,7 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
 
   return (
     <ScrollView
+      testID="steps-screen"
       style={{ flex: 1 }}
       contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, flexGrow: 1 }}
       showsVerticalScrollIndicator={false}

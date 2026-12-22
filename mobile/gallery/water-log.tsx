@@ -59,6 +59,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
     <View style={{ flex: 1 }}>
       {/* the day can be longer than the phone; the sheet below stays outside the scroll */}
       <ScrollView
+        testID="water-screen"
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}

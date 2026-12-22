@@ -310,7 +310,9 @@ function WeekCard() {
     <GlassPanel padding="lg" intensity={50}>
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>الأسبوع</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
+            {'الأسبوع · يبدأ السبت'}
+          </Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
             <Num size={11} color={t.color.textDim}>{int(training)}</Num>
             {' تمرين · '}
@@ -640,7 +642,7 @@ export function Home({
         items={[
           { label: 'الرئيسية', icon: <HouseIcon size={22} color={t.color.accent} />, onPress: () => go?.('home') },
           { label: 'الخطة', icon: <ClipboardIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('plan') },
-          { label: 'التقدم', icon: <TrendIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('steps') },
+          { label: 'الخطوات', icon: <TrendIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('steps') },
           { label: 'حسابي', icon: <PersonIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('profile') },
         ]}
         fab={{ label: rest ? 'سجّل نشاط' : 'ابدأ تمرين', icon: <DumbbellIcon size={22} color={t.color.text} />, onPress: () => go?.(rest ? 'stack' : 'workout'), tone: 'neutral' }}

@@ -1,15 +1,22 @@
+/**
+ * One screenshot per destination, by testID so a label change cannot break it.
+ */
 import puppeteer from 'puppeteer-core';
+import { mkdirSync } from 'node:fs';
 const OUT = '/downloads/tabs';
+mkdirSync(OUT, { recursive: true });
+
 const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new',
   args: ['--no-sandbox','--disable-dev-shm-usage','--hide-scrollbars','--use-gl=swiftshader','--enable-unsafe-swiftshader'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
 const CLIP = { x: 0, y: 0, width: 390, height: 844 };
 
-async function open() {
+async function open({ onboard }) {
   await page.goto('file:///workspace/bulker/mobile/harness/index.html?v=' + Date.now(), { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => document.fonts.ready);
   await new Promise((r) => setTimeout(r, 900));
+  if (!onboard) return;
   for (const [id, v] of [['ob-name','محمد'],['ob-age','23'],['ob-height','178'],['ob-weight','64.5']]) {
     const f = await page.$(`[data-testid="${id}"]`); if (f) await f.type(v);
   }
@@ -17,37 +24,41 @@ async function open() {
   await new Promise((r) => setTimeout(r, 900));
 }
 
-const press = async (label) => page.evaluate((t) => {
-  const el = [...document.querySelectorAll('[role="button"], [role="tab"]')]
-    .find((n) => ((n.getAttribute('aria-label') || '') + ' ' + (n.innerText || '')).includes(t));
+const click = (id) => page.evaluate((tid) => {
+  const el = document.querySelector(`[data-testid="${tid}"]`);
   if (!el) return false;
   el.click();
   return true;
-}, label);
+}, id);
 
 const cases = [
-  ['01-home', null],
-  ['02-water', 'مياه متبقية'],
-  ['03-workout', 'ابدأ تمرين'],
-  ['04-plan', 'الخطة'],
-  ['05-steps', 'التقدم'],
-  ['06-nutrition', 'سعرات متبقية'],
-  ['07-profile', 'حسابي'],
+  ['00-onboarding', null, false],
+  ['01-home', null, true],
+  ['02-water', 'home-water', true],
+  ['03-workout', 'fab', true],
+  ['04-plan', 'tab-1', true],
+  ['05-steps', 'tab-2', true],
+  ['06-nutrition', 'home-calories', true],
+  ['07-profile', 'tab-3', true],
 ];
 
-const results = [];
-for (const [name, label] of cases) {
-  await open();
-  if (label) { const ok = await press(label); await new Promise((r) => setTimeout(r, 800)); results.push([name, ok]); }
-  else results.push([name, true]);
+const rows = [];
+for (const [name, id, onboard] of cases) {
+  await open({ onboard });
+  let ok = true;
+  if (id) { ok = await click(id); await new Promise((r) => setTimeout(r, 900)); }
   await page.screenshot({ path: `${OUT}/${name}.png`, clip: CLIP });
   const info = await page.evaluate(() => {
-    const el = document.querySelector('[data-testid$="-screen"]');
-    const scroller = el || document.querySelector('[data-testid="home-scroll"]');
-    if (!scroller) return null;
-    return { id: scroller.getAttribute('data-testid'), scrollH: scroller.scrollHeight, clientH: scroller.clientHeight };
+    const root = document.getElementById('root');
+    const scroller = document.querySelector('[data-testid$="-screen"]') || document.querySelector('[data-testid="home-scroll"]');
+    const text = (root?.innerText ?? '').replace(/\s+/g, ' ').trim();
+    return {
+      nodes: root ? root.querySelectorAll('*').length : 0,
+      first: text.slice(0, 40),
+      scroll: scroller ? `${scroller.scrollHeight}/${scroller.clientHeight}` : 'none',
+    };
   });
-  results[results.length - 1].push(info);
+  rows.push([name, ok, info]);
 }
 await browser.close();
-for (const [name, ok, info] of results) console.log(`${name.padEnd(14)} open=${ok} ${info ? `${info.id} scroll=${info.scrollH}/${info.clientH}${info.scrollH > info.clientH ? ' SCROLLS' : ''}` : 'no scroller'}`);
+for (const [name, ok, i] of rows) console.log(`${name.padEnd(15)} click=${ok} nodes=${String(i.nodes).padStart(4)} scroll=${i.scroll.padEnd(11)} «${i.first}»`);

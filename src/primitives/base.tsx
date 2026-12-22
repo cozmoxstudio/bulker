@@ -121,6 +121,9 @@ export function Num({
         {
           fontFamily: display ? tokens.fonts.display : tokens.fonts.numerals,
           fontSize: size,
+          // big numbers line up in columns: proportional digits make a row of cards
+          // read as if the values were different lengths
+          fontVariant: display ? ['tabular-nums'] : undefined,
           color: color ?? tokens.color.text,
           fontFeatureSettings: '"locl" 0',
           fontVariant: ['tabular-nums'],
