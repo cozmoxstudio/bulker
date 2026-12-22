@@ -29,7 +29,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "sync": "node sync-lib.mjs",
-    "build:android": "npm run sync && npx eas-cli build --platform android --profile preview"
+    "build:android": "npm run sync && node check-deps.mjs && npx eas-cli build --platform android --profile preview",
+    "check": "node check-deps.mjs"
   },
   "private": true
 }
