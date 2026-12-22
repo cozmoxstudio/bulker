@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { ScrollView, View, Text, Pressable } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { num, formatInt } from '../src/i18n/format';
 import {
@@ -43,7 +43,11 @@ function Header({ onBack }: { onBack?: () => void }) {
 export function StepsGate({ onBack, onAllow }: { onBack?: () => void; onAllow?: () => void } = {}) {
   const t = useTokens();
   return (
-    <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}>
+    <ScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, flexGrow: 1 }}
+      showsVerticalScrollIndicator={false}
+    >
       <Header onBack={onBack} />
       {/* even space between the four things, so nothing pools at the bottom */}
       <View style={{ flex: 1, justifyContent: 'space-evenly' }}>
@@ -89,7 +93,7 @@ export function StepsGate({ onBack, onAllow }: { onBack?: () => void; onAllow?: 
           </Text>
         </View>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -106,7 +110,11 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
   const max = Math.max(best, target);
 
   return (
-    <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}>
+    <ScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, flexGrow: 1 }}
+      showsVerticalScrollIndicator={false}
+    >
       <Header onBack={onBack} />
 
       <GlassPanel padding="lg" intensity={55} style={{ marginTop: 12 }}>
@@ -195,6 +203,6 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
           </Text>
         </View>
       </GlassPanel>
-    </View>
+    </ScrollView>
   );
 }

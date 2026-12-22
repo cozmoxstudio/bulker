@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { num, formatInt } from '../lib/i18n/format';
 import {GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon, Num, BottomSheet, TextField, NumberField, FieldLabel, CloseGlyph } from '../lib/index';
@@ -56,7 +56,13 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
   };
 
   return (
-    <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}>
+    <View style={{ flex: 1 }}>
+      {/* the day can be longer than the phone; the sheet below stays outside the scroll */}
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 }}
+        showsVerticalScrollIndicator={false}
+      >
       {/* header, same shape as التغذية */}
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
         <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
@@ -189,6 +195,8 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
           <GlassChip label={`الهدف ${dec(TARGET / 1000, 1)} لتر · ${int(SEGMENTS)} أجزاء من ${int(CUP)} مل`} />
         </View>
       </View>
+
+      </ScrollView>
 
       {editing ? (
         <View style={StyleSheet.absoluteFill}>
