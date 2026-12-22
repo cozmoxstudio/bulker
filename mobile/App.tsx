@@ -76,11 +76,22 @@ function Shell() {
    */
   const [ready, setReady] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
+  const [prefill, setPrefill] = useState<{ name: string; age: number; heightCm: number; weightKg: number } | undefined>(undefined);
 
   useEffect(() => {
     let alive = true;
     loadProfile().then((saved) => {
       if (!alive) return;
+      /*
+       * A profile saved before the activity question existed has no answer for it,
+       * and the calorie target is computed from it. Ask once, prefilled with what
+       * is already on the phone, so only the missing question is on screen.
+       */
+      if (saved?.onboarded && !saved.activity) {
+        setPrefill({ name: saved.name, age: saved.age, heightCm: saved.heightCm, weightKg: saved.weightKg });
+        setReady(true);
+        return;
+      }
       if (saved?.onboarded) {
         updateProfile({
           name: saved.name,
@@ -135,7 +146,7 @@ function Shell() {
           {!ready ? (
             <View style={{ flex: 1 }} />
           ) : !onboarded ? (
-            <Onboarding onDone={finishOnboarding} />
+            <Onboarding onDone={finishOnboarding} initial={prefill} />
           ) : (
           <View style={{ flex: 1, paddingBottom: insets.bottom }}>
             {/* each screen gets its own boundary: one screen failing must not take

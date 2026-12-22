@@ -7,15 +7,17 @@ import { num } from '../src/i18n/format';
 import { canPersist } from './persist';
 
 /**
- * أول تشغيل — the four numbers the engine cannot invent.
+ * أول تشغيل — the five answers the engine cannot invent.
  *
  * Every target in the app (calories, water, protein, the plan's length) is
- * computed from age, height and weight, so asking once at the start is what
- * makes the rest of the app true. BMI is shown live as the standard ratio,
- * kg / m², and labelled with its own band — it is a summary, not a verdict.
+ * computed from age, height, weight and how active his day is, so asking once at
+ * the start is what makes the rest of the app true. BMI is shown live as the
+ * standard ratio, kg / m², and labelled with its own band — it is a summary, not
+ * a verdict.
  *
- * Nothing here is guessed: the button stays disabled until all four are real
- * numbers, and the fields say what range is plausible.
+ * Nothing here is guessed: the button stays disabled until every answer is his,
+ * including the activity level, and there is no fallback — closing the screen
+ * saves nothing, so the app cannot start on a level it picked for him.
  */
 
 export type OnboardingValues = {
@@ -55,13 +57,23 @@ export function bmiBand(bmi: number): string {
   return 'سمنة';
 }
 
-export function Onboarding({ onDone }: { onDone: (v: OnboardingValues) => void }) {
+export function Onboarding({
+  onDone,
+  initial,
+}: {
+  onDone: (v: OnboardingValues) => void;
+  /**
+   * Values already saved on the phone, when the profile predates a question this
+   * screen asks (the activity level). Prefilled, not re-typed, and still editable.
+   */
+  initial?: { name: string; age: number; heightCm: number; weightKg: number };
+}) {
   const t = useTokens();
-  // nothing is prefilled: every number on this screen has to come from him
-  const [name, setName] = React.useState('');
-  const [ageText, setAgeText] = React.useState('');
-  const [heightText, setHeightText] = React.useState('');
-  const [weightText, setWeightText] = React.useState('');
+  // nothing is prefilled on a first run: every number on this screen is his
+  const [name, setName] = React.useState(initial?.name ?? '');
+  const [ageText, setAgeText] = React.useState(initial ? String(initial.age) : '');
+  const [heightText, setHeightText] = React.useState(initial ? String(initial.heightCm) : '');
+  const [weightText, setWeightText] = React.useState(initial ? String(initial.weightKg) : '');
   const [activity, setActivity] = React.useState<ActivityLevel | null>(null);
 
   const age = Number(ageText.replace(',', '.'));
@@ -93,7 +105,7 @@ export function Onboarding({ onDone }: { onDone: (v: OnboardingValues) => void }
       <View style={{ gap: 6 }}>
         <Text style={{ fontFamily: t.fonts.display, fontSize: t.type.titleLg, color: t.color.text }}>بولكر</Text>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
-          أربع حاجات بس، وكل رقم في التطبيق بعد كده بيتحسب منهم: السعرات، الماية، البروتين، وطول الخطة.
+          خمس حاجات بس، وكل رقم في التطبيق بعد كده بيتحسب منهم: السعرات، الماية، البروتين، وطول الخطة.
         </Text>
       </View>
 
