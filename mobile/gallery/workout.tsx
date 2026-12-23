@@ -7,6 +7,7 @@ import { Image } from 'react-native';
 import { todaySession, whyExercise } from './data';
 import { MuscleGlyph } from './muscle-glyph';
 import { exerciseArt } from './exercise-art';
+import { exerciseGifs } from './exercise-gifs';
 import { useSetsToday, setExerciseSets, usePlanChoice, useProfile } from './store';
 import { exerciseName, exerciseMuscle } from './data';
 import { useLang } from './lang';
@@ -96,8 +97,8 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
             <View style={{ gap: 8 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 {/* the real picture for this exercise, from the credited set */}
-                {exerciseArt[ex.mediaId] ? (
-                  <Image source={exerciseArt[ex.mediaId]} style={{ width: 52, height: 52, borderRadius: t.radius.sm }} resizeMode="cover" />
+                {exerciseGifs[ex.mediaId] || exerciseArt[ex.mediaId] ? (
+                  <Image source={exerciseGifs[ex.mediaId] ?? exerciseArt[ex.mediaId]} style={{ width: 52, height: 52, borderRadius: t.radius.sm }} resizeMode="cover" />
                 ) : (
                   <MuscleGlyph target={ex.target} size={52} />
                 )}

@@ -21,7 +21,7 @@ await esbuild.build({
   jsx: 'automatic',
   target: ['chrome110'],
   logLevel: 'warning',
-  loader: { '.ttf': 'file', '.jpg': 'dataurl', '.png': 'dataurl', '.js': 'jsx' },
+  loader: { '.ttf': 'file', '.jpg': 'dataurl', '.png': 'dataurl', '.gif': 'dataurl', '.js': 'jsx' },
   alias: {
     'react': '../../node_modules/react', 'react-dom': '../../node_modules/react-dom',
     'expo-font': './shim/expo-font.ts',
@@ -46,7 +46,7 @@ await esbuild.build({
   jsx: 'automatic',
   target: ['chrome110'],
   logLevel: 'warning',
-  loader: { '.ttf': 'file', '.jpg': 'dataurl', '.png': 'dataurl', '.js': 'jsx' },
+  loader: { '.ttf': 'file', '.jpg': 'dataurl', '.png': 'dataurl', '.gif': 'dataurl', '.js': 'jsx' },
   alias: {
     'react': '../../node_modules/react', 'react-dom': '../../node_modules/react-dom',
     'react-dom/client': '../../node_modules/react-dom/client',

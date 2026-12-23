@@ -10,6 +10,7 @@ import {
 import { PlanExercise, progression, exerciseName, exerciseMuscle } from './data';
 import { MuscleGlyph } from './muscle-glyph';
 import { exerciseArt } from './exercise-art';
+import { exerciseGifs } from './exercise-gifs';
 import { useLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
 
@@ -111,10 +112,10 @@ export function ExerciseTracker({
       <GlassPanel padding="lg" intensity={55} style={{ marginTop: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ gap: 4 }}>
-            {exerciseArt[exercise.mediaId] ? (
+            {exerciseGifs[exercise.mediaId] || exerciseArt[exercise.mediaId] ? (
               <Image
                 testID="exercise-art"
-                source={exerciseArt[exercise.mediaId]}
+                source={exerciseGifs[exercise.mediaId] ?? exerciseArt[exercise.mediaId]}
                 style={{ width: 132, height: 132, borderRadius: t.radius.md, backgroundColor: '#2B3035' }}
                 resizeMode="cover"
               />
