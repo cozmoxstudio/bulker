@@ -1,6 +1,8 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
+import { useLang } from './lang';
+import { t as tr } from '../src/i18n/strings';
 import { GlassPanel, GlassChip, PrimaryButton, TextField, NumberField, Num, FieldLabel } from '../src/index';
 import type { ActivityLevel } from './data';
 import { num } from '../src/i18n/format';
@@ -44,19 +46,19 @@ export type OnboardingValues = {
  */
 /** The plan is chosen from these two answers, so both are asked, not assumed. */
 const dayOptions = [3, 4, 5, 6];
-const experienceOptions: { months: number; label: string }[] = [
-  { months: 0, label: 'مبتدئ تمامًا' },
-  { months: 3, label: 'أقل من ٦ شهور' },
-  { months: 9, label: '٦–١٢ شهر' },
-  { months: 18, label: 'أكتر من سنة' },
+const experienceOptions: { months: number; key: 'pick.exp.none' | 'pick.exp.lt6' | 'pick.exp.6to12' | 'pick.exp.gt1y' }[] = [
+  { months: 0, key: 'pick.exp.none' },
+  { months: 3, key: 'pick.exp.lt6' },
+  { months: 9, key: 'pick.exp.6to12' },
+  { months: 18, key: 'pick.exp.gt1y' },
 ];
 
-const activityOptions: { value: ActivityLevel; label: string }[] = [
-  { value: 'sedentary', label: 'قاعد معظم اليوم' },
-  { value: 'light', label: 'خفيف' },
-  { value: 'moderate', label: 'متوسط' },
-  { value: 'high', label: 'عالي' },
-  { value: 'veryHigh', label: 'عالي جدًا' },
+const activityOptions: { value: ActivityLevel; key: 'ob.activity.sedentary' | 'ob.activity.light' | 'ob.activity.moderate' | 'ob.activity.high' | 'ob.activity.veryHigh' }[] = [
+  { value: 'sedentary', key: 'ob.activity.sedentary' },
+  { value: 'light', key: 'ob.activity.light' },
+  { value: 'moderate', key: 'ob.activity.moderate' },
+  { value: 'high', key: 'ob.activity.high' },
+  { value: 'veryHigh', key: 'ob.activity.veryHigh' },
 ];
 
 export const bmiOf = (heightCm: number, weightKg: number) => {
@@ -89,6 +91,7 @@ export function Onboarding({
   initial?: { name: string; age: number; heightCm: number; weightKg: number };
 }) {
   const t = useTokens();
+  const lang = useLang();
   // nothing is prefilled on a first run: every number on this screen is his
   const [name, setName] = React.useState(initial?.name ?? '');
   const [ageText, setAgeText] = React.useState(initial ? String(initial.age) : '');
@@ -129,46 +132,46 @@ export function Onboarding({
       showsVerticalScrollIndicator={false}
     >
       <View style={{ gap: 6 }}>
-        <Text style={{ fontFamily: t.fonts.display, fontSize: t.type.titleLg, color: t.color.text }}>بولكر</Text>
+        <Text style={{ fontFamily: t.fonts.display, fontSize: t.type.titleLg, color: t.color.text }}>{tr(lang, 'ob.brand')}</Text>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
-          خمس حاجات بس، وكل رقم في التطبيق بعد كده بيتحسب منهم: السعرات، المياه، البروتين، وطول الخطة.
+          {tr(lang, 'ob.intro')}
         </Text>
       </View>
 
       <GlassPanel padding="lg" intensity={55}>
         <View style={{ gap: 14 }}>
           <View style={{ gap: 6 }}>
-            <FieldLabel>الاسم</FieldLabel>
-            <TextField value={name} onChangeText={setName} placeholder="اسمك" maxLength={24} testID="ob-name" />
+            <FieldLabel>{tr(lang, 'ob.name')}</FieldLabel>
+            <TextField value={name} onChangeText={setName} placeholder={tr(lang, 'ob.namePlaceholder')} maxLength={24} testID="ob-name" />
           </View>
 
           <View style={{ gap: 6 }}>
-            <FieldLabel>السن</FieldLabel>
-            <TextField value={ageText} onChangeText={setAgeText} placeholder="مثال 23" keyboardType="number-pad" maxLength={2} testID="ob-age" />
-            {ageText !== '' && !hasAge ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.warn }}>السن من 13 لـ90.</Text> : null}
+            <FieldLabel>{tr(lang, 'ob.age')}</FieldLabel>
+            <TextField value={ageText} onChangeText={setAgeText} placeholder={tr(lang, 'ob.agePlaceholder')} keyboardType="number-pad" maxLength={2} testID="ob-age" />
+            {ageText !== '' && !hasAge ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.warn }}>{tr(lang, 'ob.ageRange')}</Text> : null}
           </View>
 
           <View style={{ gap: 6 }}>
-            <FieldLabel>الطول (سم)</FieldLabel>
-            <TextField value={heightText} onChangeText={setHeightText} placeholder="مثال 178" keyboardType="number-pad" maxLength={3} testID="ob-height" />
-            {heightText !== '' && !hasHeight ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.warn }}>الطول من 120 لـ230 سم.</Text> : null}
+            <FieldLabel>{tr(lang, 'ob.height')}</FieldLabel>
+            <TextField value={heightText} onChangeText={setHeightText} placeholder={tr(lang, 'ob.heightPlaceholder')} keyboardType="number-pad" maxLength={3} testID="ob-height" />
+            {heightText !== '' && !hasHeight ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.warn }}>{tr(lang, 'ob.heightRange')}</Text> : null}
           </View>
 
           <View style={{ gap: 6 }}>
-            <FieldLabel>الوزن (كجم)</FieldLabel>
-            <TextField value={weightText} onChangeText={setWeightText} placeholder="مثال 64.5" keyboardType="decimal-pad" maxLength={5} testID="ob-weight" />
-            {weightText !== '' && !hasWeight ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.warn }}>الوزن من 30 لـ250 كجم.</Text> : null}
+            <FieldLabel>{tr(lang, 'ob.weight')}</FieldLabel>
+            <TextField value={weightText} onChangeText={setWeightText} placeholder={tr(lang, 'ob.weightPlaceholder')} keyboardType="decimal-pad" maxLength={5} testID="ob-weight" />
+            {weightText !== '' && !hasWeight ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.warn }}>{tr(lang, 'ob.weightRange')}</Text> : null}
           </View>
 
           <View style={{ gap: 8 }}>
-            <FieldLabel>نشاطك في اليوم</FieldLabel>
+            <FieldLabel>{tr(lang, 'ob.activity')}</FieldLabel>
             {/* an explicit full width and shrinking chips: the row used to push the card
                 wider than the screen, which cut every label on the right edge */}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignSelf: 'stretch' }}>
               {activityOptions.map((o) => (
                 <GlassChip
                   key={o.value}
-                  label={o.label}
+                  label={tr(lang, o.key)}
                   active={activity === o.value}
                   onPress={() => setActivity(o.value)}
                   testID={`ob-activity-${o.value}`}
@@ -176,49 +179,49 @@ export function Onboarding({
               ))}
             </View>
             {activity === null ? (
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>اختار واحد، والسعرات بتتحسب عليه.</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'ob.activityHint')}</Text>
             ) : null}
           </View>
 
           <View style={{ gap: 8 }}>
-            <FieldLabel>الجنس</FieldLabel>
+            <FieldLabel>{tr(lang, 'ob.sex')}</FieldLabel>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignSelf: 'stretch' }}>
-              <GlassChip label="ذكر" active={sex === 'male'} onPress={() => setSex('male')} testID="ob-sex-male" />
-              <GlassChip label="أنثى" active={sex === 'female'} onPress={() => setSex('female')} testID="ob-sex-female" />
+              <GlassChip label={tr(lang, 'ob.male')} active={sex === 'male'} onPress={() => setSex('male')} testID="ob-sex-male" />
+              <GlassChip label={tr(lang, 'ob.female')} active={sex === 'female'} onPress={() => setSex('female')} testID="ob-sex-female" />
             </View>
             {sex === null ? (
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>السعرات بتتحسب بيه، مش هنفترضه.</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'ob.sexHint')}</Text>
             ) : null}
           </View>
 
           {/* the two answers the plan is chosen from */}
           <View style={{ gap: 8 }}>
-            <FieldLabel>كام يوم تقدر تتمرن في الأسبوع؟</FieldLabel>
+            <FieldLabel>{tr(lang, 'ob.days')}</FieldLabel>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignSelf: 'stretch' }}>
               {dayOptions.map((d) => (
                 <GlassChip key={d} label={String(d)} active={days === d} onPress={() => setDays(d)} testID={`ob-days-${d}`} />
               ))}
             </View>
             {days === null ? (
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>الخطة بتتبني على عدد الأيام ده.</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'ob.daysHint')}</Text>
             ) : null}
           </View>
 
           <View style={{ gap: 6 }}>
-            <FieldLabel>وزنك المستهدف (اختياري)</FieldLabel>
-            <TextField value={goalText} onChangeText={setGoalText} placeholder="سيبه فاضي لو مش عايز هدف" keyboardType="decimal-pad" maxLength={5} testID="ob-goal" />
+            <FieldLabel>{tr(lang, 'ob.goal')}</FieldLabel>
+            <TextField value={goalText} onChangeText={setGoalText} placeholder={tr(lang, 'ob.goalPlaceholder')} keyboardType="decimal-pad" maxLength={5} testID="ob-goal" />
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
-              من غير هدف، شريط التقدم مش هيظهر — مش هنرسمه على رقم مختارناه.
+              {tr(lang, 'ob.goalHint')}
             </Text>
           </View>
 
           <View style={{ gap: 8 }}>
-            <FieldLabel>بتتمرن بقالك قد إيه؟</FieldLabel>
+            <FieldLabel>{tr(lang, 'ob.experience')}</FieldLabel>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignSelf: 'stretch' }}>
               {experienceOptions.map((o) => (
                 <GlassChip
                   key={o.months}
-                  label={o.label}
+                  label={tr(lang, o.key)}
                   active={months === o.months}
                   onPress={() => setMonths(o.months)}
                   testID={`ob-exp-${o.months}`}
@@ -226,7 +229,7 @@ export function Onboarding({
               ))}
             </View>
             {months === null ? (
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>خبرتك بتحدد شكل التقسيم.</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'ob.experienceHint')}</Text>
             ) : null}
           </View>
         </View>
@@ -235,13 +238,13 @@ export function Onboarding({
       <GlassPanel padding="lg" intensity={45}>
         {bmi === null ? (
           <Text testID="bmi-empty" style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
-            مؤشر كتلة الجسم هيظهر هنا لما تكتب السن والطول والوزن.
+            {tr(lang, 'ob.bmiPending')}
           </Text>
         ) : (
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
               <View style={{ gap: 2 }}>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>مؤشر كتلة الجسم</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'ob.bmi')}</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
                   <Num size={t.type.titleLg}>{num(bmi.toFixed(1))}</Num>
                   <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>BMI</Text>
@@ -252,7 +255,7 @@ export function Onboarding({
             </View>
             {/* the arithmetic is one LTR run: without the isolate, bidi reorders it into nonsense */}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{'الوزن ÷ (الطول بالمتر)² ='}</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'ob.bmiFormula')}</Text>
               <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.microSm, color: t.color.textDim, writingDirection: 'ltr' }}>
                 {`\u2066${num(weightKg.toFixed(1))} ÷ ${num((heightCm / 100).toFixed(2))}²\u2069`}
               </Text>
@@ -262,15 +265,15 @@ export function Onboarding({
       </GlassPanel>
 
       {name.trim().length === 0 ? (
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>اكتب اسمك عشان نكمل.</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'ob.needName')}</Text>
       ) : null}
 
-      <PrimaryButton label="يلا نبدأ" onPress={submit} disabled={!valid} />
+      <PrimaryButton label={tr(lang, 'ob.start')} onPress={submit} disabled={!valid} />
 
       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, textAlign: 'center', lineHeight: t.type.microSm * t.leading.normal }}>
         {canPersist
-          ? 'بيتحفظ على التليفون بس. مفيش حساب ومفيش سيرفر، وتقدر تعدّله من «حسابي» في أي وقت.'
-          : 'النسخة دي مش هتقدر تحفظ بعد ما تقفل التطبيق — هنضيف التخزين في التحديث الجاي.'}
+          ? tr(lang, 'ob.savedLocally')
+          : tr(lang, 'ob.noStorage')}
       </Text>
     </ScrollView>
   );
