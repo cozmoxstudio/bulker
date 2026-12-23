@@ -8,6 +8,8 @@ import {
 import { num, formatInt } from '../lib/i18n/format';
 import { computeTargets } from './data';
 import { useProfile, useMeals, mealTotals, addMeal, updateMeal, removeMeal } from './store';
+import { useLang } from './lang';
+import { t as tr } from '../lib/i18n/strings';
 
 /**
  * التغذية — the day's food against the targets the engine computed.
@@ -20,6 +22,7 @@ import { useProfile, useMeals, mealTotals, addMeal, updateMeal, removeMeal } fro
 
 export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
+  const lang = useLang();
   const [profile] = useProfile();
   const targets = computeTargets(profile);
   const meals = useMeals();
@@ -31,7 +34,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
   const [edit, setEdit] = React.useState<null | { id?: string; name: string; kcal: string; protein: string }>(null);
   const saveMeal = () => {
     if (!edit) return;
-    const name = edit.name.trim() || 'وجبة';
+    const name = edit.name.trim() || tr(lang, 'unit.meal');
     const kcal = Math.max(0, Math.round(Number(edit.kcal.replace(',', '.')) || 0));
     const protein = edit.protein.trim() === '' ? null : Math.max(0, Math.round(Number(edit.protein.replace(',', '.')) || 0));
     if (edit.id) updateMeal(edit.id, { name, kcal, protein });
@@ -52,8 +55,8 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
         <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>التغذية</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`الهدف ${formatInt(targets.kcal)} سعرة`}</Text>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'nutrition.title')}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`${tr(lang, 'nutrition.target')} ${formatInt(targets.kcal)} ${tr(lang, 'unit.kcal')}`}</Text>
         </View>
         <View style={{ width: 32 }} />
       </View>
@@ -61,7 +64,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
       <GlassPanel padding="lg" intensity={55}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Num size={t.type.title}>{formatInt(left)}</Num>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>سعرة متبقية</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'nutrition.remaining')}</Text>
           <View style={{ flex: 1 }} />
           <GlassChip label={`${formatInt(totals.kcal)} اتاكلت`} />
         </View>
@@ -79,16 +82,16 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
       </GlassPanel>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>وجبات النهارده</Text>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{tr(lang, 'nutrition.mealsToday')}</Text>
         <View style={{ flex: 1 }} />
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`${formatInt(meals.length)} وجبة`}</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`${formatInt(meals.length)} ${tr(lang, 'unit.meal')}`}</Text>
       </View>
 
       {/* an empty day says so: no sample meals, no zero rows pretending to be his */}
       {meals.length === 0 ? (
         <GlassPanel padding="lg" intensity={35}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
-            لسه مسجلتش وجبة النهارده. ضيف أول وجبة بأسمها وسعراتها، والبروتين لو عارفه — والأرقام فوق هتتغير على طول.
+            {tr(lang, 'nutrition.noMeals')}
           </Text>
         </GlassPanel>
       ) : null}
@@ -107,7 +110,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
             </View>
             <View style={{ alignItems: 'flex-end', gap: 2 }}>
               <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text }}>{formatInt(m.kcal)}</Text>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{m.protein === null ? 'بروتين —' : `${formatInt(m.protein)} جم`}</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{m.protein === null ? tr(lang, 'nutrition.noProtein') : `${formatInt(m.protein)} ${tr(lang, 'unit.gram')}`}</Text>
             </View>
             <Pressable testID={`meal-remove-${m.id}`} onPress={() => removeMeal(m.id)} style={{ padding: 6 }}>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>×</Text>
@@ -121,11 +124,11 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
         <GlassPanel padding="lg" intensity={35}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.accent }}>+</Text>
-            <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.text }}>ضيف وجبة</Text>
+            <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'nutrition.addMeal')}</Text>
             <View style={{ flex: 1 }} />
             {/* the two numbers are what this quick-add writes, so it says so instead of
                 reading like a fact about a meal he ate */}
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>تكتب اسمه وسعراته وبروتينه</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'nutrition.addMealHint')}</Text>
           </View>
         </GlassPanel>
       </Pressable>
@@ -138,10 +141,10 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
 
       {/* the editor: the same sheet for a new meal and for one he tapped */}
       {edit ? (
-        <BottomSheet title={edit.id ? 'تعديل الوجبة' : 'وجبة جديدة'}>
+        <BottomSheet title={edit.id ? tr(lang, 'nutrition.editMeal') : tr(lang, 'nutrition.newMeal')}>
           <View style={{ gap: 14 }}>
             <View style={{ gap: 6 }}>
-              <FieldLabel>الاسم</FieldLabel>
+              <FieldLabel>{tr(lang, 'nutrition.name')}</FieldLabel>
               <TextField
                 testID="meal-name"
                 value={edit.name}
@@ -151,7 +154,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
               />
             </View>
             <View style={{ gap: 6 }}>
-              <FieldLabel>السعرات</FieldLabel>
+              <FieldLabel>{tr(lang, 'nutrition.kcal')}</FieldLabel>
               <TextField
                 testID="meal-kcal"
                 value={edit.kcal}
@@ -162,7 +165,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
               />
             </View>
             <View style={{ gap: 6 }}>
-              <FieldLabel>البروتين (جم) — سيبه فاضي لو مش عارفه</FieldLabel>
+              <FieldLabel>{tr(lang, 'nutrition.protein')}</FieldLabel>
               <TextField
                 testID="meal-protein"
                 value={edit.protein}
@@ -172,7 +175,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
                 maxLength={4}
               />
             </View>
-            <PrimaryButton testID="meal-save" label={edit.id ? 'احفظ' : 'ضيف'} onPress={saveMeal} fullWidth />
+            <PrimaryButton testID="meal-save" label={edit.id ? tr(lang, 'nutrition.save') : tr(lang, 'nutrition.add')} onPress={saveMeal} fullWidth />
             <GhostButton label="إلغاء" onPress={() => setEdit(null)} fullWidth />
           </View>
         </BottomSheet>
