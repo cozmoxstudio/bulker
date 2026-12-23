@@ -435,15 +435,22 @@ export function whyExercise(ex: PlanExercise, index: number, day: { exercises: P
   const last = index === day.exercises.length - 1;
   const reps = ex.reps;
   const bmi = p.weightKg / Math.pow(p.heightCm / 100, 2);
-  const compound = ex.sets <= 3 && /6|8|10/.test(reps) && !/12|15/.test(reps);
+  /*
+   * Compound vs isolation is read off the rep range the source gave: a range that
+   * starts at 10 or more is isolation work, anything starting lower is compound.
+   * The earlier test matched any '12' anywhere, so 8–12 rows were called isolation.
+   */
+  const minReps = Number((reps.match(/\d+/) ?? ['0'])[0]);
+  const compound = minReps > 0 && minReps < 10;
+  const isolation = minReps >= 10;
 
   if (first) {
     return `أول تمرين في اليوم: ${compound ? 'مركّب' : 'أساسي'} على ${ex.muscle}، فبياخد أوزن أوزان اليوم وأكبر عائد — وده اللي بيتبني عليه باقي الجلسة.`;
   }
-  if (last && /12|15/.test(reps)) {
+  if (last && isolation) {
     return `آخر تمرين: عزل على ${ex.muscle} بتكرارات عالية (${reps})، بعد ما المركّبات خدت طاقتها، فبيضيف حجم من غير ما يسرق من الأساسي.`;
   }
-  if (/12|15/.test(reps)) {
+  if (isolation) {
     return `عزل على ${ex.muscle} بتكرارات ${reps} و${ex.sets} مجموعات: بيشتغل على العضلة نفسها بعد المركّبات، وراحته ${Math.round(ex.restS / 60)} د.`;
   }
   if (bmi < 18.5 && (ex.muscle === 'الصدر' || ex.muscle === 'الظهر' || ex.muscle === 'الأرجل')) {
