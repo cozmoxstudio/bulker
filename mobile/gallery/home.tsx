@@ -547,7 +547,7 @@ function SessionCard({ rest }: { rest: boolean }) {
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>
-              {rest ? tr(lang, 'home.lightWalk') : todaySession.name}
+              {rest ? tr(lang, 'home.lightWalk') : lang === 'ar' ? todaySession.name : todaySession.nameEn ?? todaySession.name}
             </Text>
             <Text style={caption}>
               <Num size={11} color={t.color.textMuted}>{int(rest ? 0 : todaySession.exercises.length)}</Num>
@@ -749,7 +749,7 @@ export function Home({
                 {greetingFor(profile.name, lang)}
               </Text>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-                {rest ? tr(lang, 'home.restDay') : planChoice === null ? tr(lang, 'home.noPlan') : tr(lang, 'home.sessionNamed', { name: todaySession.name })}
+                {rest ? tr(lang, 'home.restDay') : planChoice === null ? tr(lang, 'home.noPlan') : tr(lang, 'home.sessionNamed', { name: lang === 'ar' ? todaySession.name : todaySession.nameEn ?? todaySession.name })}
               </Text>
             </View>
           </View>

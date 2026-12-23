@@ -52,6 +52,8 @@ export const lastSeven: string[] = Array.from({ length: 7 }, (_, k) => {
  * ──────────────────────────────────────────────────────────────────────────── */
 
 export type Sex = 'male' | 'female';
+import { exerciseEnglish } from './exercise-names';
+
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'high' | 'veryHigh';
 
 export type Profile = {
@@ -456,6 +458,8 @@ export type PlanDay = {
   session: number;
   programDay: number;
   name: string;
+  /** The same day in English, for the English build. */
+  nameEn?: string;
   setsTotal: number;
   exercises: PlanExercise[];
 };
@@ -509,7 +513,7 @@ export const plan = {
 
 export const planDays: PlanDay[] = [
   {
-    session: 1, programDay: 1, name: 'علوي (أ)', setsTotal: 18,
+    session: 1, programDay: 1, name: 'علوي (أ)', nameEn: 'Upper (A)', setsTotal: 18,
     exercises: [
       { name: 'ضغط صدر مائل (بار أو دمبل)', muscle: 'الصدر', sets: 3, reps: '6–10', rir: '2', restS: 150, weight: null, mediaId: '0047', gif: '0047-3TZduzM.gif', thumb: '0047-3TZduzM.jpg', equipment: 'barbell', target: 'pectorals' },
       { name: 'تجديف مدعوم بالصدر + Straps', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0327', gif: '0327-7vG5o25.gif', thumb: '0327-7vG5o25.jpg', equipment: 'dumbbell', target: 'upper back' },
@@ -520,7 +524,7 @@ export const planDays: PlanDay[] = [
     ],
   },
   {
-    session: 2, programDay: 2, name: 'سفلي (أ)', setsTotal: 19,
+    session: 2, programDay: 2, name: 'سفلي (أ)', nameEn: 'Lower (A)', setsTotal: 19,
     exercises: [
       { name: 'سكوات بكعب مرفوع (Low-Bar أو Hack Squat)', muscle: 'الفخذ الأمامي', sets: 3, reps: '6–10', rir: '2', restS: 180, weight: null, mediaId: '0743', gif: '0743-Qa55kX1.gif', thumb: '0743-Qa55kX1.jpg', equipment: 'sled machine', target: 'glutes' },
       { name: 'رفعة ميتة رومانية (RDL + Straps)', muscle: 'الخلفيات', sets: 3, reps: '8–10', rir: '2', restS: 150, weight: null, mediaId: '0085', gif: '0085-wQ2c4XD.gif', thumb: '0085-wQ2c4XD.jpg', equipment: 'barbell', target: 'glutes' },
@@ -531,7 +535,7 @@ export const planDays: PlanDay[] = [
     ],
   },
   {
-    session: 3, programDay: 4, name: 'علوي (ب)', setsTotal: 18,
+    session: 3, programDay: 4, name: 'علوي (ب)', nameEn: 'Upper (B)', setsTotal: 18,
     exercises: [
       { name: 'ضغط كتف بالآلة أو OHP من Front Rack', muscle: 'الكتف', sets: 3, reps: '6–10', rir: '2', restS: 150, weight: null, mediaId: '0603', gif: '0603-67n3r98.gif', thumb: '0603-67n3r98.jpg', equipment: 'leverage machine', target: 'delts' },
       { name: 'عقلة أو سحب علوي واسع', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0652', gif: '0652-lBDjFxJ.gif', thumb: '0652-lBDjFxJ.jpg', equipment: 'body weight', target: 'lats' },
@@ -542,7 +546,7 @@ export const planDays: PlanDay[] = [
     ],
   },
   {
-    session: 4, programDay: 5, name: 'سفلي (ب)', setsTotal: 19,
+    session: 4, programDay: 5, name: 'سفلي (ب)', nameEn: 'Lower (B)', setsTotal: 19,
     exercises: [
       { name: 'Trap Bar Deadlift أو Sumo (أو سحب من بلوكات)', muscle: 'الخلفيات', sets: 3, reps: '6–8', rir: '2', restS: 180, weight: null, mediaId: '0811', gif: '0811-jQGwmxN.gif', thumb: '0811-jQGwmxN.jpg', equipment: 'trap bar', target: 'glutes' },
       { name: 'سكوات بلغاري (Bulgarian Split Squat)', muscle: 'الفخذ الأمامي', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0410', gif: '0410-qx4fgX7.gif', thumb: '0410-qx4fgX7.jpg', equipment: 'dumbbell', target: 'quads' },
@@ -578,10 +582,22 @@ export const trainingRules = {
   sleepHours: '7–9',
 };
 
+/** The exercise's name in the chosen language: the document's Arabic, or the dataset's own English. */
+export function exerciseName(ex: Pick<PlanExercise, 'mediaId' | 'name'>, lang: 'ar' | 'en' = 'ar'): string {
+  if (lang === 'ar') return ex.name;
+  return exerciseEnglish[ex.mediaId]?.name ?? ex.name;
+}
+
+export function exerciseMuscle(ex: Pick<PlanExercise, 'mediaId' | 'muscle'>, lang: 'ar' | 'en' = 'ar'): string {
+  if (lang === 'ar') return ex.muscle;
+  return exerciseEnglish[ex.mediaId]?.muscle ?? ex.muscle;
+}
+
 /** S2 p2 + S1 §5 — how a set turns into the next weight. */
 export const progression = {
   method: 'التدرج المزدوج',
   weekOne: 'أسبوع معايرة عند 3 RIR بأوزان أخف',
+  weekOneEn: 'Calibration week at RIR 3 with lighter weights',
   stepPercent: [2, 10] as [number, number],
   stallSessions: 3,
   stallAction: 'خفض الوزن 10%',

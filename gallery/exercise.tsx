@@ -7,7 +7,8 @@ import {
   CheckGlyph, CloseGlyph,
   Num,
 } from '../src/index';
-import { PlanExercise, exerciseMedia, progression } from './data';
+import { PlanExercise, exerciseMedia, progression, exerciseName, exerciseMuscle } from './data';
+import { exerciseThumbs } from './exercise-media';
 import { useLang } from './lang';
 import { t as tr } from '../src/i18n/strings';
 
@@ -93,9 +94,9 @@ export function ExerciseTracker({
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
         <IconButton testID="tracker-close" label={tr(lang, 'ex.close')} size="sm" tone="ghost" icon={<CloseGlyph size={13} color={t.color.textMuted} />} onPress={() => onClose?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
-          <Text numberOfLines={1} style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{exercise.name}</Text>
+          <Text numberOfLines={2} style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{exerciseName(exercise, lang)}</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {`${exercise.muscle} · `}
+            {`${exerciseMuscle(exercise, lang)} · `}
             <Num size={11} color={t.color.textDim}>{int(exercise.sets)}</Num>
             {` ${tr(lang, 'ex.sets')} · ${tr(lang, 'ex.rest')} `}
             <Num size={11} color={t.color.textDim}>{formatClock(exercise.restS)}</Num>
@@ -109,12 +110,13 @@ export function ExerciseTracker({
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Image
             testID="exercise-media"
-            source={{ uri: `./assets/exercises/art/${exercise.mediaId}.png` }}
+            /* a static require from the dataset map: a dynamic uri resolves to
+               nothing on a phone, which is why this box was empty */
+            source={exerciseThumbs[exercise.thumb]}
             style={{ width: 132, height: 132, borderRadius: t.radius.md, backgroundColor: '#2B3035' }}
             resizeMode="cover"
           />
           <View style={{ flex: 1, gap: 3 }}>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>{tr(lang, 'ex.planned')}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
               <Num size={19}>{`${int(exercise.sets)} × ${repsIsolate(exercise.reps)}`}</Num>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'ex.reps')}</Text>
@@ -126,7 +128,7 @@ export function ExerciseTracker({
               <Num size={11} color={t.color.textMuted}>{formatClock(exercise.restS)}</Num>
             </Text>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
-              {exercise.weight === null ? progression.weekOne : `${int(exercise.weight)} ${tr(lang, 'unit.kg')}`}
+              {exercise.weight === null ? (lang === 'ar' ? progression.weekOne : progression.weekOneEn) : `${int(exercise.weight)} ${tr(lang, 'unit.kg')}`}
             </Text>
           </View>
         </View>
@@ -279,7 +281,7 @@ export function ExerciseTracker({
           ))}
           <View style={{ flex: 1 }} />
           <View style={{ width: 150 }}>
-            <TimerStepper seconds={exercise.restS} />
+            <TimerStepper seconds={exercise.restS} label={tr(lang, 'ex.rest')} />
           </View>
         </View>
       </View>

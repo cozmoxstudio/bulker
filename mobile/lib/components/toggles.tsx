@@ -349,7 +349,7 @@ export function DualStepper({ weight, reps }: { weight: number; reps: number }) 
   );
 }
 
-export function TimerStepper({ seconds = 90 }: { seconds?: number }) {
+export function TimerStepper({ seconds = 90, label = 'راحة' }: { seconds?: number; label?: string }) {
   const { tokens, direction } = useTheme();
   const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
   const ss = String(seconds % 60).padStart(2, '0');
@@ -376,7 +376,7 @@ export function TimerStepper({ seconds = 90 }: { seconds?: number }) {
         <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.title, color: tokens.color.text, fontVariant: ['tabular-nums'] }}>
           {mm}:{ss}
         </Text>
-        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textMuted }}>راحة</Text>
+        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textMuted }}>{label}</Text>
       </View>
       <PlusGlyph size={12} color={tokens.color.textDim} />
     </View>

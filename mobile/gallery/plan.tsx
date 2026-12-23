@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar, ChevronGlyph } from '../lib/index';
 import { num, formatInt } from '../lib/i18n/format';
-import { plan, planDays, planFor, type PlanExercise } from './data';
+import { plan, planDays, planFor, exerciseName, exerciseMuscle, type PlanExercise } from './data';
 import { usePlanChoice, choosePlan, useProfile } from './store';
 import { useLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
@@ -116,7 +116,7 @@ export function PlanScreen({ onBack, onOpenExercise }: { onBack?: () => void; on
               onResponderRelease={() => setOpen(expanded ? -1 : day.session)}
             >
               <View style={{ gap: 2 }}>
-                <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{day.name}</Text>
+                <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{lang === 'ar' ? day.name : day.nameEn ?? day.name}</Text>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
                   {tr(lang, 'plan.dayLine', { day: formatInt(day.programDay), ex: formatInt(day.exercises.length), sets: formatInt(day.setsTotal) })}
                 </Text>
@@ -140,11 +140,11 @@ export function PlanScreen({ onBack, onOpenExercise }: { onBack?: () => void; on
                     style={{ gap: 4, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: 'rgba(244,245,246,0.07)', paddingTop: i === 0 ? 0 : 10, minHeight: 44, justifyContent: 'center' }}
                   >
                     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-                      <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.text, flex: 1 }}>{ex.name}</Text>
+                      <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.text, flex: 1 }}>{exerciseName(ex, lang)}</Text>
                       <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.textMuted }}>{`${formatInt(ex.sets)} × ${ex.reps}`}</Text>
                     </View>
                     <View style={{ flexDirection: 'row', gap: 10 }}>
-                      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{ex.muscle}</Text>
+                      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{exerciseMuscle(ex, lang)}</Text>
                       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{`RIR ${ex.rir}`}</Text>
                       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'plan.rest', { t: fmtRest(ex.restS, lang) })}</Text>
                     </View>

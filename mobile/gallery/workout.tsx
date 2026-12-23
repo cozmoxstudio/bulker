@@ -7,6 +7,7 @@ import { Image } from 'react-native';
 import { todaySession, whyExercise } from './data';
 import { exerciseThumbs } from './exercise-media';
 import { useSetsToday, setExerciseSets, usePlanChoice, useProfile } from './store';
+import { exerciseName, exerciseMuscle } from './data';
 import { useLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
 
@@ -67,7 +68,7 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
         <IconButton testID="back" label={tr(lang, 'action.back')} size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'workout.title')}</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{session.name}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{lang === 'ar' ? session.name : session.nameEn ?? session.name}</Text>
         </View>
         <View style={{ width: 32 }} />
       </View>
@@ -98,11 +99,11 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
                   source={exerciseThumbs[ex.thumb]}
                   style={{ width: 52, height: 52, borderRadius: t.radius.sm, backgroundColor: 'rgba(244,245,246,0.06)' }}
                 />
-                <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.text, flex: 1 }}>{ex.name}</Text>
+                <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.text, flex: 1 }}>{exerciseName(ex, lang)}</Text>
                 <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.textMuted }}>{`${formatInt(ex.sets)} × ${ex.reps}`}</Text>
               </View>
               <View style={{ flexDirection: 'row', gap: 10 }}>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{ex.muscle}</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{exerciseMuscle(ex, lang)}</Text>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{`RIR ${ex.rir}`}</Text>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'workout.restSec', { n: formatInt(ex.restS) })}</Text>
               </View>
