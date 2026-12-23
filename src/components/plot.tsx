@@ -527,7 +527,7 @@ export function HourBuckets({
               color: i === peakIndex ? c.accent : c.dim,
             }}
           >
-            {i % 3 === 0 ? labels[i] : ''}
+            {i % 3 === 1 ? labels[i] : ''}
           </Text>
           );
         })}
