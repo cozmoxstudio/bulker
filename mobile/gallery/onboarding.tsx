@@ -29,6 +29,10 @@ export type OnboardingValues = {
   /** Days a week he can train, and how long he has trained — the plan's two inputs. */
   daysAvailable: number;
   trainingExperienceMonths: number;
+  /** The BMR formula needs it; asking beats assuming. */
+  sex: 'male' | 'female';
+  /** Optional: no goal means no progress bar, not a bar toward someone else's number. */
+  goalWeightKg: number | null;
 };
 
 /**
@@ -89,6 +93,8 @@ export function Onboarding({
   const [activity, setActivity] = React.useState<ActivityLevel | null>(null);
   const [days, setDays] = React.useState<number | null>(null);
   const [months, setMonths] = React.useState<number | null>(null);
+  const [sex, setSex] = React.useState<'male' | 'female' | null>(null);
+  const [goalText, setGoalText] = React.useState('');
 
   const age = Number(ageText.replace(',', '.'));
   const heightCm = Number(heightText.replace(',', '.'));
@@ -101,12 +107,14 @@ export function Onboarding({
 
   // the BMI only exists once all three are his own numbers
   const bmi = allNumbers ? bmiOf(heightCm, weightKg) : null;
-  const valid = name.trim().length > 0 && allNumbers && activity !== null && days !== null && months !== null;
+  const goal = goalText.trim() === '' ? null : Number(goalText.replace(',', '.'));
+  const goalOk = goal === null || (Number.isFinite(goal) && goal >= 30 && goal <= 250);
+  const valid = name.trim().length > 0 && allNumbers && activity !== null && days !== null && months !== null && sex !== null && goalOk;
 
   const submit = () => {
     if (!valid) return;
-    if (activity === null || days === null || months === null) return;
-    onDone({ name: name.trim(), age, heightCm, weightKg, activity, daysAvailable: days, trainingExperienceMonths: months });
+    if (activity === null || days === null || months === null || sex === null || !goalOk) return;
+    onDone({ name: name.trim(), age, heightCm, weightKg, activity, daysAvailable: days, trainingExperienceMonths: months, sex, goalWeightKg: goal });
   };
 
   return (
@@ -152,7 +160,7 @@ export function Onboarding({
             <FieldLabel>نشاطك في اليوم</FieldLabel>
             {/* an explicit full width and shrinking chips: the row used to push the card
                 wider than the screen, which cut every label on the right edge */}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%' }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignSelf: 'stretch' }}>
               {activityOptions.map((o) => (
                 <GlassChip
                   key={o.value}
@@ -168,10 +176,21 @@ export function Onboarding({
             ) : null}
           </View>
 
+          <View style={{ gap: 8 }}>
+            <FieldLabel>الجنس</FieldLabel>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignSelf: 'stretch' }}>
+              <GlassChip label="ذكر" active={sex === 'male'} onPress={() => setSex('male')} testID="ob-sex-male" />
+              <GlassChip label="أنثى" active={sex === 'female'} onPress={() => setSex('female')} testID="ob-sex-female" />
+            </View>
+            {sex === null ? (
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>السعرات بتتحسب بيه، مش هنفترضه.</Text>
+            ) : null}
+          </View>
+
           {/* the two answers the plan is chosen from */}
           <View style={{ gap: 8 }}>
             <FieldLabel>كام يوم تقدر تتمرن في الأسبوع؟</FieldLabel>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%' }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignSelf: 'stretch' }}>
               {dayOptions.map((d) => (
                 <GlassChip key={d} label={String(d)} active={days === d} onPress={() => setDays(d)} testID={`ob-days-${d}`} />
               ))}
@@ -181,9 +200,17 @@ export function Onboarding({
             ) : null}
           </View>
 
+          <View style={{ gap: 6 }}>
+            <FieldLabel>وزنك المستهدف (اختياري)</FieldLabel>
+            <TextField value={goalText} onChangeText={setGoalText} placeholder="سيبه فاضي لو مش عايز هدف" keyboardType="decimal-pad" maxLength={5} testID="ob-goal" />
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
+              من غير هدف، شريط التقدم مش هيظهر — مش هنرسمه على رقم مختارناه.
+            </Text>
+          </View>
+
           <View style={{ gap: 8 }}>
             <FieldLabel>بتتمرن بقالك قد إيه؟</FieldLabel>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%' }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignSelf: 'stretch' }}>
               {experienceOptions.map((o) => (
                 <GlassChip
                   key={o.months}

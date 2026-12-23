@@ -87,7 +87,7 @@ function Shell() {
        * and the calorie target is computed from it. Ask once, prefilled with what
        * is already on the phone, so only the missing question is on screen.
        */
-      if (saved?.onboarded && (!saved.activity || typeof saved.daysAvailable !== 'number' || typeof saved.trainingExperienceMonths !== 'number')) {
+      if (saved?.onboarded && (!saved.activity || !saved.sex || typeof saved.daysAvailable !== 'number' || typeof saved.trainingExperienceMonths !== 'number')) {
         setPrefill({ name: saved.name, age: saved.age, heightCm: saved.heightCm, weightKg: saved.weightKg });
         setReady(true);
         return;
@@ -102,6 +102,8 @@ function Shell() {
           ...(saved.activity ? { activity: saved.activity as ActivityLevel } : {}),
           ...(typeof saved.daysAvailable === 'number' ? { daysAvailable: saved.daysAvailable } : {}),
           ...(typeof saved.trainingExperienceMonths === 'number' ? { trainingExperienceMonths: saved.trainingExperienceMonths } : {}),
+          ...(saved.sex ? { sex: saved.sex as 'male' | 'female' } : {}),
+          goalWeightKg: typeof saved.goalWeightKg === 'number' ? saved.goalWeightKg : null,
         });
         setOnboarded(true);
       }
@@ -123,6 +125,8 @@ function Shell() {
       activity: v.activity,
       daysAvailable: v.daysAvailable,
       trainingExperienceMonths: v.trainingExperienceMonths,
+      sex: v.sex,
+      goalWeightKg: v.goalWeightKg,
     });
     saveProfile({ ...v, onboarded: true });
     setOnboarded(true);

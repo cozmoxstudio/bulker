@@ -1,5 +1,5 @@
 import React from 'react';
-import { Profile, demoProfile, demoLogs, meals as mealTemplate, computeWater, waterCupMl, waterBottleMl } from './data';
+import { Profile, Logs, demoProfile, computeWater, waterCupMl, waterBottleMl } from './data';
 
 /**
  * The one profile the app is running on.
@@ -54,7 +54,15 @@ export const trainingMinutesToday = (isTrainingDay: boolean) => (isTrainingDay ?
 export const waterTargetMl = (profile: Profile, trainingMinutes: number) =>
   Math.floor((computeWater(profile, trainingMinutes) / 1000) * 10) * 100;
 
-export const logs = demoLogs;
+/**
+ * His logs, which start empty.
+ *
+ * The app used to open on a week of sample weights, a day of sample meals and
+ * 1,440 ml of water that he never logged. Numbers he did not produce are the one
+ * thing he has rejected twice, so the honest starting state is nothing at all —
+ * every screen shows its empty state until he logs something.
+ */
+export const logs: Logs = { weightLog: [], meals: [], waterMl: 0, sleepHours: null, sessions: [], startedOn: null };
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Today's meals.
@@ -77,8 +85,8 @@ export type Meal = {
   fromTemplate: boolean;
 };
 
-const templateMeals = (): Meal[] =>
-  mealTemplate.map((m, i) => ({ id: `t${i + 1}`, name: m.name, detail: m.detail, kcal: m.kcal, protein: m.protein, fromTemplate: true }));
+/** Nothing pre-filled: the first meal on التغذية is one he adds. */
+const templateMeals = (): Meal[] => [];
 
 /** YYYY-MM-DD for today, so every day-keyed store rolls over together. */
 const dayStamp = () => {

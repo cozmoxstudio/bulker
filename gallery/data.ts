@@ -63,7 +63,8 @@ export type Profile = {
   weightKg: number;
   /** The weight the person started from — the first logged weight. */
   startWeightKg: number;
-  goalWeightKg: number;
+  /** The weight he is aiming at. Null until he says — the app has no opinion. */
+  goalWeightKg: number | null;
   activity: ActivityLevel;
   trainingExperienceMonths: number;
   /** Training days a week the person says they can do. */
@@ -134,7 +135,8 @@ export type Targets = {
   fatG: number;
   carbsG: number;
   bmi: number;
-  progressPct: number;
+  /** Null when there is no goal to measure against; the bar is hidden, not faked. */
+  progressPct: number | null;
   safeGainKgWeek: [number, number];
 };
 
@@ -154,8 +156,10 @@ export function computeTargets(p: Profile): Targets {
   const carbsG = Math.round((kcal - proteinG * 4 - fatG * 9) / 4);
 
   const bmi = roundTo(p.weightKg / Math.pow(p.heightCm / 100, 2), 0.1);
-  const rawProgress = (p.weightKg - p.startWeightKg) / (p.goalWeightKg - p.startWeightKg);
-  const progressPct = Math.round(clamp(rawProgress, 0, 1) * 100);
+  const progressPct =
+    p.goalWeightKg === null || p.goalWeightKg === p.startWeightKg
+      ? null
+      : Math.round(clamp((p.weightKg - p.startWeightKg) / (p.goalWeightKg - p.startWeightKg), 0, 1) * 100);
 
   const safeGainKgWeek: [number, number] = [
     roundTo((p.weightKg * engineRules.safeGain.minPct) / 100, 0.01),
@@ -180,9 +184,12 @@ export function computeWater(p: Pick<Profile, 'weightKg'>, trainingMinutes = 0):
 
 /** S2 p4 + S3 — which programme this person should be on. */
 export function recommendPlan(p: Pick<Profile, 'trainingExperienceMonths' | 'daysAvailable'>): 'fullBody' | 'upperLower' | 'ppl' {
-  if (p.trainingExperienceMonths < 12) return 'fullBody';
+  /* The split has to match the days he says he can train, or the card shows one
+     number in its title and another in its reason. Upper/lower is a sound beginner
+     split at 4 days; full body is the 3-day one; PPL needs 5 to make sense. */
+  if (p.daysAvailable >= 5) return 'ppl';
   if (p.daysAvailable >= 4) return 'upperLower';
-  return 'ppl';
+  return 'fullBody';
 }
 
 
@@ -210,7 +217,7 @@ export function planFor(p: Profile): PlanDecision {
   const bmi = p.weightKg / Math.pow(p.heightCm / 100, 2);
   const arabic = id === 'upperLower' ? 'علوي / سفلي' : id === 'fullBody' ? 'جسم كامل' : 'دفع / سحب / أرجل';
   const because = [
-    `خبرتك ${p.trainingExperienceMonths} شهر — ${p.trainingExperienceMonths < 12 ? 'أقل من سنة، فالتدريب بيغطي الجسم كامل في الجلسة' : 'سنة أو أكتر، فالتقسيم بيسمح بحجم أكبر لكل عضلة'}`,
+    `خبرتك ${p.trainingExperienceMonths} شهر — ${id === 'fullBody' ? 'أقل من سنة، فالجسم كامل في الجلسة' : id === 'upperLower' ? 'التقسيم بيقسّم الشغل على علوي وسفلي، وكل عضلة بتتدرّب مرتين في الأسبوع' : 'سنة أو أكتر، فالتقسيم بيسمح بحجم أكبر لكل عضلة'}`,
     `${days} أيام في الأسبوع ${p.daysAvailable === days ? 'زي ما اخترت' : `(اللي اخترته ${p.daysAvailable}، والخطة بتشتغل من 3 لـ5)`}`,
     `وزنك ${Math.round(p.weightKg)} كجم على ${Math.round(p.heightCm)} سم — BMI ${bmi.toFixed(1)} ${bmi < 18.5 ? 'تحت الطبيعي، فالأولوية لبناء كتلة: مركّبات أول اليوم وحجم تدريجي' : 'داخل النطاق الطبيعي'}`,
     /* No goal line: goalWeightKg is still a default nobody chose, and naming a
@@ -386,20 +393,8 @@ export const demoLogs: Logs = {
   startedOn: '2026-12-14',
 };
 
-/** Today's activity, one row per tracked habit. Targets come from the engine;
- *  the logged halves are sample. The step goal is an app default, not a source. */
-export const activity = {
-  workout: { done: 12, total: 18 }, // sets logged of today's 18 planned (S1 §4 day 1)
-  calories: { eaten: 2180, target: demoTargets.kcal },
-  water: { ml: demoLogs.waterMl, target: demoWaterMl },
-  steps: { count: 7420, target: 10000, targetSample: true },
-};
-
-/** Steps per day, oldest → today. Device values, not coaching. */
-export const stepsWeek = [6200, 7800, 4100, 9000, 5500, 4300, 7420];
 
 /** Litres per day, oldest → today; today's slot is the live total. Log values. */
-export const waterWeek: (number | null)[] = [1.8, 2.2, 1.4, 2.4, 1.5, 1.2, null];
 
 /** The day's water lives in gallery/store.ts, keyed by the date and starting
  *  empty, so Home's card, التغذية and سجل المياه all read the same glasses.

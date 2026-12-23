@@ -8,6 +8,8 @@ import {
   PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num,
 } from '../lib/index';
 import { weekDays, todayIndex, trainingCount, restCount, waterCupMl, waterSegmentsFor, computeTargets, computeWater, todaySession } from './data';
+import { useLang } from './lang';
+import { t as tr } from '../lib/i18n/strings';
 import { useProfile, trainingMinutesToday, useMeals, mealTotals, waterTargetMl, useWater, waterMlTotal, logWater, useSetsToday, setsDoneTotal, usePlanChoice, useWeightHistory, useSetsHistory } from './store';
 import { useStepsWeek, seriesFromLog } from './measure';
 
@@ -660,6 +662,7 @@ export function Home({
 }) {
   const t = useTokens();
   const rest = mode === 'rest';
+  const lang = useLang();
   const [profile] = useProfile();
   // The greeting names a session only when he has chosen a plan.
   const planChoice = usePlanChoice();
@@ -782,12 +785,12 @@ export function Home({
       <GlassTabBar
         active={0}
         items={[
-          { label: 'الرئيسية', icon: <HouseIcon size={22} color={t.color.accent} />, onPress: () => go?.('home') },
-          { label: 'الخطة', icon: <ClipboardIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('plan') },
-          { label: 'الخطوات', icon: <TrendIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('steps') },
-          { label: 'حسابي', icon: <PersonIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('profile') },
+          { label: tr(lang, 'tab.home'), icon: <HouseIcon size={22} color={t.color.accent} />, onPress: () => go?.('home') },
+          { label: tr(lang, 'tab.plan'), icon: <ClipboardIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('plan') },
+          { label: tr(lang, 'tab.steps'), icon: <TrendIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('steps') },
+          { label: tr(lang, 'tab.profile'), icon: <PersonIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('profile') },
         ]}
-        fab={{ label: rest ? 'سجّل نشاط' : 'ابدأ تمرين', icon: <DumbbellIcon size={22} color={t.color.text} />, onPress: () => go?.(rest ? 'stack' : 'workout'), tone: 'neutral' }}
+        fab={{ label: rest ? tr(lang, 'fab.logActivity') : tr(lang, 'fab.start'), icon: <DumbbellIcon size={22} color={t.color.text} />, onPress: () => go?.(rest ? 'stack' : 'workout'), tone: 'neutral' }}
         fabInline
         style={{ position: 'absolute', left: 0, right: 0, bottom: bottomInset }}
       />

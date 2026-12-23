@@ -43,6 +43,7 @@ export function TextField({ error, leading, trailing, containerStyle, style, ...
           paddingHorizontal: tokens.space.lg,
           flexDirection: dirRow(direction),
           alignItems: 'center',
+          alignSelf: 'stretch',
           gap: tokens.space.md,
         },
         containerStyle,
@@ -63,6 +64,9 @@ export function TextField({ error, leading, trailing, containerStyle, style, ...
         style={[
           {
             flex: 1,
+            // without this the field refuses to shrink below its content and pushes
+            // the card past the screen edge, which is what cut the labels
+            minWidth: 0,
             height: '100%',
             fontFamily: tokens.fonts.body,
             fontSize: tokens.type.body,

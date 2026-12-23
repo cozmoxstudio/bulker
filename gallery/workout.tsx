@@ -73,6 +73,8 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Num size={t.type.title}>{formatInt(doneSets)}</Num>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{`من ${formatInt(totalSets)} مجموعة`}</Text>
+          {/* the counter read backwards in RTL: number first in reading order, then
+              the unit, as one isolated run */}
           <View style={{ flex: 1 }} />
           <GlassChip label={`${formatInt(session.exercises.length)} تمرين`} />
         </View>
