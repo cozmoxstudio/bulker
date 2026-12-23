@@ -9,6 +9,7 @@ import {
 } from '../src/index';
 import { PlanExercise, progression, exerciseName, exerciseMuscle } from './data';
 import { MuscleGlyph } from './muscle-glyph';
+import { exerciseArt } from './exercise-art';
 import { useLang } from './lang';
 import { t as tr } from '../src/i18n/strings';
 
@@ -24,8 +25,8 @@ import { t as tr } from '../src/i18n/strings';
  * The weight is the one value the source does not give: week one is a
  * calibration week, so the rows start empty and the weight is what he lifts.
  *
- * The mark beside the numbers is a geometric muscle-group glyph, not a picture:
- * the illustrations this screen used to carry were commercial stock and are gone.
+ * The picture beside the numbers is the exercise's own illustration from a CC0 set;
+ * a geometric muscle-group mark stands in if an exercise has no image.
  */
 
 type SetEntry = { weight: number; reps: number; rir: number; done: boolean };
@@ -109,7 +110,16 @@ export function ExerciseTracker({
       {/* the exercise's picture, and the plan's target for it */}
       <GlassPanel padding="lg" intensity={55} style={{ marginTop: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <MuscleGlyph target={exercise.target} size={132} />
+          {exerciseArt[exercise.mediaId] ? (
+            <Image
+              testID="exercise-art"
+              source={exerciseArt[exercise.mediaId]}
+              style={{ width: 132, height: 132, borderRadius: t.radius.md, backgroundColor: '#2B3035' }}
+              resizeMode="cover"
+            />
+          ) : (
+            <MuscleGlyph target={exercise.target} size={132} />
+          )}
           <View style={{ flex: 1, gap: 3 }}>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
               <Num size={19}>{`${int(exercise.sets)} × ${repsIsolate(exercise.reps)}`}</Num>
