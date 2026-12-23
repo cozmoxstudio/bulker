@@ -624,11 +624,16 @@ export function exerciseMuscle(ex: Pick<PlanExercise, 'mediaId' | 'muscle'>, lan
 /** S2 p2 + S1 §5 — how a set turns into the next weight. */
 export const progression = {
   method: 'التدرج المزدوج',
+  /**
+   * The calibration week's target RIR, from the doc: «خصّص الأسبوع الأول للمعايرة
+   * (Calibration) عند 3 RIR وبأوزان أخف قليلاً». The per-exercise RIR in the table
+   * is the target from week two on, so the two are never shown as rivals: in week
+   * one this number is the target, and it is the only one on the screen.
+   */
+  weekOneRir: 3,
   weekOne: 'أسبوع معايرة عند 3 RIR بأوزان أخف',
   weekOneEn: 'Calibration week at RIR 3 with lighter weights',
   stepPercent: [2, 10] as [number, number],
-  stallSessions: 3,
-  stallAction: 'خفض الوزن 10%',
   regressSessions: 2,
   deloadAction: 'أسبوع تخفيف بنصف إلى 60% من المجموعات عند 4 RIR',
 };

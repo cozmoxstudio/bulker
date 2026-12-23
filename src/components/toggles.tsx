@@ -248,6 +248,8 @@ export function Stepper({
   onIncrement,
   unit,
   display,
+  fluid,
+  testID,
 }: {
   value: number;
   onDecrement?: () => void;
@@ -255,6 +257,14 @@ export function Stepper({
   unit?: string;
   /** Shown instead of the number, for a value that is not set yet. */
   display?: string;
+  /**
+   * Fill the space the parent gives it instead of sizing to its content.
+   * Two steppers side by side on a 360-wide screen need 394px at their natural
+   * width, which pushed the second one's minus outside the card; fluid drops the
+   * fixed button width and lets the value slot shrink.
+   */
+  fluid?: boolean;
+  testID?: string;
 }) {
   const { tokens, direction } = useTheme();
   // No value yet: the placeholder gets its own centred slot with real space on
@@ -263,6 +273,7 @@ export function Stepper({
   const unset = display !== undefined;
   return (
     <View
+      testID={testID}
       style={{
         flexDirection: dirRow(direction),
         alignItems: 'center',
@@ -272,14 +283,14 @@ export function Stepper({
         borderColor: tokens.color.line,
         backgroundColor: tokens.color.surface,
         paddingHorizontal: tokens.space.xs,
-        gap: tokens.space.md,
-        alignSelf: 'flex-start',
+        gap: fluid ? tokens.space.sm : tokens.space.md,
+        ...(fluid ? { flex: 1, alignSelf: 'stretch' } : { alignSelf: 'flex-start' }),
       }}
     >
-      <Pressable onPress={onDecrement} accessibilityLabel="إنقاص" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+      <Pressable onPress={onDecrement} accessibilityLabel="إنقاص" style={{ width: fluid ? 36 : 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
         <MinusGlyph size={12} color={unset ? tokens.color.textDim : tokens.color.text} />
       </Pressable>
-      <View style={{ minWidth: unset ? 64 : 52, paddingHorizontal: unset ? tokens.space.md : 0, alignItems: 'center', flexDirection: dirRow(direction), justifyContent: 'center', gap: unset ? tokens.space.md : 3 }}>
+      <View style={{ flex: fluid ? 1 : undefined, minWidth: fluid ? 0 : unset ? 64 : 52, paddingHorizontal: fluid ? 0 : unset ? tokens.space.md : 0, alignItems: 'center', flexDirection: dirRow(direction), justifyContent: 'center', gap: unset ? tokens.space.sm : 3 }}>
         <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.bodyLg, color: display ? tokens.color.textDim : tokens.color.text, fontVariant: ['tabular-nums'] }}>
           {display ?? value}
         </Text>
@@ -287,7 +298,7 @@ export function Stepper({
           <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: unset ? tokens.color.textMuted : tokens.color.textDim }}>{unit}</Text>
         ) : null}
       </View>
-      <Pressable onPress={onIncrement} accessibilityLabel="زيادة" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+      <Pressable onPress={onIncrement} accessibilityLabel="زيادة" style={{ width: fluid ? 36 : 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
         <PlusGlyph size={12} color={unset ? tokens.color.textDim : tokens.color.text} />
       </Pressable>
     </View>

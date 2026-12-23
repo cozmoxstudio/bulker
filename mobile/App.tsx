@@ -216,15 +216,34 @@ function Shell() {
               {screen === 'workout' ? <WorkoutScreen onBack={() => go('home')} /> : null}
               {screen === 'nutrition' ? <NutritionScreen onBack={() => go('home')} /> : null}
             </ErrorBoundary>
+            {/*
+              * The tracker is an overlay on this shell, so it does not inherit the
+              * inset padding above: without its own, its title was drawn under the
+              * status bar and its log button under the navigation bar.
+              */}
             {openExercise ? (
-              <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#1C1F22' }}>
-                <ExerciseTracker exercise={openExercise} onClose={() => setOpenExercise(null)} />
+              <View
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  // above the tab bar, which is a later sibling and would otherwise
+                  // paint over the tracker's log button
+                  zIndex: 10,
+                  backgroundColor: '#1C1F22',
+                }}
+              >
+                <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+                  <ExerciseTracker exercise={openExercise} onClose={() => setOpenExercise(null)} />
+                </View>
               </View>
             ) : null}
             {/* The tab bar belongs to the shell, not to Home: it has to stay on
                 every one of the four tabs, which is exactly what was missing. */}
             {screen !== 'home' && (screen === 'plan' || screen === 'steps' || screen === 'profile') ? (
-              <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+              <View style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom }}>
                 <GlassTabBar
                   active={screen === 'plan' ? 1 : screen === 'steps' ? 2 : 3}
                   items={[
@@ -237,7 +256,7 @@ function Shell() {
               </View>
             ) : null}
             {notice ? (
-              <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 92, alignItems: 'center' }}>
+              <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 92 + insets.bottom, alignItems: 'center' }}>
                 <View
                   style={{
                     backgroundColor: 'rgba(28, 31, 34, 0.94)',

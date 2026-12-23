@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { View, Text, Pressable, Image } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, Pressable, Image, ScrollView, Vibration } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
-import { num, formatInt, formatClock, repsIsolate, ltrRun } from '../src/i18n/format';
+import { num, formatInt, formatClock, repsIsolate } from '../src/i18n/format';
 import {
   GlassPanel, SectionHeaderRow, IconButton, Stepper, TimerStepper, ChipToggle, PrimaryButton,
   CheckGlyph, CloseGlyph,
@@ -34,17 +34,16 @@ type SetEntry = { weight: number; reps: number; rir: number; done: boolean };
 
 const int = (v: number) => formatInt(v);
 
-/** The plan's target for the set, which is also the row's starting value. */
-function planReps(reps: string, setIndex: number): number {
+/**
+ * The plan's target, the same for every set.
+ *
+ * It used to give set one the top of the plan's range and the rest the bottom,
+ * which invented a ramp the plan does not contain: "6-10" became 10, 6, 6. The
+ * range is the target; the start of it is the row's value, on every row.
+ */
+function planReps(reps: string): number {
   const parts = reps.split(/[-–—]/).map((v) => parseInt(v, 10)).filter((v) => Number.isFinite(v));
-  if (!parts.length) return 0;
-  return parts.length > 1 ? (setIndex === 0 ? parts[1] : parts[0]) : parts[0];
-}
-
-/** "1–2" -> 1: the start of the RIR range is the row's value. */
-function planRir(rir: string): number {
-  const first = parseInt(String(rir).split(/[-–—]/)[0], 10);
-  return Number.isFinite(first) ? first : 0;
+  return parts.length ? parts[0] : 0;
 }
 
 export function ExerciseTracker({
@@ -64,8 +63,8 @@ export function ExerciseTracker({
   const [entries, setEntries] = useState<SetEntry[]>(() =>
     Array.from({ length: exercise.sets }, (_, i) => ({
       weight: 0,
-      reps: planReps(exercise.reps, i),
-      rir: planRir(exercise.rir),
+      reps: planReps(exercise.reps),
+      rir: progression.weekOneRir,
       done: false,
       ...(recorded?.[i] ?? {}),
     })),
@@ -74,6 +73,24 @@ export function ExerciseTracker({
     const firstOpen = entries.findIndex((e) => !e.done);
     return firstOpen === -1 ? entries.length - 1 : firstOpen;
   });
+  /*
+   * The rest is the plan's, not a setting: it is what the exercise prescribes and
+   * it is the same number in the header, in the rows and on the countdown. The
+   * countdown starts when a set is logged and runs down; «تخطي» ends it early.
+   */
+  const [restLeft, setRestLeft] = useState<number | null>(null);
+  useEffect(() => {
+    if (restLeft === null) return;
+    if (restLeft <= 0) {
+      // the phone is in his hand between sets: a buzz says the rest is over without
+      // him having to look
+      try { Vibration.vibrate([0, 180, 120, 180]); } catch { /* a browser has no motor */ }
+      setRestLeft(null);
+      return;
+    }
+    const id = setTimeout(() => setRestLeft((v) => (v === null ? null : v - 1)), 1000);
+    return () => clearTimeout(id);
+  }, [restLeft]);
 
   const current = entries[selected];
   const done = entries.filter((e) => e.done);
@@ -83,30 +100,66 @@ export function ExerciseTracker({
   const setEntry = (patch: Partial<SetEntry>) =>
     setEntries((list) => list.map((e, i) => (i === selected ? { ...e, ...patch } : e)));
   const tick = () => {
+    const wasDone = entries[selected]?.done;
     setEntries((list) => {
       const next = list.map((e, i) => (i === selected ? { ...e, done: !e.done } : e));
       const open = next.findIndex((e) => !e.done);
       setSelected(open === -1 ? selected : open);
       return next;
     });
+    // logging a set starts the rest; undoing one ends it
+    setRestLeft(wasDone ? null : exercise.restS);
   };
 
   return (
-    <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 14, justifyContent: 'space-between' }}>
+    <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 }}>
+      {/* the header stays put; everything below it scrolls, because on a 360x800
+          phone with the system bars inset the sets, the totals, the editor and the
+          button do not fit at once, and a fixed column cut the button off */}
       {/* header: the exercise this tracker belongs to */}
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
         <IconButton testID="tracker-close" label={tr(lang, 'ex.close')} size="sm" tone="ghost" icon={<CloseGlyph size={13} color={t.color.textMuted} />} onPress={() => onClose?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text numberOfLines={2} style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{exerciseName(exercise, lang)}</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {`${exerciseMuscle(exercise, lang)} · `}
-            <Num size={11} color={t.color.textDim}>{int(exercise.sets)}</Num>
-            {` ${tr(lang, 'ex.sets')} · ${tr(lang, 'ex.rest')} `}
-            <Num size={11} color={t.color.textDim}>{formatClock(exercise.restS)}</Num>
+            {`${exerciseMuscle(exercise, lang)} · ${tr(lang, 'ex.setsRest', { n: formatInt(exercise.sets), t: formatClock(exercise.restS) })}`}
           </Text>
         </View>
         <View style={{ width: 32 }} />
       </View>
+
+      {restLeft !== null ? (
+        <View
+          testID="rest-countdown"
+          style={{
+            marginTop: 10,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            paddingVertical: 10,
+            paddingHorizontal: 12,
+            borderRadius: t.radius.md,
+            backgroundColor: t.color.accentSoft,
+            borderWidth: 1,
+            borderColor: t.color.accentLine,
+          }}
+        >
+          <Num size={30} color={t.color.accent}>{formatClock(restLeft)}</Num>
+          <View style={{ flex: 1, gap: 1 }}>
+            <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.accent }}>{tr(lang, 'ex.restRunning')}</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{tr(lang, 'ex.setN', { n: String(selected + 1) })}</Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setRestLeft(null)}
+            style={{ height: 36, paddingHorizontal: 16, borderRadius: t.radius.sm, borderWidth: 1, borderColor: t.color.accentLine, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.accent }}>{tr(lang, 'ex.skipRest')}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 4, paddingBottom: 10 }} showsVerticalScrollIndicator={false}>
 
       {/* the exercise's picture, and the plan's target for it */}
       <GlassPanel padding="lg" intensity={55} style={{ marginTop: 10 }}>
@@ -134,14 +187,23 @@ export function ExerciseTracker({
               {` ${tr(lang, 'ex.reps')}`}
             </Text>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-              {'RIR '}
-              <Num size={11} color={t.color.textMuted}>{ltrRun(exercise.rir)}</Num>
-              {` · ${tr(lang, 'ex.rest')} `}
+              {`${tr(lang, 'ex.rest')} `}
               <Num size={11} color={t.color.textMuted}>{formatClock(exercise.restS)}</Num>
             </Text>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
-              {exercise.weight === null ? (lang === 'ar' ? progression.weekOne : progression.weekOneEn) : `${int(exercise.weight)} ${tr(lang, 'unit.kg')}`}
-            </Text>
+            {/*
+              * One target RIR, once. The week badge carries no number, and the
+              * per-set rows carry none until a set is recorded, so the only target
+              * on the screen is this one and nothing has to be reconciled.
+              */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 1 }}>
+              <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: t.radius.sm, backgroundColor: t.color.accentSoft, borderWidth: 1, borderColor: t.color.accentLine }}>
+                <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: 10, color: t.color.accent }}>{tr(lang, 'ex.calibration')}</Text>
+              </View>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
+                {`${tr(lang, 'ex.targetRir', { n: '' })}`}
+                <Num size={11} color={t.color.textMuted}>{int(progression.weekOneRir)}</Num>
+              </Text>
+            </View>
           </View>
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 8 }}>
@@ -196,7 +258,9 @@ export function ExerciseTracker({
                       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
                     </>
                   ) : (
-                    <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'ex.calibration')}</Text>
+                    // an unset weight is one dash, not the word «معايرة»: that is a
+                    // week-level label and on a set row it read as a value
+                    <Num size={15} color={t.color.textDim}>{'—'}</Num>
                   )}
                 </View>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>×</Text>
@@ -205,10 +269,12 @@ export function ExerciseTracker({
                   <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'ex.reps')}</Text>
                 </View>
                 <View style={{ flex: 1 }} />
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
-                  {'RIR '}
-                  <Num size={10} color={t.color.textMuted}>{int(e.rir)}</Num>
-                </Text>
+                {e.done ? (
+                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
+                    {'RIR '}
+                    <Num size={10} color={t.color.textMuted}>{int(e.rir)}</Num>
+                  </Text>
+                ) : null}
                 <View
                   style={{
                     width: 22,
@@ -263,42 +329,59 @@ export function ExerciseTracker({
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
             {`${tr(lang, 'ex.planned')} `}
             <Num size={11} color={t.color.textDim}>{repsIsolate(exercise.reps)}</Num>
-            {` ${tr(lang, 'ex.reps')} · RIR `}
-            <Num size={11} color={t.color.textDim}>{ltrRun(exercise.rir)}</Num>
+            {` ${tr(lang, 'ex.reps')}`}
           </Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}>
-            <Stepper
-              value={current.weight}
-              display={current.weight === 0 ? '—' : undefined}
-              unit={tr(lang, 'unit.kg')}
-              onDecrement={() => setEntry({ weight: Math.max(0, current.weight - 2.5) })}
-              onIncrement={() => setEntry({ weight: current.weight + 2.5 })}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Stepper
-              value={current.reps}
-              unit={tr(lang, 'unit.reps')}
-              onDecrement={() => setEntry({ reps: Math.max(1, current.reps - 1) })}
-              onIncrement={() => setEntry({ reps: current.reps + 1 })}
-            />
-          </View>
+          <Stepper
+            fluid
+            testID="set-weight"
+            value={current.weight}
+            display={current.weight === 0 ? '—' : undefined}
+            unit={tr(lang, 'unit.kg')}
+            onDecrement={() => setEntry({ weight: Math.max(0, current.weight - 2.5) })}
+            onIncrement={() => setEntry({ weight: current.weight + 2.5 })}
+          />
+          <Stepper
+            fluid
+            testID="set-reps"
+            value={current.reps}
+            unit={tr(lang, 'unit.reps')}
+            onDecrement={() => setEntry({ reps: Math.max(1, current.reps - 1) })}
+            onIncrement={() => setEntry({ reps: current.reps + 1 })}
+          />
         </View>
+        {/*
+          * The selector is the RIR he actually finished the set at, not the plan's:
+          * labelled as such, and starting at the plan's target so the two never
+          * disagree before he touches anything.
+          */}
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, paddingHorizontal: 4 }}>
+          <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'ex.actualRir')}</Text>
+          <View style={{ flex: 1 }} />
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'ex.rirHint')}</Text>
+        </View>
+        {/* RIR counts down towards the end of the set, so it reads 3 · 2 · 1 in
+            Arabic and 1 · 2 · 3 in English */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>RIR</Text>
-          {[1, 2, 3].map((r) => (
+          {(lang === 'ar' ? [3, 2, 1] : [1, 2, 3]).map((r) => (
             <ChipToggle key={r} label={String(r)} selected={r === current.rir} onPress={() => setEntry({ rir: r })} />
           ))}
           <View style={{ flex: 1 }} />
-          <View style={{ width: 150 }}>
-            <TimerStepper seconds={exercise.restS} label={tr(lang, 'ex.rest')} />
-          </View>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
+            {`${tr(lang, 'ex.rest')} `}
+            <Num size={11} color={t.color.textDim}>{formatClock(exercise.restS)}</Num>
+            {` · ${tr(lang, 'ex.restStartsOnLog')}`}
+          </Text>
         </View>
       </View>
 
-      <PrimaryButton label={current.done ? tr(lang, 'ex.undoSet') : tr(lang, 'ex.logSet')} onPress={tick} />
+      </ScrollView>
+      <View style={{ paddingTop: 6 }}>
+        <PrimaryButton label={current.done ? tr(lang, 'ex.undoSet') : tr(lang, 'ex.logSet')} onPress={tick} />
+      </View>
     </View>
   );
 }
