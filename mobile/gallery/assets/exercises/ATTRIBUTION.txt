@@ -1,15 +1,16 @@
-Exercise media — attribution
+Exercise media — removed
 
-© Gym visual — https://gymvisual.com/
+The 24 illustrations this folder used to hold came from
+github.com/hasaneyldrm/exercises-dataset. That repository's LICENSE carries an
+explicit MEDIA EXCEPTION: the MIT licence covers its code, dataset structure and
+instruction text only, and the images are © Gym visual (https://gymvisual.com/),
+included there under the rights holder's own permission, with the note that
+"cloning this repository does not grant you any license to the media".
 
-The GIFs and thumbnails in this folder come from the exercises dataset at
-github.com/hasaneyldrm/exercises-dataset, which redistributes Gym visual media
-at 180x180 with attribution. The dataset's data and instruction text are MIT;
-the media is Gym visual's.
+An attribution line is not a licence, so the images are gone from this repo and
+from every release built with them. What the app shows instead is a geometric
+muscle-group mark drawn in gallery/muscle-glyph.tsx — our own code, no licence.
 
-The attribution string above must stay visible wherever these images appear.
-Media is 180x180, as the dataset's terms require.
-
-Files are named <dataset-id>-<media-id>.gif / .jpg, matching `mediaId`,
-`gif` and `thumb` on each exercise in gallery/data.ts and in
-bulker-exercise-map.json.
+The exercise data itself (names, body parts, equipment, target muscles) is still
+used: that part is MIT-licensed, and the English names in exercise-names.ts are
+generated from it.

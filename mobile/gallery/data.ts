@@ -639,12 +639,13 @@ export const nutritionAdjustments = [
  * 180×180, one GIF and one thumbnail per exercise. The Arabic names stay S1's.
  * ──────────────────────────────────────────────────────────────────────────── */
 
+/**
+ * Where the exercise metadata comes from. The dataset's own LICENSE puts its
+ * images outside the MIT grant, so only the data (names, body part, equipment,
+ * target) is used; the artwork was removed from this repo and from the releases.
+ */
 export const exerciseMedia = {
-  dir: 'assets/exercises',
-  gifDir: 'assets/exercises/gifs',
-  thumbDir: 'assets/exercises/thumbs',
-  attribution: '© Gym visual — https://gymvisual.com/',
-  source: 'github.com/hasaneyldrm/exercises-dataset',
+  source: 'github.com/hasaneyldrm/exercises-dataset (data only, MIT)',
 };
 
 /* ────────────────────────────────────────────────────────────────────────────

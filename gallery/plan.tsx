@@ -90,7 +90,9 @@ export function PlanScreen({ onBack, onOpenExercise }: { onBack?: () => void; on
       </GlassPanel>
 
       <GlassPanel padding="lg" intensity={55}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+        {/* the big number used to sit flush against the card's edge: an inset of
+            its own keeps it off the padding line in both directions */}
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, paddingHorizontal: t.space.xs }}>
           <Num size={t.type.title}>{formatInt(plan.daysPerWeek)}</Num>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'plan.daysPerWeek')}</Text>
           <View style={{ flex: 1 }} />

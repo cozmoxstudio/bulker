@@ -5,7 +5,7 @@ import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, ProgressBar, Primary
 import { num, formatInt } from '../src/i18n/format';
 import { Image } from 'react-native';
 import { todaySession, whyExercise } from './data';
-import { exerciseThumbs } from './exercise-media';
+import { MuscleGlyph } from './muscle-glyph';
 import { useSetsToday, setExerciseSets, usePlanChoice, useProfile } from './store';
 import { exerciseName, exerciseMuscle } from './data';
 import { useLang } from './lang';
@@ -95,10 +95,7 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
             <View style={{ gap: 8 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 {/* the real picture for this exercise, from the credited set */}
-                <Image
-                  source={exerciseThumbs[ex.thumb]}
-                  style={{ width: 52, height: 52, borderRadius: t.radius.sm, backgroundColor: 'rgba(244,245,246,0.06)' }}
-                />
+                <MuscleGlyph target={ex.target} size={52} />
                 <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.text, flex: 1 }}>{exerciseName(ex, lang)}</Text>
                 <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.textMuted }}>{`${formatInt(ex.sets)} × ${ex.reps}`}</Text>
               </View>

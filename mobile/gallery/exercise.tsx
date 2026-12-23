@@ -7,8 +7,8 @@ import {
   CheckGlyph, CloseGlyph,
   Num,
 } from '../lib/index';
-import { PlanExercise, exerciseMedia, progression, exerciseName, exerciseMuscle } from './data';
-import { exerciseThumbs } from './exercise-media';
+import { PlanExercise, progression, exerciseName, exerciseMuscle } from './data';
+import { MuscleGlyph } from './muscle-glyph';
 import { useLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
 
@@ -24,7 +24,8 @@ import { t as tr } from '../lib/i18n/strings';
  * The weight is the one value the source does not give: week one is a
  * calibration week, so the rows start empty and the weight is what he lifts.
  *
- * The picture comes from the exercises dataset, 180×180 with its attribution.
+ * The mark beside the numbers is a geometric muscle-group glyph, not a picture:
+ * the illustrations this screen used to carry were commercial stock and are gone.
  */
 
 type SetEntry = { weight: number; reps: number; rir: number; done: boolean };
@@ -108,19 +109,12 @@ export function ExerciseTracker({
       {/* the exercise's picture, and the plan's target for it */}
       <GlassPanel padding="lg" intensity={55} style={{ marginTop: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Image
-            testID="exercise-media"
-            /* a static require from the dataset map: a dynamic uri resolves to
-               nothing on a phone, which is why this box was empty */
-            source={exerciseThumbs[exercise.thumb]}
-            style={{ width: 132, height: 132, borderRadius: t.radius.md, backgroundColor: '#2B3035' }}
-            resizeMode="cover"
-          />
+          <MuscleGlyph target={exercise.target} size={132} />
           <View style={{ flex: 1, gap: 3 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
               <Num size={19}>{`${int(exercise.sets)} × ${repsIsolate(exercise.reps)}`}</Num>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'ex.reps')}</Text>
-            </View>
+              {` ${tr(lang, 'ex.reps')}`}
+            </Text>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
               {'RIR '}
               <Num size={11} color={t.color.textMuted}>{ltrRun(exercise.rir)}</Num>
@@ -133,7 +127,7 @@ export function ExerciseTracker({
           </View>
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 8 }}>
-          {`${exercise.mediaId} · ${exerciseMedia.attribution}`}
+          {`${exercise.target} · ${exercise.equipment}`}
         </Text>
       </GlassPanel>
 
