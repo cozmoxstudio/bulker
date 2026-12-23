@@ -4,6 +4,7 @@
  */
 import puppeteer from 'puppeteer-core';
 import { mkdirSync } from 'node:fs';
+import { fit } from './fit.mjs';
 const OUT = '/downloads/charts';
 mkdirSync(OUT, { recursive: true });
 
@@ -31,6 +32,7 @@ async function card(dataset, name) {
     try { localStorage.clear(); } catch {}
   }, dataset);
   await page.goto('file:///workspace/bulker/mobile/harness/index.html?v=' + Date.now(), { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => { document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'; });
   await page.evaluate(() => document.fonts.ready);
   await new Promise((r) => setTimeout(r, 1000));
   for (const [id, v] of [['ob-name','محمد'],['ob-age','23'],['ob-height','178'],['ob-weight','64.5']]) {

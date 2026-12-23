@@ -141,27 +141,28 @@ export function WeekStrip({ days }: { days: { label: string; state: 'done' | 'mi
   return (
     <View style={{ flexDirection: 'row', gap: 5 }}>
       {days.map((d, i) => (
-        <View key={i} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-          {/* the state lives in the circle; the name sits under it, so «خميس» has the
-              full column width instead of being squeezed into 26 px */}
+        <View key={i} style={{ flex: 1, alignItems: 'center' }}>
+          {/*
+           * The ring goes around the name, as it did before: a fixed 26 px circle cut
+           * «خميس» to «خمي», so the pill is as wide as its label instead.
+           */}
           <View
             style={{
-              width: 24,
-              height: 24,
-              borderRadius: 12,
+              minWidth: 30,
+              paddingHorizontal: 6,
+              height: 26,
+              borderRadius: 13,
               backgroundColor: map[d.state].bg,
               borderWidth: d.state === 'rest' || d.state === 'upcoming' ? 1 : d.state === 'today' ? 1.5 : 0,
               borderColor: d.state === 'today' ? tokens.color.accent : tokens.color.line,
               alignItems: 'center',
               justifyContent: 'center',
             }}
-          />
-          <Text
-            numberOfLines={1}
-            style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: map[d.state].fg, textAlign: 'center' }}
           >
-            {d.label}
-          </Text>
+            <Text numberOfLines={1} style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.microSm, color: map[d.state].fg }}>
+              {d.label}
+            </Text>
+          </View>
         </View>
       ))}
     </View>

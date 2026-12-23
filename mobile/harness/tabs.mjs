@@ -3,6 +3,7 @@
  */
 import puppeteer from 'puppeteer-core';
 import { mkdirSync } from 'node:fs';
+import { fit } from './fit.mjs';
 const OUT = '/downloads/tabs';
 mkdirSync(OUT, { recursive: true });
 
@@ -14,6 +15,7 @@ const CLIP = { x: 0, y: 0, width: 390, height: 844 };
 
 async function open({ onboard }) {
   await page.goto('file:///workspace/bulker/mobile/harness/index.html?v=' + Date.now(), { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => { document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'; });
   await page.evaluate(() => document.fonts.ready);
   await new Promise((r) => setTimeout(r, 900));
   if (!onboard) return;
@@ -49,7 +51,7 @@ for (const [name, id, onboard] of cases) {
   await open({ onboard });
   let ok = true;
   if (id) { ok = await click(id); await new Promise((r) => setTimeout(r, 900)); }
-  await page.screenshot({ path: `${OUT}/${name}.png`, clip: CLIP });
+  await fit(await page.screenshot({ path: `${OUT}/${name}.png`, clip: CLIP });
   const info = await page.evaluate(() => {
     const root = document.getElementById('root');
     const scroller = document.querySelector('[data-testid$="-screen"]') || document.querySelector('[data-testid="home-scroll"]');

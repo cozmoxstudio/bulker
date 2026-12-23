@@ -12,7 +12,7 @@
  * instead of emptying the app.
  */
 import React, { useEffect, useState } from 'react';
-import { BackHandler, I18nManager, StatusBar, Text, View } from 'react-native';
+import { BackHandler, I18nManager, Platform, StatusBar, Text, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemeProvider } from './lib/theme/ThemeProvider';
@@ -144,6 +144,8 @@ function Shell() {
    * the app from home.
    */
   useEffect(() => {
+    // Android only: on web the API is a no-op that warns, and iOS has no such button.
+    if (Platform.OS !== 'android') return undefined;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (!onboarded) return false;
       if (screen !== 'home') {

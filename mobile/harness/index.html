@@ -6,10 +6,12 @@
     <title>Bulker app — click-through</title>
     <link rel="stylesheet" href="../../gallery/fonts.css" />
     <style>
+      /* 100vw counts the scrollbar and overflowed the page by its width, which in RTL
+         pushed the whole app ~20px right and cut every right-aligned label */
       html, body { margin: 0; padding: 0; background: #070910; }
       /* a block #root gives the app's flex:1 root nothing to fill, so the tree grew to
          1638px and the pinned tab bar landed below the fold; as a flex column it fills 844 */
-      #root { width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+      #root { width: 100%; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
       /*
         CSS gives a flex item min-height:auto, so a column of tall screens refuses to
         shrink below its content and grows past the 844 viewport - the tab bar, pinned

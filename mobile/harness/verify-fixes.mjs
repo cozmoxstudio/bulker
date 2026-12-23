@@ -6,6 +6,7 @@
  */
 import puppeteer from 'puppeteer-core';
 import { mkdirSync } from 'node:fs';
+import { fit } from './fit.mjs';
 const OUT = '/downloads/fixes';
 mkdirSync(OUT, { recursive: true });
 
@@ -15,7 +16,8 @@ const page = await browser.newPage();
 await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
 await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch {} });
 await page.goto('file:///workspace/bulker/mobile/harness/index.html?v=' + Date.now(), { waitUntil: 'domcontentloaded' });
-await page.evaluate(() => document.fonts.ready);
+await page.evaluate(() => { document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'; });
+  await page.evaluate(() => document.fonts.ready);
 await new Promise((r) => setTimeout(r, 1100));
 
 for (const [id, v] of [['ob-name','محمد'],['ob-age','24'],['ob-height','192'],['ob-weight','67.0']]) {
@@ -24,7 +26,9 @@ for (const [id, v] of [['ob-name','محمد'],['ob-age','24'],['ob-height','192'
 const chip = await page.$('[data-testid="ob-activity-moderate"]');
 if (chip) await chip.click();
 await new Promise((r) => setTimeout(r, 500));
+await page.screenshot({ path: `${OUT}/onboarding-filled.png`  });
 await page.screenshot({ path: `${OUT}/onboarding-filled.png` });
+await fit(`${OUT}/onboarding-filled.png`);
 
 // where each value actually sits inside its field
 const boxes = await page.evaluate(() => {
@@ -53,6 +57,7 @@ const week = await page.evaluate(() => {
   return el ? (el.innerText || '').replace(/\s+/g, ' ').trim() : 'missing';
 });
 await page.screenshot({ path: `${OUT}/home-week.png`, clip: { x: 0, y: 300, width: 390, height: 300 } });
+await fit(`${OUT}/home-week.png`);
 
 console.log(JSON.stringify({ boxes, week }, null, 1));
 await browser.close();

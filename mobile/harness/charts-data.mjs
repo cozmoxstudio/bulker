@@ -44,6 +44,7 @@ async function shot(page, dataset, name, screen) {
     try { localStorage.clear(); } catch {}
   }, dataset);
   await page.goto('file:///workspace/bulker/mobile/harness/index.html?v=' + Date.now(), { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => { document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'; });
   await page.evaluate(() => document.fonts.ready);
   await new Promise((r) => setTimeout(r, 1100));
   // first run lands on onboarding; fill it the way tabs.mjs does

@@ -54,6 +54,10 @@ for (const size of SIZES) {
         if (!field) throw new Error(`onboarding: ${id} not found`);
         await field.type(value);
       }
+      // the activity level is a required answer now: without it the start button is disabled
+      const chip = await page.$('[data-testid="ob-activity-moderate"]');
+      if (chip) await chip.click();
+      await sleep(250);
       const started = await page.evaluate(() => {
         const btn = [...document.querySelectorAll('[role="button"]')].find((el) => (el.innerText || '').includes('يلا نبدأ'));
         if (!btn) return false;

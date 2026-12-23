@@ -136,7 +136,9 @@ export function Onboarding({
 
           <View style={{ gap: 8 }}>
             <FieldLabel>نشاطك في اليوم</FieldLabel>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {/* an explicit full width and shrinking chips: the row used to push the card
+                wider than the screen, which cut every label on the right edge */}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%' }}>
               {activityOptions.map((o) => (
                 <GlassChip
                   key={o.value}
