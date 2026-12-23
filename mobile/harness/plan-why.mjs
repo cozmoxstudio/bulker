@@ -26,7 +26,7 @@ page.on('console', (m) => {
   if (/Invalid DOM property|stop-color|stopColor/.test(t)) return;
   errors.push('console: ' + t.slice(0, 200));
 });
-await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
+await page.setViewport({ width: 360, height: 800, deviceScaleFactor: 1 });
 await page.goto('file:///workspace/bulker/mobile/harness/index.html', { waitUntil: 'networkidle0' });
 await page.evaluate(() => document.fonts.ready);
 await sleep(500);
@@ -44,6 +44,7 @@ for (const [id, value] of [['ob-name', 'محمد'], ['ob-age', '23'], ['ob-heigh
   await f.type(value);
 }
 await click('[data-testid="ob-activity-moderate"]', 'activity');
+await click('[data-testid="ob-sex-male"]', 'sex');
 await click('[data-testid="ob-days-4"]', 'days');
 await click('[data-testid="ob-exp-3"]', 'experience');
 
@@ -52,7 +53,19 @@ const startState = await page.evaluate(() => {
   const btn = [...document.querySelectorAll('[role="button"]')].find((el) => (el.innerText || '').includes('يلا نبدأ'));
   return btn ? { disabled: btn.getAttribute('aria-disabled') === 'true' } : null;
 });
-await page.screenshot({ path: `${OUT}/onboarding-two-questions.png` });
+await page.screenshot({ path: `${OUT}/onboarding-360.png` });
+// the card must not be wider than the screen: this is the defect that keeps coming back
+const overflow = await page.evaluate(() => {
+  const root = document.getElementById('root');
+  const card = root?.querySelector('[data-testid="onboarding"] [data-testid]') ?? root;
+  const all = [...(root?.querySelectorAll('*') ?? [])];
+  const wide = all
+    .map((el) => ({ el, b: el.getBoundingClientRect() }))
+    .filter(({ b }) => b.width > 0 && (b.right > innerWidth + 0.5 || b.left < -0.5))
+    .map(({ el, b }) => `${el.tagName}.${(el.className || '').toString().slice(0, 30)} left=${Math.round(b.left)} right=${Math.round(b.right)}`);
+  return { viewport: innerWidth, scrollWidth: document.documentElement.scrollWidth, overflowing: wide.slice(0, 8) };
+});
+console.log('OVERFLOW', JSON.stringify(overflow));
 
 await page.evaluate(() => {
   const btn = [...document.querySelectorAll('[role="button"]')].find((el) => (el.innerText || '').includes('يلا نبدأ'));
