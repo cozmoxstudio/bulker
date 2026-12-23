@@ -9,8 +9,12 @@ import {
 import { healthStatus, askForSteps, readStepsWeek, readTodayBuckets, readTodayStepsBoth, type HealthStatus, type StepsReading } from './health';
 import { BarStrip, HourBuckets } from '../lib/index';
 import { lastSevenDays } from './measure';
+import { useLang } from './lang';
+import { t as tr } from '../lib/i18n/strings';
 
 const WEEKDAY_AR = ['حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'];
+const WEEKDAY_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const weekdayLabels = (lang: 'ar' | 'en') => (lang === 'ar' ? WEEKDAY_AR : WEEKDAY_EN);
 
 /**
  * الخطوات — the screen behind the steps card, and the permission gate in front of it.
@@ -30,12 +34,13 @@ const dec = (v: number, d = 1) => num(v.toFixed(d));
 
 function Header({ onBack }: { onBack?: () => void }) {
   const t = useTokens();
+  const lang = useLang();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
-      <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
+      <IconButton testID="back" label={tr(lang, 'action.back')} size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
       <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
-        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>الخطوات</Text>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>من Health Connect</Text>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'steps.title')}</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'steps.fromHealth')}</Text>
       </View>
       <View style={{ width: 32 }} />
     </View>
@@ -45,6 +50,7 @@ function Header({ onBack }: { onBack?: () => void }) {
 /** No permission yet: say what is needed and why, and offer the two honest choices. */
 export function StepsGate({ onBack, onAllow }: { onBack?: () => void; onAllow?: () => void } = {}) {
   const t = useTokens();
+  const lang = useLang();
   return (
     <ScrollView
       testID="steps-screen"
@@ -66,34 +72,34 @@ export function StepsGate({ onBack, onAllow }: { onBack?: () => void; onAllow?: 
             <FootprintsIcon size={34} color={t.color.accent} />
           </View>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.title, color: t.color.text, textAlign: 'center' }}>
-            الخطوات محتاجة إذنك
+            {tr(lang, 'steps.permTitle')}
           </Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.bodyLg, color: t.color.textMuted, textAlign: 'center', lineHeight: t.type.bodyLg * t.leading.snug, paddingHorizontal: 4 }}>
-            التطبيق مش بيعدّ خطواتك بنفسه. بيقراها من حساس الموبايل عن طريق Health Connect، ومش هيقرا حاجة غير الخطوات.
+            {tr(lang, 'steps.permBody')}
           </Text>
         </View>
 
         <GlassPanel padding="xl" intensity={45}>
           <View style={{ gap: 14 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>هيتقرا</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'steps.willRead')}</Text>
               <View style={{ flex: 1 }} />
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.text }}>عدد الخطوات · النهارده وآخر 7 أيام</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'steps.willReadValue')}</Text>
             </View>
             <View style={{ height: 1, backgroundColor: t.color.line }} />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>مش هيتقرا</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'steps.wontRead')}</Text>
               <View style={{ flex: 1 }} />
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.text }}>الموقع · النوم · النبض</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'steps.wontReadValue')}</Text>
             </View>
           </View>
         </GlassPanel>
 
         <View style={{ gap: 10 }}>
-          <PrimaryButton label="اسمح بالوصول" fullWidth onPress={() => onAllow?.()} />
-          <GhostButton label="مش دلوقتي" onPress={() => onBack?.()} />
+          <PrimaryButton label={tr(lang, 'steps.allow')} fullWidth onPress={() => onAllow?.()} />
+          <GhostButton label={tr(lang, 'steps.notNow')} onPress={() => onBack?.()} />
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, textAlign: 'center', lineHeight: t.type.micro * t.leading.normal, paddingTop: 6 }}>
-            تقدر تمنح الإذن في أي وقت من إعدادات Health Connect. لحد ما تسمح، الخطوات هتفضل فاضية.
+            {tr(lang, 'steps.permNote')}
           </Text>
         </View>
       </View>
@@ -102,10 +108,13 @@ export function StepsGate({ onBack, onAllow }: { onBack?: () => void; onAllow?: 
 }
 
 /** Two-hour bucket labels, 00:00 → 22:00; the values come from the phone. */
-const hourLabels = ['6ص', '8ص', '10ص', '12م', '2م', '4م', '6م', '8م', '10م', '12ص', '2ص', '4ص'];
+const HOUR_AR = ['6ص', '8ص', '10ص', '12م', '2م', '4م', '6م', '8م', '10م', '12ص', '2ص', '4ص'];
+const HOUR_EN = ['6a', '8a', '10a', '12p', '2p', '4p', '6p', '8p', '10p', '12a', '2a', '4a'];
+const hourLabels = (lang: 'ar' | 'en') => (lang === 'ar' ? HOUR_AR : HOUR_EN);
 
 export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
+  const lang = useLang();
   /*
    * The numbers on this screen come from the phone, or the screen says it has none.
    * It used to draw a sample week (7,420 today) as if it were his, which is exactly
@@ -161,14 +170,14 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
         <GlassPanel padding="lg" intensity={55} style={{ marginTop: 16 }}>
           <View style={{ gap: 10 }}>
             <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>
-              {status === 'unsupported' ? 'Health Connect مش متاح على الجهاز' : 'لسه مربوطش بـHealth Connect'}
+              {status === 'unsupported' ? tr(lang, 'steps.unsupportedTitle') : tr(lang, 'steps.notConnected')}
             </Text>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
               {status === 'unsupported'
-                ? 'الخطوات بتتقرا من Health Connect. لو مش متثبت أو مش متاح على الموبايل، مفيش أرقام تتعرض — ومش بنعرض أرقام من عندنا.'
-                : 'الصلاحية بتدّي التطبيق يقرا عدد خطواتك النهارده وآخر ٧ أيام من Health Connect. من غيرها مفيش أرقام.'}
+                ? tr(lang, 'steps.unsupportedBody')
+                : tr(lang, 'steps.connectBody')}
             </Text>
-            {status !== 'unsupported' ? <PrimaryButton label={busy ? 'بيفتح الصلاحية…' : 'اربط Health Connect'} onPress={connect} disabled={busy} /> : null}
+            {status !== 'unsupported' ? <PrimaryButton label={busy ? tr(lang, 'steps.connecting') : tr(lang, 'steps.connect')} onPress={connect} disabled={busy} /> : null}
           </View>
         </GlassPanel>
       </ScrollView>
@@ -177,7 +186,7 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
 
   /* Only the days the phone has a record for: a missing day is not a zero day. */
   const measured = week.filter((v): v is number => v !== null && Number.isFinite(v));
-  const weekLabels = lastSevenDays().map((d) => WEEKDAY_AR[d.getDay()]);
+  const weekLabels = lastSevenDays().map((d) => weekdayLabels(lang)[d.getDay()]);
   const today = week[week.length - 1];
   const best = measured.length ? Math.max(...measured) : null;
   const avg = measured.length ? Math.round(measured.reduce((a, b) => a + b, 0) / measured.length) : null;
@@ -195,18 +204,18 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
       <GlassPanel padding="lg" intensity={55} style={{ marginTop: 12 }}>
         <View style={{ gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>النهارده</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'steps.today')}</Text>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-              {measured.length === 0 ? 'مفيش قياسات' : `${int(measured.length)} من 7 أيام فيها قياس`}
+              {measured.length === 0 ? tr(lang, 'steps.noReadings') : tr(lang, 'home.daysMeasured', { n: int(measured.length) })}
             </Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
             {today === null ? (
-              <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.textMuted }}>النهارده لسه</Text>
+              <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.textMuted }}>{tr(lang, 'home.todayPending')}</Text>
             ) : (
               <>
                 <Num size={34}>{int(today)}</Num>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>خطوة النهارده</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'home.stepsToday')}</Text>
               </>
             )}
           </View>
@@ -217,23 +226,23 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
       {both ? (
         <GlassPanel testID="steps-both" padding="lg" intensity={45} style={{ marginTop: 12 }}>
           <View style={{ gap: 8 }}>
-            <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>نفس اليوم بحسابين</Text>
+            <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'steps.bothTitle')}</Text>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>جمع كل السجلات</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'steps.rawSum')}</Text>
                 <Num size={20}>{int(both.raw)}</Num>
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>بعد دمج التداخل</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'steps.merged')}</Text>
                 <Num size={20}>{int(both.deduped)}</Num>
               </View>
             </View>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
               {both.records === 0
-                ? 'مفيش سجلات خطوات النهارده.'
+                ? tr(lang, 'steps.noRecords')
                 : both.raw === both.deduped
-                  ? `${int(both.records)} سجل، ومفيش تداخل بينهم — الرقمين متساويين.`
-                  : `${int(both.records)} سجل، وفيهم تداخل — الفرق ${int(both.raw - both.deduped)} خطوة كانت بتتحسب مرتين.`}
+                  ? tr(lang, 'steps.noOverlap', { n: int(both.records) })
+                  : tr(lang, 'steps.overlap', { n: int(both.records), d: int(both.raw - both.deduped) })}
             </Text>
           </View>
         </GlassPanel>
@@ -242,14 +251,14 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
       {/* the seven days the card summarises */}
       <View style={{ marginTop: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2, marginBottom: 10 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>آخر 7 أيام</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>خطوات كل يوم</Text>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{tr(lang, 'steps.last7')}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'steps.perDay')}</Text>
         </View>
         <GlassPanel padding="lg" intensity={45}>
           <View style={{ gap: 8 }}>
             {measured.length === 0 ? (
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
-                مفيش قياسات في آخر 7 أيام، فمفيش رسم. أول ما Health Connect يرجع سجلات، الرسم هيتبني عليها.
+                {tr(lang, 'steps.emptyWeek')}
               </Text>
             ) : (
             <View testID="steps-week-bars">
@@ -262,20 +271,20 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
             </View>
             )}
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-              الشرطة القصيرة معناها اليوم ده مفيش له سجل في Health Connect — مختلف عن يوم فيه صفر خطوة
+              {tr(lang, 'steps.shortBar')}
             </Text>
             <View style={{ height: 1, backgroundColor: t.color.line, marginTop: 4 }} />
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
               <View style={{ flex: 1, gap: 1 }}>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>أفضل يوم</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'steps.best')}</Text>
                 <Num size={13}>{best === null ? '—' : int(best)}</Num>
               </View>
               <View style={{ flex: 1, gap: 1 }}>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>المتوسط</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'steps.average')}</Text>
                 <Num size={13}>{avg === null ? '—' : int(avg)}</Num>
               </View>
               <View style={{ flex: 1, gap: 1 }}>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>أقل يوم</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'steps.worst')}</Text>
                 <Num size={13}>{worst === null ? '—' : int(worst)}</Num>
               </View>
             </View>
@@ -286,21 +295,21 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
       {/* how the day is spread, so the number is not just one figure */}
       <View style={{ marginTop: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2, marginBottom: 10 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>النهارده بالساعة</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>كل ساعتين</Text>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{tr(lang, 'steps.byHour')}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'steps.every2h')}</Text>
         </View>
         <GlassPanel padding="lg" intensity={45}>
           <View style={{ gap: 8 }}>
             {buckets && buckets.some((v) => v > 0) ? (
               <>
-                <HourBuckets values={buckets} labels={hourLabels} peakIndex={buckets.indexOf(Math.max(...buckets))} height={62} />
+                <HourBuckets values={buckets} labels={hourLabels(lang)} peakIndex={buckets.indexOf(Math.max(...buckets))} height={62} />
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-                  {'أعلى ساعتين في اليوم · العمود الملوّن · من Health Connect · الساعة الفاضية صفر خطوة فعلًا لأن اليوم نفسه فيه سجلات'}
+                  {tr(lang, 'steps.peakNote')}
                 </Text>
               </>
             ) : (
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: t.type.micro * t.leading.normal }}>
-                مفيش قياسات لكل ساعتين لحد دلوقتي، فمفيش رسم. أول ما Health Connect يرجع سجلات النهارده الرسم هيظهر.
+                {tr(lang, 'steps.emptyHours')}
               </Text>
             )}
           </View>
@@ -315,10 +324,10 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
             <FootprintsIcon size={15} color={t.color.textMuted} />
             <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.label, color: t.color.text }}>Health Connect</Text>
             <View style={{ flex: 1 }} />
-            <GlassChip label="مسموح" />
+            <GlassChip label={tr(lang, 'steps.allowed')} />
           </View>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: t.type.micro * t.leading.normal }}>
-            الخطوات بتتقرا من حساس الموبايل. لو الموبايل مش معاك، الخطوات مش هتتسجل، والتطبيق مش بيزوّدها.
+            {tr(lang, 'steps.sourceNote')}
           </Text>
         </View>
       </GlassPanel>

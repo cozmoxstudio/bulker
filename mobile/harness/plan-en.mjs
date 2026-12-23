@@ -31,6 +31,13 @@ const pick = await page.evaluate(() => (document.getElementById('root')?.innerTe
 await page.evaluate(() => { const b=[...document.querySelectorAll('[role="button"]')].find(e=>(e.innerText||'').includes('Choose this plan')); b?.click(); });
 await sleep(800);
 await page.screenshot({ path: `${OUT}/plan-en.png` });
+// الخطوات: the gate state, in English
+await page.evaluate(() => { const b=document.querySelector('[data-testid="back"]'); b?.click(); });
+await sleep(600);
+await page.evaluate(() => { const tab=[...document.querySelectorAll('[role="tab"]')].find(e=>(e.getAttribute('aria-label')||'').includes('Steps')); tab?.click(); });
+await sleep(900);
+await page.screenshot({ path: `${OUT}/steps-en.png` });
+const steps = await page.evaluate(() => (document.getElementById('root')?.innerText||'').replace(/\s+/g,' ').slice(0,260));
 const plan = await page.evaluate(() => (document.getElementById('root')?.innerText||'').replace(/\s+/g,' ').slice(0,260));
-console.log(JSON.stringify({ pick, plan, errors: errors.slice(0,3) }, null, 1));
+console.log(JSON.stringify({ pick, plan, steps, errors: errors.slice(0,3) }, null, 1));
 await browser.close();
