@@ -38,11 +38,11 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
-        <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
+        <IconButton testID="back" label={tr(lang, 'action.back')} size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>حسابي</Text>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'account.title')}</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {profile.name ? profile.name : 'من غير اسم'}
+            {profile.name ? profile.name : tr(lang, 'account.noName')}
           </Text>
         </View>
         <View style={{ width: 32 }} />
@@ -51,14 +51,14 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
       <GlassPanel padding="lg" intensity={55}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View style={{ gap: 2 }}>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>مؤشر كتلة الجسم</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'account.bmi')}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
               <Num size={t.type.title}>{num(bmi.toFixed(1))}</Num>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>BMI</Text>
             </View>
           </View>
           <View style={{ flex: 1 }} />
-          <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.textMuted }}>{bmiBand(bmi)}</Text>
+          <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.textMuted }}>{bmiBand(bmi, lang)}</Text>
         </View>
       </GlassPanel>
 
@@ -66,53 +66,53 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
         <GlassPanel padding="lg" intensity={50}>
           <View style={{ gap: 14 }}>
             <View style={{ gap: 6 }}>
-              <FieldLabel>الاسم</FieldLabel>
-              <TextField value={draft.name ?? ''} onChangeText={(v) => setDraft({ ...draft, name: v })} placeholder="اسمك" maxLength={24} />
+              <FieldLabel>{tr(lang, 'account.name')}</FieldLabel>
+              <TextField value={draft.name ?? ''} onChangeText={(v) => setDraft({ ...draft, name: v })} placeholder={tr(lang, 'account.namePlaceholder')} maxLength={24} />
             </View>
             <View style={{ gap: 6 }}>
-              <FieldLabel>السن</FieldLabel>
-              <NumberField value={draft.age} onChange={(n) => setDraft({ ...draft, age: n })} min={13} max={90} suffix="سنة" />
+              <FieldLabel>{tr(lang, 'account.age')}</FieldLabel>
+              <NumberField value={draft.age} onChange={(n) => setDraft({ ...draft, age: n })} min={13} max={90} suffix={tr(lang, 'unit.year')} />
             </View>
             <View style={{ gap: 6 }}>
-              <FieldLabel>الطول</FieldLabel>
-              <NumberField value={draft.heightCm} onChange={(n) => setDraft({ ...draft, heightCm: n })} min={120} max={230} suffix="سم" />
+              <FieldLabel>{tr(lang, 'account.height')}</FieldLabel>
+              <NumberField value={draft.heightCm} onChange={(n) => setDraft({ ...draft, heightCm: n })} min={120} max={230} suffix={tr(lang, 'unit.cm')} />
             </View>
             <View style={{ gap: 6 }}>
-              <FieldLabel>الوزن</FieldLabel>
-              <NumberField value={draft.weightKg} onChange={(n) => setDraft({ ...draft, weightKg: n })} min={30} max={250} step={0.5} suffix="كجم" />
+              <FieldLabel>{tr(lang, 'account.weight')}</FieldLabel>
+              <NumberField value={draft.weightKg} onChange={(n) => setDraft({ ...draft, weightKg: n })} min={30} max={250} step={0.5} suffix={tr(lang, 'unit.kg')} />
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <View style={{ flex: 1 }}>
-                <PrimaryButton label="حفظ" onPress={save} />
+                <PrimaryButton label={tr(lang, 'account.save')} onPress={save} />
               </View>
               <View style={{ flex: 1 }}>
-                <GhostButton label="إلغاء" onPress={() => { setDraft(profile); setEditing(false); }} />
+                <GhostButton label={tr(lang, 'account.cancel')} onPress={() => { setDraft(profile); setEditing(false); }} />
               </View>
             </View>
           </View>
         </GlassPanel>
       ) : (
         <GlassPanel padding="lg" intensity={50}>
-          <InfoRow label="الاسم" value={profile.name || '—'} />
-          <InfoRow label="السن" value={`${formatInt(profile.age)} سنة`} />
-          <InfoRow label="الطول" value={`${formatInt(profile.heightCm)} سم`} />
-          <InfoRow label="الوزن" value={`${num(profile.weightKg.toFixed(1))} كجم`} />
+          <InfoRow label={tr(lang, 'account.name')} value={profile.name || '—'} />
+          <InfoRow label={tr(lang, 'account.age')} value={`${formatInt(profile.age)} ${tr(lang, 'unit.year')}`} />
+          <InfoRow label={tr(lang, 'account.height')} value={`${formatInt(profile.heightCm)} ${tr(lang, 'unit.cm')}`} />
+          <InfoRow label={tr(lang, 'account.weight')} value={`${num(profile.weightKg.toFixed(1))} ${tr(lang, 'unit.kg')}`} />
           <View style={{ marginTop: 12 }}>
-            <PrimaryButton label="عدّل البيانات" onPress={() => { setDraft(profile); setEditing(true); }} />
+            <PrimaryButton label={tr(lang, 'account.edit')} onPress={() => { setDraft(profile); setEditing(true); }} />
           </View>
         </GlassPanel>
       )}
 
       <GlassPanel padding="lg" intensity={45}>
-        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text, marginBottom: 8 }}>الأرقام المحسوبة منك</Text>
-        <InfoRow label="السعرات اليومية" value={`${formatInt(Math.round(targets.kcal))} سعرة`} />
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text, marginBottom: 8 }}>{tr(lang, 'account.computed')}</Text>
+        <InfoRow label={tr(lang, 'account.dailyKcal')} value={`${formatInt(Math.round(targets.kcal))} ${tr(lang, 'unit.kcal')}`} />
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, paddingHorizontal: t.space.xl, paddingBottom: t.space.md, lineHeight: t.type.microSm * t.leading.normal }}>
-          {`+${formatInt(Math.round(targets.kcal - Math.round(computeTdee(profile))))} سعرة فوق احتياجك اليومي (${formatInt(Math.round(computeTdee(profile)))}): زيادة 15% لبناء العضل، بين 300 و500 سعرة.`}
+          {tr(lang, 'account.surplusNote', { n: formatInt(Math.round(targets.kcal - Math.round(computeTdee(profile)))), tdee: formatInt(Math.round(computeTdee(profile))) })}
         </Text>
-        <InfoRow label="البروتين" value={`${formatInt(Math.round(targets.proteinG))} جم`} />
-        <InfoRow label="المياه" value={`${num((computeWater(profile, 0) / 1000).toFixed(1))} لتر`} />
-        <InfoRow label="BMR" value={`${formatInt(Math.round(computeBmr(profile)))} سعرة`} />
-        <InfoRow label="TDEE" value={`${formatInt(Math.round(computeTdee(profile)))} سعرة`} />
+        <InfoRow label={tr(lang, 'account.protein')} value={`${formatInt(Math.round(targets.proteinG))} ${tr(lang, 'unit.gram')}`} />
+        <InfoRow label={tr(lang, 'account.water')} value={`${num((computeWater(profile, 0) / 1000).toFixed(1))} ${tr(lang, 'unit.liter')}`} />
+        <InfoRow label="BMR" value={`${formatInt(Math.round(computeBmr(profile)))} ${tr(lang, 'unit.kcal')}`} />
+        <InfoRow label="TDEE" value={`${formatInt(Math.round(computeTdee(profile)))} ${tr(lang, 'unit.kcal')}`} />
       </GlassPanel>
 
       {/* the language is a setting like any other: it changes the app now, and it

@@ -66,11 +66,15 @@ export const bmiOf = (heightCm: number, weightKg: number) => {
 };
 
 /** The WHO bands, in Arabic, so the number has a meaning on screen. */
-export function bmiBand(bmi: number): string {
-  if (bmi < 18.5) return 'تحت الوزن الطبيعي';
-  if (bmi < 25) return 'وزن طبيعي';
-  if (bmi < 30) return 'زيادة في الوزن';
-  return 'سمنة';
+export function bmiBand(bmi: number, lang: 'ar' | 'en' = 'ar'): string {
+  const bands = {
+    ar: { low: 'تحت الوزن الطبيعي', normal: 'وزن طبيعي', high: 'زيادة في الوزن', obese: 'سمنة' },
+    en: { low: 'Below normal', normal: 'Normal weight', high: 'Overweight', obese: 'Obese' },
+  }[lang];
+  if (bmi < 18.5) return bands.low;
+  if (bmi < 25) return bands.normal;
+  if (bmi < 30) return bands.high;
+  return bands.obese;
 }
 
 export function Onboarding({
