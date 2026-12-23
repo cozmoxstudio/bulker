@@ -5,6 +5,8 @@ import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar
 import { num, formatInt } from '../src/i18n/format';
 import { plan, planDays, planFor } from './data';
 import { usePlanChoice, choosePlan, useProfile } from './store';
+import { useLang } from './lang';
+import { t as tr } from '../src/i18n/strings';
 import { PlanPicker } from './plan-pick';
 
 /**
@@ -17,17 +19,25 @@ import { PlanPicker } from './plan-pick';
  * repeats on every set.
  */
 
-const fmtRest = (s: number) => (s >= 120 ? `${num((s / 60).toFixed(s % 60 === 0 ? 0 : 1))} د` : `${formatInt(s)} ث`);
+const fmtRest = (s: number, lang: 'ar' | 'en') =>
+  s >= 120
+    ? tr(lang, 'plan.restMin', { n: num((s / 60).toFixed(s % 60 === 0 ? 0 : 1)) })
+    : tr(lang, 'plan.restSec', { n: formatInt(s) });
 
 export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
   const planChoice = usePlanChoice();
+  const lang = useLang();
   const [profile] = useProfile();
-  const decision = planFor(profile);
+  const decision = planFor(profile, lang);
   /* The lines below explain the recommendation. When he is on a different split,
      they would read as a justification for a plan he is not on, so the panel says
      what he chose and what was suggested instead. */
-  const planArabic = { upperLower: 'علوي / سفلي', fullBody: 'جسم كامل', ppl: 'دفع / سحب / أرجل' } as const;
+  const planArabic = {
+    upperLower: tr(lang, 'plan.name.upperLower'),
+    fullBody: tr(lang, 'plan.name.fullBody'),
+    ppl: tr(lang, 'plan.name.ppl'),
+  } as const;
   const onRecommended = planChoice === decision.id;
   const [open, setOpen] = React.useState<number>(planDays[0].session);
 
@@ -48,10 +58,10 @@ export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
-        <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
+        <IconButton testID="back" label={tr(lang, 'action.back')} size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>الخطة</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`${plan.name} · ${plan.level}`}</Text>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'plan.title')}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`${planArabic[planChoice]} · ${tr(lang, 'pick.level.mid')}`}</Text>
         </View>
         <View style={{ width: 32 }} />
       </View>
@@ -59,14 +69,14 @@ export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
       {/* why this plan, in his own numbers — every line cites one of them */}
       <GlassPanel testID="plan-because" padding="lg" intensity={45}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text, marginBottom: 8 }}>
-          {onRecommended ? 'الخطة دي مبنية على' : 'انت اخترت خطة غير المقترحة'}
+          {onRecommended ? tr(lang, 'plan.builtOn') : tr(lang, 'plan.otherChosen')}
         </Text>
         <View style={{ gap: 6 }}>
           {!onRecommended ? (
             <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
               <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: t.color.accent, marginTop: 7 }} />
               <Text style={{ flex: 1, fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted, lineHeight: t.type.micro * t.leading.normal }}>
-                {`شغّال على «${planArabic[planChoice]}» — والمقترح على أرقامك كان «${decision.arabic}»:`}
+                {tr(lang, 'plan.otherChosenLine', { chosen: planArabic[planChoice], suggested: decision.arabic })}
               </Text>
             </View>
           ) : null}
@@ -82,14 +92,14 @@ export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
       <GlassPanel padding="lg" intensity={55}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Num size={t.type.title}>{formatInt(plan.daysPerWeek)}</Num>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>أيام في الأسبوع</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'plan.daysPerWeek')}</Text>
           <View style={{ flex: 1 }} />
-          <GlassChip label={`${formatInt(plan.weeks)} أسبوع`} />
+          <GlassChip label={tr(lang, 'plan.weeks', { n: formatInt(plan.weeks) })} />
         </View>
         <View style={{ marginTop: 10, gap: 6 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`${formatInt(totalSets)} مجموعة في الدورة`}</Text>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`ديلود كل ${formatInt(plan.deloadEveryWeeks)} أسابيع`}</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'plan.setsInCycle', { n: formatInt(totalSets) })}</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'plan.deload', { n: formatInt(plan.deloadEveryWeeks) })}</Text>
           </View>
           <ProgressBar percent={100} />
         </View>
@@ -108,7 +118,7 @@ export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
               <View style={{ gap: 2 }}>
                 <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{day.name}</Text>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-                  {`اليوم ${formatInt(day.programDay)} · ${formatInt(day.exercises.length)} تمرين · ${formatInt(day.setsTotal)} مجموعة`}
+                  {tr(lang, 'plan.dayLine', { day: formatInt(day.programDay), ex: formatInt(day.exercises.length), sets: formatInt(day.setsTotal) })}
                 </Text>
               </View>
               <View style={{ flex: 1 }} />
@@ -129,12 +139,12 @@ export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
                     <View style={{ flexDirection: 'row', gap: 10 }}>
                       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{ex.muscle}</Text>
                       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{`RIR ${ex.rir}`}</Text>
-                      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{`راحة ${fmtRest(ex.restS)}`}</Text>
+                      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'plan.rest', { t: fmtRest(ex.restS, lang) })}</Text>
                     </View>
                   </View>
                 ))}
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 4, lineHeight: t.type.microSm * t.leading.normal }}>
-                  الوزن مش محدد في الخطة عن قصد: الأسبوع الأول معايرة، والوزن بيتسجل من اللي بترفعه فعلًا.
+                  {tr(lang, 'plan.noLoadNote')}
                 </Text>
               </View>
             ) : null}
@@ -143,8 +153,8 @@ export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
       })}
 
       <GlassPanel padding="lg" intensity={40}>
-        <InfoRow label="المصدر" value="نموذج علوي/سفلي 4 أيام" />
-        <InfoRow label="مدة الالتزام" value={`${formatInt(plan.weeks)} أسبوع`} />
+        <InfoRow label={tr(lang, 'plan.source')} value={tr(lang, 'plan.sourceValue')} />
+        <InfoRow label={tr(lang, 'plan.commitment')} value={tr(lang, 'plan.weeks', { n: formatInt(plan.weeks) })} />
       </GlassPanel>
     </ScrollView>
   );

@@ -211,18 +211,28 @@ export type PlanDecision = {
   hasFullProgramme: boolean;
 };
 
-export function planFor(p: Profile): PlanDecision {
+export function planFor(p: Profile, lang: 'ar' | 'en' = 'ar'): PlanDecision {
   const days = Math.min(5, Math.max(3, p.daysAvailable));
   const id = recommendPlan({ trainingExperienceMonths: p.trainingExperienceMonths, daysAvailable: days });
   const bmi = p.weightKg / Math.pow(p.heightCm / 100, 2);
-  const arabic = id === 'upperLower' ? 'علوي / سفلي' : id === 'fullBody' ? 'جسم كامل' : 'دفع / سحب / أرجل';
-  const because = [
-    `خبرتك ${p.trainingExperienceMonths} شهر — ${id === 'fullBody' ? 'أقل من سنة، فالجسم كامل في الجلسة' : id === 'upperLower' ? 'التقسيم بيقسّم الشغل على علوي وسفلي، وكل عضلة بتتدرّب مرتين في الأسبوع' : 'سنة أو أكتر، فالتقسيم بيسمح بحجم أكبر لكل عضلة'}`,
-    `${days} أيام في الأسبوع ${p.daysAvailable === days ? 'زي ما اخترت' : `(اللي اخترته ${p.daysAvailable}، والخطة بتشتغل من 3 لـ5)`}`,
-    `وزنك ${Math.round(p.weightKg)} كجم على ${Math.round(p.heightCm)} سم — BMI ${bmi.toFixed(1)} ${bmi < 18.5 ? 'تحت الطبيعي، فالأولوية لبناء كتلة: مركّبات أول اليوم وحجم تدريجي' : 'داخل النطاق الطبيعي'}`,
-    /* No goal line: goalWeightKg is still a default nobody chose, and naming a
-       goal he never set is the same invented content as a made-up plan. */
-  ];
+  const ar = lang === 'ar';
+  const arabic = ar
+    ? id === 'upperLower' ? 'علوي / سفلي' : id === 'fullBody' ? 'جسم كامل' : 'دفع / سحب / أرجل'
+    : id === 'upperLower' ? 'Upper / Lower' : id === 'fullBody' ? 'Full body' : 'Push / Pull / Legs';
+  const experience = ar
+    ? id === 'fullBody' ? 'أقل من سنة، فالجسم كامل في الجلسة'
+      : id === 'upperLower' ? 'التقسيم بيقسّم الشغل على علوي وسفلي، وكل عضلة بتتدرّب مرتين في الأسبوع'
+      : 'سنة أو أكتر، فالتقسيم بيسمح بحجم أكبر لكل عضلة'
+    : id === 'fullBody' ? 'under a year, so the whole body is trained in one session'
+      : id === 'upperLower' ? 'the work splits upper and lower, and every muscle is trained twice a week'
+      : 'a year or more, so the split allows more volume per muscle';
+  const daysLine = ar
+    ? `${days} أيام في الأسبوع ${p.daysAvailable === days ? 'زي ما اخترت' : `(اللي اخترته ${p.daysAvailable}، والخطة بتشتغل من 3 لـ5)`}`
+    : `${days} days a week ${p.daysAvailable === days ? 'as you chose' : `(you chose ${p.daysAvailable}; the plan runs 3 to 5)`}`;
+  const bmiLine = ar
+    ? `وزنك ${Math.round(p.weightKg)} كجم على ${Math.round(p.heightCm)} سم — BMI ${bmi.toFixed(1)} ${bmi < 18.5 ? 'تحت الطبيعي، فالأولوية لبناء كتلة: مركّبات أول اليوم وحجم تدريجي' : 'داخل النطاق الطبيعي'}`
+    : `You are ${Math.round(p.weightKg)} kg at ${Math.round(p.heightCm)} cm — BMI ${bmi.toFixed(1)} ${bmi < 18.5 ? 'below normal, so the priority is building mass: compounds first, volume rising slowly' : 'inside the normal range'}`;
+  const because = [ar ? `خبرتك ${p.trainingExperienceMonths} شهر — ${experience}` : `Experience ${p.trainingExperienceMonths} months — ${experience}`, daysLine, bmiLine];
   return { id, arabic, days, because, hasFullProgramme: id === 'upperLower' };
 }
 
