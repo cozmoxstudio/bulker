@@ -29,6 +29,7 @@ import { PlanScreen } from './gallery/plan';
 import { WorkoutScreen } from './gallery/workout';
 import { NutritionScreen } from './gallery/nutrition';
 import { loadProfile, saveProfile } from './gallery/persist';
+import { loadLang, useLang } from './gallery/lang';
 import { ErrorBoundary } from './ErrorBoundary';
 
 // The screens are RTL-first; on a device that has never been told, RN lays text out
@@ -59,6 +60,12 @@ const SCREEN_LABEL: Partial<Record<ScreenName, string>> = {
 
 function Shell() {
   const [screen, setScreen] = useState<ScreenName>('home');
+  /* The chosen language also sets the layout direction: English copy in an RTL
+     frame reads wrong even when the words are right. */
+  const lang = useLang();
+  useEffect(() => {
+    loadLang();
+  }, []);
   /*
    * The tab bar sat under the Android back/home buttons: `edgeToEdgeEnabled: false`
    * keeps the window out of the system bars on most phones, but Android 15 forces
@@ -167,7 +174,7 @@ function Shell() {
 
   return (
     <ErrorBoundary>
-      <ThemeProvider direction="rtl">
+      <ThemeProvider direction={lang === 'ar' ? 'rtl' : 'ltr'}>
         <StatusBar barStyle="light-content" />
         <GradientBackground style={{ flex: 1 }}>
           {!ready ? (

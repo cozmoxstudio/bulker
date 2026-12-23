@@ -1,10 +1,12 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
-import { GlassPanel, PrimaryButton, GhostButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow } from '../lib/index';
+import { GlassPanel, PrimaryButton, GhostButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow, GlassChip } from '../lib/index';
 import { num, formatInt } from '../lib/i18n/format';
 import { computeTargets, computeBmr, computeTdee, computeWater } from './data';
 import { useProfile } from './store';
+import { useLang, setLang } from './lang';
+import { t as tr } from '../lib/i18n/strings';
 import { bmiOf, bmiBand } from './onboarding';
 
 /**
@@ -16,6 +18,7 @@ import { bmiOf, bmiBand } from './onboarding';
 export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
   const [profile, setProfile] = useProfile();
+  const lang = useLang();
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(profile);
 
@@ -110,6 +113,19 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
         <InfoRow label="المياه" value={`${num((computeWater(profile, 0) / 1000).toFixed(1))} لتر`} />
         <InfoRow label="BMR" value={`${formatInt(Math.round(computeBmr(profile)))} سعرة`} />
         <InfoRow label="TDEE" value={`${formatInt(Math.round(computeTdee(profile)))} سعرة`} />
+      </GlassPanel>
+
+      {/* the language is a setting like any other: it changes the app now, and it
+          survives a restart */}
+      <GlassPanel testID="lang-panel" padding="lg" intensity={45}>
+        <View style={{ gap: 10 }}>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'profile.language')}</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <GlassChip testID="lang-ar" label={tr(lang, 'profile.arabic')} active={lang === 'ar'} onPress={() => setLang('ar')} />
+            <GlassChip testID="lang-en" label={tr(lang, 'profile.english')} active={lang === 'en'} onPress={() => setLang('en')} />
+          </View>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'profile.languageHint')}</Text>
+        </View>
       </GlassPanel>
 
     </ScrollView>

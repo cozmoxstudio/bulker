@@ -6,7 +6,7 @@ import {
   GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, FootprintsIcon, LabeledProgressBar,
   Num,
 } from '../src/index';
-import { healthStatus, askForSteps, readStepsWeek, readTodayBuckets, type HealthStatus } from './health';
+import { healthStatus, askForSteps, readStepsWeek, readTodayBuckets, readTodayStepsBoth, type HealthStatus, type StepsReading } from './health';
 import { BarStrip, HourBuckets } from '../src/index';
 import { lastSevenDays } from './measure';
 
@@ -115,6 +115,9 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
   const [week, setWeek] = React.useState<(number | null)[] | null>(null);
   const [buckets, setBuckets] = React.useState<number[] | null>(null);
   const [busy, setBusy] = React.useState(false);
+  /* The same day counted twice: every record summed, and the records merged where
+     they overlap. Two sources double-counting is visible here instead of hidden. */
+  const [both, setBoth] = React.useState<StepsReading | null>(null);
 
   React.useEffect(() => {
     let alive = true;
@@ -125,9 +128,11 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
       if (s === 'granted') {
         const days = await readStepsWeek(7);
         const hours = await readTodayBuckets();
+        const reading = await readTodayStepsBoth();
         if (alive) {
           if (days.length) setWeek(days);
           setBuckets(hours);
+          setBoth(reading);
         }
       }
     })();
@@ -141,8 +146,10 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
     if (s === 'granted') {
       const days = await readStepsWeek(7);
       const hours = await readTodayBuckets();
+      const reading = await readTodayStepsBoth();
       if (days.length) setWeek(days);
       setBuckets(hours);
+      setBoth(reading);
     }
     setBusy(false);
   };
@@ -205,6 +212,32 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
           </View>
         </View>
       </GlassPanel>
+
+      {/* one day, two counts: the raw sum and the overlap-merged one */}
+      {both ? (
+        <GlassPanel testID="steps-both" padding="lg" intensity={45} style={{ marginTop: 12 }}>
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>نفس اليوم بحسابين</Text>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>جمع كل السجلات</Text>
+                <Num size={20}>{int(both.raw)}</Num>
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>بعد دمج التداخل</Text>
+                <Num size={20}>{int(both.deduped)}</Num>
+              </View>
+            </View>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
+              {both.records === 0
+                ? 'مفيش سجلات خطوات النهارده.'
+                : both.raw === both.deduped
+                  ? `${int(both.records)} سجل، ومفيش تداخل بينهم — الرقمين متساويين.`
+                  : `${int(both.records)} سجل، وفيهم تداخل — الفرق ${int(both.raw - both.deduped)} خطوة كانت بتتحسب مرتين.`}
+            </Text>
+          </View>
+        </GlassPanel>
+      ) : null}
 
       {/* the seven days the card summarises */}
       <View style={{ marginTop: 16 }}>

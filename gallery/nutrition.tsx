@@ -84,6 +84,15 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`${formatInt(meals.length)} وجبة`}</Text>
       </View>
 
+      {/* an empty day says so: no sample meals, no zero rows pretending to be his */}
+      {meals.length === 0 ? (
+        <GlassPanel padding="lg" intensity={35}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
+            لسه مسجلتش وجبة النهارده. ضيف أول وجبة بأسمها وسعراتها، والبروتين لو عارفه — والأرقام فوق هتتغير على طول.
+          </Text>
+        </GlassPanel>
+      ) : null}
+
       {meals.map((m) => (
         <Pressable
           key={m.id}
