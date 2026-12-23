@@ -1,0 +1,26 @@
+import puppeteer from 'puppeteer-core';
+import { fit } from './fit.mjs';
+const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage','--hide-scrollbars','--use-gl=swiftshader','--enable-unsafe-swiftshader'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
+await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch {} });
+await page.goto('file:///workspace/bulker/mobile/harness/index.html?v=' + Date.now(), { waitUntil: 'domcontentloaded' });
+await page.evaluate(() => document.fonts.ready);
+await new Promise(r => setTimeout(r, 900));
+for (const [id,v] of [['ob-name','محمد'],['ob-age','24'],['ob-height','192'],['ob-weight','67.0']]) { const f = await page.$(`[data-testid="${id}"]`); if (f) await f.type(v); }
+const chip = await page.$('[data-testid="ob-activity-moderate"]'); if (chip) await chip.click();
+await page.evaluate(() => { const b=[...document.querySelectorAll('[role="button"]')].find(e=>(e.innerText||'').includes('يلا نبدأ')); if(b) b.click(); });
+await new Promise(r => setTimeout(r, 900));
+await page.evaluate(() => { const t=document.querySelector('[data-testid="tab-1"]'); if(t) t.click(); });
+await new Promise(r => setTimeout(r, 800));
+await page.evaluate(() => { const b=[...document.querySelectorAll('[role="button"]')].find(e=>(e.innerText||'').includes('اختار الخطة دي')); if(b) b.click(); });
+await new Promise(r => setTimeout(r, 800));
+await page.evaluate(() => { const b=document.querySelector('[data-testid="back"]'); if(b) b.click(); });
+await new Promise(r => setTimeout(r, 800));
+await page.evaluate(() => { const b=document.querySelector('[data-testid="fab"]'); if(b) b.click(); });
+await new Promise(r => setTimeout(r, 1000));
+await page.screenshot({ path: '/downloads/fixes/workout-card.png' });
+await fit('/downloads/fixes/workout-card.png');
+const txt = await page.evaluate(() => (document.querySelector('[data-testid="workout-screen"]')?.innerText || '').replace(/\s+/g,' ').slice(0, 300));
+console.log(JSON.stringify({ txt }, null, 1));
+await browser.close();

@@ -421,6 +421,37 @@ export type PlanDay = {
   exercises: PlanExercise[];
 };
 
+
+/**
+ * Why this exercise is in his plan, in one line.
+ *
+ * Nothing here is invented: each sentence names the exercise's own place in the
+ * session (first / middle / last), its own set and rep scheme from the source, and
+ * — where it matters — the two numbers he gave that decided the plan (weight and
+ * height, so BMI). No personal claim beyond those inputs.
+ */
+export function whyExercise(ex: PlanExercise, index: number, day: { exercises: PlanExercise[] }, p: Pick<Profile, 'weightKg' | 'heightCm'>): string {
+  const first = index === 0;
+  const last = index === day.exercises.length - 1;
+  const reps = ex.reps;
+  const bmi = p.weightKg / Math.pow(p.heightCm / 100, 2);
+  const compound = ex.sets <= 3 && /6|8|10/.test(reps) && !/12|15/.test(reps);
+
+  if (first) {
+    return `أول تمرين في اليوم: ${compound ? 'مركّب' : 'أساسي'} على ${ex.muscle}، فبياخد أوزن أوزان اليوم وأكبر عائد — وده اللي بيتبني عليه باقي الجلسة.`;
+  }
+  if (last && /12|15/.test(reps)) {
+    return `آخر تمرين: عزل على ${ex.muscle} بتكرارات عالية (${reps})، بعد ما المركّبات خدت طاقتها، فبيضيف حجم من غير ما يسرق من الأساسي.`;
+  }
+  if (/12|15/.test(reps)) {
+    return `عزل على ${ex.muscle} بتكرارات ${reps} و${ex.sets} مجموعات: بيشتغل على العضلة نفسها بعد المركّبات، وراحته ${Math.round(ex.restS / 60)} د.`;
+  }
+  if (bmi < 18.5 && (ex.muscle === 'الصدر' || ex.muscle === 'الظهر' || ex.muscle === 'الأرجل')) {
+    return `مركّب على ${ex.muscle}: وزنك ${Math.round(p.weightKg)} كجم على ${Math.round(p.heightCm)} سم (BMI ${bmi.toFixed(1)}) — بنائك محتاج أكبر كتلة عضلية تشتغل، والعضلات الكبيرة دي هي اللي بتزوّد الوزن.`;
+  }
+  return `مركّب على ${ex.muscle}، ${ex.sets} مجموعات × ${reps} بتكرار قريب من الفشل (RIR ${ex.rir}) وراحة ${Math.round(ex.restS / 60)} د — ده اللي بيدّي زيادة في القوة.`;
+}
+
 export const plan = {
   name: 'علوي / سفلي',
   level: 'متوسّط',

@@ -3,8 +3,10 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, ProgressBar, PrimaryButton } from '../lib/index';
 import { num, formatInt } from '../lib/i18n/format';
-import { todaySession } from './data';
-import { useSetsToday, setExerciseSets, usePlanChoice } from './store';
+import { Image } from 'react-native';
+import { todaySession, whyExercise } from './data';
+import { exerciseThumbs } from './exercise-media';
+import { useSetsToday, setExerciseSets, usePlanChoice, useProfile } from './store';
 
 /**
  * التمرين — today's session, set by set.
@@ -21,6 +23,7 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
   const session = todaySession;
   const planChoice = usePlanChoice();
+  const [profile] = useProfile();
   const done = useSetsToday();
 
   const totalSets = session.exercises.reduce((s, e) => s + e.sets, 0);
@@ -84,7 +87,12 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
         return (
           <GlassPanel key={key} padding="lg" intensity={45}>
             <View style={{ gap: 8 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                {/* the real picture for this exercise, from the credited set */}
+                <Image
+                  source={exerciseThumbs[ex.thumb]}
+                  style={{ width: 52, height: 52, borderRadius: t.radius.sm, backgroundColor: 'rgba(244,245,246,0.06)' }}
+                />
                 <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.text, flex: 1 }}>{ex.name}</Text>
                 <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.textMuted }}>{`${formatInt(ex.sets)} × ${ex.reps}`}</Text>
               </View>
@@ -93,6 +101,10 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{`RIR ${ex.rir}`}</Text>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{`راحة ${formatInt(ex.restS)} ث`}</Text>
               </View>
+              {/* why this exercise is here, from its place in the day and his own numbers */}
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textMuted, lineHeight: t.type.microSm * t.leading.normal }}>
+                {whyExercise(ex, i, session, profile)}
+              </Text>
               <View style={{ flexDirection: 'row', gap: 6, marginTop: 2 }}>
                 {Array.from({ length: ex.sets }).map((_, s) => {
                   const on = s < doneHere;
