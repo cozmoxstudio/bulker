@@ -31,6 +31,8 @@ export type OnboardingValues = {
   /** Days a week he can train, and how long he has trained — the plan's two inputs. */
   daysAvailable: number;
   trainingExperienceMonths: number;
+  /** The weekdays he trains, as Date.getDay() values (0 = Sunday). */
+  trainingDays: number[];
   /** The BMR formula needs it; asking beats assuming. */
   sex: 'male' | 'female';
   /** Optional: no goal means no progress bar, not a bar toward someone else's number. */
@@ -46,6 +48,10 @@ export type OnboardingValues = {
  */
 /** The plan is chosen from these two answers, so both are asked, not assumed. */
 const dayOptions = [3, 4, 5, 6];
+/** Saturday first, the same order the week strip draws. */
+const WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5];
+const WEEKDAY_SHORT = { ar: ['حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
+const weekdayShort = (jsDay: number, lang: 'ar' | 'en') => WEEKDAY_SHORT[lang][jsDay];
 const experienceOptions: { months: number; key: 'pick.exp.none' | 'pick.exp.lt6' | 'pick.exp.6to12' | 'pick.exp.gt1y' }[] = [
   { months: 0, key: 'pick.exp.none' },
   { months: 3, key: 'pick.exp.lt6' },
@@ -99,6 +105,9 @@ export function Onboarding({
   const [weightText, setWeightText] = React.useState(initial ? String(initial.weightKg) : '');
   const [activity, setActivity] = React.useState<ActivityLevel | null>(null);
   const [days, setDays] = React.useState<number | null>(null);
+  /* Which weekdays he trains, as Date.getDay() values. The count above pre-selects
+     that many; he can move them. */
+  const [trainingDays, setTrainingDays] = React.useState<number[]>([]);
   const [months, setMonths] = React.useState<number | null>(null);
   const [sex, setSex] = React.useState<'male' | 'female' | null>(null);
   const [goalText, setGoalText] = React.useState('');
@@ -116,12 +125,12 @@ export function Onboarding({
   const bmi = allNumbers ? bmiOf(heightCm, weightKg) : null;
   const goal = goalText.trim() === '' ? null : Number(goalText.replace(',', '.'));
   const goalOk = goal === null || (Number.isFinite(goal) && goal >= 30 && goal <= 250);
-  const valid = name.trim().length > 0 && allNumbers && activity !== null && days !== null && months !== null && sex !== null && goalOk;
+  const valid = name.trim().length > 0 && allNumbers && activity !== null && days !== null && months !== null && sex !== null && goalOk && trainingDays.length === days;
 
   const submit = () => {
     if (!valid) return;
     if (activity === null || days === null || months === null || sex === null || !goalOk) return;
-    onDone({ name: name.trim(), age, heightCm, weightKg, activity, daysAvailable: days, trainingExperienceMonths: months, sex, goalWeightKg: goal });
+    onDone({ name: name.trim(), age, heightCm, weightKg, activity, daysAvailable: days, trainingDays, trainingExperienceMonths: months, sex, goalWeightKg: goal });
   };
 
   return (
@@ -199,7 +208,17 @@ export function Onboarding({
             <FieldLabel>{tr(lang, 'ob.days')}</FieldLabel>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignSelf: 'stretch' }}>
               {dayOptions.map((d) => (
-                <GlassChip key={d} label={String(d)} active={days === d} onPress={() => setDays(d)} testID={`ob-days-${d}`} />
+                <GlassChip
+                  key={d}
+                  label={String(d)}
+                  active={days === d}
+                  onPress={() => {
+                    setDays(d);
+                    // pre-select that many, Saturday first like the week strip
+                    setTrainingDays(WEEK_ORDER.slice(0, d));
+                  }}
+                  testID={`ob-days-${d}`}
+                />
               ))}
             </View>
             {days === null ? (

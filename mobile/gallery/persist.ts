@@ -21,6 +21,7 @@ export type PersistedProfile = {
   daysAvailable?: number;
   trainingExperienceMonths?: number;
   sex?: string;
+  trainingDays?: number[];
   /** Absent or null when he did not set a goal. */
   goalWeightKg?: number | null;
   onboarded: boolean;
@@ -84,6 +85,7 @@ export async function loadProfile(): Promise<PersistedProfile | null> {
       daysAvailable: typeof parsed.daysAvailable === 'number' ? parsed.daysAvailable : undefined,
       trainingExperienceMonths: typeof parsed.trainingExperienceMonths === 'number' ? parsed.trainingExperienceMonths : undefined,
       sex: parsed.sex === 'male' || parsed.sex === 'female' ? parsed.sex : undefined,
+      trainingDays: Array.isArray(parsed.trainingDays) ? parsed.trainingDays.filter((d: unknown) => typeof d === 'number') : undefined,
       goalWeightKg: typeof parsed.goalWeightKg === 'number' ? parsed.goalWeightKg : null,
       onboarded: Boolean(parsed.onboarded),
     };

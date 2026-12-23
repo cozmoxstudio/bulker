@@ -1,5 +1,5 @@
 import React from 'react';
-import { Profile, Logs, demoProfile, computeWater, waterCupMl, waterBottleMl, weekDays, todayIndex } from './data';
+import { Profile, Logs, demoProfile, computeWater, waterCupMl, waterBottleMl, trainsToday } from './data';
 
 /**
  * The one profile the app is running on.
@@ -51,10 +51,10 @@ export const trainingMinutesToday = (isTrainingDay: boolean) => (isTrainingDay ?
  * Every screen that computes a water target asks this one question, so Home, the
  * water screen and الحساب cannot show three different litres for the same day.
  */
-export const isTrainingToday = () => weekDays[todayIndex]?.kind === 'training';
+export const isTrainingToday = (profile?: Profile) => trainsToday(profile?.trainingDays ?? current.trainingDays);
 
 /** The day's water target, in ml. One function, so there is one number. */
-export const waterTargetFor = (profile: Profile) => waterTargetMl(profile, trainingMinutesToday(isTrainingToday()));
+export const waterTargetFor = (profile: Profile) => waterTargetMl(profile, trainingMinutesToday(isTrainingToday(profile)));
 
 /**
  * The water target, rounded once to a tenth of a litre and used as-is everywhere.

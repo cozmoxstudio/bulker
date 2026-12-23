@@ -40,6 +40,32 @@ export const weekDays: { label: string; kind: DayKind; state: DayState }[] = WEE
   state: i === todayIndex ? 'today' : i < todayIndex ? (KIND[i] === 'rest' ? 'rest' : 'done') : 'upcoming',
 }));
 
+/**
+ * The same strip, on the days he actually trains.
+ *
+ * The programme used to decide his weekdays; now it only decides how many, and he
+ * says which. Anything he has not answered falls back to the source's own week, so
+ * a profile saved before this question existed still draws a week.
+ */
+export function weekDaysFor(trainingDays?: number[]): { label: string; kind: DayKind; state: DayState }[] {
+  const days = trainingDays && trainingDays.length ? trainingDays : null;
+  return WEEK.map((jsDay, i) => {
+    const kind: DayKind = days ? (days.includes(jsDay) ? 'training' : 'rest') : KIND[i];
+    return {
+      label: WEEKDAY[jsDay],
+      kind,
+      state: i === todayIndex ? 'today' : i < todayIndex ? (kind === 'rest' ? 'rest' : 'done') : 'upcoming',
+    };
+  });
+}
+
+/** Is today one of the days he trains? */
+export function trainsToday(trainingDays?: number[]): boolean {
+  const days = trainingDays && trainingDays.length ? trainingDays : null;
+  if (!days) return KIND[todayIndex] === 'training';
+  return days.includes(now.getDay());
+}
+
 /** The trailing seven days, oldest first, ending today: what «آخر 7 أيام» means. */
 export const lastSeven: string[] = Array.from({ length: 7 }, (_, k) => {
   const d = new Date(now);
@@ -71,6 +97,8 @@ export type Profile = {
   trainingExperienceMonths: number;
   /** Training days a week the person says they can do. */
   daysAvailable: number;
+  /** Which weekdays, as Date.getDay() values (0 = Sunday). Empty means he has not said. */
+  trainingDays?: number[];
 };
 
 /** S2 p2: the activity multipliers, exactly these five. */

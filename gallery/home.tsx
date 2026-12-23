@@ -7,7 +7,7 @@ import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
   PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num,
 } from '../src/index';
-import { weekDays, todayIndex, trainingCount, restCount, waterCupMl, waterSegmentsFor, computeTargets, computeWater, todaySession } from './data';
+import { weekDaysFor, todayIndex, waterCupMl, waterSegmentsFor, computeTargets, computeWater, todaySession } from './data';
 import { useLang } from './lang';
 import { t as tr } from '../src/i18n/strings';
 import { useProfile, waterTargetFor, useMeals, mealTotals, waterTargetMl, useWater, waterMlTotal, logWater, useSetsToday, setsDoneTotal, usePlanChoice, useWeightHistory, useSetsHistory } from './store';
@@ -388,6 +388,7 @@ function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
 function WeekCard() {
   const t = useTokens();
   const lang = useLang();
+  const [profile] = useProfile();
   const planChoice = usePlanChoice();
   const setsHistory = useSetsHistory();
 
@@ -397,7 +398,7 @@ function WeekCard() {
    * chosen there is no schedule to mark at all: today is the only state the app
    * can honestly show.
    */
-  const days = weekDays.map((d, i) => {
+  const days = weekDaysFor(profile.trainingDays).map((d, i) => {
     if (planChoice === null) {
       return { label: d.label, state: i === todayIndex ? ('today' as const) : ('upcoming' as const) };
     }
@@ -420,9 +421,9 @@ function WeekCard() {
               tr(lang, 'home.noPlan')
             ) : (
               <>
-                <Num size={11} color={t.color.textDim}>{int(trainingCount)}</Num>
+                <Num size={11} color={t.color.textDim}>{int(weekDaysFor(profile.trainingDays).filter((d) => d.kind === 'training').length)}</Num>
                 {` ${tr(lang, 'home.exercisesWord')} · `}
-                <Num size={11} color={t.color.textDim}>{int(restCount)}</Num>
+                <Num size={11} color={t.color.textDim}>{int(weekDaysFor(profile.trainingDays).filter((d) => d.kind === 'rest').length)}</Num>
                 {` ${tr(lang, 'home.restSuffix')}`}
               </>
             )}

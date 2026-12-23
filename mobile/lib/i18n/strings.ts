@@ -60,6 +60,8 @@ export const strings = {
   'ob.sexHint': { ar: 'السعرات بتتحسب بيه، مش هنفترضه.', en: 'Calories are computed from it; we will not assume it.' },
   'ob.days': { ar: 'كام يوم تقدر تتمرن في الأسبوع؟', en: 'How many days a week can you train?' },
   'ob.daysHint': { ar: 'الخطة بتتبني على عدد الأيام ده.', en: 'The plan is built on that number.' },
+  'ob.whichDays': { ar: 'أنهي أيام؟', en: 'Which days?' },
+  'ob.whichDaysHint': { ar: 'اختار الأيام اللي هتتمرن فيها فعلًا، والخطة هتتبني عليها.', en: 'Pick the days you will actually train; the plan is built on them.' },
   'ob.goal': { ar: 'وزنك المستهدف (اختياري)', en: 'Goal weight (optional)' },
   'ob.goalPlaceholder': { ar: 'سيبه فاضي لو مش عايز هدف', en: 'Leave it empty if you have no goal' },
   'ob.goalHint': { ar: 'من غير هدف، شريط التقدم مش هيظهر — مش هنرسمه على رقم مختارناه.', en: 'With no goal the progress bar does not appear — we will not draw it toward a number we picked.' },
