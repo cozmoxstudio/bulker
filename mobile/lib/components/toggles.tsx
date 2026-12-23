@@ -275,7 +275,11 @@ export function Stepper({
     <View
       testID={testID}
       style={{
-        flexDirection: dirRow(direction),
+        // minus on the left, plus on the right in both languages: the row used to
+        // follow the layout direction, so in Arabic the plus landed where the minus
+        // belongs. Pinned to ltr, because a stepper's -/+ order is not reading order.
+        flexDirection: 'row',
+        direction: 'ltr',
         alignItems: 'center',
         height: 44,
         borderRadius: tokens.radius.md,

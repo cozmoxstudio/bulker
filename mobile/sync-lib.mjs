@@ -32,7 +32,7 @@ const copies = [
 
 // only the screens the app mounts, so nothing web-only (react-dom, the gallery
 // harness, the recording scripts) ends up in the bundle
-const screens = ['home.tsx', 'water-log.tsx', 'steps.tsx', 'onboarding.tsx', 'profile.tsx', 'plan.tsx', 'workout.tsx', 'nutrition.tsx', 'data.ts', 'store.ts', 'persist.ts', 'health.ts', 'measure.ts', 'plan-pick.tsx', 'lang.ts', 'exercise.tsx', 'exercise-names.ts', 'muscle-glyph.tsx', 'exercise-art.ts', 'exercise-gifs.ts'];
+const screens = ['home.tsx', 'water-log.tsx', 'steps.tsx', 'onboarding.tsx', 'profile.tsx', 'plan.tsx', 'workout.tsx', 'nutrition.tsx', 'data.ts', 'store.ts', 'persist.ts', 'health.ts', 'measure.ts', 'plan-pick.tsx', 'lang.ts', 'exercise.tsx', 'exercise-names.ts', 'muscle-glyph.tsx', 'exercise-art.ts', 'exercise-gifs.ts', 'exercise-log.ts'];
 const screensTo = join(here, 'gallery');
 
 for (const { from, to } of copies) {

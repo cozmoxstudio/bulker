@@ -11,6 +11,7 @@ import { PlanExercise, progression, exerciseName, exerciseMuscle } from './data'
 import { MuscleGlyph } from './muscle-glyph';
 import { exerciseArt } from './exercise-art';
 import { exerciseGifs } from './exercise-gifs';
+import { lastSet, saveLastSet, defaultWeight } from './exercise-log';
 import { useLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
 
@@ -62,8 +63,10 @@ export function ExerciseTracker({
   const lang = useLang();
   const [entries, setEntries] = useState<SetEntry[]>(() =>
     Array.from({ length: exercise.sets }, (_, i) => ({
-      weight: 0,
-      reps: planReps(exercise.reps),
+      // his own last set for this exercise if he has one, otherwise the empty
+      // implement — never a dash he has to discover by tapping
+      weight: lastSet(exercise.mediaId)?.weight ?? defaultWeight(exercise.equipment),
+      reps: lastSet(exercise.mediaId)?.reps ?? planReps(exercise.reps),
       rir: progression.weekOneRir,
       done: false,
       ...(recorded?.[i] ?? {}),
@@ -109,6 +112,7 @@ export function ExerciseTracker({
     });
     // logging a set starts the rest; undoing one ends it
     setRestLeft(wasDone ? null : exercise.restS);
+    if (!wasDone) saveLastSet(exercise.mediaId, { weight: entries[selected]?.weight ?? 0, reps: entries[selected]?.reps ?? 0 });
   };
 
   return (
@@ -169,15 +173,15 @@ export function ExerciseTracker({
               <Image
                 testID="exercise-art"
                 source={exerciseGifs[exercise.mediaId] ?? exerciseArt[exercise.mediaId]}
-                style={{ width: 132, height: 132, borderRadius: t.radius.md, backgroundColor: '#2B3035' }}
+                style={{ width: 104, height: 104, borderRadius: t.radius.md, backgroundColor: '#2B3035' }}
                 resizeMode="cover"
               />
             ) : (
-              <MuscleGlyph target={exercise.target} size={132} />
+              <MuscleGlyph target={exercise.target} size={104} />
             )}
             {/* the pictures are AI-generated and unchecked by a coach: the note sits
                 with the picture, not only in the repo's attribution file */}
-            <Text style={{ width: 132, fontFamily: t.fonts.body, fontSize: 10, lineHeight: 13, color: t.color.textDim, textAlign: 'center' }}>
+            <Text style={{ width: 104, fontFamily: t.fonts.body, fontSize: 9, lineHeight: 12, color: t.color.textDim, textAlign: 'center' }}>
               {tr(lang, 'ex.illustrationNote')}
             </Text>
           </View>
@@ -230,7 +234,7 @@ export function ExerciseTracker({
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: 8,
-                  paddingVertical: 13,
+                  paddingVertical: 9,
                   paddingHorizontal: 10,
                   borderRadius: t.radius.md,
                   backgroundColor: isSel ? t.color.accentSoft : t.color.surfaceGlass,
@@ -318,6 +322,10 @@ export function ExerciseTracker({
         ))}
       </View>
 
+      </ScrollView>
+      {/* the controls stay pinned: at 360x800 in English the list above grows
+          enough to push them under the footer, and these are the things he touches */}
+      <View style={{ paddingTop: 6 }}>
       {/* edit the selected set: the plan's reps and RIR are the starting point */}
       <View style={{ marginTop: 14, gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 }}>
@@ -326,18 +334,12 @@ export function ExerciseTracker({
             <Num size={11} color={t.color.textMuted}>{int(selected + 1)}</Num>
           </Text>
           <View style={{ flex: 1 }} />
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {`${tr(lang, 'ex.planned')} `}
-            <Num size={11} color={t.color.textDim}>{repsIsolate(exercise.reps)}</Num>
-            {` ${tr(lang, 'ex.reps')}`}
-          </Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Stepper
             fluid
             testID="set-weight"
             value={current.weight}
-            display={current.weight === 0 ? '—' : undefined}
             unit={tr(lang, 'unit.kg')}
             onDecrement={() => setEntry({ weight: Math.max(0, current.weight - 2.5) })}
             onIncrement={() => setEntry({ weight: current.weight + 2.5 })}
@@ -363,7 +365,7 @@ export function ExerciseTracker({
         </View>
         {/* RIR counts down towards the end of the set, so it reads 3 · 2 · 1 in
             Arabic and 1 · 2 · 3 in English */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
+        <View style={{ flexDirection: 'row', direction: 'ltr', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
           {(lang === 'ar' ? [3, 2, 1] : [1, 2, 3]).map((r) => (
             <ChipToggle key={r} label={String(r)} selected={r === current.rir} onPress={() => setEntry({ rir: r })} />
           ))}
@@ -378,8 +380,8 @@ export function ExerciseTracker({
         </View>
       </View>
 
-      </ScrollView>
-      <View style={{ paddingTop: 6 }}>
+      </View>
+      <View style={{ paddingTop: 8 }}>
         <PrimaryButton label={current.done ? tr(lang, 'ex.undoSet') : tr(lang, 'ex.logSet')} onPress={tick} />
       </View>
     </View>
