@@ -164,7 +164,8 @@ function ActivityRow({
 }: {
   label: string;
   value: React.ReactNode;
-  ratio: number;
+  /** null means this row has no target to measure against, so it draws no bar. */
+  ratio: number | null;
 }) {
   const t = useTokens();
   return (
@@ -173,7 +174,7 @@ function ActivityRow({
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{label}</Text>
         {value}
       </View>
-      <Track value={ratio} />
+      {ratio === null ? null : <Track value={ratio} />}
     </View>
   );
 }
@@ -198,6 +199,9 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   const steps = useStepsWeek();
   const stepsToday = steps.slots[steps.slots.length - 1]?.value ?? null;
   const eatenKcal = mealTotals(useMeals()).kcal;
+  /* The best day he has measured this week: the only honest reference for a step
+     count, since the app has no step goal of its own. */
+  const bestSteps = steps.slots.reduce<number | null>((best, s2) => (s2.value !== null && (best === null || s2.value > best) ? s2.value : best), null);
   const dim = { fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim } as const;
   const rows = [
     {
@@ -209,7 +213,7 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
       ) : (
         <Ratio a={int(doneSets)} b={int(totalSets)} />
       ),
-      ratio: rest || planChoice === null ? 0 : doneSets / totalSets,
+      ratio: rest || planChoice === null ? null : doneSets / totalSets,
     },
     {
       label: tr(lang, 'home.kcalToday'),
@@ -224,7 +228,8 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
     {
       label: tr(lang, 'home.steps'),
       value: stepsToday === null ? <Text style={dim}>{tr(lang, 'home.noMeasurement')}</Text> : <Num size={12} color={t.color.text}>{int(stepsToday)}</Num>,
-      ratio: 0,
+      // against his own best day, never against a goal we invented
+      ratio: stepsToday === null || !bestSteps ? null : stepsToday / bestSteps,
     },
   ];
   // One named measure, not an average of four: calories against today's target.
