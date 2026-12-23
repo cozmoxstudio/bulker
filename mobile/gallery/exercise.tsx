@@ -110,16 +110,23 @@ export function ExerciseTracker({
       {/* the exercise's picture, and the plan's target for it */}
       <GlassPanel padding="lg" intensity={55} style={{ marginTop: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          {exerciseArt[exercise.mediaId] ? (
-            <Image
-              testID="exercise-art"
-              source={exerciseArt[exercise.mediaId]}
-              style={{ width: 132, height: 132, borderRadius: t.radius.md, backgroundColor: '#2B3035' }}
-              resizeMode="cover"
-            />
-          ) : (
-            <MuscleGlyph target={exercise.target} size={132} />
-          )}
+          <View style={{ gap: 4 }}>
+            {exerciseArt[exercise.mediaId] ? (
+              <Image
+                testID="exercise-art"
+                source={exerciseArt[exercise.mediaId]}
+                style={{ width: 132, height: 132, borderRadius: t.radius.md, backgroundColor: '#2B3035' }}
+                resizeMode="cover"
+              />
+            ) : (
+              <MuscleGlyph target={exercise.target} size={132} />
+            )}
+            {/* the pictures are AI-generated and unchecked by a coach: the note sits
+                with the picture, not only in the repo's attribution file */}
+            <Text style={{ width: 132, fontFamily: t.fonts.body, fontSize: 10, lineHeight: 13, color: t.color.textDim, textAlign: 'center' }}>
+              {tr(lang, 'ex.illustrationNote')}
+            </Text>
+          </View>
           <View style={{ flex: 1, gap: 3 }}>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
               <Num size={19}>{`${int(exercise.sets)} × ${repsIsolate(exercise.reps)}`}</Num>

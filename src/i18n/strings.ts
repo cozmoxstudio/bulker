@@ -72,6 +72,7 @@ export const strings = {
   'ob.start': { ar: 'يلا نبدأ', en: "Let's start" },
   'ob.savedLocally': { ar: 'بيتحفظ على التليفون بس. مفيش حساب ومفيش سيرفر، وتقدر تعدّله من «حسابي» في أي وقت.', en: 'Saved on the phone only. No account, no server, and you can change it from Account any time.' },
   'ob.noStorage': { ar: 'النسخة دي مش هتقدر تحفظ بعد ما تقفل التطبيق — هنضيف التخزين في التحديث الجاي.', en: 'This build cannot save after you close the app — storage is coming in the next update.' },
+  'ex.illustrationNote': { ar: 'الصورة توضيحية — راجع الفورم مع مدرب', en: 'Illustration only — check your form with a coach' },
   'ex.close': { ar: 'إغلاق', en: 'Close' },
   'ex.setsRest': { ar: '{n} مجموعات · راحة {t}', en: '{n} sets · rest {t}' },
   'ex.planned': { ar: 'المخطط', en: 'Planned' },

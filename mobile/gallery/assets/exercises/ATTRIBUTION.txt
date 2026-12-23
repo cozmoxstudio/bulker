@@ -1,16 +1,24 @@
-Exercise media — removed
+Exercise pictures — CC0
 
-The 24 illustrations this folder used to hold came from
-github.com/hasaneyldrm/exercises-dataset. That repository's LICENSE carries an
-explicit MEDIA EXCEPTION: the MIT licence covers its code, dataset structure and
-instruction text only, and the images are © Gym visual (https://gymvisual.com/),
-included there under the rights holder's own permission, with the note that
-"cloning this repository does not grant you any license to the media".
+Source: github.com/hitmanrepo/open-exercise-illustrations
+Licence: CC0 1.0 Universal (public domain dedication). The repository's LICENSE
+file is the full CC0 text. CC0 places the work in the public domain, so it can be
+redistributed, modified and shipped inside this app and its APK with no conditions
+and no attribution requirement — the credit below is courtesy, not obligation.
 
-An attribution line is not a licence, so the images are gone from this repo and
-from every release built with them. What the app shows instead is a geometric
-muscle-group mark drawn in gallery/muscle-glyph.tsx — our own code, no licence.
+The set is 415 exercises drawn with one consistent figure, each in start and end
+position. Only the start image of the 24 exercises this plan uses is included
+here, cropped square and resized to 360x360.
 
-The exercise data itself (names, body parts, equipment, target muscles) is still
-used: that part is MIT-licensed, and the English names in exercise-names.ts are
-generated from it.
+Its own README states the illustrations are AI-generated and were not reviewed by
+a qualified coach, and that form details can be imperfect. That is why the plan's
+sets, reps, RIR and rest — taken from the programme document — remain the source
+of truth on screen, and the picture is a picture.
+
+PREVIOUSLY IN THIS FOLDER (removed 2026-12-23)
+The 24 illustrations used before came from github.com/hasaneyldrm/exercises-dataset.
+That repository's LICENSE carries an explicit MEDIA EXCEPTION: its MIT grant covers
+only code, dataset structure and instruction text; the images are © Gym visual
+(https://gymvisual.com/) and "cloning this repository does not grant you any license
+to the media". They were removed from the repo and from every release built with
+them.
