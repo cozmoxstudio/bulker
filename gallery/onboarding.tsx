@@ -26,6 +26,9 @@ export type OnboardingValues = {
   heightCm: number;
   weightKg: number;
   activity: ActivityLevel;
+  /** Days a week he can train, and how long he has trained — the plan's two inputs. */
+  daysAvailable: number;
+  trainingExperienceMonths: number;
 };
 
 /**
@@ -35,6 +38,15 @@ export type OnboardingValues = {
  * computed from a level the app picked for him. It is one tap, and it is the only
  * input the four numbers could not supply.
  */
+/** The plan is chosen from these two answers, so both are asked, not assumed. */
+const dayOptions = [3, 4, 5, 6];
+const experienceOptions: { months: number; label: string }[] = [
+  { months: 0, label: 'مبتدئ تمامًا' },
+  { months: 3, label: 'أقل من ٦ شهور' },
+  { months: 9, label: '٦–١٢ شهر' },
+  { months: 18, label: 'أكتر من سنة' },
+];
+
 const activityOptions: { value: ActivityLevel; label: string }[] = [
   { value: 'sedentary', label: 'قاعد معظم اليوم' },
   { value: 'light', label: 'خفيف' },
@@ -75,6 +87,8 @@ export function Onboarding({
   const [heightText, setHeightText] = React.useState(initial ? String(initial.heightCm) : '');
   const [weightText, setWeightText] = React.useState(initial ? String(initial.weightKg) : '');
   const [activity, setActivity] = React.useState<ActivityLevel | null>(null);
+  const [days, setDays] = React.useState<number | null>(null);
+  const [months, setMonths] = React.useState<number | null>(null);
 
   const age = Number(ageText.replace(',', '.'));
   const heightCm = Number(heightText.replace(',', '.'));
@@ -87,12 +101,12 @@ export function Onboarding({
 
   // the BMI only exists once all three are his own numbers
   const bmi = allNumbers ? bmiOf(heightCm, weightKg) : null;
-  const valid = name.trim().length > 0 && allNumbers && activity !== null;
+  const valid = name.trim().length > 0 && allNumbers && activity !== null && days !== null && months !== null;
 
   const submit = () => {
     if (!valid) return;
-    if (activity === null) return;
-    onDone({ name: name.trim(), age, heightCm, weightKg, activity });
+    if (activity === null || days === null || months === null) return;
+    onDone({ name: name.trim(), age, heightCm, weightKg, activity, daysAvailable: days, trainingExperienceMonths: months });
   };
 
   return (
@@ -151,6 +165,37 @@ export function Onboarding({
             </View>
             {activity === null ? (
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>اختار واحد، والسعرات بتتحسب عليه.</Text>
+            ) : null}
+          </View>
+
+          {/* the two answers the plan is chosen from */}
+          <View style={{ gap: 8 }}>
+            <FieldLabel>كام يوم تقدر تتمرن في الأسبوع؟</FieldLabel>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%' }}>
+              {dayOptions.map((d) => (
+                <GlassChip key={d} label={String(d)} active={days === d} onPress={() => setDays(d)} testID={`ob-days-${d}`} />
+              ))}
+            </View>
+            {days === null ? (
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>الخطة بتتبني على عدد الأيام ده.</Text>
+            ) : null}
+          </View>
+
+          <View style={{ gap: 8 }}>
+            <FieldLabel>بتتمرن بقالك قد إيه؟</FieldLabel>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%' }}>
+              {experienceOptions.map((o) => (
+                <GlassChip
+                  key={o.months}
+                  label={o.label}
+                  active={months === o.months}
+                  onPress={() => setMonths(o.months)}
+                  testID={`ob-exp-${o.months}`}
+                />
+              ))}
+            </View>
+            {months === null ? (
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>خبرتك بتحدد شكل التقسيم.</Text>
             ) : null}
           </View>
         </View>

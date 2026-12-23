@@ -5,6 +5,8 @@ import { num, formatInt } from '../src/i18n/format';
 import {
   GlassPanel, GlassChip, SectionHeaderRow, PrimaryButton, OutlineButton, Badge, CheckGlyph, IconButton, BackGlyph, Num,
 } from '../src/index';
+import { planFor } from './data';
+import { useProfile } from './store';
 
 /**
  * الخطة, before a plan is chosen.
@@ -60,8 +62,16 @@ const plans: Plan[] = [
   },
 ];
 
+const experienceLabel = (m: number) =>
+  m <= 0 ? 'مبتدئ تمامًا' : m < 6 ? 'أقل من ٦ شهور' : m < 12 ? '٦–١٢ شهر' : 'أكتر من سنة';
+
 export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose?: (id: Plan['id']) => void } = {}) {
   const t = useTokens();
+  /* The recommendation comes from his own two answers — days a week and how long
+     he has trained — never from a fixed card order. */
+  const [profile] = useProfile();
+  const decision = planFor(profile);
+  const answers = `${int(profile.daysAvailable)} أيام في الأسبوع · ${experienceLabel(profile.trainingExperienceMonths)}`;
   return (
     <View style={{ flex: 1, paddingBottom: 20 }}>
       {/* header: same shape as التغذية, with the RTL back chevron every sub-screen has */}
@@ -74,8 +84,13 @@ export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose
         <View style={{ width: 32 }} />
       </View>
       <View style={{ flex: 1, paddingHorizontal: 16, gap: 14, paddingBottom: 8, marginTop: 10 }}>
+        {/* his answers, so the recommendation is not a black box */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>على أساس:</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{answers}</Text>
+        </View>
         {plans.map((p) => {
-          const rec = p.state === 'recommended';
+          const rec = p.id === decision.id;
           return (
             <GlassPanel key={p.name} padding="lg" intensity={rec ? 65 : 45} style={rec ? { borderColor: t.color.accentLine } : undefined}>
               <View style={{ gap: 8 }}>
@@ -99,7 +114,16 @@ export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose
                   <View style={{ flex: 1 }} />
                   <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{p.forWhom}</Text>
                 </View>
-                {p.reason ? (
+                {rec ? (
+                  <View style={{ gap: 4 }}>
+                    {decision.because.slice(0, 2).map((line) => (
+                      <Text key={line} style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
+                        {line}
+                      </Text>
+                    ))}
+                  </View>
+                ) : null}
+                {p.reason && !rec ? (
                   <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
                     <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: t.color.accentSoft, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
                       <CheckGlyph size={8} color={t.color.accent} />

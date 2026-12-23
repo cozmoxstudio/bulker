@@ -185,6 +185,40 @@ export function recommendPlan(p: Pick<Profile, 'trainingExperienceMonths' | 'day
   return 'ppl';
 }
 
+
+/**
+ * The plan this person should be on, and the inputs that decided it.
+ *
+ * Every line names a number from his own profile and the rule it triggered, so the
+ * screen can show its work instead of presenting one template as if it were his.
+ * Only the upper/lower programme exists in full in the research file; when the
+ * rules point at another split this says so rather than inventing a programme.
+ */
+export type PlanDecision = {
+  id: 'fullBody' | 'upperLower' | 'ppl';
+  arabic: string;
+  days: number;
+  /** One line per input that mattered, each with its number. */
+  because: string[];
+  /** True when the source only has the full programme for this split. */
+  hasFullProgramme: boolean;
+};
+
+export function planFor(p: Profile): PlanDecision {
+  const days = Math.min(5, Math.max(3, p.daysAvailable));
+  const id = recommendPlan({ trainingExperienceMonths: p.trainingExperienceMonths, daysAvailable: days });
+  const bmi = p.weightKg / Math.pow(p.heightCm / 100, 2);
+  const arabic = id === 'upperLower' ? 'علوي / سفلي' : id === 'fullBody' ? 'جسم كامل' : 'دفع / سحب / أرجل';
+  const because = [
+    `خبرتك ${p.trainingExperienceMonths} شهر — ${p.trainingExperienceMonths < 12 ? 'أقل من سنة، فالتدريب بيغطي الجسم كامل في الجلسة' : 'سنة أو أكتر، فالتقسيم بيسمح بحجم أكبر لكل عضلة'}`,
+    `${days} أيام في الأسبوع ${p.daysAvailable === days ? 'زي ما اخترت' : `(اللي اخترته ${p.daysAvailable}، والخطة بتشتغل من 3 لـ5)`}`,
+    `وزنك ${Math.round(p.weightKg)} كجم على ${Math.round(p.heightCm)} سم — BMI ${bmi.toFixed(1)} ${bmi < 18.5 ? 'تحت الطبيعي، فالأولوية لبناء كتلة: مركّبات أول اليوم وحجم تدريجي' : 'داخل النطاق الطبيعي'}`,
+    /* No goal line: goalWeightKg is still a default nobody chose, and naming a
+       goal he never set is the same invented content as a made-up plan. */
+  ];
+  return { id, arabic, days, because, hasFullProgramme: id === 'upperLower' };
+}
+
 /* ────────────────────────────────────────────────────────────────────────────
  * Coaching: the source's thresholds evaluated against this person's logs.
  * S3 «التوجيه»: weekly review and rule-based messages (weight, adherence,

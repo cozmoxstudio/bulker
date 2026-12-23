@@ -87,7 +87,7 @@ function Shell() {
        * and the calorie target is computed from it. Ask once, prefilled with what
        * is already on the phone, so only the missing question is on screen.
        */
-      if (saved?.onboarded && !saved.activity) {
+      if (saved?.onboarded && (!saved.activity || typeof saved.daysAvailable !== 'number' || typeof saved.trainingExperienceMonths !== 'number')) {
         setPrefill({ name: saved.name, age: saved.age, heightCm: saved.heightCm, weightKg: saved.weightKg });
         setReady(true);
         return;
@@ -100,6 +100,8 @@ function Shell() {
           weightKg: saved.weightKg,
           startWeightKg: saved.weightKg,
           ...(saved.activity ? { activity: saved.activity as ActivityLevel } : {}),
+          ...(typeof saved.daysAvailable === 'number' ? { daysAvailable: saved.daysAvailable } : {}),
+          ...(typeof saved.trainingExperienceMonths === 'number' ? { trainingExperienceMonths: saved.trainingExperienceMonths } : {}),
         });
         setOnboarded(true);
       }
@@ -119,6 +121,8 @@ function Shell() {
       // where he starts is his own first weight, not the demo's
       startWeightKg: v.weightKg,
       activity: v.activity,
+      daysAvailable: v.daysAvailable,
+      trainingExperienceMonths: v.trainingExperienceMonths,
     });
     saveProfile({ ...v, onboarded: true });
     setOnboarded(true);

@@ -16,8 +16,10 @@ export type PersistedProfile = {
   age: number;
   heightCm: number;
   weightKg: number;
-  /** His own answer from أول تشغيل; absent on a profile saved before it was asked. */
+  /** His own answers from أول تشغيل; absent on a profile saved before they were asked. */
   activity?: string;
+  daysAvailable?: number;
+  trainingExperienceMonths?: number;
   onboarded: boolean;
 };
 
@@ -76,6 +78,8 @@ export async function loadProfile(): Promise<PersistedProfile | null> {
       heightCm: parsed.heightCm,
       weightKg: parsed.weightKg,
       activity: typeof parsed.activity === 'string' ? parsed.activity : undefined,
+      daysAvailable: typeof parsed.daysAvailable === 'number' ? parsed.daysAvailable : undefined,
+      trainingExperienceMonths: typeof parsed.trainingExperienceMonths === 'number' ? parsed.trainingExperienceMonths : undefined,
       onboarded: Boolean(parsed.onboarded),
     };
   } catch {
