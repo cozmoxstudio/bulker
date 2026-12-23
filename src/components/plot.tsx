@@ -493,17 +493,21 @@ export function HourBuckets({
         </View>
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: c.steelStrong }} />
       </View>
-      <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
+      {/* its own row with a fixed height: a label that needs two lines used to grow
+          this row and land on the caption underneath */}
+      <View style={{ flexDirection: 'row', gap: 4, marginTop: 6, height: 16, overflow: 'hidden' }}>
         {values.map((_, k) => {
           const i = values.length - 1 - k;
           return (
           <Text
             key={k}
+            numberOfLines={1}
             style={{
               flex: 1,
               textAlign: 'center',
               fontFamily: c.tokens.fonts.body,
               fontSize: c.tokens.type.microSm,
+              lineHeight: 14,
               color: i === peakIndex ? c.accent : c.dim,
             }}
           >

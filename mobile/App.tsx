@@ -12,7 +12,7 @@
  * instead of emptying the app.
  */
 import React, { useEffect, useState } from 'react';
-import { I18nManager, StatusBar, Text, View } from 'react-native';
+import { BackHandler, I18nManager, StatusBar, Text, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemeProvider } from './lib/theme/ThemeProvider';
@@ -138,6 +138,23 @@ function Shell() {
     return () => clearTimeout(timer);
   }, [notice]);
 
+  /*
+   * Android's back button. It used to close the app from any screen, which reads as
+   * a crash to whoever pressed it. Now it walks back to home first and only leaves
+   * the app from home.
+   */
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!onboarded) return false;
+      if (screen !== 'home') {
+        setScreen('home');
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [screen, onboarded]);
+
   return (
     <ErrorBoundary>
       <ThemeProvider direction="rtl">
@@ -148,7 +165,18 @@ function Shell() {
           ) : !onboarded ? (
             <Onboarding onDone={finishOnboarding} initial={prefill} />
           ) : (
-          <View style={{ flex: 1, paddingBottom: insets.bottom }}>
+          <View
+            style={{
+              flex: 1,
+              paddingBottom: insets.bottom,
+              /*
+               * Every screen but home starts under the status bar, and home is the one
+               * that wants to: its hero photo is meant to bleed behind it. The rest get
+               * the inset here, once, so no screen can forget it and clip its title.
+               */
+              paddingTop: screen === 'home' ? 0 : insets.top,
+            }}
+          >
             {/* each screen gets its own boundary: one screen failing must not take
                 the shell down with it, which is what a blank app looked like */}
             <ErrorBoundary key={screen} onReset={() => setScreen('home')}>

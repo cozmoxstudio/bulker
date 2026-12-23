@@ -67,6 +67,10 @@ export function TextField({ error, leading, trailing, containerStyle, style, ...
             fontFamily: tokens.fonts.body,
             fontSize: tokens.type.body,
             color: tokens.color.text,
+            // Android adds its own padding to a TextInput on top of the frame's, which
+            // pushed the last digit of «192» past the rounded edge
+            padding: 0,
+            includeFontPadding: false,
             textAlign: dirTextAlign(direction),
             writingDirection: direction,
             outlineStyle: 'none',
