@@ -24,6 +24,11 @@ export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
   const planChoice = usePlanChoice();
   const [profile] = useProfile();
   const decision = planFor(profile);
+  /* The lines below explain the recommendation. When he is on a different split,
+     they would read as a justification for a plan he is not on, so the panel says
+     what he chose and what was suggested instead. */
+  const planArabic = { upperLower: 'علوي / سفلي', fullBody: 'جسم كامل', ppl: 'دفع / سحب / أرجل' } as const;
+  const onRecommended = planChoice === decision.id;
   const [open, setOpen] = React.useState<number>(planDays[0].session);
 
   /* Before a plan is chosen this tab is the picker, not a plan: the programme
@@ -53,8 +58,18 @@ export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
 
       {/* why this plan, in his own numbers — every line cites one of them */}
       <GlassPanel testID="plan-because" padding="lg" intensity={45}>
-        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text, marginBottom: 8 }}>الخطة دي مبنية على</Text>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text, marginBottom: 8 }}>
+          {onRecommended ? 'الخطة دي مبنية على' : 'انت اخترت خطة غير المقترحة'}
+        </Text>
         <View style={{ gap: 6 }}>
+          {!onRecommended ? (
+            <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
+              <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: t.color.accent, marginTop: 7 }} />
+              <Text style={{ flex: 1, fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted, lineHeight: t.type.micro * t.leading.normal }}>
+                {`شغّال على «${planArabic[planChoice]}» — والمقترح على أرقامك كان «${decision.arabic}»:`}
+              </Text>
+            </View>
+          ) : null}
           {decision.because.map((line) => (
             <View key={line} style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
               <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: t.color.accent, marginTop: 7 }} />
