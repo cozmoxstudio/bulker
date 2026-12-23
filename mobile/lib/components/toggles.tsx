@@ -73,7 +73,7 @@ export function ChipToggle({ label, selected, onPress }: { label: string; select
       accessibilityState={{ selected }}
       onPress={onPress}
       style={{
-        height: 32,
+        height: 44,
         paddingHorizontal: tokens.space.lg,
         borderRadius: tokens.radius.sm,
         backgroundColor: selected ? tokens.color.accentSoft : tokens.color.surfaceSunken,
@@ -276,7 +276,7 @@ export function Stepper({
         alignSelf: 'flex-start',
       }}
     >
-      <Pressable onPress={onDecrement} accessibilityLabel="إنقاص" style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
+      <Pressable onPress={onDecrement} accessibilityLabel="إنقاص" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
         <MinusGlyph size={12} color={unset ? tokens.color.textDim : tokens.color.text} />
       </Pressable>
       <View style={{ minWidth: unset ? 64 : 52, paddingHorizontal: unset ? tokens.space.md : 0, alignItems: 'center', flexDirection: dirRow(direction), justifyContent: 'center', gap: unset ? tokens.space.md : 3 }}>
@@ -287,7 +287,7 @@ export function Stepper({
           <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: unset ? tokens.color.textMuted : tokens.color.textDim }}>{unit}</Text>
         ) : null}
       </View>
-      <Pressable onPress={onIncrement} accessibilityLabel="زيادة" style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
+      <Pressable onPress={onIncrement} accessibilityLabel="زيادة" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
         <PlusGlyph size={12} color={unset ? tokens.color.textDim : tokens.color.text} />
       </Pressable>
     </View>

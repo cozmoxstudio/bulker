@@ -27,9 +27,9 @@ export interface ButtonProps extends Omit<PressableProps, 'children'> {
   style?: StyleProp<ViewStyle>;
 }
 
-const heights: Record<ButtonSize, number> = { sm: 32, md: 40, lg: 48 };
+const heights: Record<ButtonSize, number> = { sm: 44, md: 44, lg: 48 };
 const fontSizes: Record<ButtonSize, number> = { sm: 12, md: 14, lg: 16 };
-const padX: Record<ButtonSize, number> = { sm: 12, md: 16, lg: 20 };
+const padX: Record<ButtonSize, number> = { sm: 14, md: 16, lg: 20 };
 
 function useButtonSkin(tone: ButtonTone, pressed: boolean) {
   const { tokens } = useTheme();

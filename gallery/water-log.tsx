@@ -214,7 +214,13 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
       <View style={{ gap: 10, marginTop: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{tr(lang, 'water.quickAdd')}</Text>
-          <Pressable testID="water-presets-edit" accessibilityRole="button" hitSlop={10} onPress={() => setEditing(true)}>
+          <Pressable
+            testID="water-presets-edit"
+            accessibilityRole="button"
+            hitSlop={10}
+            onPress={() => setEditing(true)}
+            style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }}
+          >
             <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.label, color: t.color.accent }}>{tr(lang, 'water.edit')}</Text>
           </Pressable>
         </View>

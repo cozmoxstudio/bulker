@@ -410,7 +410,8 @@ export function GlassChip({
             alignItems: 'center',
             gap: t.space.sm,
             paddingHorizontal: t.space.lg,
-            height: 34,
+            // 44dp: a chip is a tap target, not a label
+            height: 44,
           },
           active ? { backgroundColor: t.color.accentSoft } : { backgroundColor: t.color.glassFill },
         ]}

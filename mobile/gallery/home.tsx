@@ -124,12 +124,13 @@ function QuickAdd({ label, onPress, done, testID }: { label: string; onPress?: (
       testID={testID}
       accessibilityRole="button"
       onPress={onPress}
+      hitSlop={8}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
         gap: 3,
-        paddingHorizontal: 9,
-        height: 28,
+        paddingHorizontal: 12,
+        height: 44,
         borderRadius: 14,
         backgroundColor: done ? t.color.accent : t.color.accentSoft,
         borderWidth: 1,

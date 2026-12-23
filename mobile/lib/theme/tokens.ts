@@ -194,8 +194,8 @@ export const elevation = {
 } as const;
 
 export const size = {
-  controlSm: 32,
-  controlMd: 40,
+  controlSm: 44,
+  controlMd: 44,
   controlLg: 48,
   controlXl: 56,
   tabBar: 64,
