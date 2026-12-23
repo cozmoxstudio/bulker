@@ -311,7 +311,7 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
   );
 }
 
-function StepsCard() {
+function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
   const t = useTokens();
   const steps = useStepsWeek();
   const today = steps.slots[steps.slots.length - 1]?.value ?? null;
@@ -365,8 +365,9 @@ function StepsCard() {
           values={steps.slots.map((s) => s.value ?? 0)}
           missing={steps.slots.map((s) => s.value === null)}
           height={92}
-          printToday={false}
+          printAll
           labels={steps.slots.map((s) => s.label)}
+          onPressBar={onOpenDay}
         />
         </View>
         <Text style={caption}>آخر 7 أيام · من Health Connect · الشرطة القصيرة معناها اليوم ده مفيش له سجل، مش صفر خطوة</Text>
@@ -750,7 +751,7 @@ export function Home({
             </Pressable>
           </View>
           <Pressable testID="home-steps" onPress={() => go?.('steps-gate')}>
-            <StepsCard />
+            <StepsCard onOpenDay={() => go?.('steps')} />
           </Pressable>
           <View testID="home-week"><WeekCard /></View>
           <WeightCard />

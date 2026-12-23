@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import Svg, { Path, Circle, Line } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
 import { num, formatInt } from '../i18n/format';
@@ -91,6 +91,7 @@ export function BarStrip({
   format = (v: number) => formatInt(v),
   fill = false,
   missing,
+  onPressBar,
 }: {
   values: number[];
   labels?: string[];
@@ -102,6 +103,8 @@ export function BarStrip({
    * dotted baseline instead, so the picture cannot be read as data it does not have.
    */
   missing?: boolean[];
+  /** Tapping a bar asks for that day; the caller decides what to open. */
+  onPressBar?: (index: number) => void;
   height?: number;
   /** Take the height the parent gives it instead of a fixed one: for a card that absorbs a screen's slack. */
   fill?: boolean;
@@ -145,7 +148,14 @@ export function BarStrip({
               const miss = missing?.[i] ?? false;
               const h = miss ? 0 : v > 0 ? (fill ? `${(v / max) * 100}%` : Math.max(4, Math.round((v / max) * height))) : 2;
               return (
-                <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
+                <Pressable
+                  key={i}
+                  disabled={!onPressBar || miss}
+                  onPress={() => onPressBar?.(i)}
+                  accessibilityRole={onPressBar && !miss ? 'button' : undefined}
+                  accessibilityLabel={labels?.[i]}
+                  style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}
+                >
                   {printAll && !miss && v > 0 ? (
                     <Text
                       style={{
@@ -175,11 +185,17 @@ export function BarStrip({
                         height: h,
                         borderTopLeftRadius: 3,
                         borderTopRightRadius: 3,
-                        backgroundColor: today ? c.accent : v > 0 ? c.steel : c.track,
+                        /*
+                         * Measured days carry the accent at reduced weight and today
+                         * carries it whole, so a week reads as one colour of data
+                         * instead of grey boxes that look disabled.
+                         */
+                        backgroundColor: today ? c.accent : v > 0 ? c.accent : c.track,
+                        opacity: today ? 1 : v > 0 ? 0.55 : 1,
                       }}
                     />
                   )}
-                </View>
+                </Pressable>
               );
             })}
           </View>
