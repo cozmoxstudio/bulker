@@ -1,10 +1,13 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
-import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, ProgressBar, LabeledProgressBar } from '../src/index';
+import {
+  GlassPanel, GlassChip, IconButton, BackGlyph, Num, ProgressBar, LabeledProgressBar,
+  BottomSheet, TextField, FieldLabel, PrimaryButton, GhostButton,
+} from '../src/index';
 import { num, formatInt } from '../src/i18n/format';
 import { computeTargets } from './data';
-import { useProfile, useMeals, mealTotals, addMeal, removeMeal } from './store';
+import { useProfile, useMeals, mealTotals, addMeal, updateMeal, removeMeal } from './store';
 
 /**
  * التغذية — the day's food against the targets the engine computed.
@@ -20,9 +23,24 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
   const [profile] = useProfile();
   const targets = computeTargets(profile);
   const meals = useMeals();
+  /*
+   * The meal he is editing, or a blank one he is adding. It used to be impossible:
+   * «ضيف وجبة» wrote a fixed 400 kcal / 30 g row, which is where three identical
+   * meals with no relation to his day came from.
+   */
+  const [edit, setEdit] = React.useState<null | { id?: string; name: string; kcal: string; protein: string }>(null);
+  const saveMeal = () => {
+    if (!edit) return;
+    const name = edit.name.trim() || 'وجبة';
+    const kcal = Math.max(0, Math.round(Number(edit.kcal.replace(',', '.')) || 0));
+    const protein = edit.protein.trim() === '' ? null : Math.max(0, Math.round(Number(edit.protein.replace(',', '.')) || 0));
+    if (edit.id) updateMeal(edit.id, { name, kcal, protein });
+    else addMeal({ name, detail: '', kcal, protein });
+    setEdit(null);
+  };
   const totals = mealTotals(meals);
   const left = Math.max(0, targets.kcal - totals.kcal);
-  const proteinLeft = Math.max(0, targets.proteinG - (totals.proteinG ?? 0));
+  const proteinLeft = Math.max(0, targets.proteinG - totals.protein);
 
   return (
     <ScrollView
@@ -51,8 +69,8 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
           <LabeledProgressBar label="السعرات" percent={(totals.kcal / targets.kcal) * 100} value={`${formatInt(totals.kcal)} / ${formatInt(targets.kcal)}`} />
           <LabeledProgressBar
             label="البروتين"
-            percent={((totals.proteinG ?? 0) / targets.proteinG) * 100}
-            value={`${formatInt(totals.proteinG ?? 0)} / ${formatInt(targets.proteinG)} جم`}
+            percent={(totals.protein / targets.proteinG) * 100}
+            value={`${formatInt(totals.protein)} / ${formatInt(targets.proteinG)} جم`}
           />
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 10 }}>
@@ -67,7 +85,12 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
       </View>
 
       {meals.map((m) => (
-        <GlassPanel key={m.id} padding="lg" intensity={40}>
+        <Pressable
+          key={m.id}
+          testID={`meal-edit-${m.id}`}
+          onPress={() => setEdit({ id: m.id, name: m.name, kcal: String(m.kcal), protein: m.protein === null ? '' : String(m.protein) })}
+        >
+        <GlassPanel padding="lg" intensity={40}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.text }}>{m.name}</Text>
@@ -82,9 +105,10 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
             </Pressable>
           </View>
         </GlassPanel>
+        </Pressable>
       ))}
 
-      <Pressable testID="meal-add" onPress={() => addMeal({ name: 'وجبة', detail: 'مضافة من التغذية', kcal: 400, protein: 30 })}>
+      <Pressable testID="meal-add" onPress={() => setEdit({ name: '', kcal: '', protein: '' })}>
         <GlassPanel padding="lg" intensity={35}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.accent }}>+</Text>
@@ -92,7 +116,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
             <View style={{ flex: 1 }} />
             {/* the two numbers are what this quick-add writes, so it says so instead of
                 reading like a fact about a meal he ate */}
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>اقتراح سريع · 400 سعرة · 30 جم</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>تكتب اسمه وسعراته وبروتينه</Text>
           </View>
         </GlassPanel>
       </Pressable>
@@ -102,6 +126,48 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
           {`الهدف محسوب من بياناتك: ${num(profile.weightKg.toFixed(1))} كجم، ${formatInt(profile.heightCm)} سم، ${formatInt(profile.age)} سنة. غيّرها من «حسابي» والأرقام هنا بتتغير معاها.`}
         </Text>
       </GlassPanel>
+
+      {/* the editor: the same sheet for a new meal and for one he tapped */}
+      {edit ? (
+        <BottomSheet title={edit.id ? 'تعديل الوجبة' : 'وجبة جديدة'}>
+          <View style={{ gap: 14 }}>
+            <View style={{ gap: 6 }}>
+              <FieldLabel>الاسم</FieldLabel>
+              <TextField
+                testID="meal-name"
+                value={edit.name}
+                onChangeText={(v) => setEdit({ ...edit, name: v })}
+                placeholder="مثال: فطار"
+                maxLength={30}
+              />
+            </View>
+            <View style={{ gap: 6 }}>
+              <FieldLabel>السعرات</FieldLabel>
+              <TextField
+                testID="meal-kcal"
+                value={edit.kcal}
+                onChangeText={(v) => setEdit({ ...edit, kcal: v })}
+                placeholder="مثال 520"
+                keyboardType="number-pad"
+                maxLength={5}
+              />
+            </View>
+            <View style={{ gap: 6 }}>
+              <FieldLabel>البروتين (جم) — سيبه فاضي لو مش عارفه</FieldLabel>
+              <TextField
+                testID="meal-protein"
+                value={edit.protein}
+                onChangeText={(v) => setEdit({ ...edit, protein: v })}
+                placeholder="مثال 35"
+                keyboardType="number-pad"
+                maxLength={4}
+              />
+            </View>
+            <PrimaryButton testID="meal-save" label={edit.id ? 'احفظ' : 'ضيف'} onPress={saveMeal} fullWidth />
+            <GhostButton label="إلغاء" onPress={() => setEdit(null)} fullWidth />
+          </View>
+        </BottomSheet>
+      ) : null}
     </ScrollView>
   );
 }
