@@ -55,11 +55,12 @@ const int = (v: number) => formatInt(v);
  * «صباح الخير يا محمد» / «مساء الخير يا محمد», from the device clock and the name
  * he gave at first run. No name, no invented one: the greeting stands alone.
  */
-function greetingFor(name: string | undefined): string {
+function greetingFor(name: string | undefined, lang: 'ar' | 'en'): string {
   const hour = new Date().getHours();
-  const part = hour >= 5 && hour < 17 ? 'صباح الخير' : 'مساء الخير';
+  const part = hour >= 5 && hour < 17 ? tr(lang, 'home.goodMorning') : tr(lang, 'home.goodEvening');
   const who = (name ?? '').trim();
-  return who ? `${part} يا ${who}` : part;
+  if (!who) return part;
+  return lang === 'ar' ? `${part} يا ${who}` : `${part}, ${who}`;
 }
 
 /** YYYY-MM-DD for one day of the Saturday-first week, so a day can be looked up in the logs. */
@@ -144,10 +145,11 @@ function QuickAdd({ label, onPress, done, testID }: { label: string; onPress?: (
 /** "2,180 من 2,600": digits in JetBrains Mono, the word in the Arabic face. */
 function Ratio({ a, b, unit }: { a: string; b: string; unit?: string }) {
   const t = useTokens();
+  const lang = useLang();
   return (
     <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
       <Num size={12} color={t.color.text}>{a}</Num>
-      {' من '}
+      {` ${tr(lang, 'unit.of')} `}
       <Num size={11} color={t.color.textDim}>{b}</Num>
       {unit ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{` ${unit}`}</Text> : null}
     </Text>
@@ -178,6 +180,7 @@ function ActivityRow({
 /** The screen's headline element: the share of today's tasks that are done. */
 function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   const t = useTokens();
+  const lang = useLang();
   const [profile] = useProfile();
   const targets = computeTargets(profile);
   const waterTarget = waterTargetMl(profile, trainingMinutesToday(!rest));
@@ -197,29 +200,29 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   const dim = { fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim } as const;
   const rows = [
     {
-      label: 'تمرين',
+      label: tr(lang, 'home.training'),
       value: rest ? (
-        <Text style={dim}>راحة</Text>
+        <Text style={dim}>{tr(lang, 'home.rest')}</Text>
       ) : planChoice === null ? (
-        <Text style={dim}>مفيش خطة</Text>
+        <Text style={dim}>{tr(lang, 'home.noPlanShort')}</Text>
       ) : (
         <Ratio a={int(doneSets)} b={int(totalSets)} />
       ),
       ratio: rest || planChoice === null ? 0 : doneSets / totalSets,
     },
     {
-      label: 'سعرات',
+      label: tr(lang, 'home.kcalToday'),
       value: <Ratio a={int(eatenKcal)} b={int(targets.kcal)} />,
       ratio: eatenKcal / targets.kcal,
     },
     {
-      label: 'مياه',
-      value: <Ratio a={dec(waterMl / 1000, 1)} b={dec(waterTarget / 1000, 1)} unit="لتر" />,
+      label: tr(lang, 'home.waterLeft'),
+      value: <Ratio a={dec(waterMl / 1000, 1)} b={dec(waterTarget / 1000, 1)} unit={tr(lang, 'unit.liter')} />,
       ratio: waterMl / waterTarget,
     },
     {
-      label: 'خطوات',
-      value: stepsToday === null ? <Text style={dim}>مفيش قياس</Text> : <Num size={12} color={t.color.text}>{int(stepsToday)}</Num>,
+      label: tr(lang, 'home.steps'),
+      value: stepsToday === null ? <Text style={dim}>{tr(lang, 'home.noMeasurement')}</Text> : <Num size={12} color={t.color.text}>{int(stepsToday)}</Num>,
       ratio: 0,
     },
   ];
@@ -232,7 +235,7 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
         <View style={{ alignItems: 'center' }}>
           <HalfGauge percent={percent} size={122} stroke={9}>
             <Num size={24}>{`${int(percent)}%`}</Num>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>سعرات النهارده</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'home.kcalToday')}</Text>
           </HalfGauge>
         </View>
         <View style={{ flex: 1, gap: 10 }}>
@@ -243,7 +246,7 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
       </View>
       {/* Where the two targets come from: his own inputs, not a number the app picked. */}
       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, marginTop: 10 }}>
-        السعرات والمياه محسوبين من وزنك وطولك وسنك ومستوى نشاطك
+        {tr(lang, 'home.targetsNote')}
       </Text>
     </GlassPanel>
   );
@@ -251,6 +254,7 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
 
 function CaloriesCard() {
   const t = useTokens();
+  const lang = useLang();
   const [profile] = useProfile();
   const target = computeTargets(profile).kcal;
   const eaten = mealTotals(useMeals()).kcal;
@@ -258,14 +262,14 @@ function CaloriesCard() {
   return (
     <GlassPanel padding="lg" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
       <View style={{ gap: 6 }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>سعرات متبقية</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.kcalLeft')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
           <Num size={25}>{int(left)}</Num>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>سعرة</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kcal')}</Text>
         </View>
         <Track value={eaten / target} />
         <View style={{ flexDirection: 'row', justifyContent: 'flex-start', marginTop: 2 }}>
-          <QuickAdd label="سعرة" />
+          <QuickAdd label={tr(lang, 'unit.kcal')} />
         </View>
       </View>
     </GlassPanel>
@@ -274,6 +278,7 @@ function CaloriesCard() {
 
 function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; onAdd?: () => void; added?: boolean }) {
   const t = useTokens();
+  const lang = useLang();
   // One segment per 240 ml glass, and the count follows the target: a rest day
   // is 2,400 ml (ten glasses), a training day 3,150 ml (thirteen and a part).
   const SEGMENTS = waterSegmentsFor(target);
@@ -283,10 +288,10 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
   return (
     <GlassPanel padding="lg" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
       <View style={{ gap: 6 }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>مياه متبقية</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.waterLeft')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
           <Num size={25}>{dec(left / 1000, 1)}</Num>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>لتر</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.liter')}</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 3 }}>
           {Array.from({ length: SEGMENTS }).map((_, i) => {
@@ -306,7 +311,7 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
           })}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', marginTop: 2 }}>
-          <QuickAdd testID="water-add" label={added ? 'اتضاف' : `${int(waterCupMl)}`} done={added} onPress={onAdd} />
+          <QuickAdd testID="water-add" label={added ? tr(lang, 'home.added') : `${int(waterCupMl)}`} done={added} onPress={onAdd} />
         </View>
       </View>
     </GlassPanel>
@@ -315,6 +320,7 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
 
 function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
   const t = useTokens();
+  const lang = useLang();
   const steps = useStepsWeek();
   const today = steps.slots[steps.slots.length - 1]?.value ?? null;
   const caption = { fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim } as const;
@@ -327,17 +333,17 @@ function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
   if (!steps.hasData) {
     const why =
       steps.status === 'loading'
-        ? 'بنجيب قياساتك'
+        ? tr(lang, 'steps.reading')
         : steps.status === 'granted'
-          ? 'مفيش قياسات لآخر 7 أيام'
-          : 'Health Connect مش متاح';
+          ? tr(lang, 'steps.noWeek')
+          : tr(lang, 'steps.unsupported');
     return (
       <GlassPanel padding="lg" intensity={50}>
         <View style={{ gap: 8 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>خطوات</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.steps')}</Text>
           <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>{why}</Text>
           <Text style={caption}>
-            {steps.status === 'granted' ? 'الرسم بيتغذى على خطوات اليوم من Health Connect' : 'من غير مصدر مش بنرسم أرقام'}
+            {steps.status === 'granted' ? tr(lang, 'home.chartSource') : tr(lang, 'home.noSourceNoChart')}
           </Text>
         </View>
       </GlassPanel>
@@ -348,16 +354,16 @@ function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
     <GlassPanel padding="lg" intensity={50}>
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>خطوات</Text>
-          <Text style={caption}>{`${int(steps.measured.length)} من 7 أيام فيها قياس`}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.steps')}</Text>
+          <Text style={caption}>{tr(lang, 'home.daysMeasured', { n: int(steps.measured.length) })}</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           {today === null ? (
-            <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.textMuted }}>النهارده لسه</Text>
+            <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.textMuted }}>{tr(lang, 'home.todayPending')}</Text>
           ) : (
             <>
               <Num size={25}>{int(today)}</Num>
-              <Text style={caption}>خطوة النهارده</Text>
+              <Text style={caption}>{tr(lang, 'home.stepsToday')}</Text>
             </>
           )}
         </View>
@@ -372,7 +378,7 @@ function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
           onPressBar={onOpenDay}
         />
         </View>
-        <Text style={caption}>آخر 7 أيام · من Health Connect · الشرطة القصيرة معناها اليوم ده مفيش له سجل، مش صفر خطوة</Text>
+        <Text style={caption}>{tr(lang, 'home.weekNote')}</Text>
       </View>
     </GlassPanel>
   );
@@ -380,6 +386,7 @@ function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
 
 function WeekCard() {
   const t = useTokens();
+  const lang = useLang();
   const planChoice = usePlanChoice();
   const setsHistory = useSetsHistory();
 
@@ -405,17 +412,17 @@ function WeekCard() {
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-            {'الأسبوع · يبدأ السبت'}
+            {tr(lang, 'home.weekStartsSaturday')}
           </Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
             {planChoice === null ? (
-              'مفيش خطة مختارة'
+              tr(lang, 'home.noPlan')
             ) : (
               <>
                 <Num size={11} color={t.color.textDim}>{int(trainingCount)}</Num>
-                {' تمرين · '}
+                {` ${tr(lang, 'home.exercisesWord')} · `}
                 <Num size={11} color={t.color.textDim}>{int(restCount)}</Num>
-                {' راحة'}
+                {` ${tr(lang, 'home.restSuffix')}`}
               </>
             )}
           </Text>
@@ -428,6 +435,7 @@ function WeekCard() {
 
 function WeightCard() {
   const t = useTokens();
+  const lang = useLang();
   const [profile] = useProfile();
   /*
    * The line is drawn from weights he saved, not from a series in the code. Until
@@ -442,15 +450,15 @@ function WeightCard() {
     return (
       <GlassPanel padding="lg" intensity={50}>
         <View style={{ gap: 6 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>الوزن</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
             <Num size={25}>{dec(profile.weightKg, 1)}</Num>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>كجم</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
           </View>
           <Text style={caption}>
             {points.length === 0
-              ? 'الوزن ده من أول تشغيل · محتاج قياسين في يومين مختلفين عشان المنحنى يبدأ'
-              : 'محتاج قياس تاني في يوم مختلف عشان المنحنى يبدأ'}
+              ? tr(lang, 'home.weightFirstRun')
+              : tr(lang, 'home.weightNeedSecond')}
           </Text>
         </View>
       </GlassPanel>
@@ -463,20 +471,20 @@ function WeightCard() {
     <GlassPanel padding="lg" intensity={50}>
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>الوزن</Text>
-          <Text style={caption}>{`${int(points.length)} قياس متسجل`}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
+          <Text style={caption}>{tr(lang, 'home.readingsLogged', { n: int(points.length) })}</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Num size={25}>{dec(last, 1)}</Num>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>كجم</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
         </View>
         <View style={{ marginTop: 2 }}>
           <TrendLine values={points} start={first} height={58} showValue={false} caption="" />
         </View>
         <Text style={caption}>
-          {'من أول قياس '}
+          {tr(lang, 'home.sinceFirst')}{' '}
           <Num size={11} color={t.color.textMuted}>{`${last - first >= 0 ? '+' : ''}${dec(last - first, 1)}`}</Num>
-          {' كجم'}
+          {` ${tr(lang, 'unit.kg')}`}
         </Text>
       </View>
     </GlassPanel>
@@ -485,6 +493,7 @@ function WeightCard() {
 
 function SessionCard({ rest }: { rest: boolean }) {
   const t = useTokens();
+  const lang = useLang();
   const planChoice = usePlanChoice();
   const sets = useSetsToday();
   const doneSets = setsDoneTotal(sets);
@@ -500,9 +509,9 @@ function SessionCard({ rest }: { rest: boolean }) {
     return (
       <GlassPanel padding="lg" intensity={50}>
         <View style={{ gap: 10 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>تمرين النهارده</Text>
-          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>مفيش خطة مختارة</Text>
-          <Text style={caption}>الخطة بتتفتح لما تختار واحدة من تبويب الخطة</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.todaysSession')}</Text>
+          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'home.noPlan')}</Text>
+          <Text style={caption}>{tr(lang, 'home.planOpensWhenChosen')}</Text>
         </View>
       </GlassPanel>
     );
@@ -513,14 +522,14 @@ function SessionCard({ rest }: { rest: boolean }) {
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-            {rest ? 'يوم راحة' : 'تمرين النهارده'}
+            {rest ? tr(lang, 'home.restDay') : tr(lang, 'home.todaysSession')}
           </Text>
           {rest ? null : (
             <Text style={caption}>
               <Num size={11} color={t.color.textDim}>{int(doneSets)}</Num>
-              {' من '}
+              {` ${tr(lang, 'unit.of')} `}
               <Num size={11} color={t.color.textDim}>{int(totalSets)}</Num>
-              {' مجموعة'}
+              {` ${tr(lang, 'unit.sets')}`}
             </Text>
           )}
         </View>
@@ -537,11 +546,11 @@ function SessionCard({ rest }: { rest: boolean }) {
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>
-              {rest ? 'مشي خفيف' : todaySession.name}
+              {rest ? tr(lang, 'home.lightWalk') : todaySession.name}
             </Text>
             <Text style={caption}>
               <Num size={11} color={t.color.textMuted}>{int(rest ? 0 : todaySession.exercises.length)}</Num>
-              {rest ? ' يوم مش في الخطة' : ' تمارين'}
+              {rest ? ` ${tr(lang, 'home.dayOffPlan')}` : ` ${tr(lang, 'home.exercisesWord')}`}
             </Text>
           </View>
         </View>
@@ -556,7 +565,7 @@ function SessionCard({ rest }: { rest: boolean }) {
           }}
         >
           <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: rest ? t.color.accent : t.color.textInverse }}>
-            {rest ? 'سجّل نشاط خفيف' : doneSets > 0 ? 'كمّل التمرين' : 'ابدأ تمرين'}
+            {rest ? tr(lang, 'home.logLightActivity') : doneSets > 0 ? tr(lang, 'home.continueWorkout') : tr(lang, 'fab.start')}
           </Text>
         </View>
       </View>
@@ -566,6 +575,7 @@ function SessionCard({ rest }: { rest: boolean }) {
 
 function CoachCard({ rest }: { rest: boolean }) {
   const t = useTokens();
+  const lang = useLang();
   const planChoice = usePlanChoice();
   const sets = useSetsToday();
   const doneSets = setsDoneTotal(sets);
@@ -581,21 +591,21 @@ function CoachCard({ rest }: { rest: boolean }) {
    */
   const line =
     planChoice === null
-      ? 'اختار خطة من تبويب الخطة، وبعدها الصفحة دي هتقولك تعمل إيه النهارده.'
+      ? tr(lang, 'home.coachNoPlan')
       : rest
-        ? 'يوم راحة في خطتك. مشي خفيف ونوم بدري، وبكرة تمرين.'
+        ? tr(lang, 'home.coachRest')
         : doneSets === 0
-          ? 'النهارده تمرين ولسه مفيش مجموعة متسجلة. افتح التمرين وابدأ.'
+          ? tr(lang, 'home.coachNoSets')
           : doneSets > 0 && waterMl === 0
-            ? 'سجلت مجموعات النهارده ولسه مسجلتش مية.'
+            ? tr(lang, 'home.coachNoWater')
             : stepsToday === null
-              ? 'مفيش قياس خطوات النهارده، فمش هقولك مشيت قد إيه.'
-              : 'النهارده ماشي: مجموعات ومية متسجلين.';
+              ? tr(lang, 'home.coachNoSteps')
+              : tr(lang, 'home.coachDone');
 
   return (
     <GlassPanel padding="lg" intensity={45}>
       <View style={{ gap: 4 }}>
-        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>النهارده</Text>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{tr(lang, 'home.today')}</Text>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
           {line}
         </Text>
@@ -615,6 +625,7 @@ function Logo() {
 
 function TopControls() {
   const t = useTokens();
+  const lang = useLang();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <View
@@ -636,7 +647,7 @@ function TopControls() {
           alignItems: 'center', justifyContent: 'center',
         }}
       >
-        <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: t.color.text }}>م</Text>
+        <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: t.color.text }}>{tr(lang, 'unit.ml')}</Text>
       </View>
     </View>
   );
@@ -672,7 +683,7 @@ export function Home({
   const [waterAdded, setWaterAdded] = React.useState(false);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const addWater = () => {
-    logWater(waterCupMl, 'كوب');
+    logWater(waterCupMl, tr(lang, 'unit.cup'));
     setWaterAdded(true);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setWaterAdded(false), 1600);
@@ -734,10 +745,10 @@ export function Home({
                 rather than inventing «مستخدم» or moving the plan into its place.
               */}
               <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>
-                {greetingFor(profile.name)}
+                {greetingFor(profile.name, lang)}
               </Text>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-                {rest ? 'يوم راحة' : planChoice === null ? 'مفيش خطة مختارة' : `تمرين ${todaySession.name}`}
+                {rest ? tr(lang, 'home.restDay') : planChoice === null ? tr(lang, 'home.noPlan') : tr(lang, 'home.sessionNamed', { name: todaySession.name })}
               </Text>
             </View>
           </View>
