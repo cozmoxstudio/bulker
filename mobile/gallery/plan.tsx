@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
-import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar } from '../lib/index';
+import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar, ChevronGlyph } from '../lib/index';
 import { num, formatInt } from '../lib/i18n/format';
 import { plan, planDays, planFor } from './data';
 import { usePlanChoice, choosePlan, useProfile } from './store';
@@ -112,7 +112,10 @@ export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
                 </Text>
               </View>
               <View style={{ flex: 1 }} />
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.body, color: t.color.textMuted }}>{expanded ? '−' : '+'}</Text>
+              {/* a chevron, not a "−": the dash read as part of the counter beside it */}
+              <View style={{ transform: [{ rotate: expanded ? '90deg' : '0deg' }] }}>
+                <ChevronGlyph size={14} dir="end" color={t.color.textMuted} />
+              </View>
             </View>
 
             {expanded ? (
