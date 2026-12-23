@@ -8,6 +8,8 @@ import {
   Num,
 } from '../src/index';
 import { PlanExercise, exerciseMedia, progression } from './data';
+import { useLang } from './lang';
+import { t as tr } from '../src/i18n/strings';
 
 /**
  * تمرين — the tracker for one exercise of the plan.
@@ -54,6 +56,7 @@ export function ExerciseTracker({
   recorded?: SetEntry[];
 }) {
   const t = useTokens();
+  const lang = useLang();
   const [entries, setEntries] = useState<SetEntry[]>(() =>
     Array.from({ length: exercise.sets }, (_, i) => ({
       weight: 0,
@@ -88,13 +91,13 @@ export function ExerciseTracker({
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 14, justifyContent: 'space-between' }}>
       {/* header: the exercise this tracker belongs to */}
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
-        <IconButton testID="tracker-close" label="إغلاق" size="sm" tone="ghost" icon={<CloseGlyph size={13} color={t.color.textMuted} />} onPress={() => onClose?.()} />
+        <IconButton testID="tracker-close" label={tr(lang, 'ex.close')} size="sm" tone="ghost" icon={<CloseGlyph size={13} color={t.color.textMuted} />} onPress={() => onClose?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text numberOfLines={1} style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{exercise.name}</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
             {`${exercise.muscle} · `}
             <Num size={11} color={t.color.textDim}>{int(exercise.sets)}</Num>
-            {' مجموعات · راحة '}
+            {` ${tr(lang, 'ex.sets')} · ${tr(lang, 'ex.rest')} `}
             <Num size={11} color={t.color.textDim}>{formatClock(exercise.restS)}</Num>
           </Text>
         </View>
@@ -111,19 +114,19 @@ export function ExerciseTracker({
             resizeMode="cover"
           />
           <View style={{ flex: 1, gap: 3 }}>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>المخطط</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>{tr(lang, 'ex.planned')}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
               <Num size={19}>{`${int(exercise.sets)} × ${repsIsolate(exercise.reps)}`}</Num>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>تكرار</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'ex.reps')}</Text>
             </View>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
               {'RIR '}
               <Num size={11} color={t.color.textMuted}>{ltrRun(exercise.rir)}</Num>
-              {' · راحة '}
+              {` · ${tr(lang, 'ex.rest')} `}
               <Num size={11} color={t.color.textMuted}>{formatClock(exercise.restS)}</Num>
             </Text>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
-              {exercise.weight === null ? progression.weekOne : `${int(exercise.weight)} كجم`}
+              {exercise.weight === null ? progression.weekOne : `${int(exercise.weight)} ${tr(lang, 'unit.kg')}`}
             </Text>
           </View>
         </View>
@@ -135,9 +138,9 @@ export function ExerciseTracker({
       {/* the sets, as recorded */}
       <View style={{ marginTop: 12 }}>
         <SectionHeaderRow
-          title="المجموعات"
-          action={`${int(done.length)} من ${int(entries.length)}`}
-          subtitle="الوزن والتكرار و RIR الفعلي لكل مجموعة"
+          title={tr(lang, 'ex.sets')}
+          action={`${int(done.length)} ${tr(lang, 'unit.of')} ${int(entries.length)}`}
+          subtitle={tr(lang, 'ex.setsSubtitle')}
         />
         <View style={{ gap: 5 }}>
           {entries.map((e, i) => {
@@ -176,16 +179,16 @@ export function ExerciseTracker({
                   {e.weight > 0 ? (
                     <>
                       <Num size={15} color={e.done ? t.color.text : t.color.textMuted}>{dec(e.weight)}</Num>
-                      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>كجم</Text>
+                      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
                     </>
                   ) : (
-                    <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>معايرة</Text>
+                    <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'ex.calibration')}</Text>
                   )}
                 </View>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>×</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3, width: 60 }}>
                   <Num size={15} color={e.done ? t.color.text : t.color.textMuted}>{int(e.reps)}</Num>
-                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>تكرار</Text>
+                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'ex.reps')}</Text>
                 </View>
                 <View style={{ flex: 1 }} />
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
@@ -224,9 +227,9 @@ export function ExerciseTracker({
         }}
       >
         {[
-          { label: 'المسجّل', value: `${int(done.length)} من ${int(entries.length)}` },
-          { label: 'الحجم الفعلي', value: `${int(volume)} كجم` },
-          { label: 'متوسط RIR', value: avgRir },
+          { label: tr(lang, 'ex.logged'), value: `${int(done.length)} ${tr(lang, 'unit.of')} ${int(entries.length)}` },
+          { label: tr(lang, 'ex.volume'), value: `${int(volume)} ${tr(lang, 'unit.kg')}` },
+          { label: tr(lang, 'ex.avgRir'), value: avgRir },
         ].map((s, i) => (
           <View key={s.label} style={{ flex: 1, gap: 2, alignItems: i === 0 ? 'flex-start' : i === 2 ? 'flex-end' : 'center' }}>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{s.label}</Text>
@@ -239,14 +242,14 @@ export function ExerciseTracker({
       <View style={{ marginTop: 14, gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
-            {'المجموعة '}
+            {`${tr(lang, 'ex.setN', { n: '' }).replace(' {n}', '')} `}
             <Num size={11} color={t.color.textMuted}>{int(selected + 1)}</Num>
           </Text>
           <View style={{ flex: 1 }} />
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {'المخطط '}
+            {`${tr(lang, 'ex.planned')} `}
             <Num size={11} color={t.color.textDim}>{repsIsolate(exercise.reps)}</Num>
-            {' تكرار · RIR '}
+            {` ${tr(lang, 'ex.reps')} · RIR `}
             <Num size={11} color={t.color.textDim}>{ltrRun(exercise.rir)}</Num>
           </Text>
         </View>
@@ -255,7 +258,7 @@ export function ExerciseTracker({
             <Stepper
               value={current.weight}
               display={current.weight === 0 ? '—' : undefined}
-              unit="كجم"
+              unit={tr(lang, 'unit.kg')}
               onDecrement={() => setEntry({ weight: Math.max(0, current.weight - 2.5) })}
               onIncrement={() => setEntry({ weight: current.weight + 2.5 })}
             />
@@ -263,7 +266,7 @@ export function ExerciseTracker({
           <View style={{ flex: 1 }}>
             <Stepper
               value={current.reps}
-              unit="تكرار"
+              unit={tr(lang, 'unit.reps')}
               onDecrement={() => setEntry({ reps: Math.max(1, current.reps - 1) })}
               onIncrement={() => setEntry({ reps: current.reps + 1 })}
             />
@@ -281,7 +284,7 @@ export function ExerciseTracker({
         </View>
       </View>
 
-      <PrimaryButton label={current.done ? 'تراجع عن المجموعة' : 'سجّل المجموعة'} onPress={tick} />
+      <PrimaryButton label={current.done ? tr(lang, 'ex.undoSet') : tr(lang, 'ex.logSet')} onPress={tick} />
     </View>
   );
 }

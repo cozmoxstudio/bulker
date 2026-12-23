@@ -26,6 +26,8 @@ import { Onboarding, OnboardingValues } from './gallery/onboarding';
 import type { ActivityLevel } from './gallery/data';
 import { ProfileScreen } from './gallery/profile';
 import { PlanScreen } from './gallery/plan';
+import { ExerciseTracker } from './gallery/exercise';
+import type { PlanExercise } from './gallery/data';
 import { WorkoutScreen } from './gallery/workout';
 import { NutritionScreen } from './gallery/nutrition';
 import { loadProfile, saveProfile } from './gallery/persist';
@@ -75,6 +77,9 @@ function Shell() {
    */
   const insets = useSafeAreaInsets();
   const [notice, setNotice] = useState<string | null>(null);
+  /* The tracker opens over the plan, from any exercise row: it is the one screen
+     where a planned set becomes a recorded one. */
+  const [openExercise, setOpenExercise] = useState<PlanExercise | null>(null);
   /*
    * First run asks for the four numbers every target is computed from. It is read
    * from the device before anything renders, so a returning user never sees the
@@ -202,10 +207,15 @@ function Shell() {
               {screen === 'steps-gate' ? <StepsGate onBack={() => go('home')} onAllow={() => go('steps')} /> : null}
               {screen === 'steps' ? <StepsScreen onBack={() => go('home')} /> : null}
               {screen === 'profile' ? <ProfileScreen onBack={() => go('home')} /> : null}
-              {screen === 'plan' ? <PlanScreen onBack={() => go('home')} /> : null}
+              {screen === 'plan' ? <PlanScreen onBack={() => go('home')} onOpenExercise={setOpenExercise} /> : null}
               {screen === 'workout' ? <WorkoutScreen onBack={() => go('home')} /> : null}
               {screen === 'nutrition' ? <NutritionScreen onBack={() => go('home')} /> : null}
             </ErrorBoundary>
+            {openExercise ? (
+              <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#1C1F22' }}>
+                <ExerciseTracker exercise={openExercise} onClose={() => setOpenExercise(null)} />
+              </View>
+            ) : null}
             {notice ? (
               <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 92, alignItems: 'center' }}>
                 <View

@@ -1,9 +1,9 @@
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar, ChevronGlyph } from '../src/index';
 import { num, formatInt } from '../src/i18n/format';
-import { plan, planDays, planFor } from './data';
+import { plan, planDays, planFor, type PlanExercise } from './data';
 import { usePlanChoice, choosePlan, useProfile } from './store';
 import { useLang } from './lang';
 import { t as tr } from '../src/i18n/strings';
@@ -24,7 +24,7 @@ const fmtRest = (s: number, lang: 'ar' | 'en') =>
     ? tr(lang, 'plan.restMin', { n: num((s / 60).toFixed(s % 60 === 0 ? 0 : 1)) })
     : tr(lang, 'plan.restSec', { n: formatInt(s) });
 
-export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
+export function PlanScreen({ onBack, onOpenExercise }: { onBack?: () => void; onOpenExercise?: (ex: PlanExercise) => void } = {}) {
   const t = useTokens();
   const planChoice = usePlanChoice();
   const lang = useLang();
@@ -131,7 +131,14 @@ export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
             {expanded ? (
               <View style={{ marginTop: 12, gap: 10 }}>
                 {day.exercises.map((ex, i) => (
-                  <View key={ex.mediaId + i} style={{ gap: 4, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: 'rgba(244,245,246,0.07)', paddingTop: i === 0 ? 0 : 10 }}>
+                  /* the row is the way into the tracker: tapping it opens the sets */
+                  <Pressable
+                    key={ex.mediaId + i}
+                    testID={`plan-ex-${i}`}
+                    accessibilityRole="button"
+                    onPress={() => onOpenExercise?.(ex)}
+                    style={{ gap: 4, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: 'rgba(244,245,246,0.07)', paddingTop: i === 0 ? 0 : 10, minHeight: 44, justifyContent: 'center' }}
+                  >
                     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
                       <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.text, flex: 1 }}>{ex.name}</Text>
                       <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.textMuted }}>{`${formatInt(ex.sets)} × ${ex.reps}`}</Text>
@@ -141,7 +148,7 @@ export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
                       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{`RIR ${ex.rir}`}</Text>
                       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'plan.rest', { t: fmtRest(ex.restS, lang) })}</Text>
                     </View>
-                  </View>
+                  </Pressable>
                 ))}
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 4, lineHeight: t.type.microSm * t.leading.normal }}>
                   {tr(lang, 'plan.noLoadNote')}
