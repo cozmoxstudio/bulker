@@ -3,8 +3,8 @@ import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar } from '../lib/index';
 import { num, formatInt } from '../lib/i18n/format';
-import { plan, planDays } from './data';
-import { usePlanChoice, choosePlan } from './store';
+import { plan, planDays, planFor } from './data';
+import { usePlanChoice, choosePlan, useProfile } from './store';
 import { PlanPicker } from './plan-pick';
 
 /**
@@ -22,6 +22,8 @@ const fmtRest = (s: number) => (s >= 120 ? `${num((s / 60).toFixed(s % 60 === 0 
 export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
   const planChoice = usePlanChoice();
+  const [profile] = useProfile();
+  const decision = planFor(profile);
   const [open, setOpen] = React.useState<number>(planDays[0].session);
 
   /* Before a plan is chosen this tab is the picker, not a plan: the programme
@@ -48,6 +50,19 @@ export function PlanScreen({ onBack }: { onBack?: () => void } = {}) {
         </View>
         <View style={{ width: 32 }} />
       </View>
+
+      {/* why this plan, in his own numbers — every line cites one of them */}
+      <GlassPanel testID="plan-because" padding="lg" intensity={45}>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text, marginBottom: 8 }}>الخطة دي مبنية على</Text>
+        <View style={{ gap: 6 }}>
+          {decision.because.map((line) => (
+            <View key={line} style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
+              <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: t.color.accent, marginTop: 7 }} />
+              <Text style={{ flex: 1, fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted, lineHeight: t.type.micro * t.leading.normal }}>{line}</Text>
+            </View>
+          ))}
+        </View>
+      </GlassPanel>
 
       <GlassPanel padding="lg" intensity={55}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
