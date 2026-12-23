@@ -21,11 +21,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 S = 360
-RED = np.array([216, 38, 32], dtype=float)
+RED = np.array([214, 42, 34], dtype=float)
 
 # cx, cy, rx, ry, angle — outer and core ellipses per media id
 REGIONS = {
-    '0047': {'outer': [(172, 158, 44, 24, -28), (154, 166, 26, 18, -28)], 'core': [(174, 157, 32, 16, -28)], 'flag': None},
+    # the clavicular band across the top of the chest, tilted with the torso:
+    # small enough to read as the working area and not as "the torso is red"
+    '0047': {'outer': [(172, 160, 27, 8, 15), (191, 167, 17, 7, 15)], 'core': [], 'flag': None},
     # the rest are authored the same way once the sample is approved
 }
 
@@ -50,9 +52,10 @@ def load(path, size=S):
 
 
 def body_mask(im):
+    # pale figure, dark studio ground. Dilated and softened: eroding it (as the first
+    # version did) tore bites out of the patch wherever the ellipse crossed the edge.
     lum = np.array(im).astype(int).mean(axis=2)
-    # pale figure, dark studio ground; erode a pixel so the red never touches the edge
-    return Image.fromarray(((lum > 140) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))
+    return Image.fromarray(((lum > 135) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
 
 
 def ellipse(cx, cy, rx, ry, angle):
@@ -63,14 +66,23 @@ def ellipse(cx, cy, rx, ry, angle):
 
 
 def paint(im, regions, alpha, feather):
+    """
+    Multiply, not a flat fill: the mannequin's own light and shadow stay visible
+    through the patch, which is the difference between a highlight and a sticker.
+
+    The mask is clipped to the figure before and after the blur, so the edge is a
+    gradient inside the body and nothing lands on the bench.
+    """
     base = np.array(im).astype(float)
     mask = Image.new('L', (S, S), 0)
     for r in regions:
         mask = Image.fromarray(np.maximum(np.array(mask), np.array(ellipse(*r))))
-    mask = mask.filter(ImageFilter.GaussianBlur(feather))
     body = np.array(body_mask(im)).astype(float) / 255.0
-    a = (np.array(mask).astype(float) / 255.0) * body * (alpha / 255.0)
-    return Image.fromarray((base * (1 - a[..., None]) + RED * a[..., None]).clip(0, 255).astype(np.uint8))
+    a = (np.array(mask).astype(float) / 255.0) * body
+    a = np.array(Image.fromarray((a * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(feather))).astype(float) / 255.0
+    a = a * body * alpha
+    shade = base * RED / 255.0
+    return Image.fromarray((base * (1 - a[..., None]) + shade * a[..., None]).clip(0, 255).astype(np.uint8))
 
 
 def build(mid, start_path, end_path, out_path):
@@ -78,8 +90,8 @@ def build(mid, start_path, end_path, out_path):
     if not spec:
         raise SystemExit(f'no region authored for {mid}')
     def mark(im):
-        out = paint(im, spec['outer'], 120, 18)
-        return paint(out, spec['core'], 120, 10)
+        out = paint(im, spec['outer'], 0.72, 6)
+        return paint(out, spec['core'], 0.72, 6) if spec['core'] else out
     a = mark(load(start_path))
     b = mark(load(end_path))
     a.save(out_path, save_all=True, append_images=[b], duration=[900, 900], loop=0, optimize=True, disposal=2)
