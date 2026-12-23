@@ -6,6 +6,10 @@ import {GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph
 import { lastSeven, todayLabel, waterCupMl, waterBottleMl, waterSegmentsFor, computeWater } from './data';
 import { useProfile, trainingMinutesToday, useWater, waterMlTotal, logWater, undoWater, setWaterTotal, useWaterPresets, setWaterPreset, useWaterHistory } from './store';
 import { seriesFromLog } from './measure';
+import { useLang } from './lang';
+const presetLabel = (label: string, lang: 'ar' | 'en') =>
+  lang === 'ar' ? label : label === 'كوب' ? 'Glass' : label === 'زجاجة' ? 'Bottle' : label;
+import { t as tr } from '../src/i18n/strings';
 import { BarStrip } from '../src/index';
 import { SloshGauge } from '../src/components/SloshGauge';
 
@@ -28,6 +32,7 @@ const CUP = waterCupMl;
 
 export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
+  const lang = useLang();
   const [profile] = useProfile();
   const log = useWater();
   const TARGET = computeWater(profile, trainingMinutesToday(true));
@@ -83,10 +88,10 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
       >
       {/* header, same shape as التغذية */}
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
-        <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
+        <IconButton testID="back" label={tr(lang, 'action.back')} size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>المياه</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`النهارده · ${todayLabel}`}</Text>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'water.title')}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'water.todayWith', { label: lang === 'ar' ? todayLabel : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()] })}</Text>
         </View>
         <View style={{ width: 32 }} />
       </View>
@@ -108,26 +113,26 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
               ticks={5}
               liquidColor={t.color.accent}
               glassColor={t.color.surfaceSunken}
-              label="مستوى المياه"
+              label={tr(lang, 'water.level')}
               unit="%"
             />
             <View style={{ flex: 1, gap: 2 }}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
                 <Num size={30}>{dec(total / 1000, total % 500 === 0 ? 1 : 2)}</Num>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-                  {'من '}
+                  {`${tr(lang, 'unit.of')} `}
                   <Num size={12} color={t.color.textDim}>{dec(TARGET / 1000)}</Num>
-                  {' لتر'}
+                  {` ${tr(lang, 'unit.liter')}`}
                 </Text>
               </View>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
-                {'فاضل '}
-                <Num size={11} color={t.color.textMuted}>{dec((TARGET - total) / 1000, 1)}</Num>
-                {' لتر · '}
-                <Num size={11} color={t.color.textMuted}>{int(filled)}</Num>
-                {' من '}
-                <Num size={11} color={t.color.textMuted}>{int(SEGMENTS)}</Num>
-                {' أجزاء'}
+                {lang === 'ar' ? 'فاضل ' : `${dec((TARGET - total) / 1000, 1)} ${tr(lang, 'unit.liter')} left · `}
+                <Num size={11} color={t.color.textMuted}>{lang === 'ar' ? dec((TARGET - total) / 1000, 1) : int(filled)}</Num>
+                {lang === 'ar' ? ` ${tr(lang, 'unit.liter')} · ` : ` ${tr(lang, 'unit.of')} `}
+                <Num size={11} color={t.color.textMuted}>{lang === 'ar' ? int(filled) : int(SEGMENTS)}</Num>
+                {lang === 'ar' ? ` ${tr(lang, 'unit.of')} ` : ' '}
+                {lang === 'ar' ? <Num size={11} color={t.color.textMuted}>{int(SEGMENTS)}</Num> : null}
+                {lang === 'ar' ? ' أجزاء' : tr(lang, 'water.glasses')}
               </Text>
             </View>
           </View>
@@ -138,10 +143,9 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
       {/* today's glasses */}
       <View style={{ marginTop: 16, gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>النهارده</Text>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{tr(lang, 'water.today')}</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            <Num size={11} color={t.color.textDim}>{int(log.length)}</Num>
-            {' تسجيلات'}
+            {tr(lang, 'water.entries', { n: int(log.length) })}
           </Text>
         </View>
         <GlassPanel padding="xxs" intensity={45}>
@@ -155,7 +159,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
                     <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.label, color: t.color.text }}>{e.kind}</Text>
                   </View>
                   <Num size={13}>{int(e.amount)}</Num>
-                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>مل</Text>
+                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'water.ml')}</Text>
                 </View>
               </View>
             ))}
@@ -168,16 +172,14 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
           where a dead band between the chart and the buttons reads as broken. */}
       <View style={{ marginTop: 16, flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2, marginBottom: 10 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>الأسبوع</Text>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{tr(lang, 'water.week')}</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
             {avgLitres === null ? (
-              'لسه مفيش تسجيلات'
+              tr(lang, 'water.noEntries')
             ) : (
-              <>
-                {'المتوسط '}
-                <Num size={11} color={t.color.textDim}>{dec(avgLitres, 1)}</Num>
-                {' لتر في اليوم'}
-              </>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
+                {tr(lang, 'water.average', { a: dec(avgLitres, 1) })}
+              </Text>
             )}
           </Text>
         </View>
@@ -185,10 +187,10 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
           {done.length === 0 ? (
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
               <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.textMuted, textAlign: 'center' }}>
-                مفيش تسجيلات الأسبوع ده
+                {tr(lang, 'water.emptyWeek')}
               </Text>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, textAlign: 'center' }}>
-                أول كوب بتسجّله النهارده بيبدأ الرسم
+                {tr(lang, 'water.emptyWeekHint')}
               </Text>
             </View>
           ) : (
@@ -199,7 +201,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
               labels={weekSlots.map((w) => w.label)}
               height={196}
               target={TARGET / 1000}
-              targetLabel={`الهدف ${dec(TARGET / 1000, 1)}`}
+              targetLabel={tr(lang, 'water.target', { a: dec(TARGET / 1000, 1) })}
               average={avgLitres}
               format={(v) => dec(v, 1)}
             />
@@ -211,23 +213,23 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
       {/* the same two amounts as التغذية, plus taking the last one back */}
       <View style={{ gap: 10, marginTop: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>إضافة سريعة</Text>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{tr(lang, 'water.quickAdd')}</Text>
           <Pressable testID="water-presets-edit" accessibilityRole="button" hitSlop={10} onPress={() => setEditing(true)}>
-            <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.label, color: t.color.accent }}>تعديل</Text>
+            <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.label, color: t.color.accent }}>{tr(lang, 'water.edit')}</Text>
           </Pressable>
         </View>
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <View style={{ flex: 1 }}>
-            <PrimaryButton label={`${presets[0].label} ${int(presets[0].amount)} مل`} fullWidth onPress={() => add(presets[0].amount, presets[0].label)} />
+            <PrimaryButton label={`${presetLabel(presets[0].label, lang)} ${int(presets[0].amount)} ${tr(lang, 'water.ml')}`} fullWidth onPress={() => add(presets[0].amount, presets[0].label)} />
           </View>
           <View style={{ flex: 1 }}>
-            <GhostButton label={`${presets[1].label} ${int(presets[1].amount)} مل`} onPress={() => add(presets[1].amount, presets[1].label)} />
+            <GhostButton label={`${presetLabel(presets[1].label, lang)} ${int(presets[1].amount)} ${tr(lang, 'water.ml')}`} onPress={() => add(presets[1].amount, presets[1].label)} />
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <GhostButton label="تراجع" onPress={undo} />
+          <GhostButton label={tr(lang, 'water.undo')} onPress={undo} />
           <View style={{ flex: 1 }} />
-          <GlassChip label={`الهدف ${dec(TARGET / 1000, 1)} لتر · ${int(SEGMENTS)} أجزاء من ${int(CUP)} مل`} />
+          <GlassChip label={tr(lang, 'water.presetChip', { a: dec(TARGET / 1000, 1), b: int(SEGMENTS), c: int(CUP) })} />
         </View>
       </View>
 
@@ -237,17 +239,17 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
         <View style={StyleSheet.absoluteFill}>
           <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: t.color.scrim }]} onPress={() => setEditing(false)} />
           <View style={{ position: 'absolute', start: 0, end: 0, bottom: 0, paddingBottom: 10 }}>
-            <BottomSheet title="أزرار الإضافة">
+            <BottomSheet title={tr(lang, 'water.presetsTitle')}>
               <View style={{ gap: 14 }}>
                 {presets.map((p, i) => (
                   <View key={i} style={{ gap: 8 }}>
-                    <FieldLabel>{i === 0 ? 'الزر الأول' : 'الزر الثاني'}</FieldLabel>
+                    <FieldLabel>{i === 0 ? tr(lang, 'water.firstButton') : tr(lang, 'water.secondButton')}</FieldLabel>
                     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                       <View style={{ flex: 1 }}>
                         <TextField
                           value={p.label}
                           onChangeText={(v) => setWaterPreset(i, { label: v })}
-                          placeholder="الاسم"
+                          placeholder={tr(lang, 'water.namePlaceholder')}
                           maxLength={12}
                         />
                       </View>
@@ -258,7 +260,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
                           min={30}
                           max={2000}
                           step={30}
-                          suffix="مل"
+                          suffix={tr(lang, 'water.ml')}
                         />
                       </View>
                     </View>
@@ -266,17 +268,17 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
                 ))}
 
                 <View style={{ gap: 8 }}>
-                  <FieldLabel>كمية مش جاهزة</FieldLabel>
+                  <FieldLabel>{tr(lang, 'water.customAmount')}</FieldLabel>
                   <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                     <View style={{ width: 148 }}>
-                      <NumberField value={custom} onChange={setCustom} min={10} max={3000} step={10} suffix="مل" />
+                      <NumberField value={custom} onChange={setCustom} min={10} max={3000} step={10} suffix={tr(lang, 'water.ml')} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <PrimaryButton
-                        label={`سجّل ${int(custom)} مل`}
+                        label={tr(lang, 'water.logAmount', { n: int(custom) })}
                         fullWidth
                         onPress={() => {
-                          add(custom, 'كمية');
+                          add(custom, tr(lang, 'water.custom'));
                           setEditing(false);
                         }}
                       />
