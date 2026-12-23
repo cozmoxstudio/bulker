@@ -4,7 +4,7 @@ import { useTokens } from '../lib/theme/ThemeProvider';
 import { num, formatInt } from '../lib/i18n/format';
 import {GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon, Num, BottomSheet, TextField, NumberField, FieldLabel, CloseGlyph } from '../lib/index';
 import { lastSeven, todayLabel, waterCupMl, waterBottleMl, waterSegmentsFor, computeWater } from './data';
-import { useProfile, trainingMinutesToday, useWater, waterMlTotal, logWater, undoWater, setWaterTotal, useWaterPresets, setWaterPreset, useWaterHistory } from './store';
+import { useProfile, waterTargetFor, useWater, waterMlTotal, logWater, undoWater, setWaterTotal, useWaterPresets, setWaterPreset, useWaterHistory } from './store';
 import { seriesFromLog } from './measure';
 import { useLang } from './lang';
 const presetLabel = (label: string, lang: 'ar' | 'en') =>
@@ -35,7 +35,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
   const lang = useLang();
   const [profile] = useProfile();
   const log = useWater();
-  const TARGET = computeWater(profile, trainingMinutesToday(true));
+  const TARGET = waterTargetFor(profile);
   const SEGMENTS = waterSegmentsFor(TARGET);
   const total = waterMlTotal(log);
   const filled = Math.floor(total / CUP);

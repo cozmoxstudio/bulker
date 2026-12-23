@@ -1,5 +1,5 @@
 import React from 'react';
-import { Profile, Logs, demoProfile, computeWater, waterCupMl, waterBottleMl } from './data';
+import { Profile, Logs, demoProfile, computeWater, waterCupMl, waterBottleMl, weekDays, todayIndex } from './data';
 
 /**
  * The one profile the app is running on.
@@ -44,6 +44,17 @@ export function useProfile(): [Profile, (patch: Partial<Profile>) => void] {
 
 /** Today's water target: the base plus the training hour, when today trains. */
 export const trainingMinutesToday = (isTrainingDay: boolean) => (isTrainingDay ? 60 : 0);
+
+/**
+ * Whether today is a training day, from the week the plan itself draws.
+ *
+ * Every screen that computes a water target asks this one question, so Home, the
+ * water screen and الحساب cannot show three different litres for the same day.
+ */
+export const isTrainingToday = () => weekDays[todayIndex]?.kind === 'training';
+
+/** The day's water target, in ml. One function, so there is one number. */
+export const waterTargetFor = (profile: Profile) => waterTargetMl(profile, trainingMinutesToday(isTrainingToday()));
 
 /**
  * The water target, rounded once to a tenth of a litre and used as-is everywhere.

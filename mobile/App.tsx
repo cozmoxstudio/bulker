@@ -15,10 +15,12 @@ import React, { useEffect, useState } from 'react';
 import { BackHandler, I18nManager, Platform, StatusBar, Text, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ThemeProvider } from './lib/theme/ThemeProvider';
+import { ThemeProvider, useTokens } from './lib/theme/ThemeProvider';
 import { updateProfile } from './gallery/store';
 import { fontAssets } from './lib/theme/fonts';
-import { GradientBackground } from './lib/index';
+import { GradientBackground, GlassTabBar } from './lib/index';
+import { HouseIcon, ClipboardIcon, TrendIcon, PersonIcon } from './lib/index';
+import { t as tr } from './lib/i18n/strings';
 import { Home, ScreenName } from './gallery/home';
 import { WaterLog } from './gallery/water-log';
 import { StepsScreen, StepsGate } from './gallery/steps';
@@ -65,6 +67,7 @@ function Shell() {
   /* The chosen language also sets the layout direction: English copy in an RTL
      frame reads wrong even when the words are right. */
   const lang = useLang();
+  const t = useTokens();
   useEffect(() => {
     loadLang();
   }, []);
@@ -214,6 +217,21 @@ function Shell() {
             {openExercise ? (
               <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#1C1F22' }}>
                 <ExerciseTracker exercise={openExercise} onClose={() => setOpenExercise(null)} />
+              </View>
+            ) : null}
+            {/* The tab bar belongs to the shell, not to Home: it has to stay on
+                every one of the four tabs, which is exactly what was missing. */}
+            {screen !== 'home' && (screen === 'plan' || screen === 'steps' || screen === 'profile') ? (
+              <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+                <GlassTabBar
+                  active={screen === 'plan' ? 1 : screen === 'steps' ? 2 : 3}
+                  items={[
+                    { label: tr(lang, 'tab.home'), icon: <HouseIcon size={22} color={t.color.textMuted} />, onPress: () => go('home') },
+                    { label: tr(lang, 'tab.plan'), icon: <ClipboardIcon size={22} color={screen === 'plan' ? t.color.accent : t.color.textMuted} />, onPress: () => go('plan') },
+                    { label: tr(lang, 'tab.steps'), icon: <TrendIcon size={22} color={screen === 'steps' ? t.color.accent : t.color.textMuted} />, onPress: () => go('steps') },
+                    { label: tr(lang, 'tab.profile'), icon: <PersonIcon size={22} color={screen === 'profile' ? t.color.accent : t.color.textMuted} />, onPress: () => go('profile') },
+                  ]}
+                />
               </View>
             ) : null}
             {notice ? (

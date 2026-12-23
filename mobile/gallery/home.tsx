@@ -10,7 +10,7 @@ import {
 import { weekDays, todayIndex, trainingCount, restCount, waterCupMl, waterSegmentsFor, computeTargets, computeWater, todaySession } from './data';
 import { useLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
-import { useProfile, trainingMinutesToday, useMeals, mealTotals, waterTargetMl, useWater, waterMlTotal, logWater, useSetsToday, setsDoneTotal, usePlanChoice, useWeightHistory, useSetsHistory } from './store';
+import { useProfile, waterTargetFor, useMeals, mealTotals, waterTargetMl, useWater, waterMlTotal, logWater, useSetsToday, setsDoneTotal, usePlanChoice, useWeightHistory, useSetsHistory } from './store';
 import { useStepsWeek, seriesFromLog } from './measure';
 
 /**
@@ -184,7 +184,7 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   const lang = useLang();
   const [profile] = useProfile();
   const targets = computeTargets(profile);
-  const waterTarget = waterTargetMl(profile, trainingMinutesToday(!rest));
+  const waterTarget = waterTargetFor(profile);
   /*
    * Every row here is a measurement or an input of his, never a number the code
    * made up. Training reads the sets he actually tapped today and the session's
@@ -762,7 +762,7 @@ export function Home({
               <CaloriesCard />
             </Pressable>
             <Pressable testID="home-water" style={{ flex: 1, alignSelf: 'stretch' }} onPress={() => go?.('water')}>
-              <WaterCard ml={waterMl} target={waterTargetMl(profile, trainingMinutesToday(!rest))} onAdd={addWater} added={waterAdded} />
+              <WaterCard ml={waterMl} target={waterTargetFor(profile)} onAdd={addWater} added={waterAdded} />
             </Pressable>
           </View>
           <Pressable testID="home-steps" onPress={() => go?.('steps-gate')}>

@@ -4,7 +4,7 @@ import { useTokens } from '../src/theme/ThemeProvider';
 import { GlassPanel, PrimaryButton, GhostButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow, GlassChip } from '../src/index';
 import { num, formatInt } from '../src/i18n/format';
 import { computeTargets, computeBmr, computeTdee, computeWater } from './data';
-import { useProfile } from './store';
+import { useProfile, waterTargetFor } from './store';
 import { useLang, setLang } from './lang';
 import { t as tr } from '../src/i18n/strings';
 import { bmiOf, bmiBand } from './onboarding';
@@ -110,7 +110,7 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
           {tr(lang, 'account.surplusNote', { n: formatInt(Math.round(targets.kcal - Math.round(computeTdee(profile)))), tdee: formatInt(Math.round(computeTdee(profile))) })}
         </Text>
         <InfoRow label={tr(lang, 'account.protein')} value={`${formatInt(Math.round(targets.proteinG))} ${tr(lang, 'unit.gram')}`} />
-        <InfoRow label={tr(lang, 'account.water')} value={`${num((computeWater(profile, 0) / 1000).toFixed(1))} ${tr(lang, 'unit.liter')}`} />
+        <InfoRow label={tr(lang, 'account.water')} value={`${num((waterTargetFor(profile) / 1000).toFixed(1))} ${tr(lang, 'unit.liter')}`} />
         <InfoRow label="BMR" value={`${formatInt(Math.round(computeBmr(profile)))} ${tr(lang, 'unit.kcal')}`} />
         <InfoRow label="TDEE" value={`${formatInt(Math.round(computeTdee(profile)))} ${tr(lang, 'unit.kcal')}`} />
       </GlassPanel>

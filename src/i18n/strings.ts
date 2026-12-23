@@ -34,7 +34,7 @@ export const strings = {
 
   'profile.language': { ar: 'اللغة', en: 'Language' },
   'profile.languageHint': { ar: 'بيتغيّر على طول، ومن غير ما يتسح أي حاجة.', en: 'Changes at once, and nothing you logged is touched.' },
-  'ob.brand': { ar: 'بولكر', en: 'Bulker' },
+  'ob.brand': { ar: 'بالكر', en: 'Bulker' },
   'ob.intro': { ar: 'خمس حاجات بس، وكل رقم في التطبيق بعد كده بيتحسب منهم: السعرات، المياه، البروتين، وطول الخطة.', en: 'Five things only, and every number in the app is computed from them: calories, water, protein, and how long the plan runs.' },
   'ob.name': { ar: 'الاسم', en: 'Name' },
   'ob.namePlaceholder': { ar: 'اسمك', en: 'Your name' },
