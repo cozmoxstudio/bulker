@@ -59,10 +59,15 @@ def body_mask(im):
 
 
 def ellipse(cx, cy, rx, ry, angle):
-    m = Image.new('L', (S * 2, S * 2), 0)
-    d = ImageDraw.Draw(m)
-    d.ellipse([S - rx, S - ry, S + rx, S + ry], fill=255)
-    return m.rotate(angle, resample=Image.BICUBIC, center=(S, S)).crop((S // 2, S // 2, S // 2 + S, S // 2 + S))
+    """Place the ellipse at (cx, cy) and rotate it about its own centre.
+
+    The earlier version drew at the canvas centre and cropped a fixed window, so
+    cx/cy were ignored and every patch landed at (180, 180) - the middle of the
+    torso - however the region was written.
+    """
+    m = Image.new('L', (S, S), 0)
+    ImageDraw.Draw(m).ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=255)
+    return m.rotate(angle, resample=Image.BICUBIC, center=(cx, cy))
 
 
 def paint(im, regions, alpha, feather):
