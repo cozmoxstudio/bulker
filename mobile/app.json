@@ -1,15 +1,20 @@
 {
   "expo": {
-    "name": "بالكر",
+    "name": "Bulker",
     "slug": "bulker",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#1C1F22",
+    "icon": "./assets/icon.png",
     "newArchEnabled": true,
     "android": {
       "package": "com.bulker.app",
       "edgeToEdgeEnabled": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1C1F22"
+      },
       "permissions": [
         "android.permission.health.READ_STEPS",
         "android.permission.ACTIVITY_RECOGNITION"
@@ -42,6 +47,15 @@
             "targetSdkVersion": 36,
             "minSdkVersion": 26
           }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1C1F22",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain"
         }
       ]
     ]
