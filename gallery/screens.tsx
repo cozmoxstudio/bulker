@@ -5,11 +5,20 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { ThemeProvider, useTokens } from '../src/theme/ThemeProvider';
 import { num } from '../src/i18n/format';
 import { Home } from './home';
-import { WorkoutSession } from './workout';
+import { WorkoutScreen } from './workout';
 import { PlanScreen } from './plan';
 import { ExerciseTracker } from './exercise';
 import { NutritionScreen } from './nutrition';
 import { PlanPicker } from './plan-pick';
+import { PlanBuilder } from './plan-builder';
+import { GeneratedPlan } from './plan-generated';
+import { engine } from './plan-data';
+
+const DEMO_PLAN = engine.generate({
+  sex: 'male', age: 23, height_cm: 178, weight_kg: 64.5, experience: 'intermediate',
+  days_per_week: 4, equipment: 'full_gym', goal: 'hypertrophy', session_minutes: 70,
+  injuries: [], activity_level: 'moderate', pregnancy_status: null,
+});
 import { PlateStack } from './plate-stack';
 import { ProfileScreen } from './profile';
 import { WaterLog } from './water-log';
@@ -233,8 +242,10 @@ export const screens = [
   { id: 'home-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="training" scroll={589} /></GradientBackground> },
   { id: 'home-rest', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={0} /></GradientBackground> },
   { id: 'home-rest-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={589} /></GradientBackground> },
-  { id: 'workout', node: <GradientBackground style={{ flex: 1 }}><WorkoutSession /></GradientBackground> },
+  { id: 'workout', node: <GradientBackground style={{ flex: 1 }}><WorkoutScreen /></GradientBackground> },
   { id: 'plan', node: <GradientBackground style={{ flex: 1 }}><PlanScreen /></GradientBackground> },
+  { id: 'plan-generated', h: 1500, node: <GradientBackground style={{ flex: 1 }}>{DEMO_PLAN.status === 'ok' ? <GeneratedPlan plan={DEMO_PLAN as any} /> : null}</GradientBackground> },
+  { id: 'plan-builder', h: 1180, node: <GradientBackground style={{ flex: 1 }}><PlanBuilder /></GradientBackground> },
   { id: 'exercise', node: <GradientBackground style={{ flex: 1 }}><ExerciseTracker exercise={todaySession.exercises[0]} recorded={[{ weight: 40, reps: 9, rir: 2, done: true }, { weight: 40, reps: 8, rir: 3, done: true }]} /></GradientBackground> },
   { id: 'nutrition', node: <GradientBackground style={{ flex: 1 }}><NutritionScreen /></GradientBackground> },
   { id: 'plan-pick', node: <GradientBackground style={{ flex: 1 }}><PlanPicker /></GradientBackground> },

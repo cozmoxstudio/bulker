@@ -168,14 +168,14 @@ export function PlanBuilder({ onBack, onDone }: { onBack?: () => void; onDone?: 
         {section(L(lang, 'الأدوات المتاحة', 'Equipment you have'))}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {EQUIPMENT.map((o) => (
-            <GlassChip key={o.value} label={L(lang, o.ar, o.en)} active={equipment === o.value} onPress={() => setEquipment(o.value)} />
+            <GlassChip key={o.value} testID={`equip-${o.value}`} label={L(lang, o.ar, o.en)} active={equipment === o.value} onPress={() => setEquipment(o.value)} />
           ))}
         </View>
 
         {section(L(lang, 'هدفك', 'Your goal'))}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {GOALS.map((o) => (
-            <GlassChip key={o.value} label={L(lang, o.ar, o.en)} active={goal === o.value} onPress={() => setGoal(o.value)} />
+            <GlassChip key={o.value} testID={`goal-${o.value}`} label={L(lang, o.ar, o.en)} active={goal === o.value} onPress={() => setGoal(o.value)} />
           ))}
         </View>
 
@@ -191,6 +191,7 @@ export function PlanBuilder({ onBack, onDone }: { onBack?: () => void; onDone?: 
           {INJURIES.map((o) => (
             <GlassChip
               key={o.value}
+              testID={`inj-${o.value}`}
               label={L(lang, o.ar, o.en)}
               active={injuries.includes(o.value)}
               onPress={() => setInjuries((cur) => (cur.includes(o.value) ? cur.filter((x) => x !== o.value) : [...cur, o.value]))}
@@ -211,6 +212,7 @@ export function PlanBuilder({ onBack, onDone }: { onBack?: () => void; onDone?: 
       ) : null}
 
       <PrimaryButton
+        testID="build-plan"
         label={L(lang, 'اعمل الخطة', 'Build the plan')}
         onPress={build}
         disabled={!ready}
