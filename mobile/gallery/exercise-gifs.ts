@@ -1,18 +1,8 @@
-/**
- * The exercise picture.
- *
- * Built here from the CC0 set's own start and end frames: each exercise's two
- * poses, held in turn, at 360x360. His Drive GIFs are kept under
- * assets/exercises/reference/ as the reference they were asked to be — they are
- * 180x180, so they are the check on the position, not the picture in the app.
- *
- * Each GIF is 180x180 and animated. On a phone the card shows the first frame:
- * React Native's Image does not animate GIFs on Android without a native module
- * (expo-image), and adding one was not possible in this build. On web it animates.
- */
+/** 360px CC0 exercise GIFs with the working area marked in both poses. */
 export const exerciseGifs: Record<string, number> = {
   '0047': require('./assets/exercises/anim/0047.gif'),
   '0085': require('./assets/exercises/anim/0085.gif'),
+  '0150': require('./assets/exercises/anim/0150.gif'),
   '0175': require('./assets/exercises/anim/0175.gif'),
   '0178': require('./assets/exercises/anim/0178.gif'),
   '0180': require('./assets/exercises/anim/0180.gif'),
