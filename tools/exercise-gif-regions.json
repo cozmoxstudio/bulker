@@ -2,28 +2,13 @@
   "source_revision": "2786aefa4b36a08faeca8114e0d1eb0af3ef6732",
   "exercises": {
     "0047": {
-      "start": [
-        [
-          166,
-          159,
-          20,
-          9,
-          18
-        ]
-      ],
+      "start": [],
       "source": {
         "start": "images/incline-bench-press/start.webp",
         "end": "images/incline-bench-press/end.webp"
       },
-      "end": [
-        [
-          195,
-          180,
-          7,
-          5,
-          5
-        ]
-      ]
+      "end": [],
+      "omit_reason": "The near weight plate hides the upper chest in the lowered pose; the remaining patch reads as side torso."
     },
     "0085": {
       "start": [],
@@ -35,66 +20,22 @@
       "omit_reason": "Glutes obscured by the weight plate in the starting pose."
     },
     "0150": {
-      "start": [
-        [
-          153,
-          160,
-          7,
-          15,
-          -12
-        ],
-        [
-          190,
-          162,
-          6,
-          14,
-          9
-        ]
-      ],
-      "end": [
-        [
-          146,
-          172,
-          6,
-          14,
-          -8
-        ],
-        [
-          175,
-          178,
-          5,
-          11,
-          7
-        ]
-      ],
+      "start": [],
+      "end": [],
       "source": {
         "start": "images/lat-pulldown/start.webp",
         "end": "images/lat-pulldown/end.webp"
-      }
+      },
+      "omit_reason": "The front view does not distinguish the lats from chest and side torso in both poses."
     },
     "0175": {
-      "start": [
-        [
-          164,
-          190,
-          6,
-          13,
-          2
-        ]
-      ],
-      "end": [
-        [
-          105,
-          220,
-          5,
-          10,
-          -20
-        ]
-      ],
+      "start": [],
+      "end": [],
       "source": {
         "start": "images/cable-crunch/start.webp",
         "end": "images/cable-crunch/end.webp"
-      }
+      },
+      "omit_reason": "The arms cover the upper abdomen and the patch reads as side waist."
     },
     "0178": {
       "start": [],
@@ -106,52 +47,22 @@
       "omit_reason": "The source switches the working arm between poses; a consistent target cannot be marked."
     },
     "0180": {
-      "start": [
-        [
-          49,
-          146,
-          6,
-          16,
-          9
-        ]
-      ],
-      "end": [
-        [
-          37,
-          147,
-          6,
-          13,
-          -7
-        ]
-      ],
+      "start": [],
+      "end": [],
       "source": {
         "start": "images/seated-cable-row/start.webp",
         "end": "images/seated-cable-row/end.webp"
-      }
+      },
+      "omit_reason": "The side view presents the shoulder and arm more clearly than the target upper back."
     },
     "0194": {
-      "start": [
-        [
-          237,
-          92,
-          7,
-          10,
-          7
-        ]
-      ],
+      "start": [],
       "source": {
         "start": "images/cable-overhead-triceps-extension/start.webp",
         "end": "images/cable-overhead-triceps-extension/end.webp"
       },
-      "end": [
-        [
-          222,
-          73,
-          6,
-          13,
-          -25
-        ]
-      ]
+      "end": [],
+      "omit_reason": "The bent upper arm overlaps the head and shoulder in the start pose; the triceps does not read clearly there."
     },
     "0227": {
       "start": [
@@ -216,28 +127,13 @@
       }
     },
     "0327": {
-      "start": [
-        [
-          217,
-          122,
-          15,
-          8,
-          23
-        ]
-      ],
+      "start": [],
       "source": {
         "start": "images/chest-supported-dumbbell-row/start.webp",
         "end": "images/chest-supported-dumbbell-row/end.webp"
       },
-      "end": [
-        [
-          204,
-          109,
-          13,
-          7,
-          19
-        ]
-      ]
+      "end": [],
+      "omit_reason": "The patch reads as the rear shoulder rather than the target upper back in the available view."
     },
     "0410": {
       "start": [],
@@ -273,46 +169,31 @@
       ]
     },
     "0577": {
-      "start": [
-        [
-          172,
-          119,
-          5,
-          10,
-          -12
-        ]
-      ],
+      "start": [],
       "source": {
         "start": "images/chest-press-machine/start.webp",
         "end": "images/chest-press-machine/end.webp"
       },
-      "end": [
-        [
-          165,
-          140,
-          5,
-          8,
-          -4
-        ]
-      ]
+      "end": [],
+      "omit_reason": "The extended arm obscures the near pectoral from the side, and the patch reads as side torso."
     },
     "0585": {
       "start": [
         [
-          188,
-          175,
-          22,
-          11,
-          -5
+          186,
+          176,
+          15,
+          6,
+          12
         ]
       ],
       "end": [
         [
-          190,
-          172,
-          22,
-          11,
-          -8
+          186,
+          180,
+          16,
+          6,
+          14
         ]
       ],
       "source": {
@@ -321,52 +202,22 @@
       }
     },
     "0586": {
-      "start": [
-        [
-          180,
-          236,
-          13,
-          5,
-          5
-        ]
-      ],
-      "end": [
-        [
-          168,
-          232,
-          12,
-          5,
-          4
-        ]
-      ],
+      "start": [],
+      "end": [],
       "source": {
         "start": "images/band-lying-leg-curl/start.webp",
         "end": "images/band-lying-leg-curl/end.webp"
-      }
+      },
+      "omit_reason": "The rear thigh is mostly covered by shorts; the patch reads as a clothing highlight."
     },
     "0599": {
-      "start": [
-        [
-          158,
-          196,
-          10,
-          5,
-          -5
-        ]
-      ],
-      "end": [
-        [
-          158,
-          194,
-          10,
-          5,
-          -4
-        ]
-      ],
+      "start": [],
+      "end": [],
       "source": {
         "start": "images/seated-leg-curl/start.webp",
         "end": "images/seated-leg-curl/end.webp"
-      }
+      },
+      "omit_reason": "The seat and the leg pad obscure the rear thigh; the visible patch reads as the knee area."
     },
     "0602": {
       "start": [
@@ -431,42 +282,13 @@
       ]
     },
     "0652": {
-      "start": [
-        [
-          162,
-          130,
-          7,
-          17,
-          13
-        ],
-        [
-          195,
-          129,
-          7,
-          16,
-          -11
-        ]
-      ],
-      "end": [
-        [
-          170,
-          58,
-          6,
-          13,
-          10
-        ],
-        [
-          198,
-          57,
-          6,
-          13,
-          -11
-        ]
-      ],
+      "start": [],
+      "end": [],
       "source": {
         "start": "images/pull-up/start.webp",
         "end": "images/pull-up/end.webp"
-      }
+      },
+      "omit_reason": "The front view makes the lat highlights read as chest or side abdomen in both poses."
     },
     "0739": {
       "start": [],
