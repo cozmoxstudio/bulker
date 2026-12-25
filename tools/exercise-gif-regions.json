@@ -5,77 +5,68 @@
       "start": [
         [
           166,
-          158,
-          23,
-          11,
+          159,
+          20,
+          9,
           18
         ]
       ],
-      "flag": null,
       "source": {
         "start": "images/incline-bench-press/start.webp",
         "end": "images/incline-bench-press/end.webp"
-      }
-    },
-    "0085": {
-      "start": [
-        [
-          198,
-          230,
-          14,
-          26,
-          -15
-        ]
-      ],
+      },
       "end": [
         [
+          195,
           180,
-          175,
-          13,
-          20,
-          -10
+          7,
+          5,
+          5
         ]
-      ],
-      "flag": "hamstrings below the bar plate, near thigh",
+      ]
+    },
+    "0085": {
+      "start": [],
+      "end": [],
       "source": {
         "start": "images/romanian-deadlift/start.webp",
         "end": "images/romanian-deadlift/end.webp"
-      }
+      },
+      "omit_reason": "Glutes obscured by the weight plate in the starting pose."
     },
     "0150": {
       "start": [
         [
-          152,
-          152,
-          11,
-          22,
-          8
+          153,
+          160,
+          7,
+          15,
+          -12
         ],
         [
-          200,
-          152,
-          11,
-          22,
-          -8
+          190,
+          162,
+          6,
+          14,
+          9
         ]
       ],
       "end": [
         [
-          141,
-          175,
-          7,
-          19,
-          8
+          146,
+          172,
+          6,
+          14,
+          -8
         ],
         [
-          188,
           175,
-          7,
-          19,
-          -8
+          178,
+          5,
+          11,
+          7
         ]
       ],
-      "flag": "lats at the sides, not across the sternum",
       "source": {
         "start": "images/lat-pulldown/start.webp",
         "end": "images/lat-pulldown/end.webp"
@@ -84,71 +75,55 @@
     "0175": {
       "start": [
         [
+          164,
           190,
-          175,
-          12,
-          20,
-          0
+          6,
+          13,
+          2
         ]
       ],
       "end": [
         [
-          156,
-          212,
-          12,
-          18,
-          20
+          105,
+          220,
+          5,
+          10,
+          -20
         ]
       ],
-      "flag": null,
       "source": {
         "start": "images/cable-crunch/start.webp",
         "end": "images/cable-crunch/end.webp"
       }
     },
     "0178": {
-      "start": [
-        [
-          170,
-          135,
-          11,
-          10,
-          0
-        ],
-        [
-          236,
-          135,
-          11,
-          10,
-          0
-        ]
-      ],
-      "flag": null,
+      "start": [],
       "source": {
         "start": "images/cable-lateral-raise/start.webp",
         "end": "images/cable-lateral-raise/end.webp"
-      }
+      },
+      "end": [],
+      "omit_reason": "The source switches the working arm between poses; a consistent target cannot be marked."
     },
     "0180": {
       "start": [
         [
-          108,
-          190,
-          14,
-          24,
-          -12
+          49,
+          146,
+          6,
+          16,
+          9
         ]
       ],
       "end": [
         [
-          108,
-          190,
-          14,
-          24,
-          -12
+          37,
+          147,
+          6,
+          13,
+          -7
         ]
       ],
-      "flag": "mid back, rear third of the torso in side view",
       "source": {
         "start": "images/seated-cable-row/start.webp",
         "end": "images/seated-cable-row/end.webp"
@@ -157,62 +132,84 @@
     "0194": {
       "start": [
         [
-          238,
-          115,
-          11,
-          14,
-          -20
+          237,
+          92,
+          7,
+          10,
+          7
         ]
       ],
-      "flag": null,
       "source": {
         "start": "images/cable-overhead-triceps-extension/start.webp",
         "end": "images/cable-overhead-triceps-extension/end.webp"
-      }
+      },
+      "end": [
+        [
+          222,
+          73,
+          6,
+          13,
+          -25
+        ]
+      ]
     },
     "0227": {
       "start": [
         [
-          170,
-          145,
-          11,
-          10,
+          169,
+          128,
+          9,
+          8,
           0
         ],
         [
-          193,
-          145,
-          11,
-          10,
+          191,
+          128,
+          8,
+          7,
           0
         ]
       ],
-      "flag": null,
       "source": {
         "start": "images/cable-fly-high-to-low/start.webp",
         "end": "images/cable-fly-high-to-low/end.webp"
-      }
+      },
+      "end": [
+        [
+          184,
+          134,
+          8,
+          9,
+          0
+        ],
+        [
+          204,
+          135,
+          8,
+          8,
+          0
+        ]
+      ]
     },
     "0318": {
       "start": [
         [
-          110,
-          165,
-          11,
-          18,
-          -10
+          105,
+          144,
+          5,
+          12,
+          9
         ]
       ],
       "end": [
         [
-          114,
-          140,
-          11,
-          17,
+          118,
+          136,
+          5,
+          12,
           -10
         ]
       ],
-      "flag": "biceps on the upper arm",
       "source": {
         "start": "images/incline-dumbbell-curl/start.webp",
         "end": "images/incline-dumbbell-curl/end.webp"
@@ -221,75 +218,83 @@
     "0327": {
       "start": [
         [
-          205,
-          132,
-          22,
-          12,
-          18
+          217,
+          122,
+          15,
+          8,
+          23
         ]
       ],
-      "flag": null,
       "source": {
         "start": "images/chest-supported-dumbbell-row/start.webp",
         "end": "images/chest-supported-dumbbell-row/end.webp"
-      }
-    },
-    "0410": {
-      "start": [
-        [
-          222,
-          185,
-          15,
-          26,
-          0
-        ]
-      ],
+      },
       "end": [
         [
-          218,
-          180,
-          15,
-          28,
-          -10
+          204,
+          109,
+          13,
+          7,
+          19
         ]
-      ],
-      "flag": "quad of the front leg",
+      ]
+    },
+    "0410": {
+      "start": [],
+      "end": [],
       "source": {
         "start": "images/bulgarian-split-squat/start.webp",
         "end": "images/bulgarian-split-squat/end.webp"
-      }
+      },
+      "omit_reason": "The dumbbell hides the working front thigh in the standing pose."
     },
     "0472": {
       "start": [
         [
-          180,
-          150,
-          13,
-          20,
+          181,
+          148,
+          10,
+          18,
           0
         ]
       ],
-      "flag": "abs in a hanging pose, torso foreshortened",
       "source": {
         "start": "images/hanging-leg-raise/start.webp",
         "end": "images/hanging-leg-raise/end.webp"
-      }
+      },
+      "end": [
+        [
+          180,
+          135,
+          10,
+          13,
+          0
+        ]
+      ]
     },
     "0577": {
       "start": [
         [
-          170,
-          140,
-          13,
-          15,
-          0
+          172,
+          119,
+          5,
+          10,
+          -12
         ]
       ],
-      "flag": null,
       "source": {
         "start": "images/chest-press-machine/start.webp",
         "end": "images/chest-press-machine/end.webp"
-      }
+      },
+      "end": [
+        [
+          165,
+          140,
+          5,
+          8,
+          -4
+        ]
+      ]
     },
     "0585": {
       "start": [
@@ -310,7 +315,6 @@
           -8
         ]
       ],
-      "flag": "quad on the top of the thigh",
       "source": {
         "start": "images/leg-extension/start.webp",
         "end": "images/leg-extension/end.webp"
@@ -319,23 +323,22 @@
     "0586": {
       "start": [
         [
-          110,
-          238,
-          26,
-          9,
-          0
+          180,
+          236,
+          13,
+          5,
+          5
         ]
       ],
       "end": [
         [
-          185,
-          233,
-          24,
-          9,
-          0
+          168,
+          232,
+          12,
+          5,
+          4
         ]
       ],
-      "flag": "hamstrings on the back of the prone thigh",
       "source": {
         "start": "images/band-lying-leg-curl/start.webp",
         "end": "images/band-lying-leg-curl/end.webp"
@@ -344,23 +347,22 @@
     "0599": {
       "start": [
         [
-          170,
-          188,
-          26,
-          9,
-          -3
+          158,
+          196,
+          10,
+          5,
+          -5
         ]
       ],
       "end": [
         [
-          172,
-          186,
-          26,
-          9,
-          -3
+          158,
+          194,
+          10,
+          5,
+          -4
         ]
       ],
-      "flag": "hamstrings on the underside of the thigh",
       "source": {
         "start": "images/seated-leg-curl/start.webp",
         "end": "images/seated-leg-curl/end.webp"
@@ -369,121 +371,120 @@
     "0602": {
       "start": [
         [
-          200,
-          105,
-          13,
-          11,
-          -15
+          216,
+          88,
+          8,
+          8,
+          0
         ]
       ],
-      "flag": "rear delt seen from behind the shoulder",
       "source": {
         "start": "images/rear-delt-fly/start.webp",
         "end": "images/rear-delt-fly/end.webp"
-      }
+      },
+      "end": [
+        [
+          224,
+          76,
+          7,
+          6,
+          2
+        ]
+      ]
     },
     "0603": {
       "start": [
         [
-          128,
-          145,
-          11,
-          10,
-          0
+          147,
+          142,
+          8,
+          8,
+          -5
         ],
         [
-          216,
-          145,
-          11,
-          10,
-          0
+          212,
+          143,
+          7,
+          9,
+          7
         ]
       ],
-      "flag": null,
       "source": {
         "start": "images/shoulder-press-machine/start.webp",
         "end": "images/shoulder-press-machine/end.webp"
-      }
+      },
+      "end": [
+        [
+          163,
+          134,
+          8,
+          8,
+          -5
+        ],
+        [
+          222,
+          128,
+          7,
+          9,
+          10
+        ]
+      ]
     },
     "0652": {
       "start": [
         [
-          158,
+          162,
           130,
-          10,
-          22,
-          6
+          7,
+          17,
+          13
         ],
         [
-          197,
-          130,
-          10,
-          22,
-          -6
+          195,
+          129,
+          7,
+          16,
+          -11
         ]
       ],
       "end": [
         [
-          145,
-          95,
-          11,
-          20,
-          6
+          170,
+          58,
+          6,
+          13,
+          10
         ],
         [
-          200,
-          95,
-          11,
-          20,
-          -6
+          198,
+          57,
+          6,
+          13,
+          -11
         ]
       ],
-      "flag": "lats at the sides below the armpit",
       "source": {
         "start": "images/pull-up/start.webp",
         "end": "images/pull-up/end.webp"
       }
     },
     "0739": {
-      "start": [
-        [
-          196,
-          180,
-          14,
-          11,
-          -15
-        ]
-      ],
-      "flag": "glutes behind the reclined hip",
+      "start": [],
       "source": {
         "start": "images/leg-press/start.webp",
         "end": "images/leg-press/end.webp"
-      }
+      },
+      "end": [],
+      "omit_reason": "Glutes hidden by the seated angle and backrest."
     },
     "0743": {
-      "start": [
-        [
-          165,
-          168,
-          14,
-          11,
-          20
-        ]
-      ],
-      "flag": "glutes under the shorts, seated",
-      "end": [
-        [
-          200,
-          206,
-          15,
-          12,
-          10
-        ]
-      ],
+      "start": [],
+      "end": [],
       "source": {
         "start": "images/hack-squat/start.webp",
         "end": "images/hack-squat/end.webp"
-      }
+      },
+      "omit_reason": "Glutes obscured by the backrest; the visible thigh is not the designated target."
     },
     "0773": {
       "start": [
@@ -495,43 +496,28 @@
           0
         ]
       ],
-      "flag": null,
       "source": {
         "start": "images/smith-machine-calf-raise/start.webp",
         "end": "images/smith-machine-calf-raise/end.webp"
-      }
-    },
-    "0811": {
-      "start": [
-        [
-          152,
-          198,
-          18,
-          13,
-          -5
-        ],
-        [
-          212,
-          198,
-          18,
-          13,
-          5
-        ]
-      ],
+      },
       "end": [
         [
-          188,
-          200,
-          15,
-          26,
-          0
+          198,
+          226,
+          8,
+          16,
+          3
         ]
-      ],
-      "flag": "quads on the front of the squatting thigh",
+      ]
+    },
+    "0811": {
+      "start": [],
+      "end": [],
       "source": {
         "start": "images/trap-bar-deadlift/start.webp",
         "end": "images/trap-bar-deadlift/end.webp"
-      }
+      },
+      "omit_reason": "Glutes not visible from the front in either pose."
     },
     "1372": {
       "start": [
@@ -543,11 +529,19 @@
           0
         ]
       ],
-      "flag": null,
       "source": {
         "start": "images/standing-calf-raise-machine/start.webp",
         "end": "images/standing-calf-raise-machine/end.webp"
-      }
+      },
+      "end": [
+        [
+          229,
+          220,
+          8,
+          17,
+          6
+        ]
+      ]
     }
   }
 }

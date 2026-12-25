@@ -2,7 +2,9 @@
 """Build the 24 CC0 exercise GIFs from local `<id>-start/end.webp` frame pairs.
 
 See exercise-gif-regions.json for the pinned source revision, source paths and
-region coordinates in the square 360px output. Use Pillow and NumPy to run.
+hand-placed coordinates for both poses in the square 360px output. Exercises
+with an empty region list keep the animation without a highlight. Use Pillow
+and NumPy to run.
 """
 import argparse
 import json
@@ -52,32 +54,6 @@ def coverage(im, regions):
         feathered = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius))
         combined = np.maximum(combined, np.asarray(feathered, dtype=float) / 255)
     return combined * body * ALPHA
-
-
-def settle(start, end, regions):
-    """Match local grey texture where there is no hand-authored end region."""
-    start_l, end_l = (np.asarray(im.convert('L'), dtype=float) for im in (start, end))
-    result = []
-    half, reach = 34, 64
-    for cx, cy, rx, ry, angle in regions:
-        template = start_l[cy-half:cy+half, cx-half:cx+half]
-        template = template - template.mean()
-        template_norm = np.sqrt((template ** 2).sum()) + 1e-6
-        best = (0.0, 0, 0)
-        for dy in range(-reach, reach + 1, 2):
-            for dx in range(-reach, reach + 1, 2):
-                x, y = cx + dx, cy + dy
-                if not (half <= x < S - half and half <= y < S - half):
-                    continue
-                tile = end_l[y-half:y+half, x-half:x+half]
-                tile = tile - tile.mean()
-                tile_norm = np.sqrt((tile ** 2).sum()) + 1e-6
-                score = float((template * tile).sum() / (template_norm * tile_norm)) - 0.0015 * (abs(dx) + abs(dy))
-                if score > best[0]:
-                    best = (score, dx, dy)
-        _, dx, dy = best
-        result.append((cx + dx, cy + dy, rx, ry, angle))
-    return result
 
 
 def make_palette():
@@ -162,10 +138,11 @@ def save_gif(path, frames):
 def build(mid, start_path, end_path, out_path):
     spec = REGIONS[mid]
     start, end = load(start_path), load(end_path)
-    end_regions = spec.get('end') or settle(start, end, spec['start'])
-    frames = (index_frame(start, coverage(start, spec['start'])), index_frame(end, coverage(end, end_regions)))
-    if any(not np.any(frame >= GREY) for frame in frames):
-        raise ValueError(f'{mid}: no red in one or both poses')
+    regions = (spec['start'], spec['end'])
+    frames = tuple(index_frame(im, coverage(im, marks)) for im, marks in zip((start, end), regions))
+    for frame, marks in zip(frames, regions):
+        if bool(np.any(frame >= GREY)) != bool(marks):
+            raise ValueError(f'{mid}: encoded highlight does not match the pose map')
     save_gif(out_path, frames)
 
 
@@ -181,7 +158,7 @@ def main():
     args.out_dir.mkdir(parents=True, exist_ok=True)
     for mid,start,end in pairs:
         build(mid, start, end, args.out_dir / f'{mid}.gif')
-    print(f'Built {len(pairs)} GIFs; {sum(bool(spec["flag"]) for spec in REGIONS.values())} placements flagged for review.')
+    print(f'Built {len(pairs)} GIFs; {sum(not spec["start"] and not spec["end"] for spec in REGIONS.values())} GIFs deliberately left unmarked.')
 
 
 if __name__ == '__main__':
