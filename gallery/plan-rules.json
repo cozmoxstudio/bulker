@@ -1,0 +1,1235 @@
+{
+ "age_bands": {
+  "16_17": {
+   "volume_multiplier": 0.8,
+   "max_sessions_per_week": 3,
+   "rep_range": [
+    6,
+    15
+   ],
+   "rir": [
+    2,
+    3
+   ],
+   "power_work": "not required",
+   "rules": [
+    "supervised technique first",
+    "no 1RM testing until technique is mastered",
+    "no extreme loading or maximal lifts"
+   ],
+   "protein_g_per_kg": [
+    1.5,
+    1.8
+   ],
+   "evidence": "moderate",
+   "sources": [
+    "faigenbaum2009"
+   ]
+  },
+  "18_29": {
+   "volume_multiplier": 1.0,
+   "max_sessions_per_week": 6,
+   "rules": [
+    "baseline rules apply"
+   ],
+   "evidence": "strong",
+   "sources": [
+    "acsm2009"
+   ]
+  },
+  "30_44": {
+   "volume_multiplier": 0.95,
+   "max_sessions_per_week": 5,
+   "rules": [
+    "baseline rules; expect slightly slower recovery from very high volume"
+   ],
+   "evidence": "weak",
+   "sources": [
+    "acsm2009"
+   ]
+  },
+  "45_59": {
+   "volume_multiplier": 0.85,
+   "max_sessions_per_week": 5,
+   "rules": [
+    "keep 1-3 RIR",
+    "reduce axial spinal loading",
+    "add 1-2 power sets per session (fast concentric intent, 40-60% 1RM)",
+    "longer warm-up"
+   ],
+   "evidence": "weak",
+   "sources": [
+    "fragala2019"
+   ]
+  },
+  "60+": {
+   "volume_multiplier": 0.7,
+   "max_sessions_per_week": 3,
+   "sets_per_exercise": [
+    2,
+    3
+   ],
+   "rep_range_strength": [
+    6,
+    12
+   ],
+   "power_work": {
+    "load_pct_1rm": [
+     40,
+     60
+    ],
+    "sets": [
+     1,
+     3
+    ],
+    "reps": [
+     6,
+     10
+    ],
+    "intent": "fast concentric",
+    "required": true
+   },
+   "protein_g_per_kg": [
+    1.2,
+    1.6
+   ],
+   "rules": [
+    "2-3 sessions per week on non-consecutive days",
+    "gradual load ramps for tendons",
+    "include balance work"
+   ],
+   "evidence": "moderate",
+   "sources": [
+    "fragala2019",
+    "bauer2013"
+   ]
+  },
+  "rule": "Multiply weekly sets by volume_multiplier, then round to whole sets. Never reduce below the minimum effective volume for the experience level."
+ },
+ "deload_practice": {
+  "schedule": "proactive every 4-8 weeks; advanced closer to 4",
+  "how": "volume down 30-50%: sets per exercise drop to round(sets x 0.55) with a floor of 2 (a 3-set exercise becomes 2, a 33% cut, which is the smallest cut a set-based plan can express), RPE 6-8",
+  "beginners": "a beginner in year one does not need a deload",
+  "reactive_triggers": [
+   "reps stall on most lifts across 2 sessions",
+   "prescribed RIR no longer achievable at the same load",
+   "joint pain above 3/10 for over a week"
+  ],
+  "disagreement": "Menno argues scheduled deloads have no evidence and prefers reactive only; majority practice is proactive for intermediate and above",
+  "source_urls": [
+   "https://www.youtube.com/watch?v=LT_aBQatj5s",
+   "https://www.youtube.com/watch?v=cfXTQmFRjWU"
+  ],
+  "schedule_weeks": [
+   5,
+   9
+  ],
+  "volume_factor": 0.55
+ },
+ "exercise_overrides": {
+  "Trap Bar Deadlift": {
+   "primary": "glutes",
+   "note": "a hinge, but hamstring involvement is limited; crediting it as full hamstring work inflated hamstring volume"
+  },
+  "rule": "an exercise may override the muscle it credits when the pattern misrepresents it"
+ },
+ "generation_parameters": {
+  "assume_calf_added": {
+   "default": true,
+   "meaning": "the three calf exercises outside the 415 are in the pool at the bodyweight and dumbbell tiers, always illustrated=false. Turned on 24 Dec 2026 by product decision: calves are in the user's own program and a home/band user otherwise gets zero calf work. Nothing else from outside the 415 is allowed in."
+  },
+  "carry_required": {
+   "default": false,
+   "meaning": "carry is an optional pattern"
+  },
+  "arabic_layer": {
+   "default": "display only, keyed off the English identity, dictionary seeded from the 24-plan names"
+  }
+ },
+ "nutrition": {
+  "energy": {
+   "ree_equation": {
+    "name": "Mifflin-St Jeor",
+    "male": "10*weight_kg + 6.25*height_cm - 5*age_years + 5",
+    "female": "10*weight_kg + 6.25*height_cm - 5*age_years - 161",
+    "accuracy": "Within about 10% of measured resting expenditure in roughly 80% of non-obese adults; individual error typically +/-10-15%.",
+    "evidence": "strong",
+    "sources": [
+     "mifflin1990",
+     "frankenfield2005"
+    ],
+    "alternatives": {
+     "cunningham_if_lean_mass_known": "500 + 22*lean_body_mass_kg (use only with a reliable body-fat measurement)",
+     "harris_benedict_revised": "slightly less accurate than Mifflin in the comparison studies"
+    }
+   },
+   "activity_multipliers": {
+    "sedentary": 1.2,
+    "light": 1.375,
+    "moderate": 1.55,
+    "very_active": 1.725,
+    "extra_active": 1.9,
+    "evidence": "weak",
+    "sources": [],
+    "notes": "Classical PAL ladder; not individually validated. Use only to set the first week, then replace with the measured TDEE below."
+   },
+   "tdee_back_calculation": {
+    "formula": "TDEE ~= average_daily_intake_kcal - (weekly_weight_change_kg * 1100)",
+    "minimum_days_of_data": 14,
+    "preferred_days": 21,
+    "evidence": "moderate",
+    "notes": "Far more accurate than any multiplier once 2-3 weeks of intake and morning weights exist. Use weekly averages, never single days."
+   }
+  },
+  "surplus": {
+   "unit": "percent above TDEE and target rate of body-weight gain",
+   "by_experience": {
+    "novice": {
+     "surplus_pct": [
+      10,
+      20
+     ],
+     "kcal_per_day": [
+      250,
+      500
+     ],
+     "rate_pct_bw_per_week": [
+      0.25,
+      0.5
+     ],
+     "evidence": "moderate",
+     "sources": [
+      "iraki2019",
+      "slater2019"
+     ]
+    },
+    "intermediate": {
+     "surplus_pct": [
+      5,
+      15
+     ],
+     "kcal_per_day": [
+      150,
+      350
+     ],
+     "rate_pct_bw_per_week": [
+      0.2,
+      0.35
+     ],
+     "evidence": "weak",
+     "sources": [
+      "iraki2019",
+      "slater2019"
+     ]
+    },
+    "advanced": {
+     "surplus_pct": [
+      5,
+      10
+     ],
+     "kcal_per_day": [
+      100,
+      250
+     ],
+     "rate_pct_bw_per_week": [
+      0.1,
+      0.2
+     ],
+     "evidence": "weak",
+     "sources": [
+      "iraki2019",
+      "slater2019"
+     ]
+    }
+   },
+   "by_body_fat": {
+    "male_above_18_20_pct_or_female_above_28_30_pct": {
+     "surplus_pct": [
+      0,
+      5
+     ],
+     "mode": "maintenance or recomp",
+     "evidence": "moderate",
+     "sources": [
+      "slater2019"
+     ]
+    }
+   },
+   "underweight_priority": "If BMI < 18.5 or the user is visibly underweight, use the top of the novice surplus range and prioritise total intake and liquid calories over precision.",
+   "large_surplus": {
+    "verdict": "A very large surplus adds mostly fat for a small extra gain in lean mass; it is rarely justified except when severely underweight.",
+    "evidence": "moderate",
+    "sources": [
+     "slater2019"
+    ]
+   }
+  },
+  "macros": {
+   "protein_g_per_kg": {
+    "hypertrophy_surplus_or_maintenance": [
+     1.6,
+     2.2
+    ],
+    "breakpoint_evidence": "Meta-regression breakpoint 1.62 g/kg/day, 95% CI 1.03-2.20, so individual needs vary; treat 1.6 as a floor, not a ceiling.",
+    "caloric_deficit": {
+     "g_per_kg_ffm": [
+      2.3,
+      3.1
+     ]
+    },
+    "older_adults_60_plus": [
+     1.2,
+     1.6
+    ],
+    "plant_based": "increase by 10-20%",
+    "per_meal_g_per_kg": [
+     0.4,
+     0.55
+    ],
+    "meals_per_day": [
+     3,
+     4
+    ],
+    "evidence": "strong",
+    "sources": [
+     "morton2018",
+     "jager2017",
+     "helms2014",
+     "stokes2018",
+     "schoenfeld2018meal"
+    ]
+   },
+   "fat": {
+    "g_per_kg": [
+     0.5,
+     1.0
+    ],
+    "pct_kcal": [
+     20,
+     30
+    ],
+    "minimum_g_per_kg": 0.5,
+    "evidence": "moderate",
+    "sources": [
+     "helms2014",
+     "whittaker2021"
+    ],
+    "notes": "Very low fat (<15-20% kcal) lowers testosterone in men; effects on hypertrophy within normal ranges are not established."
+   },
+   "carbohydrate": {
+    "g_per_kg": [
+     3,
+     5
+    ],
+    "g_per_kg_high_volume": [
+     5,
+     7
+    ],
+    "rule": "Fill remaining calories after protein and fat with carbohydrate.",
+    "evidence": "moderate",
+    "sources": [
+     "iraki2019"
+    ]
+   },
+   "fiber": {
+    "g_per_1000_kcal": 14,
+    "absolute_g_per_day": [
+     25,
+     38
+    ],
+    "cap_in_large_surplus_g": [
+     50,
+     60
+    ],
+    "evidence": "moderate",
+    "sources": [
+     "dahl2015"
+    ]
+   },
+   "fluids": {
+    "men_l_per_day": [
+     3.0,
+     3.7
+    ],
+    "women_l_per_day": [
+     2.2,
+     2.7
+    ],
+    "evidence": "moderate",
+    "sources": [
+     "sawka2005"
+    ]
+   }
+  },
+  "low_appetite_ectomorph_case": {
+   "context": "The anchor user profile (lean, hard to gain) is a low-appetite, high-NEAT problem, not a broken metabolism.",
+   "actions": [
+    "add 1-2 liquid calorie meals (milk, oats, peanut butter, olive oil, fruit juice) instead of forcing more solid food",
+    "prefer energy-dense, lower-fiber carbohydrate sources around training",
+    "keep fiber under about 50 g/day during the surplus",
+    "track weekly average weight rather than daily",
+    "recalculate TDEE every 2-3 weeks and raise intake again if the trend stalls"
+   ],
+   "evidence": "moderate",
+   "sources": [
+    "mourao2007",
+    "dahl2015"
+   ],
+   "note": "Constitutional thinness shows normal or slightly low resting metabolism adjusted for lean mass; the limiting factor is usually intake and spontaneous activity, not a fast furnace."
+  },
+  "creatine": {
+   "dose_g_per_day": [
+    3,
+    5
+   ],
+   "g_per_kg_per_day": 0.03,
+   "loading_optional": {
+    "g_per_kg_per_day": 0.3,
+    "days": [
+     5,
+     7
+    ]
+   },
+   "expected_lean_gain_kg_over_8_12wk": [
+    1,
+    2
+   ],
+   "evidence": "strong",
+   "sources": [
+    "kreider2017"
+   ],
+   "notes": "The only supplement with strong evidence for lean mass beyond protein."
+  },
+  "supplements_other": {
+   "protein_powder": {
+    "verdict": "convenience food, not magic",
+    "evidence": "strong",
+    "sources": [
+     "morton2018"
+    ]
+   },
+   "beta_alanine": {
+    "verdict": "helps 1-4 min high-rep work capacity; little direct hypertrophy",
+    "evidence": "moderate",
+    "sources": [
+     "kerksick2018"
+    ]
+   },
+   "citrulline": {
+    "verdict": "small acute performance effect",
+    "evidence": "weak",
+    "sources": [
+     "kerksick2018"
+    ]
+   },
+   "hmb": {
+    "verdict": "redundant with adequate protein; useful mainly in untrained or deficient states",
+    "evidence": "weak",
+    "sources": [
+     "kerksick2018"
+    ]
+   },
+   "bcaa_glutamine_test_boosters": {
+    "verdict": "marketing when protein intake is adequate",
+    "evidence": "no_evidence",
+    "sources": [
+     "kerksick2018"
+    ]
+   },
+   "vitamin_d_omega3": {
+    "verdict": "correct deficiencies; do not expect hypertrophy",
+    "evidence": "weak",
+    "sources": [
+     "kerksick2018"
+    ]
+   }
+  },
+  "adjustment_algorithm": {
+   "cadence_days": 14,
+   "inputs": [
+    "daily morning weight",
+    "weekly weight average",
+    "waist circumference",
+    "session performance"
+   ],
+   "rules": [
+    "If average weekly gain is below the target rate for 2 consecutive weeks and performance is flat, add 150-250 kcal/day.",
+    "If average weekly gain is more than twice the target rate, or waist grows faster than the weight trend predicts, remove 150-250 kcal/day.",
+    "If weight is stable but performance is rising, do not change calories.",
+    "Never change more than 300 kcal/day at once."
+   ],
+   "evidence": "weak",
+   "sources": [
+    "slater2019",
+    "frankenfield2005"
+   ]
+  },
+  "goal_variants": {
+   "hypertrophy": {
+    "calories": "surplus per experience table",
+    "protein": [
+     1.6,
+     2.2
+    ],
+    "training": "anchor program as written"
+   },
+   "hypertrophy_strength": {
+    "calories": "surplus at the low end",
+    "protein": [
+     1.6,
+     2.2
+    ],
+    "training": "main lifts 3-6 reps at 1-2 RIR, accessories 8-15; add 1-2 top sets before accessories"
+   },
+   "recomp": {
+    "calories": "maintenance +/- 5%",
+    "protein": [
+     2.0,
+     2.4
+    ],
+    "training": "keep volume at the intermediate optimum; prioritise progression over calorie change"
+   },
+   "fat_loss": {
+    "calories": "deficit 10-20%",
+    "protein_g_per_kg_ffm": [
+     2.3,
+     3.1
+    ],
+    "rate_pct_bw_per_week": [
+     0.5,
+     1.0
+    ],
+    "training": "keep the same sets, drop RIR by 0 (train slightly further from failure) if recovery drops"
+   },
+   "general_health": {
+    "calories": "maintenance",
+    "protein": [
+     1.2,
+     1.6
+    ],
+    "training": "2-3 full-body sessions, 2-3 sets per exercise, 8-15 reps"
+   }
+  }
+ },
+ "pattern_muscle_credit": {
+  "squat": {
+   "quads": 1.0
+  },
+  "hinge": {
+   "hamstrings": 1.0
+  },
+  "lunge_single_leg": {
+   "quads": 1.0
+  },
+  "horizontal_push": {
+   "chest": 1.0
+  },
+  "vertical_push": {
+   "front_delts": 1.0
+  },
+  "horizontal_pull": {
+   "mid_back": 1.0
+  },
+  "vertical_pull": {
+   "lats": 1.0
+  },
+  "shoulder_abduction": {
+   "side_delts": 1.0
+  },
+  "rear_delt": {
+   "rear_delts": 1.0
+  },
+  "elbow_flexion": {
+   "biceps": 1.0
+  },
+  "elbow_extension": {
+   "triceps": 1.0
+  },
+  "knee_flexion": {
+   "hamstrings": 1.0
+  },
+  "knee_extension": {
+   "quads": 1.0
+  },
+  "plantarflexion": {
+   "calves": 1.0
+  },
+  "core": {
+   "abs": 1.0
+  },
+  "carry": {
+   "abs": 1.0
+  }
+ },
+ "pattern_region": {
+  "unit": "which session a pattern belongs in",
+  "map": {
+   "squat": "lower",
+   "hinge": "lower",
+   "lunge_single_leg": "lower",
+   "knee_flexion": "lower",
+   "knee_extension": "lower",
+   "plantarflexion": "lower",
+   "horizontal_push": "push",
+   "vertical_push": "push",
+   "shoulder_abduction": "push",
+   "elbow_extension": "push",
+   "horizontal_pull": "pull",
+   "vertical_pull": "pull",
+   "elbow_flexion": "pull",
+   "core": "any",
+   "carry": "any",
+   "rear_delt": "pull"
+  },
+  "rule": "a pattern may only be added to a session whose split already trains that region; core and carry fit anywhere. If no eligible session has room, the pattern stays out and the shortfall is recorded in diagnostics. Never place a movement in the wrong session to make a volume counter look better.",
+  "evidence": "product_decision"
+ },
+ "progression_practice": {
+  "novice": {
+   "model": "linear",
+   "add_per_session": {
+    "upper_body_lb": 2.5,
+    "lower_body_lb": 5.0
+   },
+   "last_set": "AMRAP so the lifter learns effort",
+   "reset": "drop 10% when the last set falls under 15 total reps",
+   "reps": "compound 3x5-8, isolation 2x10-15"
+  },
+  "intermediate": {
+   "model": "dynamic double progression",
+   "rule": "first set is the gauge: when it reaches the top of the range, add load next session and drop back into the range, reducing load on later sets if needed",
+   "load_step_pct": [
+    2,
+    5
+   ]
+  },
+  "advanced": {
+   "model": "dynamic double progression plus one added set as a last resort"
+  },
+  "rir": {
+   "compound": [
+    1,
+    3
+   ],
+   "isolation": [
+    0,
+    2
+   ],
+   "last_isolation_set": "to failure",
+   "heavy_free_compound": "leave 1-2 in the tank even on the last set"
+  },
+  "source_urls": [
+   "https://www.youtube.com/watch?v=EbfdMaV7qqM",
+   "https://www.youtube.com/watch?v=cEEyH6JtCqQ",
+   "https://thefitness.wiki/routines/r-fitness-basic-beginner-routine/"
+  ],
+  "evidence": "practice, with the beginner numbers coming from the r/Fitness beginner routine"
+ },
+ "rep_rir_rest_by_pattern": {
+  "rule": "values are ranges; the generator takes the low end for a novice and the middle for everyone else",
+  "squat": {
+   "reps": [
+    6,
+    10
+   ],
+   "rir": 2,
+   "rest_sec": 180,
+   "class": "compound_heavy"
+  },
+  "hinge": {
+   "reps": [
+    6,
+    10
+   ],
+   "rir": 2,
+   "rest_sec": 180,
+   "class": "compound_heavy"
+  },
+  "horizontal_push": {
+   "reps": [
+    8,
+    12
+   ],
+   "rir": 1.5,
+   "rest_sec": 150,
+   "class": "compound_upper"
+  },
+  "horizontal_pull": {
+   "reps": [
+    8,
+    12
+   ],
+   "rir": 1.5,
+   "rest_sec": 150,
+   "class": "compound_upper"
+  },
+  "vertical_push": {
+   "reps": [
+    8,
+    12
+   ],
+   "rir": 1.5,
+   "rest_sec": 150,
+   "class": "compound_upper"
+  },
+  "vertical_pull": {
+   "reps": [
+    8,
+    12
+   ],
+   "rir": 1.5,
+   "rest_sec": 150,
+   "class": "compound_upper"
+  },
+  "lunge_single_leg": {
+   "reps": [
+    8,
+    12
+   ],
+   "rir": 1.5,
+   "rest_sec": 120,
+   "class": "compound_upper"
+  },
+  "shoulder_abduction": {
+   "reps": [
+    10,
+    15
+   ],
+   "rir": 0.5,
+   "rest_sec": 90,
+   "class": "isolation"
+  },
+  "elbow_flexion": {
+   "reps": [
+    10,
+    15
+   ],
+   "rir": 0.5,
+   "rest_sec": 90,
+   "class": "isolation"
+  },
+  "elbow_extension": {
+   "reps": [
+    10,
+    15
+   ],
+   "rir": 0.5,
+   "rest_sec": 90,
+   "class": "isolation"
+  },
+  "plantarflexion": {
+   "reps": [
+    10,
+    15
+   ],
+   "rir": 0.5,
+   "rest_sec": 90,
+   "class": "isolation"
+  },
+  "knee_flexion": {
+   "reps": [
+    10,
+    15
+   ],
+   "rir": 0.5,
+   "rest_sec": 90,
+   "class": "isolation"
+  },
+  "knee_extension": {
+   "reps": [
+    10,
+    15
+   ],
+   "rir": 0.5,
+   "rest_sec": 90,
+   "class": "isolation"
+  },
+  "core": {
+   "reps": [
+    10,
+    15
+   ],
+   "rir": 0.5,
+   "rest_sec": 90,
+   "class": "isolation"
+  },
+  "carry": {
+   "reps": [
+    20,
+    30
+   ],
+   "rir": 1,
+   "rest_sec": 90,
+   "class": "isolation"
+  },
+  "goal_overrides": {
+   "hypertrophy_strength": {
+    "main_compound_reps": [
+     3,
+     6
+    ],
+    "main_compound_rir": 1.5
+   },
+   "fat_loss": {
+    "rir_bonus": 0
+   }
+  },
+  "evidence": "moderate: rep ranges and rest from the cited meta-analyses; the per-pattern table is a product decision",
+  "rear_delt": {
+   "reps": [
+    12,
+    20
+   ],
+   "rir": 0.5,
+   "rest_sec": 75,
+   "class": "isolation"
+  }
+ },
+ "safety_gates": {
+  "min_age_for_generated_plan": 18,
+  "under_age_action": "no_plan: لا نولّد خطة لمن هو أقل من 18 — تحويل لولي الأمر ومدرب مؤهل",
+  "declared_injury_action": "no_plan: لا نولّد خطة لأي إصابة معلنة قبل وجود ميتاداتا وضعية لكل تمرين + قائمة مسموحة مراجعة لكل إصابة ومستوى أدوات + فحص أعلام حمراء",
+  "pregnancy_action": "no_plan: تحويل لطبيب",
+  "unknown_injury_action": "no_plan: إصابة غير معروفة = رفض، ممنوع المرور بصمت",
+  "rationale": "طبقة الإصابة الحالية مطابقة أسماء مش تقييم إكلينيكي. أسماء زي Dumbbell Shoulder Press وArnold Press وPike Push-Up بتعدي فلتر الكتف، وإصابة غير معروفة بتعدي كل حاجة. لحد ما الطبقة تتبني صح، الرفض هو السلوك الآمن.",
+  "evidence": "product_decision",
+  "screening": {
+   "fields": [
+    "heart_condition",
+    "high_blood_pressure",
+    "diabetes"
+   ],
+   "rule": "any of them true -> no_plan with a referral"
+  },
+  "underweight": {
+   "bmi_threshold": 18.5,
+   "rule": "BMI under 18.5: no deficit is prescribed and no fat-loss plan is generated"
+  },
+  "age_refusal_below": 14
+ },
+ "session_capacity": {
+  "model": "T = warm_up + sum(sets x work_seconds + (sets-1) x rest_seconds) + (exercises-1) x transition",
+  "warm_up_minutes": 10,
+  "work_seconds_per_set": 40,
+  "transition_minutes": 1.5,
+  "calibration": "a 50-minute session lands at ~12 working sets across 4 exercises and a 70-minute session at ~18 across 6, matching RIGOR's counted plans (4-7 exercises and 9-18 working sets per day; full body 60-75 min = 17-18 sets; upper/lower 45-60 min = 12-15)",
+  "source": "practice: RIGOR 16-day plans, Outlift, RP",
+  "evidence": "inference fitted to counted published programmes"
+ },
+ "session_limits": {
+  "exercises_per_session": [
+   4,
+   8
+  ],
+  "sets_per_exercise": [
+   2,
+   4
+  ],
+  "sets_per_muscle_per_session": [
+   4,
+   8
+  ],
+  "sets_per_muscle_per_session_hard_stop": 10,
+  "rule": "above 8 hard sets for one muscle in a session, move the rest to another session or drop it. Never above 10.",
+  "evidence": "practice: Nippard ~6, RP 4-12 with >8 called too much, Menno ~11",
+  "exercises_note": "4-7 is the typical published range (RIGOR, Outlift); 8 is allowed only when the session still fits its time budget, because RIGOR's own rules permit up to 10."
+ },
+ "split_templates": {
+  "rule": "pick the fewest days that keep every muscle at <=10 hard sets per session and >=2 sessions per week; core belongs in every session of a full-body split",
+  "2": {
+   "name": "full_body_a_b",
+   "days": [
+    {
+     "label": "A",
+     "patterns": [
+      "squat",
+      "horizontal_push",
+      "horizontal_pull",
+      "core",
+      "vertical_pull",
+      "plantarflexion"
+     ]
+    },
+    {
+     "label": "B",
+     "patterns": [
+      "hinge",
+      "vertical_push",
+      "horizontal_pull",
+      "core",
+      "horizontal_push",
+      "elbow_flexion",
+      "knee_flexion"
+     ]
+    }
+   ]
+  },
+  "3": {
+   "name": "full_body_a_b_c",
+   "days": [
+    {
+     "label": "A",
+     "patterns": [
+      "squat",
+      "horizontal_push",
+      "horizontal_pull",
+      "core",
+      "plantarflexion"
+     ]
+    },
+    {
+     "label": "B",
+     "patterns": [
+      "hinge",
+      "vertical_push",
+      "vertical_pull",
+      "core",
+      "knee_flexion"
+     ]
+    },
+    {
+     "label": "C",
+     "patterns": [
+      "lunge_single_leg",
+      "horizontal_push",
+      "horizontal_pull",
+      "core",
+      "shoulder_abduction",
+      "elbow_flexion",
+      "elbow_extension",
+      "rear_delt"
+     ]
+    }
+   ]
+  },
+  "4": {
+   "name": "upper_lower_x2",
+   "days": [
+    {
+     "label": "علوي أ",
+     "patterns": [
+      "horizontal_push",
+      "horizontal_pull",
+      "vertical_pull",
+      "shoulder_abduction",
+      "elbow_extension",
+      "rear_delt"
+     ]
+    },
+    {
+     "label": "سفلي أ",
+     "patterns": [
+      "squat",
+      "hinge",
+      "knee_flexion",
+      "plantarflexion",
+      "core"
+     ]
+    },
+    {
+     "label": "علوي ب",
+     "patterns": [
+      "vertical_push",
+      "vertical_pull",
+      "horizontal_pull",
+      "horizontal_push",
+      "shoulder_abduction",
+      "elbow_flexion",
+      "rear_delt"
+     ]
+    },
+    {
+     "label": "سفلي ب",
+     "patterns": [
+      "hinge",
+      "lunge_single_leg",
+      "knee_extension",
+      "plantarflexion",
+      "core"
+     ]
+    }
+   ]
+  },
+  "5": {
+   "name": "ul_ppl_hybrid",
+   "days": [
+    {
+     "label": "علوي",
+     "patterns": [
+      "horizontal_push",
+      "horizontal_pull",
+      "vertical_pull",
+      "shoulder_abduction",
+      "elbow_extension",
+      "rear_delt"
+     ]
+    },
+    {
+     "label": "سفلي",
+     "patterns": [
+      "squat",
+      "hinge",
+      "knee_flexion",
+      "plantarflexion",
+      "core"
+     ]
+    },
+    {
+     "label": "دفع",
+     "patterns": [
+      "horizontal_push",
+      "vertical_push",
+      "shoulder_abduction",
+      "elbow_extension",
+      "rear_delt"
+     ]
+    },
+    {
+     "label": "سحب",
+     "patterns": [
+      "horizontal_pull",
+      "vertical_pull",
+      "elbow_flexion",
+      "core"
+     ]
+    },
+    {
+     "label": "أرجل",
+     "patterns": [
+      "squat",
+      "lunge_single_leg",
+      "knee_flexion",
+      "plantarflexion",
+      "core"
+     ]
+    }
+   ]
+  },
+  "6": {
+   "name": "ppl_x2",
+   "days": [
+    {
+     "label": "دفع ١",
+     "patterns": [
+      "horizontal_push",
+      "vertical_push",
+      "shoulder_abduction",
+      "elbow_extension",
+      "rear_delt"
+     ]
+    },
+    {
+     "label": "سحب ١",
+     "patterns": [
+      "vertical_pull",
+      "horizontal_pull",
+      "elbow_flexion",
+      "core"
+     ]
+    },
+    {
+     "label": "أرجل ١",
+     "patterns": [
+      "squat",
+      "hinge",
+      "knee_flexion",
+      "plantarflexion"
+     ]
+    },
+    {
+     "label": "دفع ٢",
+     "patterns": [
+      "vertical_push",
+      "horizontal_push",
+      "shoulder_abduction",
+      "elbow_extension",
+      "rear_delt"
+     ]
+    },
+    {
+     "label": "سحب ٢",
+     "patterns": [
+      "horizontal_pull",
+      "vertical_pull",
+      "elbow_flexion",
+      "core"
+     ]
+    },
+    {
+     "label": "أرجل ٢",
+     "patterns": [
+      "hinge",
+      "lunge_single_leg",
+      "knee_extension",
+      "plantarflexion"
+     ]
+    }
+   ]
+  },
+  "evidence": "practice: 2 days full body, 3 full body A/B, 4 upper/lower, 5 upper/lower + push/pull/legs hybrid, 6 PPL x2"
+ },
+ "volume_landmarks_by_muscle": {
+  "unit": "direct hard sets per week per muscle (RP volume landmarks)",
+  "source": "RP per-muscle pages, collected 24 Dec 2026; numbers are for intermediate–advanced and RP calls them a starting point, not gospel",
+  "muscles": {
+   "chest": {
+    "mv": 4,
+    "mev": 6,
+    "mav_session": [
+     4,
+     12
+    ],
+    "mrv_2_sessions": 20,
+    "mrv_4_sessions": 30,
+    "source_url": "https://help.rpstrength.com/hc/en-us/articles/32433153518359-Chest",
+    "note_ar": "عضلة كبيرة بتاخد ضرر كبير"
+   },
+   "mid_back": {
+    "mv": 3,
+    "mev": 5,
+    "mav_session": [
+     4,
+     12
+    ],
+    "mrv_2_sessions": 10,
+    "mrv_4_sessions": 15,
+    "source_url": "https://help.rpstrength.com/hc/en-us/articles/32433434201879-Back",
+    "note_ar": "نص نصيب الظهر: RP بيعطي الظهر 6/10 ويقول يتقسم بين سحب رأسي وأفقي"
+   },
+   "lats": {
+    "mv": 3,
+    "mev": 5,
+    "mav_session": [
+     4,
+     12
+    ],
+    "mrv_2_sessions": 10,
+    "mrv_4_sessions": 15,
+    "source_url": "https://help.rpstrength.com/hc/en-us/articles/32433434201879-Back",
+    "note_ar": "النص التاني من الظهر"
+   },
+   "quads": {
+    "mv": 6,
+    "mev": 8,
+    "mav_session": [
+     4,
+     12
+    ],
+    "mrv_2_sessions": 18,
+    "mrv_4_sessions": 26,
+    "source_url": "https://help.rpstrength.com/hc/en-us/articles/32433057672599-Quads",
+    "note_ar": "اختيار التمارين بيغيّر MRV جدًا"
+   },
+   "hamstrings": {
+    "mv": 3,
+    "mev": 4,
+    "mav_session": [
+     4,
+     12
+    ],
+    "mrv_2_sessions": 12,
+    "mrv_4_sessions": 20,
+    "source_url": "https://hypertrophy.zendesk.com/hc/en-us/articles/18980872615575-Hamstrings",
+    "note_ar": "بياخد وقت طويل يرجع"
+   },
+   "glutes": {
+    "mv": 0,
+    "mev": 0,
+    "mav_session": [
+     4,
+     12
+    ],
+    "mrv_2_sessions": 12,
+    "mrv_4_sessions": 25,
+    "source_url": "https://hypertrophy.zendesk.com/hc/en-us/articles/18980613512087-Glutes",
+    "note_ar": "السكوات كفاية للصيانة؛ MEV = ٠"
+   },
+   "biceps": {
+    "mv": 4,
+    "mev": 8,
+    "mav_session": [
+     4,
+     12
+    ],
+    "mrv_2_sessions": 20,
+    "mrv_4_sessions": 30,
+    "source_url": "https://help.rpstrength.com/hc/en-us/articles/32433083158295-Biceps",
+    "note_ar": "شغل الظهر بيغطي جزء"
+   },
+   "triceps": {
+    "mv": 4,
+    "mev": 6,
+    "mav_session": [
+     4,
+     12
+    ],
+    "mrv_2_sessions": 16,
+    "mrv_4_sessions": 25,
+    "source_url": "https://help.rpstrength.com/hc/en-us/articles/32433338498967-Triceps",
+    "note_ar": "فوق ضغط الصدر"
+   },
+   "side_delts": {
+    "mv": 6,
+    "mev": 8,
+    "mav_session": [
+     4,
+     12
+    ],
+    "mrv_2_sessions": 25,
+    "mrv_4_sessions": 35,
+    "source_url": "https://help.rpstrength.com/hc/en-us/articles/32432645007255-Side-Delts",
+    "note_ar": "بيرجع بسرعة؛ ٣ جلسات+ أفضل"
+   },
+   "rear_delts": {
+    "mv": 0,
+    "mev": 6,
+    "mav_session": [
+     4,
+     12
+    ],
+    "mrv_2_sessions": 18,
+    "mrv_4_sessions": 30,
+    "source_url": "https://help.rpstrength.com/hc/en-us/articles/32432607796631-Rear-Delts",
+    "note_ar": "MEV = ٠ مع سحب الظهر، ومرة في الأسبوع مش كفاية بعد المبتدئ"
+   },
+   "front_delts": {
+    "mv": 0,
+    "mev": 0,
+    "mav_session": [
+     4,
+     12
+    ],
+    "mrv_2_sessions": 12,
+    "mrv_4_sessions": 12,
+    "source_url": "https://hypertrophy.zendesk.com/hc/en-us/articles/18980534713367-Front-Delts",
+    "note_ar": "MEV = ٠ مع الضغط؛ ١٢ مباشرة أقصى ما يتحمله"
+   },
+   "calves": {
+    "mv": 6,
+    "mev": 8,
+    "mav_session": [
+     4,
+     12
+    ],
+    "mrv_2_sessions": 16,
+    "mrv_4_sessions": 25,
+    "source_url": "https://help.rpstrength.com/hc/en-us/articles/32433232143895-Calves",
+    "note_ar": ""
+   },
+   "abs": {
+    "mv": 0,
+    "mev": 0,
+    "mav_session": [
+     4,
+     12
+    ],
+    "mrv_2_sessions": 25,
+    "mrv_4_sessions": 25,
+    "source_url": "https://hypertrophy.zendesk.com/hc/en-us/articles/32433381453463-Abs",
+    "note_ar": "MEV = ٠؛ التمرين الأساسي بيدي بطن كفاية؛ ٢٥ سقف"
+   }
+  },
+  "back_split": "product decision: RP publishes one 'back' row (MV 6 / MEV 10 / MRV 20-30). Split evenly between mid_back and lats.",
+  "evidence": "practice: RP coaching averages over thousands of clients, not a measured threshold"
+ }
+}

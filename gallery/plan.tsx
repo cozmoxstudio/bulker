@@ -24,7 +24,7 @@ const fmtRest = (s: number, lang: 'ar' | 'en') =>
     ? tr(lang, 'plan.restMin', { n: num((s / 60).toFixed(s % 60 === 0 ? 0 : 1)) })
     : tr(lang, 'plan.restSec', { n: formatInt(s) });
 
-export function PlanScreen({ onBack, onOpenExercise }: { onBack?: () => void; onOpenExercise?: (ex: PlanExercise) => void } = {}) {
+export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () => void; onOpenExercise?: (ex: PlanExercise) => void; onBuild?: () => void } = {}) {
   const t = useTokens();
   const planChoice = usePlanChoice();
   const lang = useLang();
@@ -65,6 +65,12 @@ export function PlanScreen({ onBack, onOpenExercise }: { onBack?: () => void; on
         </View>
         <View style={{ width: 32 }} />
       </View>
+
+      {/* The engine is wired in this build: the plan below is the programme
+          document's, and this is the way to the one built from his own answers. */}
+      {onBuild ? (
+        <PrimaryButton testID="open-builder" label={tr(lang, 'plan.buildOwn')} onPress={onBuild} fullWidth />
+      ) : null}
 
       {/* why this plan, in his own numbers — every line cites one of them */}
       <GlassPanel testID="plan-because" padding="lg" intensity={45}>

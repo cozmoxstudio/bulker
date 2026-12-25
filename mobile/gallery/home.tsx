@@ -660,7 +660,7 @@ function TopControls() {
   );
 }
 
-export type ScreenName = 'home' | 'workout' | 'plan' | 'nutrition' | 'profile' | 'picker' | 'stack' | 'water' | 'steps' | 'steps-gate';
+export type ScreenName = 'home' | 'workout' | 'plan' | 'nutrition' | 'profile' | 'picker' | 'stack' | 'water' | 'steps' | 'steps-gate' | 'plan-builder';
 
 export function Home({
   mode = 'training',

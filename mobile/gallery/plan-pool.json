@@ -1,0 +1,4104 @@
+{
+ "squat": {
+  "full_gym": [
+   {
+    "name": "Belt Squat",
+    "pattern": "squat",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Belt squat machine",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Box Squat",
+    "pattern": "squat",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bench",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Hack Squat",
+    "pattern": "squat",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Machine",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Leg Press",
+    "pattern": "squat",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Leg press machine",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Pendulum Squat",
+    "pattern": "squat",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Pendulum squat machine",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Seated Leg Press (Moving Plate)",
+    "pattern": "squat",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Seated leg press machine",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Seated Leg Press (Sliding Seat)",
+    "pattern": "squat",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Seated leg press machine",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Smith Machine Squat",
+    "pattern": "squat",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Smith machine",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Stability Ball Wall Squat",
+    "pattern": "squat",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Stability ball",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "V-Squat Machine",
+    "pattern": "squat",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "V-squat machine",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   }
+  ],
+  "rack_barbell_dumbbells": [
+   {
+    "name": "Barbell Back Squat",
+    "pattern": "squat",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Barbell Split Squat",
+    "pattern": "squat",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Kettlebell Goblet Squat",
+    "pattern": "squat",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Kettlebell",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Landmine Squat",
+    "pattern": "squat",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Landmine",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Front Squat",
+    "pattern": "squat",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Zercher Squat",
+    "pattern": "squat",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Overhead Squat",
+    "pattern": "squat",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   }
+  ],
+  "dumbbells_only": [
+   {
+    "name": "Dumbbell Squat",
+    "pattern": "squat",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Goblet Squat",
+    "pattern": "squat",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbell",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Sumo Squat",
+    "pattern": "squat",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbell",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Dumbbell Thruster",
+    "pattern": "squat",
+    "min_tier": "dumbbells_only",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes",
+     "shoulders"
+    ]
+   }
+  ],
+  "bands_bodyweight": [
+   {
+    "name": "Band Squat",
+    "pattern": "squat",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Resistance band",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Bodyweight Squat",
+    "pattern": "squat",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Hindu Squat",
+    "pattern": "squat",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "quads"
+    ]
+   },
+   {
+    "name": "Suspension Assisted Squat",
+    "pattern": "squat",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Suspension trainer",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Sissy Squat",
+    "pattern": "squat",
+    "min_tier": "bands_bodyweight",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "quads"
+    ]
+   }
+  ]
+ },
+ "hinge": {
+  "full_gym": [
+   {
+    "name": "Back Extension",
+    "pattern": "hinge",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Roman chair",
+    "unilateral": false,
+    "primary": [
+     "lower_back",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Cable Pull-Through",
+    "pattern": "hinge",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Hip Thrust Machine",
+    "pattern": "hinge",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Hip thrust machine",
+    "unilateral": false,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Smith Machine Hip Thrust",
+    "pattern": "hinge",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Smith machine + bench",
+    "unilateral": false,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Trap Bar Deadlift",
+    "pattern": "hinge",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Trap bar",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "quads",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Hip Adduction",
+    "pattern": "hinge",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Machine",
+    "unilateral": false,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Reverse Hyperextension (Bench)",
+    "pattern": "hinge",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Bench",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "lower_back"
+    ]
+   },
+   {
+    "name": "Smith Machine Romanian Deadlift",
+    "pattern": "hinge",
+    "min_tier": "full_gym",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Smith machine",
+    "unilateral": false,
+    "primary": [
+     "hamstrings",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Stability Ball Hamstring Curl",
+    "pattern": "hinge",
+    "min_tier": "full_gym",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Stability ball",
+    "unilateral": false,
+    "primary": [
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Glute-Ham Raise",
+    "pattern": "hinge",
+    "min_tier": "full_gym",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Glute-ham developer",
+    "unilateral": false,
+    "primary": [
+     "hamstrings"
+    ]
+   }
+  ],
+  "rack_barbell_dumbbells": [
+   {
+    "name": "Barbell Glute Bridge",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Deadlift",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Good Morning",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Hip Thrust",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell + bench",
+    "unilateral": false,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Kettlebell Deadlift",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Kettlebell",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Kettlebell Romanian Deadlift",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Kettlebell",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Kettlebell Sumo Deadlift",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Kettlebell",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Kettlebell Swing",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Kettlebell",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Landmine Romanian Deadlift",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Landmine",
+    "unilateral": false,
+    "primary": [
+     "hamstrings",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Rack Pull",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell + rack",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Romanian Deadlift",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Sumo Deadlift",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Kettlebell Clean",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Kettlebell",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "quads",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Hang Clean",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "quads",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Kettlebell Snatch",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Kettlebell",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "quads",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Power Clean",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "quads",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Snatch",
+    "pattern": "hinge",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "quads",
+     "hamstrings"
+    ]
+   }
+  ],
+  "dumbbells_only": [
+   {
+    "name": "Dumbbell Deadlift",
+    "pattern": "hinge",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Dumbbell Hip Thrust",
+    "pattern": "hinge",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbell + bench",
+    "unilateral": false,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Dumbbell Romanian Deadlift",
+    "pattern": "hinge",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "hamstrings"
+    ]
+   }
+  ],
+  "bands_bodyweight": [
+   {
+    "name": "Band Deadlift",
+    "pattern": "hinge",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Resistance band",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Band Glute Kickback",
+    "pattern": "hinge",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Resistance band",
+    "unilateral": false,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Banded Glute Bridge",
+    "pattern": "hinge",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Mini band",
+    "unilateral": false,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Bodyweight Hip Thrust",
+    "pattern": "hinge",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Glute Bridge",
+    "pattern": "hinge",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Frog Pumps",
+    "pattern": "hinge",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Hamstring Walkout",
+    "pattern": "hinge",
+    "min_tier": "bands_bodyweight",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Sliding Hamstring Curl",
+    "pattern": "hinge",
+    "min_tier": "bands_bodyweight",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Towel",
+    "unilateral": false,
+    "primary": [
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Suspension Hamstring Curl",
+    "pattern": "hinge",
+    "min_tier": "bands_bodyweight",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Suspension trainer",
+    "unilateral": false,
+    "primary": [
+     "hamstrings"
+    ]
+   }
+  ]
+ },
+ "horizontal_push": {
+  "full_gym": [
+   {
+    "name": "Assisted Dip",
+    "pattern": "horizontal_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Assisted machine",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Bench Dip",
+    "pattern": "horizontal_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bench",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Decline Push-Up",
+    "pattern": "horizontal_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bench",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Dips",
+    "pattern": "horizontal_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Parallel bars",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Incline Push-Up",
+    "pattern": "horizontal_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bench",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Machine Chest Press",
+    "pattern": "horizontal_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Machine",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Plate-Loaded Incline Chest Press",
+    "pattern": "horizontal_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Plate-loaded incline press",
+    "unilateral": false,
+    "primary": [
+     "chest"
+    ]
+   },
+   {
+    "name": "Seated Dip Machine",
+    "pattern": "horizontal_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Machine",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Smith Machine Bench Press",
+    "pattern": "horizontal_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Smith machine + bench",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Smith Machine Incline Press",
+    "pattern": "horizontal_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Smith machine + incline bench",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Standing Cable Chest Press",
+    "pattern": "horizontal_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "chest"
+    ]
+   },
+   {
+    "name": "Cable Crossover",
+    "pattern": "horizontal_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "chest"
+    ]
+   },
+   {
+    "name": "Cable Fly High To Low",
+    "pattern": "horizontal_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "chest"
+    ]
+   },
+   {
+    "name": "Cable Fly Low To High",
+    "pattern": "horizontal_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "chest"
+    ]
+   },
+   {
+    "name": "Pec Deck",
+    "pattern": "horizontal_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Machine",
+    "unilateral": false,
+    "primary": [
+     "chest"
+    ]
+   }
+  ],
+  "rack_barbell_dumbbells": [
+   {
+    "name": "Barbell Bench Press",
+    "pattern": "horizontal_push",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell + bench",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Barbell Floor Press",
+    "pattern": "horizontal_push",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Barbell Pullover",
+    "pattern": "horizontal_push",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell + bench",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "chest"
+    ]
+   },
+   {
+    "name": "Close-Grip Bench Press",
+    "pattern": "horizontal_push",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell + bench",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Decline Bench Press",
+    "pattern": "horizontal_push",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell + decline bench",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Incline Bench Press",
+    "pattern": "horizontal_push",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell + incline bench",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Kettlebell Press",
+    "pattern": "horizontal_push",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Kettlebell",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Wide Grip Bench Press",
+    "pattern": "horizontal_push",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   }
+  ],
+  "dumbbells_only": [
+   {
+    "name": "Dumbbell Chest Press",
+    "pattern": "horizontal_push",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells + bench",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Dumbbell Decline Press",
+    "pattern": "horizontal_push",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells + decline bench",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Dumbbell Floor Press",
+    "pattern": "horizontal_push",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Dumbbell Pullover",
+    "pattern": "horizontal_push",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbell + bench",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "chest"
+    ]
+   },
+   {
+    "name": "Incline Dumbbell Press",
+    "pattern": "horizontal_push",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells + incline bench",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Dumbbell Fly",
+    "pattern": "horizontal_push",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbells + bench",
+    "unilateral": false,
+    "primary": [
+     "chest"
+    ]
+   },
+   {
+    "name": "Incline Dumbbell Fly",
+    "pattern": "horizontal_push",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbells + incline bench",
+    "unilateral": false,
+    "primary": [
+     "chest"
+    ]
+   },
+   {
+    "name": "Dumbbell Squeeze Press",
+    "pattern": "horizontal_push",
+    "min_tier": "dumbbells_only",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "chest"
+    ]
+   }
+  ],
+  "bands_bodyweight": [
+   {
+    "name": "Band Chest Press",
+    "pattern": "horizontal_push",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Resistance band",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Deficit Push Up",
+    "pattern": "horizontal_push",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Diamond Push-Up",
+    "pattern": "horizontal_push",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Knee Push-Up",
+    "pattern": "horizontal_push",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Push-Up",
+    "pattern": "horizontal_push",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Suspension Chest Press",
+    "pattern": "horizontal_push",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Suspension trainer",
+    "unilateral": false,
+    "primary": [
+     "chest"
+    ]
+   },
+   {
+    "name": "Wall Push-Up",
+    "pattern": "horizontal_push",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight + wall",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Wide Push-Up",
+    "pattern": "horizontal_push",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Hindu Push-Up",
+    "pattern": "horizontal_push",
+    "min_tier": "bands_bodyweight",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Sphinx Push-Up",
+    "pattern": "horizontal_push",
+    "min_tier": "bands_bodyweight",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "triceps"
+    ]
+   },
+   {
+    "name": "Archer Push-Up",
+    "pattern": "horizontal_push",
+    "min_tier": "bands_bodyweight",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "chest",
+     "triceps"
+    ]
+   }
+  ]
+ },
+ "horizontal_pull": {
+  "full_gym": [
+   {
+    "name": "Chest-Supported T-Bar Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "T-bar row machine",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Seated Cable Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Seated Machine Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Machine",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Single-Arm Cable Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Cable machine",
+    "unilateral": true,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Reverse Pec Deck",
+    "pattern": "horizontal_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Machine",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "traps"
+    ]
+   },
+   {
+    "name": "Smith Machine Bent-Over Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "full_gym",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Smith machine",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   }
+  ],
+  "rack_barbell_dumbbells": [
+   {
+    "name": "Bent-Over Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Feet Elevated Inverted Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bar at hip height",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Inverted Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bar at hip height",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Kettlebell Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Kettlebell",
+    "unilateral": true,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Meadows Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Landmine",
+    "unilateral": true,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Pendlay Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Reverse Grip Barbell Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "T-Bar Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "T-bar (landmine)",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   }
+  ],
+  "dumbbells_only": [
+   {
+    "name": "Chest-Supported Dumbbell Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells + incline bench",
+    "unilateral": true,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Dumbbell Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbell + bench",
+    "unilateral": true,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Renegade Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Seal Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "dumbbells_only",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Dumbbells + bench",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   }
+  ],
+  "bands_bodyweight": [
+   {
+    "name": "Backpack Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Backpack",
+    "unilateral": true,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Doorway Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Doorway",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Resistance Band Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Resistance band",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Suspension Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Suspension trainer",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Table Inverted Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Sturdy table",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Towel Row",
+    "pattern": "horizontal_pull",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Towel + sturdy post",
+    "unilateral": false,
+    "primary": [
+     "back",
+     "lats"
+    ]
+   },
+   {
+    "name": "Band Pull-Apart",
+    "pattern": "horizontal_pull",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Resistance band",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "traps"
+    ]
+   },
+   {
+    "name": "Reverse Snow Angels",
+    "pattern": "horizontal_pull",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "traps"
+    ]
+   }
+  ]
+ },
+ "vertical_push": {
+  "full_gym": [
+   {
+    "name": "Machine Shoulder Press",
+    "pattern": "vertical_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Machine",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Smith Machine Overhead Press",
+    "pattern": "vertical_push",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Smith machine",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "triceps"
+    ]
+   }
+  ],
+  "rack_barbell_dumbbells": [
+   {
+    "name": "Landmine Press",
+    "pattern": "vertical_push",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Landmine",
+    "unilateral": true,
+    "primary": [
+     "shoulders",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Overhead Press",
+    "pattern": "vertical_push",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Push Press",
+    "pattern": "vertical_push",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Push Jerk",
+    "pattern": "vertical_push",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Thruster",
+    "pattern": "vertical_push",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "quads",
+     "glutes",
+     "shoulders"
+    ]
+   }
+  ],
+  "dumbbells_only": [
+   {
+    "name": "Arnold Press",
+    "pattern": "vertical_push",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells + upright bench",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Dumbbell Shoulder Press",
+    "pattern": "vertical_push",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells + upright bench",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Single Arm Overhead Press",
+    "pattern": "vertical_push",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells",
+    "unilateral": true,
+    "primary": [
+     "shoulders",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Dumbbell Scaption",
+    "pattern": "vertical_push",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "shoulders"
+    ]
+   },
+   {
+    "name": "Dumbbell Push Press",
+    "pattern": "vertical_push",
+    "min_tier": "dumbbells_only",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "triceps"
+    ]
+   }
+  ],
+  "bands_bodyweight": [
+   {
+    "name": "Band Overhead Press",
+    "pattern": "vertical_push",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Resistance band",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Pike Push-Up",
+    "pattern": "vertical_push",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Handstand Push-Up",
+    "pattern": "vertical_push",
+    "min_tier": "bands_bodyweight",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Bodyweight + wall",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "triceps"
+    ]
+   }
+  ]
+ },
+ "vertical_pull": {
+  "full_gym": [
+   {
+    "name": "Assisted Pull-Up",
+    "pattern": "vertical_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Assisted machine",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "back"
+    ]
+   },
+   {
+    "name": "Chin-Up",
+    "pattern": "vertical_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Pull-up bar",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "back"
+    ]
+   },
+   {
+    "name": "Close-Grip Lat Pulldown",
+    "pattern": "vertical_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "back"
+    ]
+   },
+   {
+    "name": "Lat Pulldown",
+    "pattern": "vertical_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "back"
+    ]
+   },
+   {
+    "name": "Machine High Row",
+    "pattern": "vertical_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "High row machine",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "back"
+    ]
+   },
+   {
+    "name": "Negative Pull-Up",
+    "pattern": "vertical_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Pull-up bar",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "back"
+    ]
+   },
+   {
+    "name": "Neutral Grip Pull Up",
+    "pattern": "vertical_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Pull-up bar",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "back"
+    ]
+   },
+   {
+    "name": "Pull-Up",
+    "pattern": "vertical_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Pull-up bar",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "back"
+    ]
+   },
+   {
+    "name": "Reverse-Grip Lat Pulldown",
+    "pattern": "vertical_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "back"
+    ]
+   },
+   {
+    "name": "Straight-Arm Pulldown",
+    "pattern": "vertical_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "back"
+    ]
+   },
+   {
+    "name": "Wide Grip Pull Up",
+    "pattern": "vertical_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Pull-up bar",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "back"
+    ]
+   },
+   {
+    "name": "Machine Pullover",
+    "pattern": "vertical_pull",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Pullover machine",
+    "unilateral": false,
+    "primary": [
+     "lats"
+    ]
+   },
+   {
+    "name": "Muscle-Up",
+    "pattern": "vertical_pull",
+    "min_tier": "full_gym",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Pull-up bar",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "back"
+    ]
+   }
+  ],
+  "rack_barbell_dumbbells": [],
+  "dumbbells_only": [],
+  "bands_bodyweight": [
+   {
+    "name": "Band Lat Pulldown",
+    "pattern": "vertical_pull",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Resistance band",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "back"
+    ]
+   },
+   {
+    "name": "Superman Pulldown",
+    "pattern": "vertical_pull",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "lats",
+     "back"
+    ]
+   }
+  ]
+ },
+ "lunge_single_leg": {
+  "full_gym": [
+   {
+    "name": "Cable Glute Kickback",
+    "pattern": "lunge_single_leg",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Cable machine",
+    "unilateral": true,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Single Leg Leg Press",
+    "pattern": "lunge_single_leg",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Leg press machine",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Step-Up",
+    "pattern": "lunge_single_leg",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Box",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Hip Abduction",
+    "pattern": "lunge_single_leg",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Machine",
+    "unilateral": true,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Machine Glute Kickback",
+    "pattern": "lunge_single_leg",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Glute kickback machine",
+    "unilateral": true,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Standing Cable Hip Abduction",
+    "pattern": "lunge_single_leg",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": true,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Smith Machine Lunge",
+    "pattern": "lunge_single_leg",
+    "min_tier": "full_gym",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Smith machine",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   }
+  ],
+  "rack_barbell_dumbbells": [
+   {
+    "name": "Kettlebell Goblet Lunge",
+    "pattern": "lunge_single_leg",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Kettlebell",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Barbell Lunge",
+    "pattern": "lunge_single_leg",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Barbell Reverse Lunge",
+    "pattern": "lunge_single_leg",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Barbell Step-Up",
+    "pattern": "lunge_single_leg",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Barbell",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Kettlebell Windmill",
+    "pattern": "lunge_single_leg",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Kettlebell",
+    "unilateral": true,
+    "primary": [
+     "obliques",
+     "core"
+    ]
+   }
+  ],
+  "dumbbells_only": [
+   {
+    "name": "Bulgarian Split Squat",
+    "pattern": "lunge_single_leg",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells + bench",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Dumbbell Lunge",
+    "pattern": "lunge_single_leg",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Dumbbell Reverse Lunge",
+    "pattern": "lunge_single_leg",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Dumbbell Step Up",
+    "pattern": "lunge_single_leg",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells + box",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Single-Leg Romanian Deadlift",
+    "pattern": "lunge_single_leg",
+    "min_tier": "dumbbells_only",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Dumbbell",
+    "unilateral": true,
+    "primary": [
+     "glutes",
+     "hamstrings"
+    ]
+   }
+  ],
+  "bands_bodyweight": [
+   {
+    "name": "Cossack Squat",
+    "pattern": "lunge_single_leg",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Curtsy Lunge",
+    "pattern": "lunge_single_leg",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Glute Bridge March",
+    "pattern": "lunge_single_leg",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Lateral Lunge",
+    "pattern": "lunge_single_leg",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Lateral Step-Up",
+    "pattern": "lunge_single_leg",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bench or step",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Reverse Lunge",
+    "pattern": "lunge_single_leg",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Single-Leg Glute Bridge",
+    "pattern": "lunge_single_leg",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Step-Down",
+    "pattern": "lunge_single_leg",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bench or step",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Clamshells",
+    "pattern": "lunge_single_leg",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Donkey Kicks",
+    "pattern": "lunge_single_leg",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Fire Hydrants",
+    "pattern": "lunge_single_leg",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Side-Lying Leg Raise",
+    "pattern": "lunge_single_leg",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Pistol Squat",
+    "pattern": "lunge_single_leg",
+    "min_tier": "bands_bodyweight",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "quads",
+     "glutes"
+    ]
+   }
+  ]
+ },
+ "core": {
+  "full_gym": [
+   {
+    "name": "Ab Wheel Rollout",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Ab wheel",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Cable Crunch",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Cable Woodchopper",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "obliques",
+     "core"
+    ]
+   },
+   {
+    "name": "Copenhagen Plank",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight + bench",
+    "unilateral": true,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Decline Crunch",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight + decline bench",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Decline Sit Up",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight + decline bench",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Hanging Knee Raise",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Pull-up bar",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Hanging Leg Raise",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Pull-up bar",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Horizontal Cable Twist",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "obliques",
+     "core"
+    ]
+   },
+   {
+    "name": "Pallof Press",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "obliques",
+     "core"
+    ]
+   },
+   {
+    "name": "Stability Ball Rollout",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Stability ball",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Toes-to-Bar",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Pull-up bar",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Cable External Rotation",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": true,
+    "primary": [
+     "shoulders"
+    ]
+   },
+   {
+    "name": "Cable Internal Rotation",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": true,
+    "primary": [
+     "shoulders"
+    ]
+   },
+   {
+    "name": "Captain's Chair Knee Raise",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Captain's chair",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Machine Abdominal Crunch",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Ab crunch machine",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Plate Pinch Hold",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Weight plates",
+    "unilateral": false,
+    "primary": [
+     "forearms"
+    ]
+   },
+   {
+    "name": "Stability Ball Crunch",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Stability ball",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Standing Twister",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Twister machine",
+    "unilateral": false,
+    "primary": [
+     "obliques"
+    ]
+   },
+   {
+    "name": "Stability Ball Knee Tuck",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Stability ball",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Dragon Flag",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Flat bench",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "L-Sit",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Parallettes",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Stability Ball Pike",
+    "pattern": "core",
+    "min_tier": "full_gym",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Stability ball",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   }
+  ],
+  "rack_barbell_dumbbells": [
+   {
+    "name": "Landmine Rotation",
+    "pattern": "core",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Landmine",
+    "unilateral": false,
+    "primary": [
+     "obliques",
+     "core"
+    ]
+   },
+   {
+    "name": "Turkish Get-Up",
+    "pattern": "core",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Kettlebell",
+    "unilateral": false,
+    "primary": [
+     "core",
+     "shoulders",
+     "glutes"
+    ]
+   }
+  ],
+  "dumbbells_only": [
+   {
+    "name": "Dumbbell Side Bend",
+    "pattern": "core",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "obliques",
+     "core"
+    ]
+   }
+  ],
+  "bands_bodyweight": [
+   {
+    "name": "Band Pallof Press",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Resistance band",
+    "unilateral": false,
+    "primary": [
+     "obliques",
+     "core"
+    ]
+   },
+   {
+    "name": "Bear Plank",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Bicycle Crunch",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "obliques",
+     "core"
+    ]
+   },
+   {
+    "name": "Bird Dog",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core",
+     "lower_back"
+    ]
+   },
+   {
+    "name": "Crunch",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Dead Bug",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Flutter Kick",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Heel Taps",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "obliques",
+     "core"
+    ]
+   },
+   {
+    "name": "Hollow Body Hold",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Inchworm",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Knee Plank",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Knee Side Plank",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "obliques",
+     "core"
+    ]
+   },
+   {
+    "name": "Leg Raise",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Plank",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Plank Shoulder Tap",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Plank Up-Down",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Reverse Crunch",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Reverse Plank",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "glutes",
+     "core"
+    ]
+   },
+   {
+    "name": "Russian Twist",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "obliques",
+     "core"
+    ]
+   },
+   {
+    "name": "Seated Knee Tuck",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Side Plank",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "obliques",
+     "core"
+    ]
+   },
+   {
+    "name": "Side Plank Hip Dip",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "obliques",
+     "core"
+    ]
+   },
+   {
+    "name": "Sit-Up",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Superman",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "lower_back",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Toe Touches",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "V-Up",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   },
+   {
+    "name": "Band External Rotation",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Resistance band",
+    "unilateral": true,
+    "primary": [
+     "shoulders"
+    ]
+   },
+   {
+    "name": "Band Internal Rotation",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Resistance band",
+    "unilateral": true,
+    "primary": [
+     "shoulders"
+    ]
+   },
+   {
+    "name": "Oblique Crunch",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "obliques"
+    ]
+   },
+   {
+    "name": "Standing Glute Squeezes",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "glutes"
+    ]
+   },
+   {
+    "name": "Towel Wring",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Towel",
+    "unilateral": false,
+    "primary": [
+     "forearms"
+    ]
+   },
+   {
+    "name": "Side Plank Leg Raise",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "obliques",
+     "glutes"
+    ]
+   },
+   {
+    "name": "Windshield Wipers",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "obliques",
+     "core"
+    ]
+   },
+   {
+    "name": "Reverse Nordic",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "intermediate",
+    "category": "isolation",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "quads"
+    ]
+   },
+   {
+    "name": "Wall Handstand Hold",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Bodyweight + wall",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "triceps"
+    ]
+   },
+   {
+    "name": "Wall Sit",
+    "pattern": "core",
+    "min_tier": "bands_bodyweight",
+    "level": "advanced",
+    "category": "compound",
+    "equipment": "Bodyweight + wall",
+    "unilateral": false,
+    "primary": [
+     "quads"
+    ]
+   }
+  ]
+ },
+ "shoulder_abduction": {
+  "full_gym": [
+   {
+    "name": "Cable Front Raise",
+    "pattern": "shoulder_abduction",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "shoulders"
+    ]
+   },
+   {
+    "name": "Cable Lateral Raise",
+    "pattern": "shoulder_abduction",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "shoulders"
+    ]
+   },
+   {
+    "name": "Machine Lateral Raise",
+    "pattern": "shoulder_abduction",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Machine",
+    "unilateral": false,
+    "primary": [
+     "shoulders"
+    ]
+   },
+   {
+    "name": "Plate Front Raise",
+    "pattern": "shoulder_abduction",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Weight plate",
+    "unilateral": false,
+    "primary": [
+     "shoulders"
+    ]
+   }
+  ],
+  "rack_barbell_dumbbells": [],
+  "dumbbells_only": [
+   {
+    "name": "Front Raise",
+    "pattern": "shoulder_abduction",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "shoulders"
+    ]
+   },
+   {
+    "name": "Lateral Raise",
+    "pattern": "shoulder_abduction",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "shoulders"
+    ]
+   }
+  ],
+  "bands_bodyweight": [
+   {
+    "name": "Band Lateral Raise",
+    "pattern": "shoulder_abduction",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Resistance band",
+    "unilateral": false,
+    "primary": [
+     "shoulders"
+    ]
+   }
+  ]
+ },
+ "rear_delt": {
+  "full_gym": [
+   {
+    "name": "Face Pull",
+    "pattern": "rear_delt",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "traps"
+    ]
+   },
+   {
+    "name": "Cable Y-Raise",
+    "pattern": "rear_delt",
+    "min_tier": "full_gym",
+    "level": "intermediate",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "traps"
+    ]
+   }
+  ],
+  "rack_barbell_dumbbells": [],
+  "dumbbells_only": [
+   {
+    "name": "Rear Delt Fly",
+    "pattern": "rear_delt",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "traps"
+    ]
+   }
+  ],
+  "bands_bodyweight": [
+   {
+    "name": "Prone T-Raise",
+    "pattern": "rear_delt",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "traps"
+    ]
+   },
+   {
+    "name": "Prone W-Raise",
+    "pattern": "rear_delt",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "traps"
+    ]
+   },
+   {
+    "name": "Prone Y-Raise",
+    "pattern": "rear_delt",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Bodyweight",
+    "unilateral": false,
+    "primary": [
+     "shoulders",
+     "traps"
+    ]
+   }
+  ]
+ },
+ "elbow_flexion": {
+  "full_gym": [
+   {
+    "name": "Cable Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "EZ-Bar Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "EZ-bar",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Machine Preacher Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Biceps curl machine",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Preacher Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "EZ-bar + preacher bench",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Reverse Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "EZ-bar",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Rope Hammer Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Single Arm Cable Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": true,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Spider Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "EZ-bar + incline bench",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   }
+  ],
+  "rack_barbell_dumbbells": [
+   {
+    "name": "Barbell Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "rack_barbell_dumbbells",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Barbell",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   }
+  ],
+  "dumbbells_only": [
+   {
+    "name": "Alternating Dumbbell Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbells",
+    "unilateral": true,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Biceps Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Concentration Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbell + bench",
+    "unilateral": true,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Cross-Body Hammer Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbell",
+    "unilateral": true,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Dumbbell Preacher Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbell + preacher bench",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Hammer Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Incline Dumbbell Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbells + incline bench",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Seated Dumbbell Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbells + bench",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Zottman Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   }
+  ],
+  "bands_bodyweight": [
+   {
+    "name": "Backpack Biceps Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Backpack",
+    "unilateral": true,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Band Bicep Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Resistance band",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   },
+   {
+    "name": "Suspension Biceps Curl",
+    "pattern": "elbow_flexion",
+    "min_tier": "bands_bodyweight",
+    "level": "intermediate",
+    "category": "isolation",
+    "equipment": "Suspension trainer",
+    "unilateral": false,
+    "primary": [
+     "biceps"
+    ]
+   }
+  ]
+ },
+ "elbow_extension": {
+  "full_gym": [
+   {
+    "name": "Cable Overhead Triceps Extension",
+    "pattern": "elbow_extension",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "triceps"
+    ]
+   },
+   {
+    "name": "Cable Triceps Kickback",
+    "pattern": "elbow_extension",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "triceps"
+    ]
+   },
+   {
+    "name": "Machine Triceps Extension",
+    "pattern": "elbow_extension",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Triceps extension machine",
+    "unilateral": false,
+    "primary": [
+     "triceps"
+    ]
+   },
+   {
+    "name": "Skull Crusher",
+    "pattern": "elbow_extension",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "EZ-bar + bench",
+    "unilateral": false,
+    "primary": [
+     "triceps"
+    ]
+   },
+   {
+    "name": "Tricep Pushdown",
+    "pattern": "elbow_extension",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Cable machine",
+    "unilateral": false,
+    "primary": [
+     "triceps"
+    ]
+   }
+  ],
+  "rack_barbell_dumbbells": [],
+  "dumbbells_only": [
+   {
+    "name": "Dumbbell Skull Crusher",
+    "pattern": "elbow_extension",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "triceps"
+    ]
+   },
+   {
+    "name": "Overhead Triceps Extension",
+    "pattern": "elbow_extension",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbell",
+    "unilateral": false,
+    "primary": [
+     "triceps"
+    ]
+   },
+   {
+    "name": "Triceps Kickback",
+    "pattern": "elbow_extension",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Dumbbell + bench",
+    "unilateral": false,
+    "primary": [
+     "triceps"
+    ]
+   }
+  ],
+  "bands_bodyweight": [
+   {
+    "name": "Band Tricep Pushdown",
+    "pattern": "elbow_extension",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Resistance band",
+    "unilateral": false,
+    "primary": [
+     "triceps"
+    ]
+   },
+   {
+    "name": "Suspension Triceps Extension",
+    "pattern": "elbow_extension",
+    "min_tier": "bands_bodyweight",
+    "level": "intermediate",
+    "category": "isolation",
+    "equipment": "Suspension trainer",
+    "unilateral": false,
+    "primary": [
+     "triceps"
+    ]
+   }
+  ]
+ },
+ "plantarflexion": {
+  "full_gym": [
+   {
+    "name": "Leg Press Calf Raise",
+    "pattern": "plantarflexion",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Leg press machine",
+    "unilateral": false,
+    "primary": [
+     "calves"
+    ]
+   },
+   {
+    "name": "Seated Calf Raise Machine",
+    "pattern": "plantarflexion",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Seated calf machine",
+    "unilateral": false,
+    "primary": [
+     "calves"
+    ]
+   }
+  ],
+  "rack_barbell_dumbbells": [],
+  "dumbbells_only": [],
+  "bands_bodyweight": []
+ },
+ "knee_flexion": {
+  "full_gym": [
+   {
+    "name": "Leg Curl",
+    "pattern": "knee_flexion",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Machine",
+    "unilateral": false,
+    "primary": [
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Seated Leg Curl",
+    "pattern": "knee_flexion",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Machine",
+    "unilateral": false,
+    "primary": [
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Standing Leg Curl Machine",
+    "pattern": "knee_flexion",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Standing leg curl machine",
+    "unilateral": true,
+    "primary": [
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Nordic Hamstring Curl",
+    "pattern": "knee_flexion",
+    "min_tier": "full_gym",
+    "level": "advanced",
+    "category": "isolation",
+    "equipment": "Feet anchored",
+    "unilateral": false,
+    "primary": [
+     "hamstrings"
+    ]
+   }
+  ],
+  "rack_barbell_dumbbells": [],
+  "dumbbells_only": [],
+  "bands_bodyweight": [
+   {
+    "name": "Band Lying Leg Curl",
+    "pattern": "knee_flexion",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Resistance band",
+    "unilateral": false,
+    "primary": [
+     "hamstrings"
+    ]
+   },
+   {
+    "name": "Standing Hamstring Curl",
+    "pattern": "knee_flexion",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "hamstrings"
+    ]
+   }
+  ]
+ },
+ "knee_extension": {
+  "full_gym": [
+   {
+    "name": "Leg Extension",
+    "pattern": "knee_extension",
+    "min_tier": "full_gym",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Machine",
+    "unilateral": false,
+    "primary": [
+     "quads"
+    ]
+   }
+  ],
+  "rack_barbell_dumbbells": [],
+  "dumbbells_only": [],
+  "bands_bodyweight": [
+   {
+    "name": "Band Leg Extension",
+    "pattern": "knee_extension",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Resistance band",
+    "unilateral": true,
+    "primary": [
+     "quads"
+    ]
+   },
+   {
+    "name": "Seated Knee Extension",
+    "pattern": "knee_extension",
+    "min_tier": "bands_bodyweight",
+    "level": "beginner",
+    "category": "isolation",
+    "equipment": "Bodyweight",
+    "unilateral": true,
+    "primary": [
+     "quads"
+    ]
+   }
+  ]
+ },
+ "carry": {
+  "full_gym": [],
+  "rack_barbell_dumbbells": [],
+  "dumbbells_only": [
+   {
+    "name": "Farmer's Walk",
+    "pattern": "carry",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Heavy dumbbells",
+    "unilateral": false,
+    "primary": [
+     "traps",
+     "core"
+    ]
+   },
+   {
+    "name": "Overhead Carry",
+    "pattern": "carry",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbell",
+    "unilateral": true,
+    "primary": [
+     "shoulders",
+     "core"
+    ]
+   },
+   {
+    "name": "Suitcase Carry",
+    "pattern": "carry",
+    "min_tier": "dumbbells_only",
+    "level": "beginner",
+    "category": "compound",
+    "equipment": "Dumbbell",
+    "unilateral": true,
+    "primary": [
+     "obliques",
+     "core"
+    ]
+   },
+   {
+    "name": "Dumbbell Front Rack Carry",
+    "pattern": "carry",
+    "min_tier": "dumbbells_only",
+    "level": "intermediate",
+    "category": "compound",
+    "equipment": "Dumbbells",
+    "unilateral": false,
+    "primary": [
+     "core"
+    ]
+   }
+  ],
+  "bands_bodyweight": []
+ }
+}

@@ -28,6 +28,9 @@ import { Onboarding, OnboardingValues } from './gallery/onboarding';
 import type { ActivityLevel } from './gallery/data';
 import { ProfileScreen } from './gallery/profile';
 import { PlanScreen } from './gallery/plan';
+import { PlanBuilder } from './gallery/plan-builder';
+import { GeneratedPlan } from './gallery/plan-generated';
+import { loadPlan, useGeneratedPlan } from './gallery/plan-store';
 import { ExerciseTracker } from './gallery/exercise';
 import type { PlanExercise } from './gallery/data';
 import { WorkoutScreen } from './gallery/workout';
@@ -42,7 +45,7 @@ I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
 
 /** What this build can actually draw. Everything else keeps you where you are. */
-const BUILT: ScreenName[] = ['home', 'water', 'steps', 'steps-gate', 'profile', 'plan', 'workout', 'nutrition'];
+const BUILT: ScreenName[] = ['home', 'water', 'steps', 'steps-gate', 'profile', 'plan', 'workout', 'nutrition', 'plan-builder'];
 
 /**
  * A tap that does nothing reads as a broken app. Four of the eight destinations are
@@ -60,6 +63,7 @@ const SCREEN_LABEL: Partial<Record<ScreenName, string>> = {
   profile: 'الحساب',
   stack: 'سجل التمرين',
   picker: 'اختيار الخطة',
+  'plan-builder': 'بناء الخطة',
 };
 
 function Shell() {
@@ -83,6 +87,9 @@ function Shell() {
   /* The tracker opens over the plan, from any exercise row: it is the one screen
      where a planned set becomes a recorded one. */
   const [openExercise, setOpenExercise] = useState<PlanExercise | null>(null);
+  /* The plan the engine built on this phone. When it exists the plan tab shows
+     it; when it does not, the tab is the programme document plus the way in. */
+  const generatedPlan = useGeneratedPlan();
   /*
    * First run asks for the four numbers every target is computed from. It is read
    * from the device before anything renders, so a returning user never sees the
@@ -92,6 +99,10 @@ function Shell() {
   const [ready, setReady] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
   const [prefill, setPrefill] = useState<{ name: string; age: number; heightCm: number; weightKg: number } | undefined>(undefined);
+
+  useEffect(() => {
+    loadPlan();
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -212,7 +223,12 @@ function Shell() {
               {screen === 'steps-gate' ? <StepsGate onBack={() => go('home')} onAllow={() => go('steps')} /> : null}
               {screen === 'steps' ? <StepsScreen onBack={() => go('home')} /> : null}
               {screen === 'profile' ? <ProfileScreen onBack={() => go('home')} /> : null}
-              {screen === 'plan' ? <PlanScreen onBack={() => go('home')} onOpenExercise={setOpenExercise} /> : null}
+              {screen === 'plan' ? (
+                generatedPlan
+                  ? <GeneratedPlan plan={generatedPlan} onBack={() => go('home')} onNew={() => go('plan-builder')} />
+                  : <PlanScreen onBack={() => go('home')} onOpenExercise={setOpenExercise} onBuild={() => go('plan-builder')} />
+              ) : null}
+              {screen === 'plan-builder' ? <PlanBuilder onBack={() => go('plan')} onDone={() => go('plan')} /> : null}
               {screen === 'workout' ? <WorkoutScreen onBack={() => go('home')} /> : null}
               {screen === 'nutrition' ? <NutritionScreen onBack={() => go('home')} /> : null}
             </ErrorBoundary>

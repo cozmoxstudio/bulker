@@ -193,6 +193,7 @@ export const strings = {
   'plan.name.fullBody': { ar: 'جسم كامل', en: 'Full body' },
   'plan.name.ppl': { ar: 'دفع / سحب / أرجل', en: 'Push / Pull / Legs' },
   'plan.title': { ar: 'الخطة', en: 'Plan' },
+  'plan.buildOwn': { ar: 'ابنِ خطة من إجاباتك', en: 'Build a plan from your answers' },
   'plan.builtOn': { ar: 'الخطة دي مبنية على', en: 'This plan is built on' },
   'plan.otherChosen': { ar: 'انت اخترت خطة غير المقترحة', en: 'You chose a plan other than the suggested one' },
   'plan.otherChosenLine': { ar: 'شغّال على «{chosen}» — والمقترح على أرقامك كان «{suggested}»:', en: 'You are on "{chosen}" — the suggestion for your numbers was "{suggested}":' },

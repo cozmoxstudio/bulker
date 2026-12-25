@@ -1,0 +1,168 @@
+import React from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { useTokens } from '../lib/theme/ThemeProvider';
+import { GlassPanel, GlassChip, PrimaryButton, SecondaryButton, BackGlyph, IconButton } from '../lib/index';
+import { useLang } from './lang';
+import { exerciseNameAr, muscleArabic } from './plan-arabic';
+import type { Plan } from './plan-engine';
+
+/**
+ * خطتك — the plan the engine just built, session by session.
+ *
+ * Everything here is the engine's own output: the split, the days, the exercise
+ * order, sets, reps, RIR and rest. The engine already refused anything it could not
+ * justify, so this screen never has to soften a number.
+ *
+ * The warnings are not decoration: when the engine says a muscle will fall behind,
+ * that sentence is the reason the plan is safe to follow, so it sits above the days.
+ */
+
+const L = (lang: 'ar' | 'en', ar: string, en: string) => (lang === 'ar' ? ar : en);
+
+const SPLIT_AR: Record<string, string> = {
+  full_body_a_b: 'جسم كامل — أ و ب',
+  full_body_a_b_c: 'جسم كامل — أ و ب و ج',
+  upper_lower_x2: 'علوي / سفلي ×٢',
+  ul_ppl_hybrid: 'علوي / سفلي + دفع / سحب / أرجل',
+  ppl_x2: 'دفع / سحب / أرجل ×٢',
+};
+
+const restLabel = (s: number, lang: 'ar' | 'en') => (s >= 120
+  ? `${Math.round(s / 60 * 10) / 10} ${L(lang, 'دقيقة راحة', 'min rest')}`
+  : `${s} ${L(lang, 'ثانية راحة', 's rest')}`);
+
+export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: () => void; onNew?: () => void }) {
+  const t = useTokens();
+  const lang = useLang();
+  const [open, setOpen] = React.useState<number>(0);
+  const totalSets = plan.days.reduce((s, d) => s + d.exercises.reduce((a, x) => a + x.sets, 0), 0);
+  const nutrition = plan.nutrition as Record<string, number>;
+
+  return (
+    <ScrollView
+      testID="plan-generated"
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, gap: 12 }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 }}>
+        {onBack ? <IconButton label={L(lang, 'رجوع', 'Back')} icon={<BackGlyph size={16} />} onPress={onBack} /> : null}
+        <Text style={{ fontFamily: t.fonts.display, fontSize: t.type.title, color: t.color.text, writingDirection: lang }}>
+          {L(lang, 'خطتك', 'Your plan')}
+        </Text>
+      </View>
+
+      <GlassPanel padding="xl" style={{ gap: 10 }}>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
+          {SPLIT_AR[plan.split] ?? plan.split}
+        </Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <GlassChip label={`${plan.days.length} ${L(lang, 'أيام', 'days')}`} />
+          <GlassChip label={`${totalSets} ${L(lang, 'مجموعة/أسبوع', 'sets/week')}`} />
+          <GlassChip label={`${nutrition.kcal} ${L(lang, 'سعرة', 'kcal')}`} />
+          <GlassChip label={`${nutrition.protein_g}g ${L(lang, 'بروتين', 'protein')}`} />
+        </View>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, lineHeight: 21, writingDirection: lang }}>
+          {L(lang,
+            'الخطة دي اتبنت على إجاباتك انت: الخبرة والأدوات والهدف وطول الجلسة. لو غيّرت أي إجابة، الخطة بتتغير معاها.',
+            'This plan is built from your own answers: experience, equipment, goal and session length. Change an answer and the plan changes with it.')}
+        </Text>
+      </GlassPanel>
+
+      {plan.warnings.length ? (
+        <GlassPanel padding="xl" style={{ gap: 6 }}>
+          {plan.warnings.map((w) => (
+            <Text
+              key={w}
+              style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.warn ?? t.color.accent, lineHeight: 22, writingDirection: lang }}
+            >
+              {w}
+            </Text>
+          ))}
+        </GlassPanel>
+      ) : null}
+
+      {plan.days.map((day, i) => (
+        <GlassPanel key={day.day} padding="xl" style={{ gap: 10 }}>
+          <View
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+          >
+            <Text style={{ fontFamily: t.fonts.display, fontSize: t.type.heading, color: t.color.text, writingDirection: lang }}>
+              {day.day}
+            </Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
+              {day.est_minutes} {L(lang, 'دقيقة', 'min')}
+            </Text>
+          </View>
+          {day.exercises.map((x, j) => (
+            <View
+              key={`${x.name}-${j}`}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingVertical: 8,
+                borderTopWidth: j === 0 ? 0 : 1,
+                borderTopColor: t.color.hairline ?? 'rgba(255,255,255,0.06)',
+                gap: 8,
+              }}
+            >
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
+                  {exerciseNameAr(x.name)}
+                </Text>
+                <Text style={{ fontFamily: t.fonts.mono ?? t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
+                  {x.sets} × {x.mode === 'time' ? x.reps : `${x.reps}`} · RIR {x.rir} · {restLabel(x.rest_sec, lang)}
+                </Text>
+              </View>
+            </View>
+          ))}
+        </GlassPanel>
+      ))}
+
+      <GlassPanel padding="xl" style={{ gap: 8 }}>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
+          {L(lang, 'إزاي تتقدم', 'How to progress')}
+        </Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, lineHeight: 22, writingDirection: lang }}>
+          {String(plan.progression.how_ar ?? '')}
+        </Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, lineHeight: 22, writingDirection: lang }}>
+          {String(plan.progression.start_load_ar ?? '')}
+        </Text>
+        {(plan.deload.schedule_weeks as number[])?.length ? (
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, lineHeight: 22, writingDirection: lang }}>
+            {String(plan.deload.how_ar ?? '')}
+          </Text>
+        ) : null}
+      </GlassPanel>
+
+      {plan.guidance.length ? (
+        <GlassPanel padding="xl" style={{ gap: 6 }}>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
+            {L(lang, 'نصايح للأدوات اللي عندك', 'Notes for your equipment')}
+          </Text>
+          {plan.guidance.map((g) => (
+            <Text key={g} style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, lineHeight: 22, writingDirection: lang }}>
+              · {g}
+            </Text>
+          ))}
+        </GlassPanel>
+      ) : null}
+
+      <GlassPanel padding="xl" style={{ gap: 6 }}>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
+          {L(lang, 'اللي بتدرّبه كل أسبوع', 'Weekly sets per muscle')}
+        </Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {Object.keys(plan.weekly_sets).map((m) => (
+            <GlassChip key={m} label={`${muscleArabic[m] ?? m} ${plan.weekly_sets[m]}`} />
+          ))}
+        </View>
+      </GlassPanel>
+
+      <PrimaryButton label={L(lang, 'غيّر إجابة وابني خطة تانية', 'Change an answer and rebuild')} onPress={() => onNew?.()} fullWidth />
+      <SecondaryButton label={L(lang, 'رجوع', 'Back')} onPress={() => onBack?.()} fullWidth />
+    </ScrollView>
+  );
+}
