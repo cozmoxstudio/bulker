@@ -118,7 +118,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
             />
             <View style={{ flex: 1, gap: 2 }}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-                <Num size={30}>{dec(total / 1000, total % 500 === 0 ? 1 : 2)}</Num>
+                <Num size={30}>{dec(total / 1000, Number.isInteger(total / 100) ? 1 : 2)}</Num>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
                   {`${tr(lang, 'unit.of')} `}
                   <Num size={12} color={t.color.textDim}>{dec(TARGET / 1000)}</Num>
@@ -233,7 +233,8 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <GhostButton label={tr(lang, 'water.undo')} onPress={undo} />
+          {/* nothing logged yet: an undo that cannot undo reads as a dead button */}
+          <GhostButton label={tr(lang, 'water.undo')} onPress={undo} disabled={log.length === 0} />
           <View style={{ flex: 1 }} />
           <GlassChip label={tr(lang, 'water.presetChip', { a: dec(TARGET / 1000, 1), b: int(SEGMENTS), c: int(CUP) })} />
         </View>
@@ -299,4 +300,3 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
     </View>
   );
 }
-
