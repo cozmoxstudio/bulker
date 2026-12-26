@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
+import { useTabBarInset } from '../lib/theme/insets';
 import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar, ChevronGlyph, PrimaryButton } from '../lib/index';
 import { num, formatInt } from '../lib/i18n/format';
 import { plan, planDays, planFor, exerciseName, exerciseMuscle, type PlanExercise } from './data';
@@ -28,6 +29,7 @@ export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () =>
   const t = useTokens();
   const planChoice = usePlanChoice();
   const lang = useLang();
+  const tabBarInset = useTabBarInset();
   const [profile] = useProfile();
   const decision = planFor(profile, lang);
   /* The lines below explain the recommendation. When he is on a different split,
@@ -54,7 +56,7 @@ export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () =>
     <ScrollView
       testID="plan-screen"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 96, gap: 12 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset, gap: 12 }}
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
