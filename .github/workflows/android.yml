@@ -102,11 +102,6 @@ jobs:
           name: bulker-release-apk
           path: mobile/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: bulker-release-apk
-          path: mobile/android/app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
 
       # The artifact is behind a sign-in, so a tag build also puts the APK on its
       # release where the phone can just download it. The release usually already
