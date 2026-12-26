@@ -38,6 +38,7 @@
       "fallbackToCacheTimeout": 0
     },
     "plugins": [
+      "expo-notifications",
       "react-native-health-connect",
       [
         "expo-build-properties",
