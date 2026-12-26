@@ -492,11 +492,6 @@ export function HourBuckets({
             const h = v > 0 ? Math.max(3, Math.round((v / max) * height)) : 2;
             return (
               <View key={k} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
-                {i === peakIndex ? (
-                  /* one line whatever the font scale: on a phone set larger the value
-                     split into "1,8" and "11" over two lines */
-                  <Text numberOfLines={1} style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.chalk, marginBottom: 3 }}>{format(v)}</Text>
-                ) : null}
                 <View
                   style={{
                     alignSelf: 'stretch',
@@ -511,6 +506,30 @@ export function HourBuckets({
           })}
         </View>
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: c.steelStrong }} />
+        {/*
+          * The peak's value gets the plot's own width, not one bar's column: twelve
+          * buckets leave each column about 24px, and a five-figure step count was
+          * first wrapped onto two lines and then, once it could not wrap, cut to
+          * "1,...". Absolute, centred on its column, and never truncated.
+          */}
+        {peakIndex >= 0 && peakIndex < values.length ? (
+          <Text
+            numberOfLines={1}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: `${(((values.length - 1 - peakIndex) + 0.5) * 100) / values.length}%`,
+              width: 84,
+              marginLeft: -42,
+              textAlign: 'center',
+              fontFamily: c.tokens.fonts.numerals,
+              fontSize: c.tokens.type.microSm,
+              color: c.chalk,
+            }}
+          >
+            {format(values[peakIndex])}
+          </Text>
+        ) : null}
       </View>
       {/* its own row with a fixed height: a label that needs two lines used to grow
           this row and land on the caption underneath */}
