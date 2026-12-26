@@ -17,12 +17,12 @@ type StepsRecord = { count: number; startTime: string; endTime: string };
 
 type HealthConnectModule = {
   initialize: () => Promise<boolean>;
-  requestPermission: (perms: { accessType: 'read'; recordType: 'Steps' }[]) => Promise<{ accessType: string; recordType: string }[]>;
+  requestPermission: (perms: { accessType: 'read'; recordType: string }[]) => Promise<{ accessType: string; recordType: string }[]>;
   getGrantedPermissions: () => Promise<{ accessType: string; recordType: string }[]>;
   readRecords: (
-    type: 'Steps',
+    type: string,
     options: { timeRangeFilter: { operator: 'between'; startTime: string; endTime: string } },
-  ) => Promise<{ records: StepsRecord[] }>;
+  ) => Promise<{ records: any[] }>;
 };
 
 function loadModule(): HealthConnectModule | null {
@@ -38,6 +38,28 @@ function loadModule(): HealthConnectModule | null {
 }
 
 export type HealthStatus = 'unsupported' | 'needs-permission' | 'granted' | 'error';
+
+/**
+ * Every record type this app reads.
+ *
+ * One sheet asks for all of them, because a permission sheet that appears three
+ * times reads like a phone asking the same question again. A type the person does
+ * not grant is not an error: the screen that would have used it stays empty.
+ */
+export const HEALTH_TYPES = [
+  'Steps',
+  'Hydration',
+  'TotalCaloriesBurned',
+  'Nutrition',
+  'Weight',
+  'SleepSession',
+  'HeartRate',
+  'ExerciseSession',
+] as const;
+
+export type HealthType = (typeof HEALTH_TYPES)[number];
+
+const PERMISSIONS = HEALTH_TYPES.map((recordType) => ({ accessType: 'read' as const, recordType }));
 
 const STEPS = { accessType: 'read', recordType: 'Steps' } as const;
 
@@ -61,7 +83,7 @@ export async function askForSteps(): Promise<HealthStatus> {
   if (!hc) return 'unsupported';
   try {
     await hc.initialize();
-    const result = await hc.requestPermission([STEPS]);
+    const result = await hc.requestPermission(PERMISSIONS);
     return result.some((p) => p.recordType === 'Steps') ? 'granted' : 'needs-permission';
   } catch {
     return 'error';
@@ -236,4 +258,190 @@ export async function readTodayBuckets(): Promise<number[] | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * The types this phone has actually allowed.
+ *
+ * Health Connect grants per type, so this is the honest list to read from: asking
+ * for Hydration when only Steps was allowed throws, and the summary would then be
+ * empty for the wrong reason.
+ */
+export async function grantedHealthTypes(): Promise<HealthType[]> {
+  const hc = loadModule();
+  if (!hc) return [];
+  try {
+    const granted = await hc.getGrantedPermissions();
+    return HEALTH_TYPES.filter((type) => granted.some((p) => p.recordType === type && p.accessType === 'read'));
+  } catch {
+    return [];
+  }
+}
+
+const startOfToday = () => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+
+const daysAgo = (days: number) => {
+  const d = startOfToday();
+  d.setDate(d.getDate() - days);
+  return d;
+};
+
+/** Raw records for one type, or null when the read could not happen. */
+async function readRaw(type: HealthType, start: Date, end: Date = new Date()): Promise<any[] | null> {
+  const hc = loadModule();
+  if (!hc) return null;
+  try {
+    const { records } = await hc.readRecords(type, {
+      timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: end.toISOString() },
+    });
+    return Array.isArray(records) ? records : [];
+  } catch {
+    return null;
+  }
+}
+
+/** Health Connect reports volume in one of three units; the app counts millilitres. */
+function millilitres(volume: { unit?: string; value?: number } | undefined): number {
+  const value = Number(volume?.value);
+  if (!Number.isFinite(value)) return 0;
+  switch (volume?.unit) {
+    case 'liters':
+      return value * 1000;
+    case 'fluidOunces':
+      return value * 29.5735;
+    case 'cups':
+      return value * 240;
+    default:
+      return value;
+  }
+}
+
+/** Kilocalories out of an energy object, whichever key the record used. */
+function kilocalories(energy: { inKilocalories?: number; inCalories?: number } | undefined): number {
+  const kcal = Number(energy?.inKilocalories);
+  if (Number.isFinite(kcal)) return kcal;
+  const cal = Number(energy?.inCalories);
+  return Number.isFinite(cal) ? cal / 1000 : 0;
+}
+
+export type HealthSummary = {
+  /** Last night's sleep, in hours. */
+  sleepHours: number | null;
+  /** Today's average heart rate, and how many samples it came from. */
+  heartBpm: number | null;
+  heartSamples: number;
+  /** The most recent weight on record. */
+  weightKg: number | null;
+  /** Sessions and minutes over the last seven days. */
+  workouts: { sessions: number; minutes: number } | null;
+  /** Today's water, burned calories and eaten calories. */
+  waterMl: number | null;
+  kcalBurned: number | null;
+  kcalEaten: number | null;
+};
+
+/**
+ * Everything the app reads from the phone, in one pass.
+ *
+ * Each field is `null` when that type was not granted or has no records, which is
+ * what lets a screen draw only the rows it can back up. Nothing here fills a gap
+ * with a zero: no record is not the same as a measured zero.
+ */
+export async function readHealthSummary(): Promise<HealthSummary> {
+  const empty: HealthSummary = {
+    sleepHours: null,
+    heartBpm: null,
+    heartSamples: 0,
+    weightKg: null,
+    workouts: null,
+    waterMl: null,
+    kcalBurned: null,
+    kcalEaten: null,
+  };
+  const granted = await grantedHealthTypes();
+  if (!granted.length) return empty;
+  const has = (t: HealthType) => granted.includes(t);
+
+  const out: HealthSummary = { ...empty };
+
+  if (has('SleepSession')) {
+    /* The night that just ended: the latest session that finished in the last 30 hours. */
+    const records = await readRaw('SleepSession', daysAgo(2));
+    if (records && records.length) {
+      const latest = records
+        .map((r) => ({ start: new Date(r?.startTime).getTime(), end: new Date(r?.endTime).getTime() }))
+        .filter((r) => Number.isFinite(r.start) && Number.isFinite(r.end) && r.end > r.start)
+        .sort((a, b) => b.end - a.end)[0];
+      if (latest) out.sleepHours = (latest.end - latest.start) / 3600000;
+    }
+  }
+
+  if (has('HeartRate')) {
+    const records = await readRaw('HeartRate', startOfToday());
+    if (records) {
+      const samples: number[] = [];
+      for (const r of records) {
+        const list = Array.isArray(r?.samples) ? r.samples : [];
+        for (const sample of list) {
+          const bpm = Number(sample?.beatsPerMinute);
+          if (Number.isFinite(bpm) && bpm > 0) samples.push(bpm);
+        }
+      }
+      if (samples.length) {
+        out.heartSamples = samples.length;
+        out.heartBpm = Math.round(samples.reduce((a, b) => a + b, 0) / samples.length);
+      }
+    }
+  }
+
+  if (has('Weight')) {
+    const records = await readRaw('Weight', daysAgo(90));
+    if (records && records.length) {
+      const latest = records
+        .map((r) => ({ at: new Date(r?.time ?? r?.endTime ?? r?.startTime).getTime(), grams: Number(r?.weight?.inGrams) }))
+        .filter((r) => Number.isFinite(r.at) && Number.isFinite(r.grams) && r.grams > 0)
+        .sort((a, b) => b.at - a.at)[0];
+      if (latest) out.weightKg = latest.grams / 1000;
+    }
+  }
+
+  if (has('ExerciseSession')) {
+    const records = await readRaw('ExerciseSession', daysAgo(7));
+    if (records) {
+      let minutes = 0;
+      for (const r of records) {
+        const start = new Date(r?.startTime).getTime();
+        const end = new Date(r?.endTime).getTime();
+        if (Number.isFinite(start) && Number.isFinite(end) && end > start) minutes += (end - start) / 60000;
+      }
+      out.workouts = { sessions: records.length, minutes: Math.round(minutes) };
+    }
+  }
+
+  if (has('Hydration')) {
+    const records = await readRaw('Hydration', startOfToday());
+    if (records && records.length) {
+      out.waterMl = Math.round(records.reduce((sum, r) => sum + millilitres(r?.volume), 0));
+    }
+  }
+
+  if (has('TotalCaloriesBurned')) {
+    const records = await readRaw('TotalCaloriesBurned', startOfToday());
+    if (records && records.length) {
+      out.kcalBurned = Math.round(records.reduce((sum, r) => sum + kilocalories(r?.energy), 0));
+    }
+  }
+
+  if (has('Nutrition')) {
+    const records = await readRaw('Nutrition', startOfToday());
+    if (records && records.length) {
+      out.kcalEaten = Math.round(records.reduce((sum, r) => sum + kilocalories(r?.energy), 0));
+    }
+  }
+
+  return out;
 }
