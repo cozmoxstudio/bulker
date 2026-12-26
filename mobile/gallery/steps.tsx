@@ -7,7 +7,8 @@ import {
   GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, FootprintsIcon, LabeledProgressBar,
   Num,
 } from '../lib/index';
-import { healthStatus, askForSteps, readStepsWeek, readTodayBuckets, readTodayStepsBoth, type HealthStatus, type StepsReading } from './health';
+import { healthStatus, askForSteps, readStepsWeek, readTodayBuckets, readTodayStepsBoth, readHealthSummary, type HealthStatus, type StepsReading, type HealthSummary } from './health';
+import { saveLastReading } from './notify';
 import { BarStrip, HourBuckets } from '../lib/index';
 import { lastSevenDays } from './measure';
 import { useLang } from './lang';
@@ -114,6 +115,23 @@ const HOUR_AR = ['12ص', '2ص', '4ص', '6ص', '8ص', '10ص', '12م', '2م', '4م
 const HOUR_EN = ['12a', '2a', '4a', '6a', '8a', '10a', '12p', '2p', '4p', '6p', '8p', '10p'];
 const hourLabels = (lang: 'ar' | 'en') => (lang === 'ar' ? HOUR_AR : HOUR_EN);
 
+/** One line of the phone's own numbers: what it is on one side, the value on the other. */
+function ReadingRow({ label, value }: { label: string; value: string }) {
+  const t = useTokens();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingVertical: 3 }}>
+      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{label}</Text>
+      <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>{value}</Text>
+    </View>
+  );
+}
+
+/** Today as YYYY-MM-DD, the day the saved reading belongs to. */
+const dayKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+};
+
 export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
   const lang = useLang();
@@ -130,6 +148,8 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
   /* The same day counted twice: every record summed, and the records merged where
      they overlap. Two sources double-counting is visible here instead of hidden. */
   const [both, setBoth] = React.useState<StepsReading | null>(null);
+  /* everything else the phone measures, read in the same pass as the steps */
+  const [health, setHealth] = React.useState<HealthSummary | null>(null);
 
   React.useEffect(() => {
     let alive = true;
@@ -141,10 +161,18 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
         const days = await readStepsWeek(7);
         const hours = await readTodayBuckets();
         const reading = await readTodayStepsBoth();
+        const summary = await readHealthSummary();
         if (alive) {
           if (days.length) setWeek(days);
           setBuckets(hours);
           setBoth(reading);
+          setHealth(summary);
+          /* what a reminder may quote later, on this device only */
+          void saveLastReading({
+            day: dayKey(),
+            steps: days.length ? days[days.length - 1] : null,
+            waterMl: summary.waterMl,
+          });
         }
       }
     })();
@@ -159,9 +187,16 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
       const days = await readStepsWeek(7);
       const hours = await readTodayBuckets();
       const reading = await readTodayStepsBoth();
+      const summary = await readHealthSummary();
       if (days.length) setWeek(days);
       setBuckets(hours);
       setBoth(reading);
+      setHealth(summary);
+      void saveLastReading({
+        day: dayKey(),
+        steps: days.length ? days[days.length - 1] : null,
+        waterMl: summary.waterMl,
+      });
     }
     setBusy(false);
   };
@@ -318,6 +353,44 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
           </View>
         </GlassPanel>
       </View>
+
+      {/* what else the phone measured. Only the rows the phone can back up are
+          drawn: a type he has not granted, or one with no record, simply is not
+          here rather than sitting at zero. */}
+      {health && (health.sleepHours !== null || health.heartBpm !== null || health.weightKg !== null || health.workouts !== null || health.waterMl !== null || health.kcalBurned !== null || health.kcalEaten !== null) ? (
+        <GlassPanel testID="steps-health" padding="lg" intensity={45} style={{ marginTop: 16 }}>
+          <View style={{ gap: 2 }}>
+            <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text, marginBottom: 6 }}>{tr(lang, 'hc.title')}</Text>
+            {health.sleepHours !== null ? (
+              <ReadingRow label={tr(lang, 'hc.sleep')} value={`${num(health.sleepHours.toFixed(1))} ${tr(lang, 'hc.hourUnit')}`} />
+            ) : null}
+            {health.heartBpm !== null ? (
+              <ReadingRow label={tr(lang, 'hc.heart')} value={`${formatInt(health.heartBpm)} ${tr(lang, 'hc.bpmUnit')}`} />
+            ) : null}
+            {health.weightKg !== null ? (
+              <ReadingRow label={tr(lang, 'hc.weight')} value={`${num(health.weightKg.toFixed(1))} ${tr(lang, 'unit.kg')}`} />
+            ) : null}
+            {health.workouts !== null ? (
+              <ReadingRow
+                label={tr(lang, 'hc.workouts')}
+                value={`${formatInt(health.workouts.sessions)} ${tr(lang, health.workouts.sessions === 1 ? 'hc.sessionOne' : 'hc.sessionUnit')} · ${formatInt(health.workouts.minutes)} ${tr(lang, 'hc.minuteUnit')}`}
+              />
+            ) : null}
+            {health.waterMl !== null ? (
+              <ReadingRow label={tr(lang, 'hc.water')} value={`${num((health.waterMl / 1000).toFixed(2))} ${tr(lang, 'unit.liter')}`} />
+            ) : null}
+            {health.kcalBurned !== null ? (
+              <ReadingRow label={tr(lang, 'hc.burned')} value={`${formatInt(health.kcalBurned)} ${tr(lang, 'unit.kcal')}`} />
+            ) : null}
+            {health.kcalEaten !== null ? (
+              <ReadingRow label={tr(lang, 'hc.eaten')} value={`${formatInt(health.kcalEaten)} ${tr(lang, 'unit.kcal')}`} />
+            ) : null}
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 6, lineHeight: t.type.microSm * t.leading.normal }}>
+              {tr(lang, 'hc.readingsNote')}
+            </Text>
+          </View>
+        </GlassPanel>
+      ) : null}
 
       {/* where the number comes from, and what it is not: one more card, one more
           step above it, so it reads as part of the stack instead of glued to it */}
