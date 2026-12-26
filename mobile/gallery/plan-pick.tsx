@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { ScrollView, View, Text } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { num, formatInt } from '../lib/i18n/format';
 import {
@@ -63,7 +63,10 @@ export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose
         </View>
         <View style={{ width: 32 }} />
       </View>
-      <View style={{ flex: 1, paddingHorizontal: 16, gap: 14, paddingBottom: 8, marginTop: 10 }}>
+      {/* the three splits are taller than one screen: as a plain View the third card
+          and its button were cut off with no way to reach them, and the footer note
+          painted in the navigation-bar band behind the tab bar */}
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 14, paddingBottom: 96, marginTop: 10 }} showsVerticalScrollIndicator={false}>
         {/* his answers, so the recommendation is not a black box */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'pick.basedOn')}</Text>
@@ -135,7 +138,7 @@ export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose
             {tr(lang, 'pick.footer')}
           </Text>
         </View>
-      </View>
+      </ScrollView>
     </View>
   );
 }
