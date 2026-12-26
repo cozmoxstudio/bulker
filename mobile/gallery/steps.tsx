@@ -108,8 +108,9 @@ export function StepsGate({ onBack, onAllow }: { onBack?: () => void; onAllow?: 
 }
 
 /** Two-hour bucket labels, 00:00 → 22:00; the values come from the phone. */
-const HOUR_AR = ['6ص', '8ص', '10ص', '12م', '2م', '4م', '6م', '8م', '10م', '12ص', '2ص', '4ص'];
-const HOUR_EN = ['6a', '8a', '10a', '12p', '2p', '4p', '6p', '8p', '10p', '12a', '2a', '4a'];
+/* bucket 0 is 00:00-02:00, so the labels have to start at midnight, not at 6am */
+const HOUR_AR = ['12ص', '2ص', '4ص', '6ص', '8ص', '10ص', '12م', '2م', '4م', '6م', '8م', '10م'];
+const HOUR_EN = ['12a', '2a', '4a', '6a', '8a', '10a', '12p', '2p', '4p', '6p', '8p', '10p'];
 const hourLabels = (lang: 'ar' | 'en') => (lang === 'ar' ? HOUR_AR : HOUR_EN);
 
 export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
