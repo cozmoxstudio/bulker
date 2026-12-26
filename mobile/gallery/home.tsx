@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Image, StyleSheet, Pressable, ScrollView } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop, Path, Polyline, Polygon } from 'react-native-svg';
 import { useTokens } from '../lib/theme/ThemeProvider';
+import { useTabBarInset } from '../lib/theme/insets';
 import { num, formatInt } from '../lib/i18n/format';
 import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
@@ -681,6 +682,7 @@ export function Home({
   const t = useTokens();
   const rest = mode === 'rest';
   const lang = useLang();
+  const tabBarInset = useTabBarInset();
   const [profile] = useProfile();
   // The greeting names a session only when he has chosen a plan.
   const planChoice = usePlanChoice();
@@ -710,7 +712,7 @@ export function Home({
       <Scroll
         testID="home-scroll"
         style={{ flex: 1, overflow: 'hidden' }}
-        {...(live ? { showsVerticalScrollIndicator: false, contentContainerStyle: { paddingBottom: 132 } } : {})}
+        {...(live ? { showsVerticalScrollIndicator: false, contentContainerStyle: { paddingBottom: tabBarInset + 36 } } : {})}
       >
       <View testID="home-content" style={live ? { position: 'relative' } : { position: 'absolute', top: -scroll, left: 0, right: 0 }}>
         <View style={{ height: HERO_H, overflow: 'hidden' }}>
