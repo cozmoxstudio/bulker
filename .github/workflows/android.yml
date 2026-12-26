@@ -13,11 +13,20 @@ on:
   push:
     branches: [screens]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Publish this APK under this tag (e.g. v0.8.0-plan-fix). Leave empty for a build only.'
+        required: false
+        default: ''
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # Only for the release step at the bottom: the workflow's own token needs to
+    # create a release and upload the APK to it. Nothing else in the build writes.
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: mobile
@@ -94,3 +103,28 @@ jobs:
           name: bulker-release-apk
           path: mobile/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bulker-release-apk
+          path: mobile/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      # A manual run can name a tag, and then the APK lands on a release instead of
+      # only in the artifact, which needs a signed-in session to download. The tag
+      # is the caller's: an empty one means build only, so ordinary pushes stay quiet.
+      - name: Publish the APK as a release asset
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.release_tag }}
+        run: |
+          set -e
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          ASSET="bulker-${TAG#v}.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK#$ASSET" --clobber
+          else
+            gh release create "$TAG" "$APK#$ASSET" --target "$GITHUB_SHA" --title "$TAG" \
+              --notes "APK built by the android workflow from ${GITHUB_SHA}."
+          fi
+          gh release view "$TAG" --json url,assets --jq '{url, assets: [.assets[] | {name, size}]}'
