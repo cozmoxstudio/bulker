@@ -37,6 +37,19 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
   const [open, setOpen] = React.useState<number>(0);
   const totalSets = plan.days.reduce((s, d) => s + d.exercises.reduce((a, x) => a + x.sets, 0), 0);
   const nutrition = plan.nutrition as Record<string, number>;
+  /* A declared injury no longer stops the plan; it either leaves exercises out or,
+     while the data records no conflict for it, leaves everything in. The line says
+     which of the two happened, so the plan is not mistaken for an injury-adjusted one. */
+  const injuries = (plan.profile.injuries ?? []).filter(Boolean);
+  const excluded = plan.excluded_exercises ?? [];
+  const injuryNote = !injuries.length ? null
+    : excluded.length
+      ? L(lang,
+        `التمارين دي اتشالت بسبب الإصابة: ${excluded.join('، ')}.`,
+        `Left out because of your injury: ${excluded.join(', ')}.`)
+      : L(lang,
+        'مفيش تمارين مسجّلة عندنا كمتعارضة مع الإصابة اللي اخترتها، فمفيش تمارين اتشالت من الخطة.',
+        'We have no exercises recorded as conflicting with the injury you picked, so nothing was left out.');
 
   return (
     <ScrollView
@@ -67,6 +80,11 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
             'الخطة دي اتبنت على إجاباتك انت: الخبرة والأدوات والهدف وطول الجلسة. لو غيّرت أي إجابة، الخطة بتتغير معاها.',
             'This plan is built from your own answers: experience, equipment, goal and session length. Change an answer and the plan changes with it.')}
         </Text>
+        {injuryNote ? (
+          <Text testID="plan-injury-note" style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: 21, writingDirection: lang }}>
+            {injuryNote}
+          </Text>
+        ) : null}
       </GlassPanel>
 
       {plan.warnings.length ? (

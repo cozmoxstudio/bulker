@@ -72,6 +72,9 @@ export type Plan = {
   volume_budget: { achievable: number; evidence_target_total: number; scale: number };
   library_gaps: string[];
   not_covered: string[];
+  /* Names kept out of the plan because of a declared injury; empty when the data has
+     no recorded conflict for it. */
+  excluded_exercises: string[];
   warnings: string[];
   diagnostics: string[];
   nutrition: Record<string, number | boolean>;
@@ -115,6 +118,32 @@ const PAT_AR: Record<string, string> = {
 const INJURY_AR: Record<string, string> = {
   low_back: 'أسفل الظهر', knee_patellofemoral: 'الركبة', shoulder_subacromial: 'الكتف',
   elbow_tendinopathy: 'المرفق', wrist: 'الرسغ', hip: 'الورك', ankle: 'الكاحل',
+};
+
+/**
+ * Which exercises a declared injury keeps out of the plan.
+ *
+ * Every list is empty, and that is the honest state of the data, not an oversight.
+ * The reference dataset's injury layer (`rules.injury_filters`) is written as prose
+ * conditions — "deep barbell bench to the chest", "deep loaded knee flexion if pain
+ * >4/10", "in the acute phase" — and the exercise pool carries no injury field at
+ * all (name, pattern, level, equipment, category, unilateral, primary only). Matching
+ * prose to exercise names is the name-matching the dataset's own `safety_gates`
+ * rationale warns is unsafe, so nothing is excluded from data alone.
+ *
+ * An empty list means "no recorded conflict", and the exercise stays in the plan.
+ * Filling a list is a reviewed, per-injury decision: put the exercise names here
+ * exactly as they appear in plan-pool.json, and the selection below stops offering
+ * them for that injury.
+ */
+const INJURY_EXCLUSIONS: Record<string, string[]> = {
+  low_back: [],
+  knee_patellofemoral: [],
+  shoulder_subacromial: [],
+  elbow_tendinopathy: [],
+  wrist: [],
+  hip: [],
+  ankle: [],
 };
 const USER_PAT_AR: Record<string, string> = {
   squat: 'السكوات', hinge: 'الرفعة', horizontal_push: 'دفع الصدر', horizontal_pull: 'سحب الظهر',
@@ -325,22 +354,19 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
       throw new NoPlan('السن أقل من ١٨. مش هنبني خطة أوتوماتيك للسن ده — التدريب بالأثقال في السن ده لازم يكون بإشراف حد متخصص '
         + 'يشوف وضعك وجسمك. كلم مدرب مؤهل أو دكتور، وبعدها نقدر نساعد.');
     }
-    const inj = (profile.injuries ?? []).filter((i) => i);
-    if (inj.length) {
-      const known = inj.filter((i) => INJURY_AR[i]).map((i) => INJURY_AR[i]);
-      const where = known.length ? known.join(' و') : 'حاجة مسجّلة عندك';
-      throw new NoPlan(`في إصابة في ${where}. مش هنبني لك خطة أوتوماتيك دلوقتي — التمارين لازم تتظبط على إصابتك، `
-        + 'وده شغل طبيب أو أخصائي علاج طبيعي مش خوارزمية. بعد ما تشوف الأخصائي، ابعت لنا التمارين الممنوعة والمسموحة ونبني الخطة عليها.');
-    }
     const preg = String(profile.pregnancy_status ?? '').trim().toLowerCase();
     if (['pregnant', 'postpartum', 'حامل', 'نفاس'].includes(preg)) {
       throw new NoPlan('في حمل أو نفاس. مش هنبني خطة أوتوماتيك قبل ما الدكتور يوافق على نوع التدريب وشدته.');
     }
   }
 
+  /* Set at the start of every build from the declared injuries; empty when nothing is
+     excluded, which is the case while INJURY_EXCLUSIONS has no names in it. */
+  let excludedNames: Set<string> = new Set();
+
   function candidates(pattern: string, tier: Tier, experience: Experience): { cands: any[]; relaxed: boolean } {
     const allowEq = EQ_ALLOWED[tier];
-    const pool = POOL.filter((e) => e.pattern === pattern && allowEq.includes(eqClass(e)));
+    const pool = POOL.filter((e) => e.pattern === pattern && allowEq.includes(eqClass(e)) && !excludedNames.has(e.name));
     const allow = experience === 'novice' ? ['beginner']
       : experience === 'intermediate' ? ['beginner', 'intermediate']
         : ['beginner', 'intermediate', 'advanced'];
@@ -470,6 +496,12 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
   type Refusal = { profile: Profile; status: 'no_plan'; referral: boolean; warnings: string[]; diagnostics: string[]; message: string };
 
   function build(profile: Profile): Plan | Refusal {
+    /* A declared injury removes the exercises recorded against it instead of stopping
+       the plan: he asked for a plan, and the exclusion is the part the data can answer. */
+    excludedNames = new Set();
+    for (const injury of (profile.injuries ?? []).filter((i) => i)) {
+      for (const name of (INJURY_EXCLUSIONS[injury] ?? [])) excludedNames.add(name);
+    }
     const exp = profile.experience as Experience;
     const goal = profile.goal as Goal;
     const bmi0 = (profile.weight_kg as number) / Math.pow((profile.height_cm as number) / 100, 2);
@@ -1042,6 +1074,7 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
       volume_budget: { achievable: budget, evidence_target_total: pyRound(evTotal), scale: pyRound(scaleOut, 2) },
       library_gaps: libraryGaps,
       not_covered: blocked,
+      excluded_exercises: [...excludedNames],
       warnings,
       diagnostics,
       nutrition: nutrition(profile),
