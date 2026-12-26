@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
+import { useTabBarInset } from '../lib/theme/insets';
 import { GlassPanel, GlassChip, PrimaryButton, SecondaryButton, BackGlyph, IconButton } from '../lib/index';
 import { useLang } from './lang';
 import { exerciseNameAr, muscleArabic } from './plan-arabic';
@@ -34,6 +35,7 @@ const restLabel = (s: number, lang: 'ar' | 'en') => (s >= 120
 export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: () => void; onNew?: () => void }) {
   const t = useTokens();
   const lang = useLang();
+  const tabBarInset = useTabBarInset();
   const [open, setOpen] = React.useState<number>(0);
   const totalSets = plan.days.reduce((s, d) => s + d.exercises.reduce((a, x) => a + x.sets, 0), 0);
   const nutrition = plan.nutrition as Record<string, number>;
@@ -57,7 +59,7 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
     <ScrollView
       testID="plan-generated"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 96, gap: 12 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset, gap: 12 }}
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 }}>
