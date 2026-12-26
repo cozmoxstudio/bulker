@@ -486,13 +486,16 @@ export function HourBuckets({
       <View style={{ position: 'relative', height: height + 14, paddingTop: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height }}>
           {values.map((_, k) => {
-            const i = values.length - 1 - k;
+            /* the day starts at the right, the way the week's first day does */
+            const i = k;
             const v = values[i];
             const h = v > 0 ? Math.max(3, Math.round((v / max) * height)) : 2;
             return (
               <View key={k} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
                 {i === peakIndex ? (
-                  <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.chalk, marginBottom: 3 }}>{format(v)}</Text>
+                  /* one line whatever the font scale: on a phone set larger the value
+                     split into "1,8" and "11" over two lines */
+                  <Text numberOfLines={1} style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.chalk, marginBottom: 3 }}>{format(v)}</Text>
                 ) : null}
                 <View
                   style={{
@@ -513,7 +516,7 @@ export function HourBuckets({
           this row and land on the caption underneath */}
       <View style={{ flexDirection: 'row', gap: 4, marginTop: 6, height: 16, overflow: 'hidden' }}>
         {values.map((_, k) => {
-          const i = values.length - 1 - k;
+          const i = k;
           return (
           <Text
             key={k}
