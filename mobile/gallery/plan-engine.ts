@@ -867,6 +867,10 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
     } else {
       diagnostics.push(`ميزانية الحجم: ${fnum(budget)} مجموعة متاحة، الهدف ${pyRound(evTotal)} — من غير تصغير`);
     }
+    /* wkStr is read by the MRV line below and by the shortfall lines after it, so it
+       is declared before the first of them: below, the MRV branch would hit the
+       temporal dead zone and throw instead of writing a diagnostic. */
+    const wkStr = (m: string) => (m in weekly ? fnum(weekly[m]) : '0');
     for (const m of Object.keys(targets)) {
       if ((weekly[m] ?? 0) > mrv[m]) diagnostics.push(`فوق سقف MRV: ${m} ${wkStr(m)} مقابل سقف ${mrv[m]}`);
     }
@@ -890,7 +894,6 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
     const weekPats = new Set<string>();
     for (const d of planDays) for (const x of d.exercises) weekPats.add(x.pattern);
     for (const pat of requiredList) if (!weekPats.has(pat)) absent.push(pat);
-    const wkStr = (m: string) => (m in weekly ? fnum(weekly[m]) : '0');
     const underSorted = Object.keys(underFloor).sort((a, b) => -cmpNum(underFloor[a], underFloor[b]));
     for (const m of underSorted) {
       diagnostics.push(`تحت ${exp === 'novice' ? 'الهدف' : 'الحد الأدنى'}: ${m} ${wkStr(m)} من ${basis[m]} (ناقص ${underFloor[m]})`);

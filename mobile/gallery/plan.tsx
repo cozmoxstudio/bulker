@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
-import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar, ChevronGlyph } from '../lib/index';
+import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar, ChevronGlyph, PrimaryButton } from '../lib/index';
 import { num, formatInt } from '../lib/i18n/format';
 import { plan, planDays, planFor, exerciseName, exerciseMuscle, type PlanExercise } from './data';
 import { usePlanChoice, choosePlan, useProfile } from './store';
