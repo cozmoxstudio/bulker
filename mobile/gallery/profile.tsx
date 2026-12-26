@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
+import { useTabBarInset } from '../lib/theme/insets';
 import { GlassPanel, PrimaryButton, GhostButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow, GlassChip } from '../lib/index';
 import { num, formatInt } from '../lib/i18n/format';
 import { computeTargets, computeBmr, computeTdee, computeWater } from './data';
@@ -19,6 +20,7 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
   const [profile, setProfile] = useProfile();
   const lang = useLang();
+  const tabBarInset = useTabBarInset();
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(profile);
 
@@ -34,7 +36,7 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
     <ScrollView
       testID="profile-screen"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 96, gap: 12 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset, gap: 12 }}
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
