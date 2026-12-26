@@ -118,7 +118,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
             />
             <View style={{ flex: 1, gap: 2 }}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-                <Num size={30}>{dec(total / 1000, Number.isInteger(total / 100) ? 1 : 2)}</Num>
+                <Num size={30}>{total === 0 ? '0' : dec(total / 1000, Number.isInteger(total / 100) ? 1 : 2)}</Num>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
                   {`${tr(lang, 'unit.of')} `}
                   <Num size={12} color={t.color.textDim}>{dec(TARGET / 1000)}</Num>
@@ -195,8 +195,9 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
             </View>
           ) : (
           <View style={{ flex: 1 }}>
+            {/* no `fill`: a flex:1 plot inside a scroll view's content has no height
+                to take, so the rules collapsed onto one line and the bars vanished */}
             <BarStrip
-              fill
               values={weekSlots.map((w) => w.value ?? 0)}
               labels={weekSlots.map((w) => w.label)}
               height={196}
