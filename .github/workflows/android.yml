@@ -12,12 +12,11 @@ name: android
 on:
   push:
     branches: [screens]
+    # A tag is how a build becomes a release: pushing v0.8.0-... builds that commit
+    # and puts the APK on the release with the same name. A branch push only builds,
+    # so ordinary work does not fill the releases page.
+    tags: ['v*']
   workflow_dispatch:
-    inputs:
-      release_tag:
-        description: 'Publish this APK under this tag (e.g. v0.8.0-plan-fix). Leave empty for a build only.'
-        required: false
-        default: ''
 
 jobs:
   apk:
@@ -109,14 +108,14 @@ jobs:
           path: mobile/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
-      # A manual run can name a tag, and then the APK lands on a release instead of
-      # only in the artifact, which needs a signed-in session to download. The tag
-      # is the caller's: an empty one means build only, so ordinary pushes stay quiet.
+      # The artifact is behind a sign-in, so a tag build also puts the APK on its
+      # release where the phone can just download it. The release usually already
+      # exists (created with the tag); the create branch covers a tag pushed by git.
       - name: Publish the APK as a release asset
-        if: github.event_name == 'workflow_dispatch' && github.event.inputs.release_tag != ''
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.inputs.release_tag }}
+          TAG: ${{ github.ref_name }}
         run: |
           set -e
           APK=android/app/build/outputs/apk/release/app-release.apk
