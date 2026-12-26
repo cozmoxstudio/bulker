@@ -42,14 +42,16 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
      which of the two happened, so the plan is not mistaken for an injury-adjusted one. */
   const injuries = (plan.profile.injuries ?? []).filter(Boolean);
   const excluded = plan.excluded_exercises ?? [];
+  const shown = excluded.slice(0, 3).join('، ');
+  const rest = excluded.length > 3 ? (lang === 'ar' ? ` و${excluded.length - 3} غيرهم` : ` and ${excluded.length - 3} more`) : '';
   const injuryNote = !injuries.length ? null
     : excluded.length
       ? L(lang,
-        `التمارين دي اتشالت بسبب الإصابة: ${excluded.join('، ')}.`,
-        `Left out because of your injury: ${excluded.join(', ')}.`)
+        `التمارين دي مش في الخطة بسبب الإصابة: ${shown}${rest}. الخطة مش بديل عن رأي مختص.`,
+        `Not in this plan because of your injury: ${shown}${rest}. A plan is not a substitute for a specialist.`)
       : L(lang,
-        'مفيش تمارين مسجّلة عندنا كمتعارضة مع الإصابة اللي اخترتها، فمفيش تمارين اتشالت من الخطة.',
-        'We have no exercises recorded as conflicting with the injury you picked, so nothing was left out.');
+        'مفيش تمارين مسجّلة عندنا كمتعارضة مع الإصابة اللي اخترتها، فمفيش تمارين اتشالت من الخطة. الخطة مش بديل عن رأي مختص.',
+        'We have no exercises recorded as conflicting with the injury you picked, so nothing was left out. A plan is not a substitute for a specialist.');
 
   return (
     <ScrollView

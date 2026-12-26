@@ -72,8 +72,8 @@ export type Plan = {
   volume_budget: { achievable: number; evidence_target_total: number; scale: number };
   library_gaps: string[];
   not_covered: string[];
-  /* Names kept out of the plan because of a declared injury; empty when the data has
-     no recorded conflict for it. */
+  /* Names kept out of the plan because of a declared injury; empty while the reference
+     records no exercise by name for that injury. */
   excluded_exercises: string[];
   warnings: string[];
   diagnostics: string[];
@@ -108,7 +108,7 @@ export const REQUIRED_PATTERNS = ['squat', 'hinge', 'horizontal_push', 'horizont
 const SECONDARY_PATTERNS = ['carry'];
 const ISO_PATTERNS = ['shoulder_abduction', 'elbow_flexion', 'elbow_extension', 'plantarflexion', 'knee_flexion', 'knee_extension', 'core'];
 
-const PAT_AR: Record<string, string> = {
+export const PAT_AR: Record<string, string> = {
   squat: 'السكوات', hinge: 'الرفعة/الحوض', horizontal_push: 'الدفع الأفقي', horizontal_pull: 'السحب الأفقي',
   vertical_push: 'الدفع الرأسي', vertical_pull: 'السحب الرأسي', lunge_single_leg: 'الرجل الواحدة',
   core: 'الكور', shoulder_abduction: 'الرفرفة الجانبية', elbow_flexion: 'البايسبس', elbow_extension: 'الترايسبس',
@@ -120,31 +120,6 @@ const INJURY_AR: Record<string, string> = {
   elbow_tendinopathy: 'المرفق', wrist: 'الرسغ', hip: 'الورك', ankle: 'الكاحل',
 };
 
-/**
- * Which exercises a declared injury keeps out of the plan.
- *
- * Every list is empty, and that is the honest state of the data, not an oversight.
- * The reference dataset's injury layer (`rules.injury_filters`) is written as prose
- * conditions — "deep barbell bench to the chest", "deep loaded knee flexion if pain
- * >4/10", "in the acute phase" — and the exercise pool carries no injury field at
- * all (name, pattern, level, equipment, category, unilateral, primary only). Matching
- * prose to exercise names is the name-matching the dataset's own `safety_gates`
- * rationale warns is unsafe, so nothing is excluded from data alone.
- *
- * An empty list means "no recorded conflict", and the exercise stays in the plan.
- * Filling a list is a reviewed, per-injury decision: put the exercise names here
- * exactly as they appear in plan-pool.json, and the selection below stops offering
- * them for that injury.
- */
-const INJURY_EXCLUSIONS: Record<string, string[]> = {
-  low_back: [],
-  knee_patellofemoral: [],
-  shoulder_subacromial: [],
-  elbow_tendinopathy: [],
-  wrist: [],
-  hip: [],
-  ankle: [],
-};
 const USER_PAT_AR: Record<string, string> = {
   squat: 'السكوات', hinge: 'الرفعة', horizontal_push: 'دفع الصدر', horizontal_pull: 'سحب الظهر',
   vertical_push: 'ضغط الكتف', vertical_pull: 'السحب الرأسي', lunge_single_leg: 'رجل واحدة', core: 'البطن',
@@ -249,7 +224,7 @@ function cmpTuple(a: (number | string)[], b: (number | string)[]): number {
 class NeedsInput extends Error {}
 class NoPlan extends Error {}
 
-export function makeEngine(rulesInput: any, poolRaw: any) {
+export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any) {
   const R: any = rulesInput;
   const LM: Record<string, any> = R.volume_landmarks_by_muscle.muscles;
   const WARM: number = R.session_capacity.warm_up_minutes;
@@ -360,8 +335,17 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
     }
   }
 
+  /* Which exercises a declared injury keeps out. The names live in
+     plan-injury-exclusions.json next to the other rule data, so the list is edited
+     without touching the engine; each entry carries the reference line it comes from.
+     An injury with no entry excludes nothing and the plan is the ordinary one. */
+  const INJURY_EXCLUSIONS: Record<string, string[]> = {};
+  for (const [injury, items] of Object.entries((exclusionsInput?.map ?? {}) as Record<string, any[]>)) {
+    INJURY_EXCLUSIONS[injury] = (items ?? []).map((it: any) => (typeof it === 'string' ? it : it?.name)).filter(Boolean);
+  }
+
   /* Set at the start of every build from the declared injuries; empty when nothing is
-     excluded, which is the case while INJURY_EXCLUSIONS has no names in it. */
+     excluded. */
   let excludedNames: Set<string> = new Set();
 
   function candidates(pattern: string, tier: Tier, experience: Experience): { cands: any[]; relaxed: boolean } {
@@ -497,7 +481,7 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
 
   function build(profile: Profile): Plan | Refusal {
     /* A declared injury removes the exercises recorded against it instead of stopping
-       the plan: he asked for a plan, and the exclusion is the part the data can answer. */
+       the plan: he asked for a plan, and this is the part the data can answer. */
     excludedNames = new Set();
     for (const injury of (profile.injuries ?? []).filter((i) => i)) {
       for (const name of (INJURY_EXCLUSIONS[injury] ?? [])) excludedNames.add(name);
