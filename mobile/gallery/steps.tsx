@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, View, Text, Pressable } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
+import { useTabBarInset } from '../lib/theme/insets';
 import { num, formatInt } from '../lib/i18n/format';
 import {
   GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, FootprintsIcon, LabeledProgressBar,
@@ -116,6 +117,7 @@ const hourLabels = (lang: 'ar' | 'en') => (lang === 'ar' ? HOUR_AR : HOUR_EN);
 export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
   const lang = useLang();
+  const tabBarInset = useTabBarInset();
   /*
    * The numbers on this screen come from the phone, or the screen says it has none.
    * It used to draw a sample week (7,420 today) as if it were his, which is exactly
@@ -166,7 +168,7 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
 
   if (status !== 'granted' || !week) {
     return (
-      <ScrollView testID="steps-screen" style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 96, flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+      <ScrollView testID="steps-screen" style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset, flexGrow: 1 }} showsVerticalScrollIndicator={false}>
         <Header onBack={onBack} />
         <GlassPanel padding="lg" intensity={55} style={{ marginTop: 16 }}>
           <View style={{ gap: 10 }}>
@@ -197,7 +199,7 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
     <ScrollView
       testID="steps-screen"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, flexGrow: 1 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset, flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
     >
       <Header onBack={onBack} />
@@ -317,9 +319,9 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
         </GlassPanel>
       </View>
 
-      {/* where the number comes from, and what it is not */}
-      <View style={{ flex: 1 }} />
-      <GlassPanel padding="lg" intensity={40} style={{ marginTop: 0 }}>
+      {/* where the number comes from, and what it is not: one more card, one more
+          step above it, so it reads as part of the stack instead of glued to it */}
+      <GlassPanel padding="lg" intensity={40} style={{ marginTop: 16 }}>
         <View style={{ gap: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <FootprintsIcon size={15} color={t.color.textMuted} />
