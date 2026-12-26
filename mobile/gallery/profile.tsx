@@ -9,6 +9,10 @@ import { useProfile, waterTargetFor } from './store';
 import { useLang, setLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
 import { bmiOf, bmiBand } from './onboarding';
+import {
+  defaultNotifySettings, loadNotifySettings, notifyKinds, notificationsSupported, permissionState,
+  reschedule, setNotifySetting, type NotifyKind, type NotifySettings, type PermissionState,
+} from './notify';
 
 /**
  * حسابي — the numbers the whole app is computed from, and the only place that
@@ -23,6 +27,34 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
   const tabBarInset = useTabBarInset();
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(profile);
+  /* the reminders live on the phone, so the switches read their state from there */
+  const [notify, setNotify] = React.useState<NotifySettings>(defaultNotifySettings);
+  const [permission, setPermission] = React.useState<PermissionState>('undetermined');
+  const [notifyNote, setNotifyNote] = React.useState<string | null>(null);
+  const supported = notificationsSupported();
+
+  React.useEffect(() => {
+    let alive = true;
+    (async () => {
+      const [settings, state] = await Promise.all([loadNotifySettings(), permissionState()]);
+      if (!alive) return;
+      setNotify(settings);
+      setPermission(state);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const toggleNotify = async (kind: NotifyKind) => {
+    const next = !notify[kind];
+    setNotify({ ...notify, [kind]: next });
+    setNotifyNote(null);
+    const result = await setNotifySetting(kind, next);
+    setNotify(result.settings);
+    setPermission(result.permission);
+    if (next && !result.ok) setNotifyNote(tr(lang, 'notify.denied'));
+  };
 
   const targets = computeTargets(profile);
   const bmi = bmiOf(profile.heightCm, profile.weightKg);
@@ -30,6 +62,8 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
   const save = () => {
     setProfile(draft);
     setEditing(false);
+    /* the workout reminder follows the training days, so a change here rewrites it */
+    void reschedule(notify);
   };
 
   return (
@@ -127,6 +161,32 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
             <GlassChip testID="lang-en" label={tr(lang, 'profile.english')} active={lang === 'en'} onPress={() => setLang('en')} />
           </View>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'profile.languageHint')}</Text>
+        </View>
+      </GlassPanel>
+
+      {/* four reminders, each one a switch; nothing here is pushed from a server */}
+      <GlassPanel testID="notify-panel" padding="lg" intensity={45}>
+        <View style={{ gap: 10 }}>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'notify.title')}</Text>
+          {notifyKinds.map((kind) => (
+            <View key={kind} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, `notify.${kind}`)}</Text>
+              <GlassChip
+                testID={`notify-${kind}`}
+                label={tr(lang, notify[kind] ? 'notify.on' : 'notify.off')}
+                active={notify[kind]}
+                onPress={() => void toggleNotify(kind)}
+              />
+            </View>
+          ))}
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
+            {tr(lang, 'notify.hint')}
+          </Text>
+          {notifyNote ?? (!supported ? tr(lang, 'notify.unsupported') : permission === 'denied' ? tr(lang, 'notify.denied') : notifyKinds.some((k) => notify[k]) ? tr(lang, 'notify.granted') : null) ? (
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
+              {notifyNote ?? (!supported ? tr(lang, 'notify.unsupported') : permission === 'denied' ? tr(lang, 'notify.denied') : tr(lang, 'notify.granted'))}
+            </Text>
+          ) : null}
         </View>
       </GlassPanel>
 
