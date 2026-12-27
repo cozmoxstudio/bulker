@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { useWindowDimensions, View, Text, Image, StyleSheet, Pressable, ScrollView } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop, Path, Polyline, Polygon } from 'react-native-svg';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
@@ -39,6 +39,9 @@ import { useStepsWeek, seriesFromLog } from './measure';
  * face actually sits in this file (38.6% of the height), not a guess.
  */
 const HERO_H = 420;
+/* 420 is the band on a normal phone; on a short screen it takes 62% of the
+   height instead, so the greeting and the first card are still above the bar. */
+const HERO_H_MAX_RATIO = 0.62;
 const HERO_SCALE = 1;
 const HERO_W = Math.round(390 * HERO_SCALE);
 const HERO_IMG_H = Math.round(HERO_W * (2080 / 1170));
@@ -679,6 +682,7 @@ export function Home({
   /** Device-only: the system nav bar height, so the bar never sits under the Android buttons. */
   bottomInset?: number;
 }) {
+  const { height: winH } = useWindowDimensions();
   const t = useTokens();
   const rest = mode === 'rest';
   const lang = useLang();
@@ -715,7 +719,7 @@ export function Home({
         {...(live ? { showsVerticalScrollIndicator: false, contentContainerStyle: { paddingBottom: tabBarInset + 36 } } : {})}
       >
       <View testID="home-content" style={live ? { position: 'relative' } : { position: 'absolute', top: -scroll, left: 0, right: 0 }}>
-        <View style={{ height: HERO_H, overflow: 'hidden' }}>
+        <View style={{ height: Math.min(HERO_H, Math.round(winH * HERO_H_MAX_RATIO)), overflow: 'hidden' }}>
           <Image
             source={require('./assets/hero.jpg')}
             style={{ position: 'absolute', top: HERO_TOP, left: HERO_LEFT, width: HERO_W, height: HERO_IMG_H }}
@@ -766,19 +770,19 @@ export function Home({
         <View style={{ paddingHorizontal: 16, marginTop: -26, gap: 12 }}>
           <ActivityCard rest={rest} waterMl={waterMl} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Pressable testID="home-calories" style={{ flex: 1, alignSelf: 'stretch' }} onPress={() => go?.('nutrition')}>
+            <Pressable testID="home-calories" accessibilityRole="button" style={{ flex: 1, alignSelf: 'stretch' }} onPress={() => go?.('nutrition')}>
               <CaloriesCard />
             </Pressable>
-            <Pressable testID="home-water" style={{ flex: 1, alignSelf: 'stretch' }} onPress={() => go?.('water')}>
+            <Pressable testID="home-water" accessibilityRole="button" style={{ flex: 1, alignSelf: 'stretch' }} onPress={() => go?.('water')}>
               <WaterCard ml={waterMl} target={waterTargetFor(profile)} onAdd={addWater} added={waterAdded} />
             </Pressable>
           </View>
-          <Pressable testID="home-steps" onPress={() => go?.('steps-gate')}>
+          <Pressable testID="home-steps" accessibilityRole="button" onPress={() => go?.('steps-gate')}>
             <StepsCard onOpenDay={() => go?.('steps')} />
           </Pressable>
           <View testID="home-week"><WeekCard /></View>
           <WeightCard />
-          <Pressable testID="home-session" onPress={() => go?.(rest ? 'stack' : 'workout')}>
+          <Pressable testID="home-session" accessibilityRole="button" onPress={() => go?.(rest ? 'stack' : 'workout')}>
             <SessionCard rest={rest} />
           </Pressable>
           <CoachCard rest={rest} />
