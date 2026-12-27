@@ -64,6 +64,9 @@ function kv(): KV | null {
 
 const store = kv();
 
+/** The handler is set once per process, not once per call. */
+let handlerSet = false;
+
 type NotifyModule = {
   setNotificationHandler: (h: unknown) => void;
   getPermissionsAsync: () => Promise<{ status: string; granted?: boolean }>;
@@ -79,7 +82,21 @@ function loadNotify(): NotifyModule | null {
     // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require
     const mod = require('expo-notifications');
     const n = mod?.default ?? mod;
-    if (n?.scheduleNotificationAsync && n?.requestPermissionsAsync) return n as NotifyModule;
+    if (n?.scheduleNotificationAsync && n?.requestPermissionsAsync) {
+      /* Without a handler a notification that arrives while the app is open is not
+         shown at all, so one switched on could fire in his hand and stay invisible. */
+      if (!handlerSet) {
+        handlerSet = true;
+        try {
+          n.setNotificationHandler?.({
+            handleNotification: async () => ({ shouldShowAlert: true, shouldPlaySound: false, shouldSetBadge: false }),
+          });
+        } catch {
+          // an older module without a handler still schedules
+        }
+      }
+      return n as NotifyModule;
+    }
   } catch {
     // this build does not carry the notifications module
   }
@@ -266,7 +283,10 @@ export async function reschedule(settings: NotifySettings, opts: { ask?: boolean
   const profile = getProfile();
   const days = profile.trainingDays?.length ? profile.trainingDays : [];
   const planned = planSchedule(settings, days);
-  const text = bodies(await loadLastReading());
+  /* A repeating reminder cannot read today's number when it fires, so it carries
+     no figure: a number frozen at the moment the switch was flipped would be
+     repeated every night long after it stopped being true. */
+  const text = bodies(null);
   let scheduled = 0;
   for (const item of planned) {
     const content = text[item.kind];
@@ -293,6 +313,12 @@ export async function setNotifySetting(kind: NotifyKind, on: boolean): Promise<S
   const next = { ...current, [kind]: on };
   await saveNotifySettings(next);
   const result = await reschedule(next, { ask: on });
+  /* Nothing was scheduled, so the switch must not stay on: it would claim a
+     reminder that will never fire. Put the saved setting back where it was. */
+  if (on && !result.ok) {
+    await saveNotifySettings(current);
+    return { ...result, settings: current };
+  }
   return { ...result, settings: next };
 }
 
