@@ -11,7 +11,7 @@ import { PlanExercise, progression, exerciseName, exerciseMuscle } from './data'
 import { MuscleGlyph } from './muscle-glyph';
 import { exerciseArt } from './exercise-art';
 import { exerciseGifs } from './exercise-gifs';
-import { lastSet, saveLastSet, defaultWeight } from './exercise-log';
+import { lastSet, saveLastSet } from './exercise-log';
 import { useLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
 
@@ -63,9 +63,10 @@ export function ExerciseTracker({
   const lang = useLang();
   const [entries, setEntries] = useState<SetEntry[]>(() =>
     Array.from({ length: exercise.sets }, (_, i) => ({
-      // his own last set for this exercise if he has one, otherwise the empty
-      // implement — never a dash he has to discover by tapping
-      weight: lastSet(exercise.mediaId)?.weight ?? defaultWeight(exercise.equipment),
+      // his own last set for this exercise if he has one, otherwise nothing: a
+      // weight he did not lift is the one number this screen may never invent, so
+      // the row starts unset (a dash) and the weight is what he enters
+      weight: lastSet(exercise.mediaId)?.weight ?? 0,
       reps: lastSet(exercise.mediaId)?.reps ?? planReps(exercise.reps),
       rir: progression.weekOneRir,
       done: false,
@@ -112,7 +113,10 @@ export function ExerciseTracker({
     });
     // logging a set starts the rest; undoing one ends it
     setRestLeft(wasDone ? null : exercise.restS);
-    if (!wasDone) saveLastSet(exercise.mediaId, { weight: entries[selected]?.weight ?? 0, reps: entries[selected]?.reps ?? 0 });
+    /* only a weight he actually entered is remembered as his last set: storing
+       the empty 0 would come back as a real "last weight" on the next visit */
+    const logged = entries[selected]?.weight ?? 0;
+    if (!wasDone && logged > 0) saveLastSet(exercise.mediaId, { weight: logged, reps: entries[selected]?.reps ?? 0 });
   };
 
   return (
