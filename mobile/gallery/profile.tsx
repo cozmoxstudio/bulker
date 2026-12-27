@@ -53,7 +53,7 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
     const result = await setNotifySetting(kind, next);
     setNotify(result.settings);
     setPermission(result.permission);
-    if (next && !result.ok) setNotifyNote(tr(lang, 'notify.denied'));
+    if (next && !result.ok) setNotifyNote(tr(lang, result.permission === 'unsupported' ? 'notify.unsupported' : 'notify.denied'));
   };
 
   const targets = computeTargets(profile);
