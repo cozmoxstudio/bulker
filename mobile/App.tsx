@@ -16,15 +16,16 @@ import { BackHandler, I18nManager, Platform, StatusBar, Text, View } from 'react
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemeProvider, useTokens } from './lib/theme/ThemeProvider';
-import { updateProfile } from './gallery/store';
+import { updateProfile, useProfile } from './gallery/store';
 import { fontAssets } from './lib/theme/fonts';
 import { GradientBackground, GlassTabBar } from './lib/index';
-import { HouseIcon, ClipboardIcon, TrendIcon, PersonIcon } from './lib/index';
+import { HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon } from './lib/index';
 import { t as tr } from './lib/i18n/strings';
 import { Home, ScreenName } from './gallery/home';
 import { WaterLog } from './gallery/water-log';
 import { StepsScreen, StepsGate } from './gallery/steps';
 import { Onboarding, OnboardingValues } from './gallery/onboarding';
+import { trainsToday } from './gallery/data';
 import type { ActivityLevel } from './gallery/data';
 import { ProfileScreen } from './gallery/profile';
 import { PlanScreen } from './gallery/plan';
@@ -72,6 +73,10 @@ function Shell() {
      frame reads wrong even when the words are right. */
   const lang = useLang();
   const t = useTokens();
+  /* The shell's bar carries the same fifth action Home's does, so the bar keeps
+     one shape and the app's main action does not vanish on three of four tabs. */
+  const [shellProfile] = useProfile();
+  const restDay = !trainsToday(shellProfile.trainingDays);
   useEffect(() => {
     loadLang();
   }, []);
@@ -268,6 +273,13 @@ function Shell() {
                     { label: tr(lang, 'tab.steps'), icon: <TrendIcon size={22} color={screen === 'steps' ? t.color.accent : t.color.textMuted} />, onPress: () => go('steps') },
                     { label: tr(lang, 'tab.profile'), icon: <PersonIcon size={22} color={screen === 'profile' ? t.color.accent : t.color.textMuted} />, onPress: () => go('profile') },
                   ]}
+                  fab={{
+                    label: restDay ? tr(lang, 'fab.logActivity') : tr(lang, 'fab.start'),
+                    icon: <DumbbellIcon size={22} color={t.color.text} />,
+                    onPress: () => go(restDay ? 'stack' : 'workout'),
+                    tone: 'neutral',
+                  }}
+                  fabInline
                 />
               </View>
             ) : null}
