@@ -28,6 +28,8 @@ import { Onboarding, OnboardingValues } from './gallery/onboarding';
 import { trainsToday } from './gallery/data';
 import type { ActivityLevel } from './gallery/data';
 import { ProfileScreen } from './gallery/profile';
+import { SaveCard } from './gallery/sync-card';
+import { sendEmailCode, verifyEmailCode, linkedEmail, syncNow } from './sync';
 import { PlanScreen } from './gallery/plan';
 import { PlanBuilder } from './gallery/plan-builder';
 import { GeneratedPlan } from './gallery/plan-generated';
@@ -227,7 +229,25 @@ function Shell() {
               {screen === 'water' ? <WaterLog onBack={() => go('home')} /> : null}
               {screen === 'steps-gate' ? <StepsGate onBack={() => go('home')} onAllow={() => go('steps')} /> : null}
               {screen === 'steps' ? <StepsScreen onBack={() => go('home')} /> : null}
-              {screen === 'profile' ? <ProfileScreen onBack={() => go('home')} /> : null}
+              {screen === 'profile' ? (
+                <ProfileScreen
+                  onBack={() => go('home')}
+                  syncCard={
+                    <SaveCard
+                      api={{
+                        sendCode: sendEmailCode,
+                        verifyCode: async (email, code) => {
+                          const result = await verifyEmailCode(email, code);
+                          // the account changed: the device's data belongs to it now
+                          if (result.ok) void syncNow();
+                          return result;
+                        },
+                        savedTo: linkedEmail,
+                      }}
+                    />
+                  }
+                />
+              ) : null}
               {screen === 'plan' ? (
                 generatedPlan
                   ? <GeneratedPlan plan={generatedPlan} onBack={() => go('home')} onNew={() => go('plan-builder')} />
