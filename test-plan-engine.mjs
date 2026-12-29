@@ -9,6 +9,7 @@
  * never an internal error, and no session may exceed its cap.
  */
 import { readFileSync } from 'node:fs';
+import { reviewPlan } from './mobile/gallery/review-engine.ts';
 import { makeEngine } from './mobile/gallery/plan-engine.ts';
 import {
   tdeeFromLogs, emptyLogs, KCAL_PER_KG, addWeighIn, setIntakeDay, appendSetLog, setPain, setSleep,
@@ -240,6 +241,68 @@ for (const tier of ['full_gym', 'rack_barbell_dumbbells', 'dumbbells_only', 'ban
       }
     }
   }
+}
+
+// 10c. the 14-day review: cadence, the four signals_to_act changes, and every message cited.
+{
+  const reviewRules = JSON.parse(readFileSync(new URL('plan-rules.json', dir), 'utf8'));
+  const plan = engine.generate(base);
+  const today = '2026-12-29';
+
+  // no review date yet -> due; a review 13 days ago -> not due; 14 days -> due
+  check(reviewPlan({ plan, logs: emptyLogs(), rules: reviewRules, today }).due === true, 'review: never reviewed should be due');
+  check(reviewPlan({ plan, logs: emptyLogs(), rules: reviewRules, today, lastReviewDate: '2026-12-16' }).due === false, 'review: 13 days should not be due');
+  check(reviewPlan({ plan, logs: emptyLogs(), rules: reviewRules, today, lastReviewDate: '2026-12-15' }).due === true, 'review: 14 days should be due');
+
+  // a flat weight for two weeks -> a calorie change of 200 (inside 150-250, under the 300 ceiling)
+  resetLogs();
+  for (let i = 0; i < 14; i += 1) {
+    const d = new Date(Date.UTC(2026, 11, 29) - i * 86400000).toISOString().slice(0, 10);
+    addWeighIn({ date: d, kg: 82, source: 'manual' });
+  }
+  const flat = reviewPlan({ plan, logs: getLogs(), rules: reviewRules, today });
+  check(flat.weight.status === 'stalled', `review: flat weight read as ${flat.weight.status}`);
+  check(Math.abs(flat.calories.delta_kcal) === 200, `review: calorie step was ${flat.calories.delta_kcal}`);
+  check(flat.messages.some((m) => m.kind === 'calories' && m.basis.includes('adjustment_algorithm')), 'review: calorie message missing or uncited');
+
+  // never more than 300 kcal at once, whatever the plan asks
+  check(Math.abs(flat.calories.delta_kcal) <= 300, 'review: calorie change over the 300 ceiling');
+
+  // sleep under 6 h on average -> the deload trigger fires
+  resetLogs();
+  for (let i = 0; i < 6; i += 1) {
+    const d = new Date(Date.UTC(2026, 11, 29) - i * 86400000).toISOString().slice(0, 10);
+    setSleep({ date: d, hours: 5 });
+  }
+  const tired = reviewPlan({ plan, logs: getLogs(), rules: reviewRules, today });
+  check(tired.deload.needed === true && tired.deload.trigger === 'deload.triggers', 'review: low sleep did not trigger a deload');
+  check(tired.messages.some((m) => m.kind === 'sleep'), 'review: no sleep message');
+
+  // joint pain above 3/10 for more than a week -> deload, and the message says which joint
+  resetLogs();
+  setPain({ date: '2026-12-18', joint: 'knee_patellofemoral', score: 5 });
+  const hurting = reviewPlan({ plan, logs: getLogs(), rules: reviewRules, today });
+  check(hurting.deload.needed === true, 'review: week-old pain did not trigger a deload');
+  check(hurting.messages.some((m) => m.kind === 'pain' && m.id.includes('knee')), 'review: pain message missing');
+
+  // missing data is named, never guessed
+  resetLogs();
+  const bare = reviewPlan({ plan, logs: getLogs(), rules: reviewRules, today });
+  check(bare.missing.length >= 2, `review: missing data not named (${JSON.stringify(bare.missing)})`);
+  check(bare.weight.status === 'unknown', 'review: weight status guessed without data');
+
+  // every message carries a basis that exists in the dataset
+  const keys = [];
+  const walk = (o, prefix) => {
+    if (o && typeof o === 'object') { for (const k of Object.keys(o)) walk(o[k], prefix ? `${prefix}.${k}` : k); }
+  };
+  const all = [...bare.messages, ...flat.messages, ...tired.messages, ...hurting.messages];
+  for (const m of all) {
+    check(typeof m.basis === 'string' && m.basis.length > 0, `review: message ${m.id} has no basis`);
+    const root = m.basis.replace(/^rules\./, '').split('.')[0];
+    check(Boolean(reviewRules[root] || reviewRules[m.basis.replace(/^rules\./, '')]), `review: basis ${m.basis} not in the dataset`);
+  }
+  console.log('review: cadence 14, calorie step 200 (ceiling 300), deload from sleep and pain, every message cited');
 }
 
 // 11. determinism
