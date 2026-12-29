@@ -38,7 +38,7 @@ for (const experience of ['novice', 'intermediate', 'advanced'])
 check(broken === 0, `grid: ${broken} broken cells`);
 console.log(`grid: ${ok} plans, ${refused} refusals, ${broken} broken`);
 
-// 2. age 60+ rules
+// 2. age 60+ rules (age_bands.60+)
 const old = engine.generate({ ...base, age: 66 });
 check(old.status === 'ok', 'age 66: no plan');
 if (old.status === 'ok') {
@@ -47,22 +47,54 @@ if (old.status === 'ok') {
   check(old.power_sets_added === old.days.length, `age 66: power work in ${old.power_sets_added}/${old.days.length}`);
   check(old.days.every((d) => d.exercises[0]?.power === true), 'age 66: power work is not first');
   check(old.days.every((d) => d.exercises.every((x) => x.sets <= 3)), 'age 66: more than 3 sets on an exercise');
+  check(old.days.every((d) => d.exercises.every((x) => { const [a, b] = x.reps.split('-').map(Number); return x.mode === 'time' || (a >= 6 && b <= 12); })), 'age 66: reps outside the band 6-12');
   console.log(`age 66: protein ${old.nutrition.protein_g}g, power ${old.power_sets_added}/${old.days.length}`);
 }
+// 45-59 also gets its power set
+const mid = engine.generate({ ...base, age: 50 });
+check(mid.status === 'ok' && mid.power_sets_added === mid.days.length, 'age 50: no power work');
 
-// 3. nutrition sized by fat mass
+// 3. nutrition per goal (nutrition.goal_variants)
 for (const weight_kg of [80, 110]) {
   const out = engine.generate({ ...base, weight_kg, goal: 'fat_loss' });
   check(out.status === 'ok', `fat loss ${weight_kg}kg: ${out.status}`);
   if (out.status === 'ok') {
     const n = out.nutrition;
-    check(Math.abs(n.surplus_pct) <= 25.01, `${weight_kg}kg: deficit ${n.surplus_pct}% over 25%`);
-    check(n.kcal >= n.ree, `${weight_kg}kg: kcal under REE`);
-    console.log(`${weight_kg}kg fat loss: bf ${n.body_fat_pct}%, protein ${n.protein_g}g (${(n.protein_g / weight_kg).toFixed(2)} g/kg), deficit ${Math.abs(n.surplus_pct)}%`);
+    const ffm = n.lean_mass_kg;
+    check(n.protein_basis === 'ffm', `${weight_kg}kg: protein is not dosed on fat-free mass`);
+    check(n.protein_g >= 2.3 * ffm && n.protein_g <= 3.1 * ffm, `${weight_kg}kg: protein ${n.protein_g} outside 2.3-3.1 g/kg FFM`);
+    check(Math.abs(n.surplus_pct) >= 10 && Math.abs(n.surplus_pct) <= 20, `${weight_kg}kg: deficit ${n.surplus_pct}% outside 10-20%`);
+    console.log(`${weight_kg}kg fat loss: bf ${n.body_fat_pct}%, protein ${n.protein_g}g on ${ffm}kg FFM, deficit ${Math.abs(n.surplus_pct)}%`);
   }
 }
+const hy = engine.generate(base);
+check(hy.nutrition.protein_g >= 1.6 * 80 && hy.nutrition.protein_g <= 2.2 * 80, 'hypertrophy protein outside 1.6-2.2 g/kg');
+const gh = engine.generate({ ...base, goal: 'general_health' });
+check(gh.status === 'ok' && gh.days.length <= 3, 'general_health: more than 3 sessions');
+if (gh.status === 'ok') {
+  check(gh.days.every((d) => d.exercises.every((x) => x.sets >= 2 && x.sets <= 3)), 'general_health: sets outside 2-3');
+  check(gh.days.every((d) => d.exercises.every((x) => { const [a, b] = x.reps.split('-').map(Number); return x.mode === 'time' || (a >= 8 && b <= 15); })), 'general_health: reps outside 8-15');
+}
+const hs = engine.generate({ ...base, goal: 'hypertrophy_strength' });
+check(hs.status === 'ok', 'hypertrophy_strength: no plan');
+if (hs.status === 'ok') {
+  const [a, b] = hs.days[0].exercises[0].reps.split('-').map(Number);
+  check(a >= 3 && b <= 6, `hypertrophy_strength: main lift ${hs.days[0].exercises[0].reps} not 3-6`);
+}
+const rc = engine.generate({ ...base, experience: 'novice', goal: 'recomp' });
+check(rc.status === 'ok' && JSON.stringify(rc.targets) === JSON.stringify(engine.generate({ ...base, experience: 'intermediate', goal: 'recomp' }).targets), 'recomp: volume is not the intermediate optimum');
 
-// 4. injuries filter instead of refusing
+// 4. cardio and the 12-week mesocycle
+check(hy.cardio.sessions_per_week >= 2 && hy.cardio.sessions_per_week <= 4, 'cardio sessions outside 2-4');
+check(hy.cardio.minutes_per_session >= 20 && hy.cardio.minutes_per_session <= 40, 'cardio minutes outside 20-40');
+check(hy.cardio.separation_hours === 6, 'cardio separation is not 6 h');
+check(hy.mesocycle.length_weeks === 12, 'mesocycle is not 12 weeks');
+check(JSON.stringify(hy.mesocycle.deload_weeks) === '[5,9]', 'intermediate deload weeks are not [5,9]');
+check(JSON.stringify(engine.generate({ ...base, experience: 'advanced' }).mesocycle.deload_weeks) === '[4,8]', 'advanced deload weeks are not [4,8]');
+check(engine.generate({ ...base, experience: 'novice' }).mesocycle.deload_weeks.length === 0, 'novice got a scheduled deload');
+console.log(`cardio ${hy.cardio.sessions_per_week}x${hy.cardio.minutes_per_session}min, mesocycle ${hy.mesocycle.length_weeks} weeks, deloads ${JSON.stringify(hy.mesocycle.deload_weeks)}`);
+
+// 5. injuries filter instead of refusing
 for (const injury of ['knee_patellofemoral', 'shoulder_subacromial', 'low_back']) {
   const out = engine.generate({ ...base, injuries: [injury] });
   check(out.status === 'ok', `${injury}: refused instead of filtering`);
@@ -77,7 +109,7 @@ for (const injury of ['knee_patellofemoral', 'shoulder_subacromial', 'low_back']
 }
 check(engine.generate({ ...base, injuries: ['mystery'] }).status === 'no_plan', 'unknown injury did not refuse');
 
-// 5. determinism
+// 6. determinism
 check(JSON.stringify(engine.generate(base)) === JSON.stringify(engine.generate(base)), 'not deterministic');
 
 console.log(fails.length ? `FAILURES:\n - ${fails.join('\n - ')}` : 'ALL CHECKS PASSED');
