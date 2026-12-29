@@ -158,15 +158,15 @@ export function PlanBuilder({ onBack, onDone }: { onBack?: () => void; onDone?: 
         <View style={{ gap: 10 }}>
           <View style={{ gap: 6 }}>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'السن', 'Age')}</Text>
-            <NumberField value={age} onChange={setAge} min={10} max={90} suffix={L(lang, 'سنة', 'y')} />
+            <NumberField value={age} onChange={setAge} min={10} max={90} suffix={L(lang, 'سنة', 'yrs')} />
           </View>
           <View style={{ gap: 6 }}>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'الطول', 'Height')}</Text>
-            <NumberField value={heightCm} onChange={setHeightCm} min={120} max={220} suffix="cm" />
+            <NumberField value={heightCm} onChange={setHeightCm} min={120} max={220} suffix={L(lang, 'سم', 'cm')} />
           </View>
           <View style={{ gap: 6 }}>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'الوزن', 'Weight')}</Text>
-            <NumberField value={weightKg} onChange={setWeightKg} min={35} max={200} suffix="kg" />
+            <NumberField value={weightKg} onChange={setWeightKg} min={35} max={200} suffix={L(lang, 'كجم', 'kg')} />
           </View>
         </View>
 

@@ -293,7 +293,7 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
   }
 
   function holdReps(experience: Experience): string {
-    return experience === 'novice' ? '20-40s' : '30-45s';
+    return experience === 'novice' ? '20\u201340s' : '30\u201345s';
   }
 
   function dayRegions(patterns: string[]): Set<string> {
@@ -463,7 +463,7 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
       if (reps[1] < reps[0]) reps = [bandReps[0], bandReps[1]];
     }
     if (Array.isArray(ab.rir)) rir = Math.max(rir, ab.rir[0]);
-    return { reps: `${reps[0]}-${reps[1]}`, rir, rest };
+    return { reps: `${reps[0]}\u2013${reps[1]}`, rir, rest };
   }
 
   function maxSetsFor(band: string): number {
@@ -592,7 +592,7 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
       body_fat_pct: pyRound(bf, 1), fat_mass_kg: pyRound(fatMass, 1), lean_mass_kg: pyRound(leanMass, 1),
       deficit_kcal: deficitKcal,
       protein_basis: basis,
-      protein_g_per_kg: `${range[0]}-${range[1]} على ${basis === 'ffm' ? 'وزنك من غير الدهون' : 'وزن الجسم'}`,
+      protein_g_per_kg: `${range[0]}\u2013${range[1]} على ${basis === 'ffm' ? 'وزنك من غير الدهون' : 'وزن الجسم'}`,
       rate_pct_bw_per_week: rate,
       source: String(gn.source ?? 'nutrition.goal_variants'),
     };
@@ -605,11 +605,11 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
     if (!exs.length) return;
     const clampReps = (x: Exercise, lo: number, hi: number) => {
       if (x.mode === 'time') return;
-      const [a, b] = x.reps.split('-').map((v) => parseInt(v, 10));
+      const [a, b] = x.reps.split(/[-\u2013]/).map((v) => parseInt(v, 10));
       if (!Number.isFinite(a) || !Number.isFinite(b)) return;
       const lo2 = Math.min(Math.max(a, lo), hi);
       const hi2 = Math.min(Math.max(b, lo2), hi);
-      x.reps = `${lo2}-${hi2}`;
+      x.reps = `${lo2}\u2013${hi2}`;
     };
     if (goal === 'general_health') {
       const t = R.engine_mirror.training.general_health;
@@ -838,7 +838,7 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
         if (!cand) continue;
         const entry: Exercise = {
           pattern: firstPattern, name: cand.name, illustrated: cand.illustrated !== false,
-          sets: pw.sets, reps: `${pw.reps[0]}-${pw.reps[1]}`, rir: 3, rest_sec: 90, mode: 'reps', power: true,
+          sets: pw.sets, reps: `${pw.reps[0]}\u2013${pw.reps[1]}`, rir: 3, rest_sec: 90, mode: 'reps', power: true,
         };
         let trial = [entry, ...d.exercises];
         const maxEx = R.session_limits.exercises_per_session[1];
@@ -860,7 +860,7 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
         d.exercises = trial;
         d.est_minutes = estimate(d.exercises, cap);
         powerAdded += 1;
-        diagnostics.push(`${d.day}: ${cand.name} شغل قوة ${pw.sets} مجموعات × ${pw.reps[0]}-${pw.reps[1]} بوزن خفيف ونية سريعة (${pw.why})`);
+        diagnostics.push(`${d.day}: ${cand.name} شغل قوة ${pw.sets} مجموعات × ${pw.reps[0]}\u2013${pw.reps[1]} بوزن خفيف ونية سريعة (${pw.why})`);
       }
     }
 
@@ -1243,8 +1243,8 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
       for (const d of planDays) {
         for (const x of d.exercises) {
           if (x.mode !== 'time') {
-            const [lo, hi] = x.reps.split('-').map((v) => parseInt(v, 10));
-            x.reps = `${lo + 2}-${Math.min(30, hi + 2)}`;
+            const [lo, hi] = x.reps.split(/[-\u2013]/).map((v) => parseInt(v, 10));
+            x.reps = `${lo + 2}\u2013${Math.min(30, hi + 2)}`;
           }
           x.rest_sec = Math.max(45, x.rest_sec - 15);
         }
