@@ -1,0 +1,146 @@
+# Build the Android APK on GitHub, so a build attempt costs minutes instead of one of
+# the fifteen EAS builds a month. It is also the first real test of the native side:
+# `expo prebuild` applies the Health Connect config plugin, which EAS never reached
+# because that build died in the JavaScript bundle phase.
+#
+# assembleRelease, not assembleDebug: a debug APK carries no JavaScript bundle, so it
+# installs and then dies on «Unable to load script». The release build bundles the JS.
+# It is signed with the repository's release keystore (KEYSTORE_BASE64 and the three
+# KEY_* secrets), the same key for every build, so each release installs over the last.
+name: android
+
+on:
+  push:
+    branches: [screens]
+    # A tag is how a build becomes a release: pushing v0.8.0-... builds that commit
+    # and puts the APK on the release with the same name. A branch push only builds,
+    # so ordinary work does not fill the releases page.
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Only for the release step at the bottom: the workflow's own token needs to
+    # create a release and upload the APK to it. Nothing else in the build writes.
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # no lockfile in this repo yet, so no npm cache key to key off
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Every import must be a dependency
+        run: node check-deps.mjs
+
+      - name: Generate the native project (this is where a config plugin fails)
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Show what the plugin put in the manifest
+        run: |
+          echo "--- health permissions ---"
+          grep -n "health\|ACTIVITY_RECOGNITION" android/app/src/main/AndroidManifest.xml || echo "NONE FOUND"
+          echo "--- sdk versions ---"
+          grep -nE "compileSdk|targetSdk|minSdk" android/build.gradle || true
+
+      - name: Put the release keystore where the build can use it
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          # The keystore comes from the repository secrets and is written only into the
+          # runner's temp directory: it is never committed and never printed.
+          set -e
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::KEYSTORE_BASE64 is empty: add the signing secrets to this repository"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/bulker-release.jks"
+          ls -l "$RUNNER_TEMP/bulker-release.jks"
+
+      - name: Build the APK
+        run: |
+          # The failure has to be readable without log access: the step summary is
+          # part of the run itself, so it is readable from the run page and the API.
+          set -o pipefail
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
+          status=$?
+          if [ $status -ne 0 ]; then
+            {
+              echo "## Gradle failed (exit $status)"
+              echo '```'
+              grep -n -i -E "error:|FAILURE:|What went wrong|Caused by|> Task .* FAILED|Execution failed" /tmp/build.log | tail -40 || true
+              echo '--- last 60 lines ---'
+              tail -60 /tmp/build.log || true
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $status
+
+      - name: Sign the APK with the release key
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          # apksigner replaces whatever signature the build produced, so the release
+          # buildType needs no edit and every build ends up signed with the same key.
+          set -e
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" sign \
+            --ks "$RUNNER_TEMP/bulker-release.jks" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "$APK.signed" "$APK"
+          mv "$APK.signed" "$APK"
+          "$BT/apksigner" verify --print-certs "$APK" | tee /tmp/certs.txt
+          {
+            echo "## APK signature"
+            echo '```'
+            grep -E "Signer #1 certificate (DN|SHA-256)" /tmp/certs.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bulker-release-apk
+          path: mobile/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      # The artifact is behind a sign-in, so a tag build also puts the APK on its
+      # release where the phone can just download it. The release usually already
+      # exists (created with the tag); the create branch covers a tag pushed by git.
+      - name: Publish the APK as a release asset
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -e
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          ASSET="bulker-${TAG#v}.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK#$ASSET" --clobber
+          else
+            gh release create "$TAG" "$APK#$ASSET" --target "$GITHUB_SHA" --title "$TAG" \
+              --notes "APK built by the android workflow from ${GITHUB_SHA}."
+          fi
+          gh release view "$TAG" --json url,assets --jq '{url, assets: [.assets[] | {name, size}]}'
