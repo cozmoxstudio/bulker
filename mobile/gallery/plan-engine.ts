@@ -592,7 +592,7 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
       body_fat_pct: pyRound(bf, 1), fat_mass_kg: pyRound(fatMass, 1), lean_mass_kg: pyRound(leanMass, 1),
       deficit_kcal: deficitKcal,
       protein_basis: basis,
-      protein_g_per_kg: `${range[0]}-${range[1]} على ${basis === 'ffm' ? 'الكتلة الخالية من الدهن' : 'وزن الجسم'}`,
+      protein_g_per_kg: `${range[0]}-${range[1]} على ${basis === 'ffm' ? 'وزنك من غير الدهون' : 'وزن الجسم'}`,
       rate_pct_bw_per_week: rate,
       source: String(gn.source ?? 'nutrition.goal_variants'),
     };
@@ -669,8 +669,8 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
     if (bmi0 < R.safety_gates.underweight.bmi_threshold && goal === 'fat_loss') {
       return {
         profile, status: 'no_plan', referral: true, warnings: [], diagnostics: [],
-        message: 'وزنك أقل من الطبيعي، وخطة التنشيف مش مناسبة دلوقتي. مش هنبني خطة عجز — '
-          + 'كلم دكتور أو أخصائي تغذية يشوف وضعك، وبعدها نقدر نبني خطة تبني وزن.',
+        message: 'وزنك أقل من الطبيعي، وتقليل الأكل مش مناسب دلوقتي. '
+          + 'اسأل دكتور أو أخصائي تغذية يقيّم حالتك، وبعدها نقدر نبني خطة تساعدك تزود وزنك.',
       };
     }
     const band = ageBand(profile.age as number);

@@ -112,7 +112,6 @@ export function ProfileScreen({
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'account.bmi')}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
               <Num size={t.type.title}>{num(bmi.toFixed(1))}</Num>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>BMI</Text>
             </View>
           </View>
           <View style={{ flex: 1 }} />
@@ -169,8 +168,8 @@ export function ProfileScreen({
         </Text>
         <InfoRow label={tr(lang, 'account.protein')} value={`${formatInt(Math.round(targets.proteinG))} ${tr(lang, 'unit.gram')}`} />
         <InfoRow label={tr(lang, 'account.water')} value={`${num((waterTargetFor(profile) / 1000).toFixed(1))} ${tr(lang, 'unit.liter')}`} />
-        <InfoRow label="BMR" value={`${formatInt(Math.round(computeBmr(profile)))} ${tr(lang, 'unit.kcal')}`} />
-        <InfoRow label="احتياجك اليومي" value={`${formatInt(Math.round(computeTdee(profile)))} ${tr(lang, 'unit.kcal')}`} />
+        <InfoRow label={tr(lang, 'account.bmr')} value={`${formatInt(Math.round(computeBmr(profile)))} ${tr(lang, 'unit.kcal')}`} />
+        <InfoRow label={tr(lang, 'account.tdee')} value={`${formatInt(Math.round(computeTdee(profile)))} ${tr(lang, 'unit.kcal')}`} />
       </GlassPanel>
 
       {/* the language is a setting like any other: it changes the app now, and it
