@@ -26,8 +26,10 @@
  * 2. age bands: 60+ caps sets per exercise, clamps reps into the band's rep_range_strength (6-12)
  *    and requires power work (one fast low-load exercise at the start of every session). 45-59 gets
  *    the one power set its band rule asks for.
- * 3. injuries: a declared injury with a filter now modifies the plan (blocked patterns/keywords,
- *    preferred substitutes) instead of refusing it. Only an injury with no filter refuses.
+ * 3. injuries: a declared injury now modifies the plan instead of refusing it — blocked patterns and
+ *    keywords with preferred substitutes from rules.injury_filters, plus the reviewed name list in
+ *    plan-injury-exclusions.json (passed as the third makeEngine argument). Only an injury that appears
+ *    in neither refuses.
  * 4. rules: plan-rules.json now carries all 41 rule sections (was 14), including injury_filters,
  *    session_structure, special_populations, intensity, rest and equipment_strategies.
  * 5. goal now changes training, not only calories: the reference's nutrition.goal_variants.training
@@ -89,6 +91,7 @@ export type Plan = {
   goal_plan: Record<string, unknown>;
   guidance: string[];
   injuries_applied?: { injury: string; label: string; blocked_patterns: string[]; substitutes: string[] }[];
+  excluded_exercises: string[];
   power_sets_added?: number;
   weekly_sets: Record<string, number>;
   targets: Record<string, number>;
@@ -199,6 +202,14 @@ const POOL_EXTENSION = [
 ];
 
 /** round() the way Python does it: half to even, on the value as stored. */
+/** Months of training -> experience band. The same thresholds plan-builder.tsx uses. */
+export function experienceFromMonths(months?: number): Experience {
+  if (typeof months !== 'number') return 'novice';
+  if (months >= 18) return 'advanced';
+  if (months >= 9) return 'intermediate';
+  return 'novice';
+}
+
 const GOAL_TRAINING_AR: Record<string, string> = {
   hypertrophy: 'البرنامج الأساسي زي ما هو — الهدف بيغيّر السعرات مش التمارين',
   hypertrophy_strength: 'التمارين الأساسية ٣–٦ تكرار على ١–٢ RIR، والملحقات ٨–١٥، ومجموعة تقيلة زيادة قبل الملحقات',
@@ -257,7 +268,7 @@ function cmpTuple(a: (number | string)[], b: (number | string)[]): number {
 class NeedsInput extends Error {}
 class NoPlan extends Error {}
 
-export function makeEngine(rulesInput: any, poolRaw: any) {
+export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any) {
   const R: any = rulesInput;
   const LM: Record<string, any> = R.volume_landmarks_by_muscle.muscles;
   const WARM: number = R.session_capacity.warm_up_minutes;
@@ -315,6 +326,17 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
   })();
   const POOL_NAMES = new Set(POOL.map((e) => e.name));
 
+  /* Exercise names a declared injury keeps out. The list lives in plan-injury-exclusions.json
+     next to the other rule data, so it is edited without touching the engine; every entry
+     carries the reference line it comes from. An injury with no entry excludes nothing. */
+  const INJURY_EXCLUSIONS: Record<string, string[]> = {};
+  for (const [injury, items] of Object.entries((exclusionsInput?.map ?? {}) as Record<string, any[]>)) {
+    INJURY_EXCLUSIONS[injury] = (items ?? []).map((it: any) => (typeof it === 'string' ? it : it?.name)).filter(Boolean);
+  }
+
+  /* Set at the start of every build from the declared injuries; empty when nothing is excluded. */
+  let excludedNames: Set<string> = new Set();
+
   const FIELD_AR: Record<string, string> = {
     sex: 'النوع (رجل/أنثى)', age: 'السن', height_cm: 'الطول', weight_kg: 'الوزن',
     experience: 'خبرتك في التمرين', days_per_week: 'عدد أيام التمرين', equipment: 'الأدوات المتاحة', goal: 'هدفك',
@@ -364,7 +386,7 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
     }
     const inj = (profile.injuries ?? []).filter((i) => i) as string[];
     const filters = R.injury_filters?.filters ?? {};
-    const unknown = inj.filter((i) => !filters[i]);
+    const unknown = inj.filter((i) => !filters[i] && !INJURY_EXCLUSIONS[i]);
     if (unknown.length) {
       // nothing to build from: no filter means no safe way to choose around it
       throw new NoPlan('في إصابة مسجّلة عندك ومفيش عندنا قاعدة آمنة لها. مش هنبني خطة أوتوماتيك — '
@@ -388,7 +410,8 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
 
   function candidates(pattern: string, tier: Tier, experience: Experience): { cands: any[]; relaxed: boolean } {
     const allowEq = EQ_ALLOWED[tier];
-    const pool = POOL.filter((e) => e.pattern === pattern && allowEq.includes(eqClass(e)) && allowedByInjury(e));
+    const pool = POOL.filter((e) => e.pattern === pattern && allowEq.includes(eqClass(e)) && allowedByInjury(e)
+      && !excludedNames.has(e.name));
     const allow = experience === 'novice' ? ['beginner']
       : experience === 'intermediate' ? ['beginner', 'intermediate']
         : ['beginner', 'intermediate', 'advanced'];
@@ -544,6 +567,7 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
     } else {
       const band = R.nutrition.surplus.by_experience[profile.experience as string];
       pct = gn.kcal_pick === 'low' ? band.surplus_pct[0] / 100 : (band.surplus_pct[0] + band.surplus_pct[1]) / 200;
+      if (Array.isArray(band.rate_pct_bw_per_week)) rate = band.rate_pct_bw_per_week;
     }
     let kcal = pyRound(tdee * (1 + pct) / 10) * 10;
     // engineering floor: the reference sets no hard minimum, so the plan never prescribes under resting
@@ -630,7 +654,10 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
     const goal = profile.goal as Goal;
     // injuries filter the pool instead of refusing the plan
     const filters = R.injury_filters?.filters ?? {};
-    const declared = ((profile.injuries ?? []) as string[]).filter((i) => i && filters[i]);
+    const declaredAll = ((profile.injuries ?? []) as string[]).filter((i) => i && (filters[i] || INJURY_EXCLUSIONS[i]));
+    const declared = declaredAll.filter((i) => filters[i]);
+    excludedNames = new Set<string>();
+    for (const i of declaredAll) for (const name of (INJURY_EXCLUSIONS[i] ?? [])) excludedNames.add(name);
     ACTIVE = { blockedPatterns: [], blockedKeywords: [], prefer: [] };
     for (const i of declared) {
       const f = filters[i];
@@ -1304,6 +1331,7 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
         ...(injuriesApplied.length ? ['عدّلنا الخطة على إصابتك: شيلنا الحركات اللي بتزود الوجع وحطينا بدايلها. لو حاجة وجعتك، وقفها وكلّم الأخصائي.'] : []),
         ...(powerAdded ? ['في كل جلسة شغل قوة: مجموعة أو اتنين بوزن خفيف ترفعها بسرعة قبل التمارين التقيلة.'] : [])],
       injuries_applied: injuriesApplied,
+      excluded_exercises: [...excludedNames],
       power_sets_added: powerAdded,
       weekly_sets: weekly,
       targets,
@@ -1432,5 +1460,5 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
     }
   }
 
-  return { generate, checkInvariants, pool: POOL, poolNames: POOL_NAMES, tiers: TIERS, params: PARAMS };
+  return { generate, nutrition, checkInvariants, pool: POOL, poolNames: POOL_NAMES, tiers: TIERS, params: PARAMS };
 }

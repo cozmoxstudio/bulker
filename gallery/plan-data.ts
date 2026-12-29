@@ -11,6 +11,7 @@
  */
 import rules from './plan-rules.json';
 import pool from './plan-pool.json';
+import exclusions from './plan-injury-exclusions.json';
 import { makeEngine } from './plan-engine';
 
-export const engine = makeEngine(rules as any, pool as any);
+export const engine = makeEngine(rules as any, pool as any, exclusions as any);
