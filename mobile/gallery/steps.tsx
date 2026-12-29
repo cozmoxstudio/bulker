@@ -5,13 +5,15 @@ import { useTabBarInset } from '../lib/theme/insets';
 import { num, formatInt } from '../lib/i18n/format';
 import {
   GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, FootprintsIcon, LabeledProgressBar,
-  Num,
+  Num, TrendLine,
 } from '../lib/index';
 import { healthStatus, askForSteps, readStepsWeek, readTodayBuckets, readTodayStepsBoth, readHealthSummary, missingHealthTypes, type HealthStatus, type StepsReading, type HealthSummary } from './health';
 import { saveLastReading } from './notify';
 import { BarStrip, HourBuckets } from '../lib/index';
 import { lastSevenDays } from './measure';
 import { useLang } from './lang';
+import { useWeightHistory } from './store';
+import { seriesFromLog } from './measure';
 import { t as tr } from '../lib/i18n/strings';
 
 const WEEKDAY_AR = ['حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'];
@@ -131,6 +133,74 @@ const dayKey = () => {
   const d = new Date();
   return `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
 };
+
+
+/**
+ * تقدم الوزن — the curve, on the screen his steps live on.
+ *
+ * Drawn from the weights he saved and nothing else. With fewer than two readings
+ * on two different days there is no curve, so the card says what it is missing
+ * instead of drawing a line through one point; and when there is a curve it
+ * carries the direction and the span, because a last weight alone is not progress.
+ */
+function WeightProgressCard() {
+  const t = useTokens();
+  const lang = useLang();
+  const history = useWeightHistory();
+  const series = seriesFromLog(history, 1);
+  const points = series.measured;
+  const dates = Object.keys(history).sort();
+  const caption = { fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim } as const;
+
+  const title = (
+    <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'steps.weightProgress')}</Text>
+  );
+
+  if (points.length < 2 || dates.length < 2) {
+    const latest = dates.length ? history[dates[dates.length - 1]] : null;
+    return (
+      <GlassPanel padding="lg" intensity={45} style={{ marginTop: 16 }}>
+        <View style={{ gap: 6 }}>
+          {title}
+          {latest !== null ? (
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+              <Num size={25}>{num(latest.toFixed(1))}</Num>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
+            </View>
+          ) : null}
+          <Text style={caption}>{tr(lang, 'home.weightNeedSecond')}</Text>
+        </View>
+      </GlassPanel>
+    );
+  }
+
+  const first = points[0];
+  const last = points[points.length - 1];
+  const delta = last - first;
+  const trend = Math.abs(delta) < 0.2 ? tr(lang, 'steps.weightFlat') : delta < 0 ? tr(lang, 'steps.weightDown') : tr(lang, 'steps.weightUp');
+  const days = Math.max(1, Math.round((new Date(dates[dates.length - 1]).getTime() - new Date(dates[0]).getTime()) / 86400000));
+
+  return (
+    <GlassPanel padding="lg" intensity={45} style={{ marginTop: 16 }}>
+      <View style={{ gap: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+          {title}
+          <Text style={caption}>{tr(lang, 'home.readingsLogged', { n: formatInt(points.length) })}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Num size={25}>{num(last.toFixed(1))}</Num>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
+          <View style={{ flex: 1 }} />
+          <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.text }}>
+            {trend} · {`${num(Math.abs(delta).toFixed(1))} ${tr(lang, 'unit.kg')}`}
+          </Text>
+        </View>
+        <TrendLine values={points} start={first} height={58} showValue={false} caption="" />
+        <Text style={caption}>{tr(lang, 'steps.weightSpan', { n: formatInt(days) })}</Text>
+      </View>
+    </GlassPanel>
+  );
+}
 
 export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
@@ -401,6 +471,8 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
           </View>
         </GlassPanel>
       ) : null}
+
+      <WeightProgressCard />
 
       {/* where the number comes from, and what it is not: one more card, one more
           step above it, so it reads as part of the stack instead of glued to it */}

@@ -229,13 +229,20 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
       ratio: eatenKcal / targets.kcal,
     },
     {
-      label: tr(lang, 'home.waterLeft'),
+      /* The number here is what he drank of the target, so the label says today,
+         not "left" - the water card below already owns "left" with the remainder. */
+      label: tr(lang, 'home.waterToday'),
       value: <Ratio a={dec(waterMl / 1000, 1)} b={dec(waterTarget / 1000, 1)} unit={tr(lang, 'unit.liter')} />,
       ratio: waterMl / waterTarget,
     },
     {
       label: tr(lang, 'home.steps'),
-      value: stepsToday === null ? <Text style={dim}>{tr(lang, 'home.noMeasurement')}</Text> : <Num size={12} color={t.color.text}>{int(stepsToday)}</Num>,
+      value:
+        stepsToday === null ? (
+          <Text style={dim}>{steps.status === 'granted' ? tr(lang, 'home.noMeasurement') : tr(lang, 'steps.unsupported')}</Text>
+        ) : (
+          <Num size={12} color={t.color.text}>{int(stepsToday)}</Num>
+        ),
       // against his own best day, never against a goal we invented
       ratio: stepsToday === null || !bestSteps ? null : stepsToday / bestSteps,
     },
@@ -614,47 +621,6 @@ function SessionCard({ rest, onOpenPlan }: { rest: boolean; onOpenPlan?: () => v
   );
 }
 
-function CoachCard({ rest }: { rest: boolean }) {
-  const t = useTokens();
-  const lang = useLang();
-  const planChoice = usePlanChoice();
-  const sets = useSetsToday();
-  const doneSets = setsDoneTotal(sets);
-  const water = useWater();
-  const waterMl = waterMlTotal(water);
-  const steps = useStepsWeek();
-  const stepsToday = steps.slots[steps.slots.length - 1]?.value ?? null;
-
-  /*
-   * There is no coach. This card used to sign its line «كابتن كريم», a person who
-   * does not exist, saying a sentence that was true whether or not anything had
-   * happened. What is left is advice that names the state it is answering.
-   */
-  const line =
-    planChoice === null
-      ? tr(lang, 'home.coachNoPlan')
-      : rest
-        ? tr(lang, 'home.coachRest')
-        : doneSets === 0
-          ? tr(lang, 'home.coachNoSets')
-          : doneSets > 0 && waterMl === 0
-            ? tr(lang, 'home.coachNoWater')
-            : stepsToday === null
-              ? tr(lang, 'home.coachNoSteps')
-              : tr(lang, 'home.coachDone');
-
-  return (
-    <GlassPanel padding="lg" intensity={45}>
-      <View style={{ gap: 4 }}>
-        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{tr(lang, 'home.today')}</Text>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
-          {line}
-        </Text>
-      </View>
-    </GlassPanel>
-  );
-}
-
 /**
  * Bulker's own logo mark, from "Bulker Logo - Dark Background" in the brand
  * Drive folder: the stacked B with the accent top, silver middle and white
@@ -822,7 +788,8 @@ export function Home({
           <Pressable testID="home-session" accessibilityRole="button" onPress={() => go?.(rest ? 'stack' : 'workout')}>
             <SessionCard rest={rest} onOpenPlan={() => go?.('plan')} />
           </Pressable>
-          <CoachCard rest={rest} />
+          {/* The coach card is gone: five of its six lines repeated the session
+              card or a tile that was already on the screen, under the same title. */}
           {/* room for the floating workout button, which is not a tab */}
           <View style={{ height: 196 }} />
         </View>
