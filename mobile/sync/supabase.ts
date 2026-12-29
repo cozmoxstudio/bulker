@@ -151,43 +151,58 @@ const toSession = (t: TokenResponse): Session => ({
 });
 
 /**
- * Email a six-digit code.
+ * Turn this device's anonymous user into one an email and password can reach.
  *
- * This is the whole sign-in: no password is ever set, and `create_user` means the
- * same call also creates the account on a new phone. The project's email template
- * must carry {{ .Token }} for the code to be in the message.
+ * The id does not change, so every row already written under it stays attached -
+ * there is no migration step and nothing to reconcile. With email confirmation
+ * off in the project, this returns a confirmed user and sends no mail at all.
  */
-export async function sendEmailCode(email: string): Promise<{ ok: boolean; error?: string }> {
+export async function upgradeToEmailPassword(
+  email: string,
+  password: string,
+): Promise<{ ok: boolean; error?: string }> {
   if (!configured()) return { ok: false, error: 'offline' };
+  const token = await accessToken();
+  if (!token) return { ok: false, error: 'no session' };
   try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify({ email, create_user: true }),
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: 'PUT',
+      headers: { ...headers(token), Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ email, password }),
     });
-    if (!res.ok) return { ok: false, error: (await res.text()).slice(0, 200) };
+    if (!res.ok) {
+      const body = await res.text();
+      if (/already|exists|registered/i.test(body)) return { ok: false, error: 'taken' };
+      if (/password/i.test(body)) return { ok: false, error: 'weak' };
+      return { ok: false, error: body.slice(0, 200) };
+    }
+    const json = (await res.json()) as { user?: { id: string } } & TokenResponse;
+    const session = await ensureSession();
+    if (session) {
+      authDead = false;
+      await writeSession({ ...session, permanent: true, email });
+    }
+    void json;
     return { ok: true };
   } catch {
     return { ok: false, error: 'offline' };
   }
 }
 
-/**
- * Turn the code into a session that belongs to the email.
- *
- * The rows written under the anonymous id stay behind; the caller pushes the
- * device's data again under the new id right after this, which is what makes the
- * account useful rather than empty.
- */
-export async function verifyEmailCode(email: string, token: string): Promise<{ ok: boolean; error?: string }> {
+/** Sign in on a device that has nothing: the same rows come back with the email. */
+export async function signInWithPassword(email: string, password: string): Promise<{ ok: boolean; error?: string }> {
   if (!configured()) return { ok: false, error: 'offline' };
   try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
       method: 'POST',
       headers: headers(),
-      body: JSON.stringify({ type: 'email', email, token }),
+      body: JSON.stringify({ email, password }),
     });
-    if (!res.ok) return { ok: false, error: (await res.text()).slice(0, 200) };
+    if (!res.ok) {
+      const body = await res.text();
+      if (/invalid_credentials|Invalid login/i.test(body)) return { ok: false, error: 'bad' };
+      return { ok: false, error: body.slice(0, 200) };
+    }
     const json = (await res.json()) as TokenResponse;
     if (!json?.access_token) return { ok: false, error: 'no session' };
     authDead = false;
