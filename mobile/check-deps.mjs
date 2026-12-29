@@ -10,7 +10,7 @@
  * Run it before every build: `node check-deps.mjs`.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -71,4 +71,58 @@ if (missing.size) {
   process.exit(1);
 }
 
-console.log(`✔ ${files.length} files, every bare import is a declared dependency`);
+/* ---- and nothing may reach outside the Metro root ---- *
+ *
+ * The build that died on this: mobile/gallery/format-num.ts imported
+ * '../../src/i18n/format.ts'. The file exists, the TypeScript is fine, and the
+ * node gates were all green - but Metro is started inside mobile/, so anything
+ * above it is simply not in the bundle graph: "Unable to resolve module". A
+ * relative path that climbs out of the root fails here instead of in a build.
+ */
+const EXT = ['', '.ts', '.tsx', '.js', '.jsx', '.json', '.mjs', '.cjs'];
+const resolveLocal = (fromFile, spec) => {
+  const base = resolve(dirname(fromFile), spec);
+  for (const e of EXT) {
+    try {
+      if (statSync(base + e).isFile()) return base + e;
+    } catch { /* next */ }
+  }
+  for (const e of EXT) {
+    try {
+      const idx = join(base, 'index' + e);
+      if (statSync(idx).isFile()) return idx;
+    } catch { /* next */ }
+  }
+  return null;
+};
+
+const escapes = [];
+const unresolved = [];
+for (const file of files) {
+  const src = readFileSync(file, 'utf8');
+  const found = SPECS.flatMap((re) => [...src.matchAll(re)].map((m) => m[1]));
+  for (const spec of found) {
+    if (!spec.startsWith('.')) continue;
+    const hit = resolveLocal(file, spec);
+    const where = `${file.slice(here.length + 1)} -> ${spec}`;
+    if (!hit) unresolved.push(where);
+    else if (!hit.startsWith(here + sep)) escapes.push(`${where}  -> ${relative(dirname(here), hit)}`);
+  }
+}
+
+if (unresolved.length) {
+  console.error('✘ these relative imports do not resolve to a file:\n');
+  for (const u of unresolved) console.error(`  ${u}`);
+  console.error('');
+  process.exit(1);
+}
+
+if (escapes.length) {
+  console.error('✘ these relative imports climb out of the Metro root (mobile/):\n');
+  for (const e of escapes) console.error(`  ${e}`);
+  console.error('\nMetro is started inside mobile/: a path above it is not in the bundle.');
+  console.error('Import the app\'s own copy instead (e.g. mobile/lib/i18n/format).');
+  process.exit(1);
+}
+
+console.log(`✔ ${files.length} files, every bare import is a declared dependency, every relative import stays inside mobile/`);
