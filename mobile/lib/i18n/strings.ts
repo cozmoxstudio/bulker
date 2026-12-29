@@ -361,6 +361,7 @@ export const strings = {
   'home.waterLeft': { ar: 'مياه متبقية', en: 'water left' },
   'home.waterToday': { ar: 'مياه النهارده', en: 'Water today' },
   'home.weight': { ar: 'الوزن', en: 'Weight' },
+  'home.weightLogCta': { ar: 'سجّل وزن جديد', en: 'Log a new weight' },
   'home.steps': { ar: 'خطوات', en: 'Steps' },
   'home.training': { ar: 'تمرين', en: 'Training' },
   'home.todaysSession': { ar: 'تمرين النهارده', en: "Today's session" },
