@@ -3,7 +3,7 @@ import { useWindowDimensions, View, Text, Image, StyleSheet, Pressable, ScrollVi
 import Svg, { Defs, LinearGradient, Rect, Stop, Path, Polyline, Polygon } from 'react-native-svg';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
-import { num, formatInt } from '../lib/i18n/format';
+import { num, formatInt, countUnit } from '../lib/i18n/format';
 import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
   PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num, CountingNum,
@@ -284,7 +284,7 @@ function CaloriesCard({ onAdd }: { onAdd?: () => void }) {
   return (
     <GlassPanel padding="lg" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
       <View style={{ gap: 6 }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.kcalLeft')}</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{countUnit(lang, left, 'kcalLeft')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
           <CountingNum value={left} size={25} />
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kcal')}</Text>
@@ -567,7 +567,7 @@ function SessionCard({ rest, onOpenPlan }: { rest: boolean; onOpenPlan?: () => v
               <Num size={11} color={t.color.textDim}>{int(doneSets)}</Num>
               {` ${tr(lang, 'unit.of')} `}
               <Num size={11} color={t.color.textDim}>{int(totalSets)}</Num>
-              {` ${tr(lang, 'unit.sets')}`}
+              {` ${countUnit(lang, totalSets, 'sets')}`}
             </Text>
           )}
         </View>

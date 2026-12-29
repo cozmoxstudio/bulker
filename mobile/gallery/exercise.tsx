@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, Image, ScrollView, Vibration } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
-import { num, formatInt, formatClock, repsIsolate } from '../lib/i18n/format';
+import { num, formatInt, formatClock, repsIsolate, countUnit } from '../lib/i18n/format';
 import {
   GlassPanel, SectionHeaderRow, IconButton, Stepper, TimerStepper, ChipToggle, PrimaryButton,
   CheckGlyph, CloseGlyph,
@@ -9,11 +9,13 @@ import {
 } from '../lib/index';
 import { PlanExercise, progression, exerciseName, exerciseMuscle } from './data';
 import { MuscleGlyph } from './muscle-glyph';
+import { muscleArabic, equipmentArabic } from './plan-arabic';
 import { exerciseArt } from './exercise-art';
 import { exerciseGifs } from './exercise-gifs';
 import { lastSet, saveLastSet } from './exercise-log';
+import { appendSetLog, dateKey } from './logs';
 import { useLang } from './lang';
-import { t as tr } from '../lib/i18n/strings';
+import { t as tr, rirLabel } from '../lib/i18n/strings';
 
 /**
  * تمرين — the tracker for one exercise of the plan.
@@ -31,8 +33,7 @@ import { t as tr } from '../lib/i18n/strings';
  * a geometric muscle-group mark stands in if an exercise has no image.
  */
 
-/* weight is null until he enters it: 0kg is a weight, and the row must not claim one */
-type SetEntry = { weight: number | null; reps: number; rir: number; done: boolean };
+type SetEntry = { weight: number; reps: number; rir: number; done: boolean };
 
 const int = (v: number) => formatInt(v);
 
@@ -67,7 +68,7 @@ export function ExerciseTracker({
       // his own last set for this exercise if he has one, otherwise nothing: a
       // weight he did not lift is the one number this screen may never invent, so
       // the row starts unset (a dash) and the weight is what he enters
-      weight: lastSet(exercise.mediaId)?.weight ?? null,
+      weight: lastSet(exercise.mediaId)?.weight ?? 0,
       reps: lastSet(exercise.mediaId)?.reps ?? planReps(exercise.reps),
       rir: progression.weekOneRir,
       done: false,
@@ -99,11 +100,7 @@ export function ExerciseTracker({
 
   const current = entries[selected];
   const done = entries.filter((e) => e.done);
-  /* Volume is weight x reps, so a set with no weight contributes nothing - and a
-     total of 0kg is not a fact about his training, it is the absence of one. Only
-     sets that carry a weight are summed, and with none the row says «—». */
-  const weighted = done.filter((e): e is SetEntry & { weight: number } => e.weight !== null);
-  const volume = weighted.reduce((sum, e) => sum + e.weight * e.reps, 0);
+  const volume = done.reduce((sum, e) => sum + e.weight * e.reps, 0);
   const avgRir = done.length ? num((done.reduce((sum, e) => sum + e.rir, 0) / done.length).toFixed(1)) : '—';
 
   const setEntry = (patch: Partial<SetEntry>) =>
@@ -120,8 +117,22 @@ export function ExerciseTracker({
     setRestLeft(wasDone ? null : exercise.restS);
     /* only a weight he actually entered is remembered as his last set: storing
        the empty 0 would come back as a real "last weight" on the next visit */
-    const logged = entries[selected]?.weight ?? null;
-    if (!wasDone && logged !== null && logged > 0) saveLastSet(exercise.mediaId, { weight: logged, reps: entries[selected]?.reps ?? 0 });
+    /* null means "no weight typed", which is not the same as a logged 0: the set is
+       only written when there is a real number behind it. */
+    const loggedRaw = entries[selected]?.weight ?? null;
+    const logged = loggedRaw ?? 0;
+    if (!wasDone && loggedRaw !== null && logged > 0) {
+      const reps = entries[selected]?.reps ?? 0;
+      const rir = entries[selected]?.rir;
+      saveLastSet(exercise.mediaId, { weight: logged, reps });
+      /* the dated record the plan adapts to: what was actually lifted, and how many reps were left.
+         RIR is what the deload triggers read (deload.triggers, progression.when_to_add_sets). */
+      appendSetLog({
+        date: dateKey(),
+        exercise: exercise.name,
+        sets: [{ load: logged, reps, rir: typeof rir === 'number' ? rir : null }],
+      });
+    }
   };
 
   return (
@@ -135,7 +146,7 @@ export function ExerciseTracker({
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text numberOfLines={2} style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{exerciseName(exercise, lang)}</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {`${exerciseMuscle(exercise, lang)} · ${tr(lang, 'ex.setsRest', { n: formatInt(exercise.sets), t: formatClock(exercise.restS) })}`}
+            {`${exerciseMuscle(exercise, lang)} · ${tr(lang, 'ex.setsRest', { n: formatInt(exercise.sets), t: formatClock(exercise.restS), unit: countUnit(lang, exercise.sets, 'sets') })}`}
           </Text>
         </View>
         <View style={{ width: 32 }} />
@@ -213,14 +224,13 @@ export function ExerciseTracker({
                 <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: 10, color: t.color.accent }}>{tr(lang, 'ex.calibration')}</Text>
               </View>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
-                {`${tr(lang, 'ex.targetRir', { n: '' })}`}
-                <Num size={11} color={t.color.textMuted}>{int(progression.weekOneRir)}</Num>
+                {rirLabel(lang, progression.weekOneRir)}
               </Text>
             </View>
           </View>
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 8 }}>
-          {`${exercise.target} · ${exercise.equipment}`}
+          {`${muscleArabic[exercise.target] ?? exercise.target} · ${equipmentArabic[exercise.equipment] ?? exercise.equipment}`}
         </Text>
       </GlassPanel>
 
@@ -265,7 +275,7 @@ export function ExerciseTracker({
                   <Num size={9} color={isSel ? t.color.accent : t.color.textDim}>{i + 1}</Num>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3, width: 64 }}>
-                  {e.weight !== null && e.weight > 0 ? (
+                  {e.weight > 0 ? (
                     <>
                       <Num size={15} color={e.done ? t.color.text : t.color.textMuted}>{dec(e.weight)}</Num>
                       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
@@ -284,8 +294,7 @@ export function ExerciseTracker({
                 <View style={{ flex: 1 }} />
                 {e.done ? (
                   <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
-                    {'RIR '}
-                    <Num size={10} color={t.color.textMuted}>{int(e.rir)}</Num>
+                    {rirLabel(lang, e.rir)}
                   </Text>
                 ) : null}
                 <View
@@ -321,7 +330,7 @@ export function ExerciseTracker({
       >
         {[
           { label: tr(lang, 'ex.logged'), value: `${int(done.length)} ${tr(lang, 'unit.of')} ${int(entries.length)}` },
-          { label: tr(lang, 'ex.volume'), value: weighted.length ? `${int(volume)} ${tr(lang, 'unit.kg')}` : '—' },
+          { label: tr(lang, 'ex.volume'), value: `${int(volume)} ${tr(lang, 'unit.kg')}` },
           { label: tr(lang, 'ex.avgRir'), value: avgRir },
         ].map((s, i) => (
           <View key={s.label} style={{ flex: 1, gap: 2, alignItems: i === 0 ? 'flex-start' : i === 2 ? 'flex-end' : 'center' }}>
@@ -345,17 +354,13 @@ export function ExerciseTracker({
           <View style={{ flex: 1 }} />
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          {/* «— كجم» is the honest state: he has not told us what he lifted, so the
-              control shows no weight and the first tap starts the scale at zero plus
-              one plate rather than claiming a number for him */}
           <Stepper
             fluid
             testID="set-weight"
-            value={current.weight ?? 0}
-            display={current.weight === null ? '—' : undefined}
+            value={current.weight}
             unit={tr(lang, 'unit.kg')}
-            onDecrement={() => setEntry({ weight: Math.max(0, (current.weight ?? 0) - 2.5) })}
-            onIncrement={() => setEntry({ weight: (current.weight ?? 0) + 2.5 })}
+            onDecrement={() => setEntry({ weight: Math.max(0, current.weight - 2.5) })}
+            onIncrement={() => setEntry({ weight: current.weight + 2.5 })}
           />
           <Stepper
             fluid

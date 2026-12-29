@@ -1,0 +1,222 @@
+{
+  "unit": "exercise names kept out of a generated plan, per declared injury",
+  "source": "plan-reference/bulker-training-reference-dataset.json: rules.injury_filters.filters[<injury>].avoid + exercise_library_requirement.injury_substitutions",
+  "note": "Draft mapping proposed by the agent from the reference's own avoid lists and substitution map, and reviewed by the product owner before release. Every name is spelled exactly as plan-pool.json spells it. An injury with no entry keeps every exercise.",
+  "map": {
+    "low_back": [
+      {
+        "name": "Deadlift",
+        "why": "avoid: 'heavy conventional deadlift with fatigue'; the hinge substitute is hip thrust / back extension"
+      },
+      {
+        "name": "Bent-Over Row",
+        "why": "avoid: 'barbell row with a rounded back'; the horizontal_pull substitute is a chest-supported row"
+      },
+      {
+        "name": "Pendlay Row",
+        "why": "same barbell bent-over row the avoid names"
+      },
+      {
+        "name": "Reverse Grip Barbell Row",
+        "why": "same barbell bent-over row the avoid names"
+      },
+      {
+        "name": "Smith Machine Bent-Over Row",
+        "why": "same barbell bent-over row the avoid names"
+      },
+      {
+        "name": "Crunch",
+        "why": "avoid: 'loaded spinal flexion under fatigue'; the core substitutes are pallof press and plank"
+      },
+      {
+        "name": "Cable Crunch",
+        "why": "loaded spinal flexion"
+      },
+      {
+        "name": "Machine Abdominal Crunch",
+        "why": "loaded spinal flexion"
+      },
+      {
+        "name": "Sit-Up",
+        "why": "loaded spinal flexion"
+      },
+      {
+        "name": "Decline Sit Up",
+        "why": "loaded spinal flexion"
+      },
+      {
+        "name": "Decline Crunch",
+        "why": "loaded spinal flexion"
+      },
+      {
+        "name": "Oblique Crunch",
+        "why": "loaded spinal flexion with rotation"
+      },
+      {
+        "name": "Stability Ball Crunch",
+        "why": "loaded spinal flexion"
+      },
+      {
+        "name": "V-Up",
+        "why": "loaded spinal flexion"
+      },
+      {
+        "name": "Toe Touches",
+        "why": "loaded spinal flexion"
+      },
+      {
+        "name": "Bicycle Crunch",
+        "why": "loaded spinal flexion with rotation"
+      },
+      {
+        "name": "Reverse Crunch",
+        "why": "loaded spinal flexion"
+      }
+    ],
+    "knee_patellofemoral": [
+      {
+        "name": "Leg Extension",
+        "why": "substitution map for knee_extension: 'omit leg extension if painful'"
+      }
+    ],
+    "shoulder_subacromial": [
+      {
+        "name": "Barbell Bench Press",
+        "why": "avoid: 'deep barbell bench to the chest'; substitutes are neutral-grip / floor / landmine press"
+      },
+      {
+        "name": "Wide Grip Bench Press",
+        "why": "same barbell bench to the chest"
+      },
+      {
+        "name": "Close-Grip Bench Press",
+        "why": "same barbell bench to the chest"
+      },
+      {
+        "name": "Decline Bench Press",
+        "why": "same barbell bench to the chest"
+      },
+      {
+        "name": "Smith Machine Bench Press",
+        "why": "same barbell bench to the chest"
+      }
+    ],
+    "elbow_tendinopathy": [
+      {
+        "name": "Barbell Curl",
+        "why": "avoid: 'straight-bar curls with a full-stretch grip'; the substitute is a hammer curl"
+      },
+      {
+        "name": "Reverse Curl",
+        "why": "same straight-bar curl at full stretch"
+      }
+    ],
+    "wrist": [
+      {
+        "name": "Front Squat",
+        "why": "avoid: 'extended-wrist barbell front squat'"
+      },
+      {
+        "name": "Barbell Bench Press",
+        "why": "avoid: 'straight-bar pressing with wrist extension'; substitutes are neutral dumbbells / push-up bars"
+      },
+      {
+        "name": "Close-Grip Bench Press",
+        "why": "straight-bar pressing with wrist extension"
+      },
+      {
+        "name": "Wide Grip Bench Press",
+        "why": "straight-bar pressing with wrist extension"
+      },
+      {
+        "name": "Incline Bench Press",
+        "why": "straight-bar pressing with wrist extension"
+      },
+      {
+        "name": "Decline Bench Press",
+        "why": "straight-bar pressing with wrist extension"
+      },
+      {
+        "name": "Barbell Floor Press",
+        "why": "straight-bar pressing with wrist extension"
+      },
+      {
+        "name": "Smith Machine Bench Press",
+        "why": "straight-bar pressing with wrist extension"
+      },
+      {
+        "name": "Smith Machine Incline Press",
+        "why": "straight-bar pressing with wrist extension"
+      },
+      {
+        "name": "Overhead Press",
+        "why": "straight-bar pressing with wrist extension"
+      },
+      {
+        "name": "Smith Machine Overhead Press",
+        "why": "straight-bar pressing with wrist extension"
+      }
+    ],
+    "hip": [
+      {
+        "name": "Barbell Back Squat",
+        "why": "avoid: 'deep narrow-stance squat if pinching'; the squat substitute is a box squat to a pain-free depth"
+      },
+      {
+        "name": "Front Squat",
+        "why": "deep loaded squat the avoid names"
+      },
+      {
+        "name": "Overhead Squat",
+        "why": "deep loaded squat the avoid names"
+      },
+      {
+        "name": "Pistol Squat",
+        "why": "deep single-leg squat the avoid names"
+      },
+      {
+        "name": "Sissy Squat",
+        "why": "deep loaded knee and hip flexion"
+      }
+    ],
+    "ankle": [
+      {
+        "name": "Bulgarian Split Squat",
+        "why": "avoid: 'unstable single-leg loading in the acute phase'; the substitute is a machine single-leg press"
+      },
+      {
+        "name": "Pistol Squat",
+        "why": "unstable single-leg loading"
+      },
+      {
+        "name": "Step-Down",
+        "why": "unstable single-leg loading"
+      },
+      {
+        "name": "Single-Leg Romanian Deadlift",
+        "why": "unstable single-leg loading"
+      },
+      {
+        "name": "Curtsy Lunge",
+        "why": "unstable single-leg loading"
+      },
+      {
+        "name": "Lateral Lunge",
+        "why": "unstable single-leg loading"
+      },
+      {
+        "name": "Cossack Squat",
+        "why": "unstable single-leg loading"
+      }
+    ]
+  },
+  "notes": {
+    "knee_patellofemoral": "Seated Knee Extension and Band Leg Extension are left in on purpose: removing either of them empties or nearly empties the knee_extension pattern, and the engine then drops a whole leg session (120 of 1500 cases returned an internal error in testing). Leg Extension is the loaded machine version the reference names.",
+    "shoulder_subacromial": "The pool has no behind-the-neck press and no upright row, so those two avoid entries exclude nothing; the barbell bench family is what the first entry names.",
+    "low_back": "The avoid entries name technique and fatigue, not exercises; the named families are the conventional deadlift, the bent-over barbell row, and loaded spinal flexion.",
+    "elbow_tendinopathy": "'heavy extension work to failure' is a load condition, not an exercise name, so no elbow_extension exercise is excluded.",
+    "hip": "'if pinching' cannot be evaluated by the app; the deep loaded squat family is excluded as the avoid's first entry names it.",
+    "ankle": "'in the acute phase' cannot be evaluated by the app; the unstable single-leg exercises are excluded as the avoid names them.",
+    "wrist": "The avoid names straight-bar pressing and the barbell front squat; neutral-grip dumbbell pressing stays in, which is the reference's substitute."
+  }
+}

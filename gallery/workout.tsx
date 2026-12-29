@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, ProgressBar, PrimaryButton } from '../src/index';
-import { num, formatInt } from '../src/i18n/format';
+import { num, formatInt, countUnit } from '../src/i18n/format';
 import { Image } from 'react-native';
 import { todaySession, whyExercise } from './data';
 import { MuscleGlyph } from './muscle-glyph';
@@ -11,7 +11,7 @@ import { exerciseGifs } from './exercise-gifs';
 import { useSetsToday, setExerciseSets, usePlanChoice, useProfile } from './store';
 import { exerciseName, exerciseMuscle } from './data';
 import { useLang } from './lang';
-import { t as tr } from '../src/i18n/strings';
+import { t as tr, rirLabel } from '../src/i18n/strings';
 
 /**
  * التمرين — today's session, set by set.
@@ -78,7 +78,7 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
       <GlassPanel padding="lg" intensity={55}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Num size={t.type.title}>{formatInt(doneSets)}</Num>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'workout.ofSets', { n: formatInt(totalSets) })}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'workout.ofSets', { n: formatInt(totalSets), unit: countUnit(lang, totalSets, 'sets') })}</Text>
           {/* the counter read backwards in RTL: number first in reading order, then
               the unit, as one isolated run */}
           <View style={{ flex: 1 }} />
@@ -107,7 +107,7 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
               </View>
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{exerciseMuscle(ex, lang)}</Text>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{`RIR ${ex.rir}`}</Text>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{rirLabel(lang, ex.rir)}</Text>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'workout.restSec', { n: formatInt(ex.restS) })}</Text>
               </View>
               {/* why this exercise is here, from its place in the day and his own numbers */}

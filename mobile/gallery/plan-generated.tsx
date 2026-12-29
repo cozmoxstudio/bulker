@@ -5,6 +5,14 @@ import { useTabBarInset } from '../lib/theme/insets';
 import { GlassPanel, GlassChip, PrimaryButton, SecondaryButton, BackGlyph, IconButton } from '../lib/index';
 import { useLang } from './lang';
 import { exerciseNameAr, muscleArabic } from './plan-arabic';
+import { PlanStaleBanner } from './PlanStaleBanner';
+import { useTrainingLogs } from './store';
+import { setLastReview, lastReviewAt } from './logs';
+import { planRules } from './plan-data';
+import { reviewPlan, applyChangesToPlan } from './review-engine';
+import { ReviewFlow } from './review-flow';
+import { formatInt, countUnit } from './format-num';
+import { rirLabel } from '../lib/i18n/strings';
 import type { Plan } from './plan-engine';
 
 /**
@@ -23,17 +31,24 @@ const L = (lang: 'ar' | 'en', ar: string, en: string) => (lang === 'ar' ? ar : e
 const SPLIT_AR: Record<string, string> = {
   full_body_a_b: 'جسم كامل — أ و ب',
   full_body_a_b_c: 'جسم كامل — أ و ب و ج',
-  upper_lower_x2: 'علوي / سفلي ×٢',
+  upper_lower_x2: 'علوي / سفلي ×2',
   ul_ppl_hybrid: 'علوي / سفلي + دفع / سحب / أرجل',
-  ppl_x2: 'دفع / سحب / أرجل ×٢',
+  ppl_x2: 'دفع / سحب / أرجل ×2',
 };
 
 const restLabel = (s: number, lang: 'ar' | 'en') => (s >= 120
   ? `${Math.round(s / 60 * 10) / 10} ${L(lang, 'دقيقة راحة', 'min rest')}`
   : `${s} ${L(lang, 'ثانية راحة', 's rest')}`);
 
-export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: () => void; onNew?: () => void }) {
+export function GeneratedPlan({ plan: builtPlan, onBack, onNew, showReview = true }: { plan: Plan; onBack?: () => void; onNew?: () => void; showReview?: boolean }) {
   const t = useTokens();
+  /* The log first: what the person accepted is applied to the numbers they see, and survives a
+     reload because it lives in bulker.logs.v1. */
+  const logs = useTrainingLogs();
+  const plan = React.useMemo(
+    () => applyChangesToPlan(builtPlan, logs.reviews?.applied ?? null),
+    [builtPlan, logs],
+  );
   const lang = useLang();
   const tabBarInset = useTabBarInset();
   const [open, setOpen] = React.useState<number>(0);
@@ -57,13 +72,31 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
   /* The words sit next to each number so the RTL line cannot be read as "20 × 2": sessions first, minutes second. */
   const cardioLabel = Number.isFinite(cardio.sessions_per_week) && Number.isFinite(cardio.minutes_per_session)
     ? L(lang,
-      `\u2066${cardio.sessions_per_week}\u2069 جلسات × \u2066${cardio.minutes_per_session}\u2069 دقيقة`,
+      `\u2066${formatInt(cardio.sessions_per_week)}\u2069 ${countUnit(lang, cardio.sessions_per_week, 'sessions')} × \u2066${formatInt(cardio.minutes_per_session)}\u2069 ${countUnit(lang, cardio.minutes_per_session, 'minutes')}`,
       `${cardio.sessions_per_week} × ${cardio.minutes_per_session} min`)
     : '—';
   const cardioNote = String(cardio.range_ar ?? '') || (Number.isFinite(cardio.separation_hours)
-    ? L(lang, `وبفاصل ${cardio.separation_hours} ساعات عن تمرين الحديد`, `${cardio.separation_hours} h away from lifting`)
-    : L(lang, 'المرجع مش بيحدد مدة الكارديو', 'the reference sets no cardio length'));
+    ? L(lang, `وبفاصل ${formatInt(cardio.separation_hours)} ${countUnit(lang, cardio.separation_hours, 'hours')} عن تمرين الحديد`, `${formatInt(cardio.separation_hours)} h away from lifting`)
+    : L(lang, 'مدة التمرين الهوائي مش محددة، خليها على حسب وقتك.', 'the reference sets no cardio length'));
   const goalRule = String(goalPlan.rule_ar ?? '') || L(lang, '—', '—');
+
+  /* Numbers the engine computed that no screen showed: uncovered muscles, muscles with no exercise
+     for the user's equipment, the shortfall against the target, and how much of the reference volume
+     the session time allows. Empty means the line (and the whole panel) is not drawn at all. */
+  const gapEntries = Object.entries((plan.gaps ?? {}) as Record<string, number>)
+    .filter(([, n]) => Number.isFinite(n) && n > 0)
+    .sort((a, b) => b[1] - a[1]);
+  const budget = (plan.volume_budget ?? {}) as { achievable?: number; evidence_target_total?: number; scale?: number };
+  const budgetShort = Number.isFinite(budget.scale) && Number(budget.scale) < 1
+    && Number.isFinite(budget.achievable) && Number.isFinite(budget.evidence_target_total);
+  const showNumbers = gapEntries.length > 0 || budgetShort;
+  /* The review reads the same log the panels write to. lastReviewDate is not stored yet, so an
+     empty log set is reviewed as due — the cadence itself comes from the dataset. */
+  const review = React.useMemo(
+    () => reviewPlan({ plan, logs, rules: planRules }),
+    [plan, logs],
+  );
+
   const injuries = (plan.profile.injuries ?? []).filter(Boolean);
   const excluded = plan.excluded_exercises ?? [];
   const shown = excluded.slice(0, 3).join('، ');
@@ -74,7 +107,7 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
         `التمارين دي مش في الخطة بسبب الإصابة: ${shown}${rest}. الخطة مش بديل عن رأي مختص.`,
         `Not in this plan because of your injury: ${shown}${rest}. A plan is not a substitute for a specialist.`)
       : L(lang,
-        'مفيش تمارين مسجّلة عندنا كمتعارضة مع الإصابة اللي اخترتها، فمفيش تمارين اتشالت من الخطة. الخطة مش بديل عن رأي مختص.',
+        'مفيش تمارين معروفة إنها بتتعارض مع الإصابة اللي اخترتها، فمفيش حاجة اتشالت من الخطة. الخطة مش بديل عن رأي مختص.',
         'We have no exercises recorded as conflicting with the injury you picked, so nothing was left out. A plan is not a substitute for a specialist.');
 
   return (
@@ -91,19 +124,25 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
         </Text>
       </View>
 
+      {/* The plan against the profile as it is now: a banner, never a silent rebuild. */}
+      <PlanStaleBanner plan={plan} onNew={onNew} />
+
+      {/* rules.tracking.review_cadence_days.training = 14: ask before changing the plan, never silently. */}
+      {showReview && review.due && logs.reviews?.dismissed !== review.fingerprint ? <ReviewFlow review={review} /> : null}
+
       <GlassPanel padding="xl" style={{ gap: 10 }}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
           {SPLIT_AR[plan.split] ?? plan.split}
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <GlassChip label={`${plan.days.length} ${L(lang, 'أيام', 'days')}`} />
-          <GlassChip label={`${totalSets} ${L(lang, 'مجموعة/أسبوع', 'sets/week')}`} />
-          <GlassChip label={`${nutrition.kcal} ${L(lang, 'سعرة', 'kcal')}`} />
-          <GlassChip label={`${nutrition.protein_g}g ${L(lang, 'بروتين', 'protein')}`} />
+          <GlassChip label={`${formatInt(plan.days.length)} ${countUnit(lang, plan.days.length, 'days')}`} />
+          <GlassChip label={`${formatInt(totalSets)} ${countUnit(lang, totalSets, 'sets')} ${L(lang, 'في الأسبوع', 'a week')}`} />
+          <GlassChip label={`${formatInt(nutrition.kcal)} ${countUnit(lang, nutrition.kcal, 'kcal')}`} />
+          <GlassChip label={L(lang, `${formatInt(nutrition.protein_g)} جم بروتين`, `${formatInt(nutrition.protein_g)}g protein`)} />
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, lineHeight: 21, writingDirection: lang }}>
           {L(lang,
-            'الخطة دي اتبنت على إجاباتك انت: الخبرة والأدوات والهدف وطول الجلسة. لو غيّرت أي إجابة، الخطة بتتغير معاها.',
+            'الخطة دي اتعملت حسب إجاباتك عن خبرتك والأدوات والهدف ووقت التمرين. أي تغيير في إجاباتك هيغيّر الخطة.',
             'This plan is built from your own answers: experience, equipment, goal and session length. Change an answer and the plan changes with it.')}
         </Text>
         {injuryNote ? (
@@ -135,7 +174,7 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
               {day.day}
             </Text>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-              {day.est_minutes} {L(lang, 'دقيقة', 'min')}
+              {formatInt(day.est_minutes)} {countUnit(lang, day.est_minutes, 'minutes')}
             </Text>
           </View>
           {day.exercises.map((x, j) => (
@@ -156,7 +195,7 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
                   {exerciseNameAr(x.name)}
                 </Text>
                 <Text style={{ fontFamily: t.fonts.mono ?? t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-                  {x.sets} × {x.mode === 'time' ? x.reps : `${x.reps}`} · RIR {x.rir} · {restLabel(x.rest_sec, lang)}
+                  {x.sets} × {x.mode === 'time' ? x.reps : `${x.reps}`} · {rirLabel(lang, x.rir)} · {restLabel(x.rest_sec, lang)}
                 </Text>
               </View>
             </View>
@@ -174,26 +213,26 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'المدة', 'Length')}</Text>
           <View style={{ flex: 1 }} />
-          <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text }}>{programmeLength}</Text>
+          <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text }}>{formatInt(programmeLength)}</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{L(lang, 'أسبوع', 'weeks')}</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'أسابيع الديلود', 'Deload weeks')}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'أسابيع أخف', 'Deload weeks')}</Text>
           <View style={{ flex: 1 }} />
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {deloadWeeks.length ? deloadWeeks.map((w) => (
               <Text key={w} style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text, writingDirection: lang }}>
-                {L(lang, `أسبوع ${w}`, `week ${w}`)}
+                {L(lang, `أسبوع ${formatInt(w)}`, `week ${formatInt(w)}`)}
               </Text>
             )) : (
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang }}>
-                {L(lang, 'مفيش ديلود مجدول', 'none scheduled')}
+                {L(lang, 'مفيش أسبوع أخف مجدول', 'none scheduled')}
               </Text>
             )}
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'الكارديو', 'Cardio')}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'التمرين الهوائي', 'Cardio')}</Text>
           <View style={{ flex: 1 }} />
           <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text, writingDirection: lang }}>{cardioLabel}</Text>
         </View>
@@ -201,7 +240,7 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
           {cardioNote}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'هدفك غيّر', 'Your goal changed')}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'غيّر هدفك', 'Your goal changed')}</Text>
           <View style={{ flex: 1 }} />
         </View>
         <Text testID="plan-goal-rule" style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: 20, writingDirection: lang }}>
@@ -211,7 +250,7 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
 
       <GlassPanel padding="xl" style={{ gap: 8 }}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
-          {L(lang, 'إزاي تتقدم', 'How to progress')}
+          {L(lang, 'إزاي تزود مستواك', 'How to progress')}
         </Text>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, lineHeight: 22, writingDirection: lang }}>
           {String(plan.progression.how_ar ?? '')}
@@ -226,10 +265,45 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
         ) : null}
       </GlassPanel>
 
+
+      {showNumbers ? (
+        <GlassPanel testID="plan-numbers" padding="xl" style={{ gap: 6 }}>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
+            {L(lang, 'تفاصيل الخطة', 'Plan numbers')}
+          </Text>
+          {gapEntries.length ? (
+            <>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang }}>
+                {L(lang, 'اللي فاضل عشان تحقق هدف الأسبوع', 'Still short of the weekly target')}
+              </Text>
+              {gapEntries.map(([m, n]) => (
+                <View key={`gp-${m}`} style={{ flexDirection: 'row', gap: 6 }}>
+                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.text, writingDirection: lang }}>
+                    · {muscleArabic[m] ?? m}
+                  </Text>
+                  <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang }}>
+                    {L(lang, `ناقص ${formatInt(n)} ${countUnit(lang, n, 'sets')}`, `${formatInt(n)} ${countUnit(lang, n, 'sets')} short`)}
+                  </Text>
+                </View>
+              ))}
+            </>
+          ) : null}
+          {budgetShort ? (
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang, lineHeight: 20 }}>
+              {L(lang,
+                `وقت الجلسة يكفي لـ${formatInt(budget.achievable)} ${countUnit(lang, budget.achievable, 'sets')} في الأسبوع، والخطة بتطلب ${formatInt(budget.evidence_target_total)}. قلّل التمارين أو طوّل الجلسة لو عايز تقفل الفرق.`,
+                `Session time allows ${formatInt(budget.achievable)} ${countUnit(lang, budget.achievable, 'sets')} a week; the plan asks for ${formatInt(budget.evidence_target_total)}.`)}
+            </Text>
+          ) : null}
+        </GlassPanel>
+      ) : null}
+
+      {/* The engine's own diagnostics stay in the plan object (they are the audit trail) and are no
+          longer printed here: «MRV ceiling», «volume budget» and pattern names are developer words. */}
       {plan.guidance.length ? (
         <GlassPanel padding="xl" style={{ gap: 6 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
-            {L(lang, 'نصايح للأدوات اللي عندك', 'Notes for your equipment')}
+            {L(lang, 'نصايح حسب أدواتك', 'Notes for your equipment')}
           </Text>
           {plan.guidance.map((g) => (
             <Text key={g} style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, lineHeight: 22, writingDirection: lang }}>
@@ -241,16 +315,16 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
 
       <GlassPanel padding="xl" style={{ gap: 6 }}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
-          {L(lang, 'اللي بتدرّبه كل أسبوع', 'Weekly sets per muscle')}
+          {L(lang, 'العضلات اللي بتتمرن كل أسبوع', 'Weekly sets per muscle')}
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {Object.keys(plan.weekly_sets).map((m) => (
-            <GlassChip key={m} label={`${muscleArabic[m] ?? m} ${plan.weekly_sets[m]}`} />
+            <GlassChip key={m} label={`${muscleArabic[m] ?? m} ${formatInt(plan.weekly_sets[m])}`} />
           ))}
         </View>
       </GlassPanel>
 
-      <PrimaryButton label={L(lang, 'غيّر إجابة وابني خطة تانية', 'Change an answer and rebuild')} onPress={() => onNew?.()} fullWidth />
+      <PrimaryButton label={L(lang, 'غيّر إجابة وابني خطة جديدة', 'Change an answer and rebuild')} onPress={() => onNew?.()} fullWidth />
       <SecondaryButton label={L(lang, 'رجوع', 'Back')} onPress={() => onBack?.()} fullWidth />
     </ScrollView>
   );
