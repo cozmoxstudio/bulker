@@ -143,3 +143,36 @@ export async function syncNow({ restore = false }: { restore?: boolean } = {}): 
   };
   return last.status;
 }
+
+export type PreviewResult = { ok: boolean; count: number; error?: string };
+
+/**
+ * What the server holds, without writing anything.
+ *
+ * The restore path overwrites the phone, so it asks first: an account with no
+ * rows must not be treated as "nothing to lose" — it means the sign-in went to
+ * the wrong account, and replacing the phone's data with nothing is the worst
+ * outcome of a mistyped email.
+ */
+export async function previewRemote(): Promise<PreviewResult> {
+  const uid = await userId();
+  if (!uid) return { ok: false, count: 0, error: 'no session' };
+  const result = await rest<{ key: string }[]>(`app_state?select=key&user_id=eq.${uid}`);
+  if (!result.ok) return { ok: false, count: 0, error: result.error };
+  const rows = (result.data ?? []).filter((r) => mirrored(r.key));
+  return { ok: true, count: rows.length };
+}
+
+const BACKUP_KEY = 'bulker.backup.beforeRestore.v1';
+
+/** A copy of everything this phone holds, before a restore replaces it. */
+export async function backupLocal(): Promise<boolean> {
+  if (!store) return false;
+  try {
+    const rows = await collectLocal();
+    await store.set(BACKUP_KEY, JSON.stringify({ at: Date.now(), rows }));
+    return true;
+  } catch {
+    return false;
+  }
+}
