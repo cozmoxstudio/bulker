@@ -20,14 +20,15 @@
  * the last reading the app saved on this device (`bulker.health.last.v1`), and when
  * there is none they say something true without figures.
  */
-import { getProfile, getWaterLog, subscribeWater, trainingMinutesToday, waterMlTotal, waterTargetMl } from './store';
+import { getProfile, getWaterLog, getWeightHistory, subscribeWater, trainingMinutesToday, waterMlTotal, waterTargetMl } from './store';
 import { getLang } from './lang';
 import { waterCupMl } from './data';
 import { WATER_REMINDER_WINDOW, clockLabel, planWaterReminders, windowFromSleep, type DayWindow, type WaterDayState, type WaterPlan } from './water-reminders';
 import { readLastSleep } from './sleep-window';
 import { waterReminderBodies, waterReminderTitle } from '../lib/i18n/water-strings';
+import { weightReminderBodies, weightReminderTitle } from '../lib/i18n/weight-strings';
 
-export type NotifyKind = 'water' | 'workout' | 'steps' | 'summary';
+export type NotifyKind = 'water' | 'workout' | 'steps' | 'weight' | 'summary';
 export type NotifySettings = Record<NotifyKind, boolean>;
 
 export type LastReading = {
@@ -42,9 +43,9 @@ const READING_KEY = 'bulker.health.last.v1';
 const TAG = 'bulker';
 
 /** Off until he turns one on: a reminder he did not ask for is a bug. */
-export const defaultNotifySettings: NotifySettings = { water: false, workout: false, steps: false, summary: false };
+export const defaultNotifySettings: NotifySettings = { water: false, workout: false, steps: false, weight: false, summary: false };
 
-export const notifyKinds: NotifyKind[] = ['water', 'workout', 'steps', 'summary'];
+export const notifyKinds: NotifyKind[] = ['water', 'workout', 'steps', 'weight', 'summary'];
 
 type KV = { get: (k: string) => Promise<string | null>; set: (k: string, v: string) => Promise<void> };
 
@@ -126,6 +127,7 @@ export async function loadNotifySettings(): Promise<NotifySettings> {
       water: Boolean(parsed.water),
       workout: Boolean(parsed.workout),
       steps: Boolean(parsed.steps),
+      weight: Boolean(parsed.weight),
       summary: Boolean(parsed.summary),
     };
   } catch {
@@ -299,6 +301,47 @@ export const todayWaterPlan = (now: Date = new Date()): WaterDayState => waterPl
 /** The day's times as HH:MM, for the same panel. */
 export const waterPlanClock = clockLabel;
 
+/** Every this many days without a weight, the app asks once. */
+export const WEIGHT_REMINDER_DAYS = 14;
+
+const dayStampOf = (d: Date) => `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+
+/**
+ * When to ask about his weight, from the weight log the screens already read.
+ *
+ * The rule is the one محمد gave: 14 days exactly, nothing said while a weight is on
+ * record inside those 14 days, nothing at all when he has no weight goal, and nothing
+ * before he has ever weighed himself (there is no "last time" to ask about). A log
+ * that is already overdue is asked tomorrow evening, once, rather than in the past.
+ */
+export function weightReminderAt(now: Date = new Date()): Date | null {
+  const profile = getProfile();
+  if (profile.goalWeightKg === null || profile.goalWeightKg === undefined) return null;
+  const log = getWeightHistory();
+  const days = Object.keys(log).sort();
+  if (!days.length) return null;
+  const last = days[days.length - 1];
+  const parts = last.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return null;
+  const due = new Date(parts[0], parts[1] - 1, parts[2]);
+  due.setDate(due.getDate() + WEIGHT_REMINDER_DAYS);
+  due.setHours(20, 0, 0, 0);
+  const earliest = new Date(now.getTime() + 60 * 60 * 1000);
+  if (due.getTime() <= earliest.getTime()) {
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(20, 0, 0, 0);
+    return tomorrow;
+  }
+  return due;
+}
+
+/** The day the weight reminder is due, as YYYY-MM-DD, or null when none is owed. */
+export const weightReminderDay = (now: Date = new Date()): string | null => {
+  const at = weightReminderAt(now);
+  return at ? dayStampOf(at) : null;
+};
+
 /** Rewrite the phone's schedule from the switches. Safe to call as often as we like. */
 export async function reschedule(settings: NotifySettings, opts: { ask?: boolean } = {}): Promise<ScheduleResult> {
   const n = loadNotify();
@@ -375,7 +418,28 @@ export async function reschedule(settings: NotifySettings, opts: { ask?: boolean
       // a refused water reminder must not take the others with it
     }
   }
-  return { ok: scheduled === planned.length + waterTimes.length, scheduled, permission };
+  /* One question, dated 14 days after the last weight on record. Dated rather than
+     repeating: logging a weight has to move it, and a repeating reminder would ask
+     again the next day. */
+  let weightDue = false;
+  if (settings.weight) {
+    const at = weightReminderAt();
+    if (at) {
+      weightDue = true;
+      const body = weightReminderBodies[weightReminderBodies.length - 1][lang];
+      try {
+        await n.scheduleNotificationAsync({
+          identifier: `${TAG}:weight-${dayStampOf(at)}`,
+          content: { title: weightReminderTitle[lang], body, data: { tag: TAG, kind: 'weight', day: dayStampOf(at) } },
+          trigger: { type: 'date', date: at },
+        });
+        scheduled += 1;
+      } catch {
+        // a refused weight reminder is not worth losing the others over
+      }
+    }
+  }
+  return { ok: scheduled === planned.length + waterTimes.length + (weightDue ? 1 : 0), scheduled, permission };
 }
 
 /**

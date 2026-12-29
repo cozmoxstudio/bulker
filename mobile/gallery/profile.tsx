@@ -14,6 +14,7 @@ import {
   reschedule, setNotifySetting, todayWaterPlan, waterPlanClock, waterWindowNow, type NotifyKind, type NotifySettings, type PermissionState,
 } from './notify';
 import { waterPlanLine, waterWindowLine } from '../lib/i18n/water-strings';
+import { notifyKindLabel } from '../lib/i18n/weight-strings';
 import { windowClock } from './water-reminders';
 
 /**
@@ -194,7 +195,9 @@ export function ProfileScreen({
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'notify.title')}</Text>
           {notifyKinds.map((kind) => (
             <View key={kind} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, `notify.${kind}`)}</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
+                {kind === 'weight' ? notifyKindLabel(lang, kind) : tr(lang, `notify.${kind}`)}
+              </Text>
               <GlassChip
                 testID={`notify-${kind}`}
                 label={tr(lang, notify[kind] ? 'notify.on' : 'notify.off')}

@@ -167,4 +167,36 @@ await test('turning the switch off takes every water reminder away', async () =>
   assert.ok(scheduled.some((s) => s.content?.data?.kind === 'summary'), 'the summary stayed');
 });
 
+/* ── the weight question, every 14 days ───────────────────────────────────── */
+const weight = () => scheduled.filter((s) => s.content?.data?.kind === 'weight');
+
+await test('no weight on record, no question to ask', async () => {
+  const result = await mod.setNotifySetting('weight', true);
+  assert.equal(result.settings.weight, true);
+  assert.equal(weight().length, 0, 'nothing is asked before he has ever weighed himself');
+});
+
+await test('a weight logged today puts the question 14 days out, in the evening', async () => {
+  mod.updateProfile({ weightKg: 65 });
+  await settle();
+  await mod.reschedule(await mod.loadNotifySettings());
+  const list = weight();
+  assert.equal(list.length, 1);
+  const at = list[0].trigger.date;
+  const days = Math.round((at.getTime() - Date.now()) / 86400000);
+  assert.ok(days >= 13 && days <= 14, `due in ${days} days`);
+  assert.equal(at.getHours(), 20);
+  assert.match(list[0].content.body, /آخر مرة وزنت|وزنك اتغير/);
+});
+
+await test('a weight inside the 14 days moves the question with it', async () => {
+  const before = weight()[0].trigger.date.getTime();
+  mod.updateProfile({ weightKg: 65.4 });
+  await settle();
+  await mod.reschedule(await mod.loadNotifySettings());
+  const after = weight()[0].trigger.date.getTime();
+  assert.ok(after >= before, 'the question never moves earlier');
+  assert.equal(weight().length, 1, 'still exactly one question');
+});
+
 console.log(`\n${checks} checks passed.`);

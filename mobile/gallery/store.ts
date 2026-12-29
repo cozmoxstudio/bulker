@@ -455,6 +455,15 @@ export function useWaterHistory(): Record<string, number> {
   return { ...snapshot.water, [dayStamp()]: waterMlTotal(log) };
 }
 
+/**
+ * The weight log itself, for anything outside a screen: the 14-day reminder reads
+ * the same record the weight chart draws, so "he logged his weight" means the same
+ * thing in both places.
+ */
+export function getWeightHistory(): Record<string, number> {
+  return history.weight;
+}
+
 /** Weight per day, kg, keyed `YYYY-MM-DD`. */
 export function useWeightHistory(): Record<string, number> {
   return useHistorySnapshot().weight;
