@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { GlassPanel, GlassChip, NumberField, GhostButton } from '../src/index';
 import { useTrainingLogs } from './store';
-import { addWaist, setPain, setSleep, latestWaist, latestPain, dateKey } from './logs';
+import { addWaist, setPain, setSleep, latestWaist, latestPain, sleepAverage, dateKey } from './logs';
 import { INJURY_AR } from './plan-engine';
 
 /**
@@ -30,6 +30,14 @@ export function MeasurePanel() {
   const [score, setScore] = React.useState<number>(lastPain?.score ?? 0);
   const lastSleep = logs.sleep.length ? logs.sleep[logs.sleep.length - 1] : null;
   const [sleep, setSleepDraft] = React.useState<number>(lastSleep?.hours ?? 7);
+  const sleepWeek = sleepAverage(logs);
+
+  /* The log loads a moment after the first render, so the fields start on a default and then follow
+     what was actually recorded. Without this the panel shows 80 cm beside "آخر تسجيل: 84" and a save
+     overwrites the real number with the default. */
+  React.useEffect(() => { if (lastWaist) setWaistDraft(lastWaist.cm); }, [lastWaist?.date, lastWaist?.cm]);
+  React.useEffect(() => { if (lastSleep) setSleepDraft(lastSleep.hours); }, [lastSleep?.date, lastSleep?.hours]);
+  React.useEffect(() => { if (lastPain) setScore(lastPain.score); }, [lastPain?.date, lastPain?.score, joint]);
 
   return (
     <GlassPanel padding="lg" intensity={45}>
@@ -85,6 +93,7 @@ export function MeasurePanel() {
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
           {lastSleep ? `آخر تسجيل: ${lastSleep.hours} ساعة · ${lastSleep.date}` : 'لسه مفيش تسجيل'}
+          {sleepWeek ? ` · متوسط آخر ٧ ليالي: ${sleepWeek.avg} ساعة (${sleepWeek.nights} ليلة)` : ''}
         </Text>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
           المرجع بيقرا الوجع فوق ٣/١٠، والخصر مرة في الأسبوع، والنوم ≥٧ ساعات قبل ما يزوّد مجموعات.

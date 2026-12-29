@@ -303,6 +303,19 @@ export function tdeeFromLogs(logs: TrainingLogs, today: string = dateKey()): Tde
   };
 }
 
+/**
+ * Mean sleep over the last `days` nights, or null when nothing was logged in the window.
+ * tracking.log keeps sleep as a nightly number; a single night says nothing, which is why the panel
+ * shows the average beside it. The reference's only use for sleep is a threshold (>= 7 h before sets
+ * are added, < 6 h for five days as a deload trigger), and both read the recent nights, not one.
+ */
+export function sleepAverage(logs: TrainingLogs, today: string = dateKey(), days = 7): { avg: number; nights: number } | null {
+  const from = dateKey(new Date(at(today) - (days - 1) * DAY_MS));
+  const nights = logs.sleep.filter((s) => s.date >= from && s.date <= today).map((s) => s.hours);
+  if (!nights.length) return null;
+  return { avg: Number(mean(nights).toFixed(1)), nights: nights.length };
+}
+
 /** Mean weight of each seven-day window, oldest first: what a weight chart should draw. */
 export function weeklyWeightMeans(logs: TrainingLogs, today: string = dateKey()): { from: string; to: string; mean: number; days: number }[] {
   const out: { from: string; to: string; mean: number; days: number }[] = [];
