@@ -14,6 +14,10 @@
  *  see `demoTargets` — which is the check that the engine matches the document.
  */
 
+import rules from './plan-rules.json';
+import { engine as planEngine } from './plan-data';
+import { experienceFromMonths } from './plan-engine';
+
 export type DayState = 'done' | 'missed' | 'today' | 'rest' | 'upcoming';
 export type DayKind = 'training' | 'rest';
 
@@ -138,6 +142,9 @@ export const engineRules = {
 } as const;
 
 const roundTo = (value: number, step: number) => Number((Math.round(value / step) * step).toFixed(4));
+
+/** 64.5 -> "64.5", 65 -> "65": the weight a person sees, with one decimal and no ".0". */
+const one = (v: number) => String(Number(v.toFixed(1)));
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /** S2 p2 — Mifflin-St Jeor. */
@@ -176,27 +183,57 @@ export type Targets = {
  * With the example profile this returns 1647.5 / 2554 / 383 / 2940 / 123 / 65 / 466 / 20.4 / 24.
  */
 export function computeTargets(p: Profile): Targets {
-  const bmr = roundTo(computeBmr(p), 0.1);
-  const tdee = Math.round(computeTdee(p));
-  const surplus = computeSurplus(p);
-  const kcal = roundTo(tdee + surplus, engineRules.rounding.kcal);
-
-  const proteinG = Math.round(clamp(p.weightKg * engineRules.protein.perKg, p.weightKg * engineRules.protein.minPerKg, p.weightKg * engineRules.protein.maxPerKg));
-  const fatG = Math.round(clamp(p.weightKg * engineRules.fat.perKg, p.weightKg * engineRules.fat.minPerKg, p.weightKg * engineRules.fat.maxPerKg));
-  const carbsG = Math.round((kcal - proteinG * 4 - fatG * 9) / 4);
-
+  const n = planEngine.nutrition(engineProfile(p));
   const bmi = roundTo(p.weightKg / Math.pow(p.heightCm / 100, 2), 0.1);
   const progressPct =
     p.goalWeightKg === null || p.goalWeightKg === p.startWeightKg
       ? null
       : Math.round(clamp((p.weightKg - p.startWeightKg) / (p.goalWeightKg - p.startWeightKg), 0, 1) * 100);
+  const rate: number[] = Array.isArray(n.rate_pct_bw_per_week) ? n.rate_pct_bw_per_week : [];
+  const safeGainKgWeek: [number, number] = rate.length === 2
+    ? [roundTo((p.weightKg * rate[0]) / 100, 0.01), roundTo((p.weightKg * rate[1]) / 100, 0.01)]
+    : [roundTo((p.weightKg * engineRules.safeGain.minPct) / 100, 0.01), roundTo((p.weightKg * engineRules.safeGain.maxPct) / 100, 0.01)];
+  return {
+    bmr: Math.round(n.ree * 10) / 10,
+    tdee: Math.round(n.tdee),
+    surplus: Math.round(n.kcal - n.tdee),
+    kcal: n.kcal,
+    proteinG: Math.round(n.protein_g),
+    fatG: Math.round(n.fat_g),
+    carbsG: Math.round(n.carbs_g),
+    bmi,
+    progressPct,
+    safeGainKgWeek,
+  };
+}
 
-  const safeGainKgWeek: [number, number] = [
-    roundTo((p.weightKg * engineRules.safeGain.minPct) / 100, 0.01),
-    roundTo((p.weightKg * engineRules.safeGain.maxPct) / 100, 0.01),
-  ];
-
-  return { bmr, tdee, surplus, kcal, proteinG, fatG, carbsG, bmi, progressPct, safeGainKgWeek };
+/**
+ * The app's profile in the engine's terms. The engine is the only place that turns a person
+ * into calories and macros (rules.engine_mirror carries the reference numbers), so the food,
+ * home and profile screens all read the same computation as the plan instead of a second copy.
+ *
+ * - experience: the same month thresholds plan-builder.tsx uses, through the engine's own helper
+ * - goal: the app has no goal field, only a target weight, so the target decides the goal
+ *   (above the current weight -> hypertrophy, below -> fat_loss, equal or unset -> recomp)
+ * - equipment and days: the engine needs them present, and nutrition ignores them
+ */
+function engineProfile(p: Profile) {
+  const goal = p.goalWeightKg === null ? 'recomp'
+    : p.goalWeightKg > p.weightKg + 0.5 ? 'hypertrophy'
+      : p.goalWeightKg < p.weightKg - 0.5 ? 'fat_loss' : 'recomp';
+  return {
+    sex: p.sex,
+    age: p.age,
+    height_cm: p.heightCm,
+    weight_kg: p.weightKg,
+    experience: experienceFromMonths(p.trainingExperienceMonths),
+    days_per_week: p.daysAvailable || 3,
+    equipment: 'full_gym' as const,
+    goal: goal as 'hypertrophy' | 'hypertrophy_strength' | 'recomp' | 'fat_loss' | 'general_health',
+    activity_level: p.activity,
+    session_minutes: 60,
+    injuries: [] as string[],
+  };
 }
 
 /**
@@ -250,9 +287,9 @@ export function planFor(p: Profile, lang: 'ar' | 'en' = 'ar'): PlanDecision {
     ? id === 'upperLower' ? 'علوي / سفلي' : id === 'fullBody' ? 'جسم كامل' : 'دفع / سحب / أرجل'
     : id === 'upperLower' ? 'Upper / Lower' : id === 'fullBody' ? 'Full body' : 'Push / Pull / Legs';
   const experience = ar
-    ? id === 'fullBody' ? 'أقل من سنة، فالجسم كامل في الجلسة'
-      : id === 'upperLower' ? 'التقسيم بيقسّم الشغل على علوي وسفلي، وكل عضلة بتتدرّب مرتين في الأسبوع'
-      : 'سنة أو أكتر، فالتقسيم بيسمح بحجم أكبر لكل عضلة'
+    ? id === 'fullBody' ? 'أقل من سنة تمرين، فالأفضل تمرّن الجسم كله في الجلسة.'
+      : id === 'upperLower' ? 'الخطة بتقسّم التمرين لجزء علوي وسفلي، وكل عضلة بتتمرن مرتين في الأسبوع.'
+      : 'سنة أو أكتر، فالتوزيع بيسمح بمجموعات أكتر لكل عضلة'
     : id === 'fullBody' ? 'under a year, so the whole body is trained in one session'
       : id === 'upperLower' ? 'the work splits upper and lower, and every muscle is trained twice a week'
       : 'a year or more, so the split allows more volume per muscle';
@@ -260,8 +297,8 @@ export function planFor(p: Profile, lang: 'ar' | 'en' = 'ar'): PlanDecision {
     ? `${days} أيام في الأسبوع ${p.daysAvailable === days ? 'زي ما اخترت' : `(اللي اخترته ${p.daysAvailable}، والخطة بتشتغل من 3 لـ5)`}`
     : `${days} days a week ${p.daysAvailable === days ? 'as you chose' : `(you chose ${p.daysAvailable}; the plan runs 3 to 5)`}`;
   const bmiLine = ar
-    ? `وزنك ${Math.round(p.weightKg)} كجم على ${Math.round(p.heightCm)} سم — BMI ${bmi.toFixed(1)} ${bmi < 18.5 ? 'تحت الطبيعي، فالأولوية لبناء كتلة: مركّبات أول اليوم وحجم تدريجي' : 'داخل النطاق الطبيعي'}`
-    : `You are ${Math.round(p.weightKg)} kg at ${Math.round(p.heightCm)} cm — BMI ${bmi.toFixed(1)} ${bmi < 18.5 ? 'below normal, so the priority is building mass: compounds first, volume rising slowly' : 'inside the normal range'}`;
+    ? `وزنك ${one(p.weightKg)} كجم على ${one(p.heightCm)} سم — مؤشر كتلة الجسم ${bmi.toFixed(1)}، ${bmi < 18.5 ? 'أقل من الطبيعي، فالأولوية إنك تزوّد وزنك' : 'داخل النطاق الطبيعي'}`
+    : `You are ${one(p.weightKg)} kg at ${one(p.heightCm)} cm — body mass index ${bmi.toFixed(1)}, ${bmi < 18.5 ? 'below normal, so the priority is putting weight on' : 'inside the normal range'}`;
   const because = [ar ? `خبرتك ${p.trainingExperienceMonths} شهر — ${experience}` : `Experience ${p.trainingExperienceMonths} months — ${experience}`, daysLine, bmiLine];
   return { id, arabic, days, because, hasFullProgramme: id === 'upperLower' };
 }
@@ -327,14 +364,14 @@ export function coachingMessages(p: Profile, logs: Logs): CoachMessage[] {
     if (change < flatBelow) {
       out.push({
         id: 'surplus-up',
-        copy: 'الوزن واقف من أسبوعين — زوّد 200–300 سعرة في اليوم',
+        copy: 'وزنك ثابت من أسبوعين — زوّد 200–300 سعرة في اليوم.',
         rule: `التغير في متوسط الوزن ${change.toFixed(2)} كجم أقل من ${flatBelow.toFixed(2)} كجم (0.25% من الوزن)`,
         source: 'S1 §6 · S3',
       });
     } else if (change > fastAbove) {
       out.push({
         id: 'surplus-down',
-        copy: 'الزيادة أسرع من 0.5% في الأسبوع — قلل 200 سعرة من الدهون وسيب البروتين زي ما هو',
+        copy: 'وزنك بيزيد أسرع من 0.5% في الأسبوع — قلّل 200 سعرة من الدهون وسيب البروتين زي ما هو.',
         rule: `التغير ${change.toFixed(2)} كجم أعلى من ${fastAbove.toFixed(2)} كجم (0.5% من الوزن)`,
         source: 'S1 §6 · S3',
       });
@@ -355,7 +392,7 @@ export function coachingMessages(p: Profile, logs: Logs): CoachMessage[] {
   if (logs.sleepHours !== null && logs.sleepHours < 7) {
     out.push({
       id: 'sleep',
-      copy: 'النوم 7–9 ساعات — ليلة واحدة من قلة النوم بتقلل بناء البروتين 18%',
+      copy: 'حاول تنام من 7 لـ9 ساعات. قلة النوم حتى ليلة واحدة ممكن تأثر على بناء البروتين في العضلات.',
       rule: `النوم المسجل ${logs.sleepHours} ساعة أقل من 7`,
       source: 'S1 §2',
     });
@@ -364,7 +401,7 @@ export function coachingMessages(p: Profile, logs: Logs): CoachMessage[] {
   if (logs.startedOn && daysBetween(logs.startedOn, now.toISOString().slice(0, 10)) <= 7) {
     out.push({
       id: 'calibrate',
-      copy: 'أسبوع معايرة: أوزان أخف و3 RIR عشان تظبط المسار',
+      copy: 'أول أسبوع لتحديد الأوزان: استخدم أوزان خفيفة وسيب 3 تكرارات قبل التعب.',
       rule: 'أول 7 أيام من بداية الخطة',
       source: 'S1 §4 · §5',
     });
@@ -382,7 +419,7 @@ export function coachingMessages(p: Profile, logs: Logs): CoachMessage[] {
     if (last3.length === 3 && new Set(last3).size === 1) {
       out.push({
         id: 'stall',
-        copy: `${exercise} واقف 3 جلسات — خفف الوزن 10% وابني تاني`,
+        copy: `${exercise} واقف 3 جلسات — خفف الوزن 10% وابدأ تزوّد من جديد.`,
         rule: `أعلى وزن ${last3[0]} كجم في آخر 3 جلسات`,
         source: 'S2 p2 · S1 §5',
       });
@@ -493,42 +530,7 @@ export type PlanDay = {
 };
 
 
-/**
- * Why this exercise is in his plan, in one line.
- *
- * Nothing here is invented: each sentence names the exercise's own place in the
- * session (first / middle / last), its own set and rep scheme from the source, and
- * — where it matters — the two numbers he gave that decided the plan (weight and
- * height, so BMI). No personal claim beyond those inputs.
- */
-export function whyExercise(ex: PlanExercise, index: number, day: { exercises: PlanExercise[] }, p: Pick<Profile, 'weightKg' | 'heightCm'>): string {
-  const first = index === 0;
-  const last = index === day.exercises.length - 1;
-  const reps = ex.reps;
-  const bmi = p.weightKg / Math.pow(p.heightCm / 100, 2);
-  /*
-   * Compound vs isolation is read off the rep range the source gave: a range that
-   * starts at 10 or more is isolation work, anything starting lower is compound.
-   * The earlier test matched any '12' anywhere, so 8–12 rows were called isolation.
-   */
-  const minReps = Number((reps.match(/\d+/) ?? ['0'])[0]);
-  const compound = minReps > 0 && minReps < 10;
-  const isolation = minReps >= 10;
-
-  if (first) {
-    return `أول تمرين في اليوم: ${compound ? 'مركّب' : 'أساسي'} على ${ex.muscle}، فبياخد أوزن أوزان اليوم وأكبر عائد — وده اللي بيتبني عليه باقي الجلسة.`;
-  }
-  if (last && isolation) {
-    return `آخر تمرين: عزل على ${ex.muscle} بتكرارات عالية (${reps})، بعد ما المركّبات خدت طاقتها، فبيضيف حجم من غير ما يسرق من الأساسي.`;
-  }
-  if (isolation) {
-    return `عزل على ${ex.muscle} بتكرارات ${reps} و${ex.sets} مجموعات: بيشتغل على العضلة نفسها بعد المركّبات، وراحته ${Math.round(ex.restS / 60)} د.`;
-  }
-  if (bmi < 18.5 && (ex.muscle === 'الصدر' || ex.muscle === 'الظهر' || ex.muscle === 'الأرجل')) {
-    return `مركّب على ${ex.muscle}: وزنك ${Math.round(p.weightKg)} كجم على ${Math.round(p.heightCm)} سم (BMI ${bmi.toFixed(1)}) — بنائك محتاج أكبر كتلة عضلية تشتغل، والعضلات الكبيرة دي هي اللي بتزوّد الوزن.`;
-  }
-  return `مركّب على ${ex.muscle}، ${ex.sets} مجموعات × ${reps} بتكرار قريب من الفشل (RIR ${ex.rir}) وراحة ${Math.round(ex.restS / 60)} د — ده اللي بيدّي زيادة في القوة.`;
-}
+export { whyExercise } from './exercise-why';
 
 export const plan = {
   name: 'علوي / سفلي',
@@ -544,9 +546,9 @@ export const planDays: PlanDay[] = [
     session: 1, programDay: 1, name: 'علوي (أ)', nameEn: 'Upper (A)', setsTotal: 18,
     exercises: [
       { name: 'ضغط صدر مائل (بار أو دمبل)', muscle: 'الصدر', sets: 3, reps: '6–10', rir: '2', restS: 150, weight: null, mediaId: '0047', gif: '0047-3TZduzM.gif', thumb: '0047-3TZduzM.jpg', equipment: 'barbell', target: 'pectorals' },
-      { name: 'تجديف مدعوم بالصدر + Straps', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0327', gif: '0327-7vG5o25.gif', thumb: '0327-7vG5o25.jpg', equipment: 'dumbbell', target: 'upper back' },
+      { name: 'تجديف مدعوم بالصدر + سترابس', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0327', gif: '0327-7vG5o25.gif', thumb: '0327-7vG5o25.jpg', equipment: 'dumbbell', target: 'upper back' },
       { name: 'ضغط صدر مسطح (آلة أو دمبل)', muscle: 'الصدر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0577', gif: '0577-T0yTjgW.gif', thumb: '0577-T0yTjgW.jpg', equipment: 'leverage machine', target: 'pectorals' },
-      { name: 'سحب علوي (Lat Pulldown، قبضة متوسطة)', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0150', gif: '0150-eYnzaCm.gif', thumb: '0150-eYnzaCm.jpg', equipment: 'cable', target: 'lats' },
+      { name: 'سحب عالي (Lat Pulldown)، قبضة متوسطة', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0150', gif: '0150-eYnzaCm.gif', thumb: '0150-eYnzaCm.jpg', equipment: 'cable', target: 'lats' },
       { name: 'رفرفة جانبية بالكابل', muscle: 'الكتف', sets: 3, reps: '12–15', rir: '0–1', restS: 90, weight: null, mediaId: '0178', gif: '0178-goJ6ezq.gif', thumb: '0178-goJ6ezq.jpg', equipment: 'cable', target: 'delts' },
       { name: 'مد ترايسبس فوق الرأس بالكابل', muscle: 'الذراع', sets: 3, reps: '10–15', rir: '0–1', restS: 90, weight: null, mediaId: '0194', gif: '0194-2IxROQ1.gif', thumb: '0194-2IxROQ1.jpg', equipment: 'cable', target: 'triceps' },
     ],
@@ -555,7 +557,7 @@ export const planDays: PlanDay[] = [
     session: 2, programDay: 2, name: 'سفلي (أ)', nameEn: 'Lower (A)', setsTotal: 19,
     exercises: [
       { name: 'سكوات بكعب مرفوع (Low-Bar أو Hack Squat)', muscle: 'الفخذ الأمامي', sets: 3, reps: '6–10', rir: '2', restS: 180, weight: null, mediaId: '0743', gif: '0743-Qa55kX1.gif', thumb: '0743-Qa55kX1.jpg', equipment: 'sled machine', target: 'glutes' },
-      { name: 'رفعة ميتة رومانية (RDL + Straps)', muscle: 'الخلفيات', sets: 3, reps: '8–10', rir: '2', restS: 150, weight: null, mediaId: '0085', gif: '0085-wQ2c4XD.gif', thumb: '0085-wQ2c4XD.jpg', equipment: 'barbell', target: 'glutes' },
+      { name: 'رفعة ميتة رومانية (سترابس)', muscle: 'الخلفيات', sets: 3, reps: '8–10', rir: '2', restS: 150, weight: null, mediaId: '0085', gif: '0085-wQ2c4XD.gif', thumb: '0085-wQ2c4XD.jpg', equipment: 'barbell', target: 'glutes' },
       { name: 'جهاز دفع الأرجل (Leg Press)', muscle: 'الفخذ الأمامي', sets: 3, reps: '10–12', rir: '1–2', restS: 120, weight: null, mediaId: '0739', gif: '0739-10Z2DXU.gif', thumb: '0739-10Z2DXU.jpg', equipment: 'sled machine', target: 'glutes' },
       { name: 'ثني الأرجل جالساً (Seated Leg Curl)', muscle: 'الخلفيات', sets: 3, reps: '10–15', rir: '0–1', restS: 90, weight: null, mediaId: '0599', gif: '0599-Zg3XY7P.gif', thumb: '0599-Zg3XY7P.jpg', equipment: 'leverage machine', target: 'hamstrings' },
       { name: 'رفع سمانة واقفاً (توقف عميق بالأسفل)', muscle: 'السمانة', sets: 4, reps: '10–15', rir: '0–1', restS: 90, weight: null, mediaId: '1372', gif: '1372-8ozhUIZ.gif', thumb: '1372-8ozhUIZ.jpg', equipment: 'barbell', target: 'calves' },
@@ -565,7 +567,7 @@ export const planDays: PlanDay[] = [
   {
     session: 3, programDay: 4, name: 'علوي (ب)', nameEn: 'Upper (B)', setsTotal: 18,
     exercises: [
-      { name: 'ضغط كتف بالآلة أو OHP من Front Rack', muscle: 'الكتف', sets: 3, reps: '6–10', rir: '2', restS: 150, weight: null, mediaId: '0603', gif: '0603-67n3r98.gif', thumb: '0603-67n3r98.jpg', equipment: 'leverage machine', target: 'delts' },
+      { name: 'ضغط كتف بالآلة أو من الرف الأمامي (OHP)', muscle: 'الكتف', sets: 3, reps: '6–10', rir: '2', restS: 150, weight: null, mediaId: '0603', gif: '0603-67n3r98.gif', thumb: '0603-67n3r98.jpg', equipment: 'leverage machine', target: 'delts' },
       { name: 'عقلة أو سحب علوي واسع', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0652', gif: '0652-lBDjFxJ.gif', thumb: '0652-lBDjFxJ.jpg', equipment: 'body weight', target: 'lats' },
       { name: 'تفتيح صدر بالكابل (Cable Fly)', muscle: 'الصدر', sets: 3, reps: '10–15', rir: '0–1', restS: 90, weight: null, mediaId: '0227', gif: '0227-Pr9Rhf4.gif', thumb: '0227-Pr9Rhf4.jpg', equipment: 'cable', target: 'pectorals' },
       { name: 'تجديف أرضي بالكابل (Seated Cable Row)', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0180', gif: '0180-hvV79Si.gif', thumb: '0180-hvV79Si.jpg', equipment: 'cable', target: 'upper back' },
@@ -576,12 +578,12 @@ export const planDays: PlanDay[] = [
   {
     session: 4, programDay: 5, name: 'سفلي (ب)', nameEn: 'Lower (B)', setsTotal: 19,
     exercises: [
-      { name: 'Trap Bar Deadlift أو Sumo (أو سحب من بلوكات)', muscle: 'الخلفيات', sets: 3, reps: '6–8', rir: '2', restS: 180, weight: null, mediaId: '0811', gif: '0811-jQGwmxN.gif', thumb: '0811-jQGwmxN.jpg', equipment: 'trap bar', target: 'glutes' },
+      { name: 'رفعة ميتة بالبار السداسي أو السومو (Trap Bar / Sumo)', muscle: 'الخلفيات', sets: 3, reps: '6–8', rir: '2', restS: 180, weight: null, mediaId: '0811', gif: '0811-jQGwmxN.gif', thumb: '0811-jQGwmxN.jpg', equipment: 'trap bar', target: 'glutes' },
       { name: 'سكوات بلغاري (Bulgarian Split Squat)', muscle: 'الفخذ الأمامي', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0410', gif: '0410-qx4fgX7.gif', thumb: '0410-qx4fgX7.jpg', equipment: 'dumbbell', target: 'quads' },
       { name: 'مد الأرجل (Leg Extension)', muscle: 'الفخذ الأمامي', sets: 3, reps: '10–15', rir: '0–1', restS: 90, weight: null, mediaId: '0585', gif: '0585-my33uHU.gif', thumb: '0585-my33uHU.jpg', equipment: 'leverage machine', target: 'quads' },
       { name: 'ثني الأرجل نائماً (Lying Leg Curl)', muscle: 'الخلفيات', sets: 3, reps: '10–12', rir: '0–1', restS: 90, weight: null, mediaId: '0586', gif: '0586-17lJ1kr.gif', thumb: '0586-17lJ1kr.jpg', equipment: 'leverage machine', target: 'hamstrings' },
-      { name: 'رفع سمانة واقفاً على آلة Smith أو Leg Press بركبة مفرودة', muscle: 'السمانة', sets: 4, reps: '10–15', rir: '0–1', restS: 90, weight: null, mediaId: '0773', gif: '0773-6MaEjVA.gif', thumb: '0773-6MaEjVA.jpg', equipment: 'smith machine', target: 'calves' },
-      { name: 'رفع الركبتين معلقاً (Hanging Leg Raises)', muscle: 'البطن', sets: 3, reps: '10–15', rir: '1', restS: 90, weight: null, mediaId: '0472', gif: '0472-I3tsCnC.gif', thumb: '0472-I3tsCnC.jpg', equipment: 'body weight', target: 'abs' },
+      { name: 'رفع سمانة واقفاً (Smith أو Leg Press)، بركبة مفرودة', muscle: 'السمانة', sets: 4, reps: '10–15', rir: '0–1', restS: 90, weight: null, mediaId: '0773', gif: '0773-6MaEjVA.gif', thumb: '0773-6MaEjVA.jpg', equipment: 'smith machine', target: 'calves' },
+      { name: 'رفع الرجلين معلقاً (Hanging Leg Raise)', muscle: 'البطن', sets: 3, reps: '10–15', rir: '1', restS: 90, weight: null, mediaId: '0472', gif: '0472-I3tsCnC.gif', thumb: '0472-I3tsCnC.jpg', equipment: 'body weight', target: 'abs' },
     ],
   },
 ];
@@ -603,7 +605,7 @@ export const trainingRules = {
   repsIsolation: '8–12 أو 8–15',
   rirCompounds: '1–3',
   rirMachines: '0–2',
-  rest: '90–120 ثانية للعزل والأجهزة، 2–3 دقائق للمركّب (حتى 5 للمركّب الثقيل)',
+  rest: '90–120 ثانية للتمارين اللي بتشتغل على عضلة واحدة والأجهزة، 2–3 دقائق للتمارين اللي بتحرّك أكتر من عضلة (حتى 5 للتقيل منها)',
   sessionMinutes: '45–60',
   frequency: 'مرتان أسبوعياً للعضلة',
   cardio: '2–3 جلسات مشي/دراجة خفيفة، مفصولة ≥3 ساعات عن الأثقال',
