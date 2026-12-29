@@ -1,7 +1,8 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { useTokens } from '../src/theme/ThemeProvider';
-import { GlassPanel, GlassChip, PrimaryButton, SecondaryButton, BackGlyph, IconButton } from '../src/index';
+import { useTokens } from '../lib/theme/ThemeProvider';
+import { useTabBarInset } from '../lib/theme/insets';
+import { GlassPanel, GlassChip, PrimaryButton, SecondaryButton, BackGlyph, IconButton } from '../lib/index';
 import { useLang } from './lang';
 import { exerciseNameAr, muscleArabic } from './plan-arabic';
 import { PlanStaleBanner } from './PlanStaleBanner';
@@ -11,7 +12,7 @@ import { planRules } from './plan-data';
 import { reviewPlan, applyChangesToPlan } from './review-engine';
 import { ReviewFlow } from './review-flow';
 import { formatInt, countUnit } from './format-num';
-import { rirLabel } from '../src/i18n/strings';
+import { rirLabel } from '../lib/i18n/strings';
 import type { Plan } from './plan-engine';
 
 /**
@@ -35,9 +36,10 @@ const SPLIT_AR: Record<string, string> = {
   ppl_x2: 'دفع / سحب / أرجل ×2',
 };
 
-const restLabel = (s: number, lang: 'ar' | 'en') => (s >= 120
-  ? `${Math.round(s / 60 * 10) / 10} ${L(lang, 'دقيقة راحة', 'min rest')}`
-  : `${s} ${L(lang, 'ثانية راحة', 's rest')}`);
+/* Rest is counted in seconds here too: the exercise screen says «150 ث», so the
+ * plan says «150 ث» instead of «2.5 دقيقة». Session length stays in minutes - that
+ * is how long the session is, not how long you stand between two sets. */
+const restLabel = (s: number, lang: 'ar' | 'en') => `${s} ${L(lang, 'ثانية راحة', 's rest')}`;
 
 export function GeneratedPlan({ plan: builtPlan, onBack, onNew, showReview = true }: { plan: Plan; onBack?: () => void; onNew?: () => void; showReview?: boolean }) {
   const t = useTokens();
@@ -49,9 +51,13 @@ export function GeneratedPlan({ plan: builtPlan, onBack, onNew, showReview = tru
     [builtPlan, logs],
   );
   const lang = useLang();
+  const tabBarInset = useTabBarInset();
   const [open, setOpen] = React.useState<number>(0);
   const totalSets = plan.days.reduce((s, d) => s + d.exercises.reduce((a, x) => a + x.sets, 0), 0);
   const nutrition = plan.nutrition as Record<string, number>;
+  /* A declared injury no longer stops the plan; it either leaves exercises out or,
+     while the data records no conflict for it, leaves everything in. The line says
+     which of the two happened, so the plan is not mistaken for an injury-adjusted one. */
   /* Every value below comes from the plan; where the engine produced nothing, the screen says "—". */
   const meso = (plan.mesocycle ?? {}) as Record<string, any>;
   const cardio = (plan.cardio ?? {}) as Record<string, any>;
@@ -73,7 +79,7 @@ export function GeneratedPlan({ plan: builtPlan, onBack, onNew, showReview = tru
   const cardioNote = String(cardio.range_ar ?? '') || (Number.isFinite(cardio.separation_hours)
     ? L(lang, `وبفاصل ${formatInt(cardio.separation_hours)} ${countUnit(lang, cardio.separation_hours, 'hours')} عن تمرين الحديد`, `${formatInt(cardio.separation_hours)} h away from lifting`)
     : L(lang, 'مدة التمرين الهوائي مش محددة، خليها على حسب وقتك.', 'the reference sets no cardio length'));
-  const goalRule = String(goalPlan.rule_ar ?? '') || '—';
+  const goalRule = String(goalPlan.rule_ar ?? '') || L(lang, '—', '—');
 
   /* Numbers the engine computed that no screen showed: uncovered muscles, muscles with no exercise
      for the user's equipment, the shortfall against the target, and how much of the reference volume
@@ -85,19 +91,31 @@ export function GeneratedPlan({ plan: builtPlan, onBack, onNew, showReview = tru
   const budgetShort = Number.isFinite(budget.scale) && Number(budget.scale) < 1
     && Number.isFinite(budget.achievable) && Number.isFinite(budget.evidence_target_total);
   const showNumbers = gapEntries.length > 0 || budgetShort;
+  /* The review reads the same log the panels write to. lastReviewDate is not stored yet, so an
+     empty log set is reviewed as due — the cadence itself comes from the dataset. */
   const review = React.useMemo(
-    () => reviewPlan({ plan, logs, rules: planRules, lastReviewDate: lastReviewAt(logs) }),
+    () => reviewPlan({ plan, logs, rules: planRules }),
     [plan, logs],
   );
 
-
-
+  const injuries = (plan.profile.injuries ?? []).filter(Boolean);
+  const excluded = plan.excluded_exercises ?? [];
+  const shown = excluded.slice(0, 3).join('، ');
+  const rest = excluded.length > 3 ? (lang === 'ar' ? ` و${excluded.length - 3} غيرهم` : ` and ${excluded.length - 3} more`) : '';
+  const injuryNote = !injuries.length ? null
+    : excluded.length
+      ? L(lang,
+        `التمارين دي مش في الخطة بسبب الإصابة: ${shown}${rest}. الخطة مش بديل عن رأي مختص.`,
+        `Not in this plan because of your injury: ${shown}${rest}. A plan is not a substitute for a specialist.`)
+      : L(lang,
+        'مفيش تمارين معروفة إنها بتتعارض مع الإصابة اللي اخترتها، فمفيش حاجة اتشالت من الخطة. الخطة مش بديل عن رأي مختص.',
+        'We have no exercises recorded as conflicting with the injury you picked, so nothing was left out. A plan is not a substitute for a specialist.');
 
   return (
     <ScrollView
       testID="plan-generated"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, gap: 12 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset, gap: 12 }}
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 }}>
@@ -112,7 +130,6 @@ export function GeneratedPlan({ plan: builtPlan, onBack, onNew, showReview = tru
 
       {/* rules.tracking.review_cadence_days.training = 14: ask before changing the plan, never silently. */}
       {showReview && review.due && logs.reviews?.dismissed !== review.fingerprint ? <ReviewFlow review={review} /> : null}
-
 
       <GlassPanel padding="xl" style={{ gap: 10 }}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
@@ -129,6 +146,11 @@ export function GeneratedPlan({ plan: builtPlan, onBack, onNew, showReview = tru
             'الخطة دي اتعملت حسب إجاباتك عن خبرتك والأدوات والهدف ووقت التمرين. أي تغيير في إجاباتك هيغيّر الخطة.',
             'This plan is built from your own answers: experience, equipment, goal and session length. Change an answer and the plan changes with it.')}
         </Text>
+        {injuryNote ? (
+          <Text testID="plan-injury-note" style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: 21, writingDirection: lang }}>
+            {injuryNote}
+          </Text>
+        ) : null}
       </GlassPanel>
 
       {plan.warnings.length ? (
