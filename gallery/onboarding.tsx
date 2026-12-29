@@ -266,7 +266,6 @@ export function Onboarding({
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'ob.bmi')}</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
                   <Num size={t.type.titleLg}>{num(bmi.toFixed(1))}</Num>
-                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>BMI</Text>
                 </View>
               </View>
               <View style={{ flex: 1 }} />
