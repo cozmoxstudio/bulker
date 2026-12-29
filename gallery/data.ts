@@ -59,17 +59,11 @@ export function weekDaysFor(trainingDays?: number[]): { label: string; kind: Day
   });
 }
 
-/** Is today one of the days he trains?
- *
- * Read from the clock every time, not from the module-level `now`: a phone left
- * open past midnight would otherwise keep yesterday's training day, and with it
- * yesterday's water target and reminder plan.
- */
+/** Is today one of the days he trains? */
 export function trainsToday(trainingDays?: number[]): boolean {
   const days = trainingDays && trainingDays.length ? trainingDays : null;
-  const today = new Date().getDay();
-  if (!days) return KIND[WEEK.indexOf(today)] === 'training';
-  return days.includes(today);
+  if (!days) return KIND[todayIndex] === 'training';
+  return days.includes(now.getDay());
 }
 
 /** The trailing seven days, oldest first, ending today: what «آخر 7 أيام» means. */
