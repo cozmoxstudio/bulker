@@ -10,7 +10,10 @@
  */
 import { readFileSync } from 'node:fs';
 import { makeEngine } from './mobile/gallery/plan-engine.ts';
-import { tdeeFromLogs, emptyLogs, KCAL_PER_KG } from './mobile/gallery/logs.ts';
+import {
+  tdeeFromLogs, emptyLogs, KCAL_PER_KG, addWeighIn, setIntakeDay, appendSetLog, setPain, setSleep,
+  addWaist, latestWaist, latestPain, weeklyWeightMeans, getLogs, resetLogs,
+} from './mobile/gallery/logs.ts';
 
 const dir = new URL('./mobile/gallery/', import.meta.url);
 const rules = JSON.parse(readFileSync(new URL('plan-rules.json', dir), 'utf8'));
@@ -180,7 +183,39 @@ for (const gone of ['engineRules.protein.perKg', 'engineRules.surplus.percent', 
   check(!body.includes(gone), `data.ts still computes ${gone} itself`);
 }
 
-// 10. determinism
+// 10. the log store: one record per day, and a correction replaces rather than duplicates
+resetLogs();
+addWeighIn({ date: '2026-12-20', kg: 80.4, source: 'manual' });
+addWeighIn({ date: '2026-12-20', kg: 80.2, source: 'manual' });
+check(getLogs().weighIns.length === 1 && getLogs().weighIns[0].kg === 80.2, 'weigh-in: a correction duplicated the day');
+setIntakeDay({ date: '2026-12-20', kcal: 2900, proteinG: 150, complete: true });
+setIntakeDay({ date: '2026-12-20', kcal: 2950, proteinG: 155, complete: true });
+check(getLogs().intake.length === 1 && getLogs().intake[0].kcal === 2950, 'intake: a correction duplicated the day');
+appendSetLog({ date: '2026-12-20', exercise: 'Squat', sets: [{ load: 100, reps: 8, rir: 2 }] });
+appendSetLog({ date: '2026-12-20', exercise: 'Squat', sets: [{ load: 100, reps: 7, rir: 1 }] });
+check(getLogs().setLogs.length === 1 && getLogs().setLogs[0].sets.length === 2, 'set log: same exercise/day did not merge');
+check(getLogs().setLogs[0].sets[1].rir === 1, 'set log: RIR was not kept');
+appendSetLog({ date: '2026-12-20', exercise: 'Bench Press', sets: [{ load: 70, reps: 10, rir: null }] });
+check(getLogs().setLogs.length === 2, 'set log: a second exercise did not get its own entry');
+check(getLogs().setLogs[1].sets[0].rir === null, 'set log: an unrecorded RIR did not stay null');
+setPain({ date: '2026-12-20', joint: 'knee_patellofemoral', score: 6 });
+setPain({ date: '2026-12-20', joint: 'knee_patellofemoral', score: 4 });
+setPain({ date: '2026-12-20', joint: 'low_back', score: 1 });
+check(getLogs().pain.length === 2 && latestPain(getLogs(), 'knee_patellofemoral').score === 4, 'pain: correction or per-joint entry wrong');
+addWaist({ date: '2026-12-20', cm: 84 });
+addWaist({ date: '2026-12-20', cm: 83.5 });
+check(getLogs().waist.length === 1 && latestWaist(getLogs()).cm === 83.5, 'waist: a correction duplicated the day');
+setSleep({ date: '2026-12-20', hours: 6.5 });
+setSleep({ date: '2026-12-20', hours: 7.5 });
+check(getLogs().sleep.length === 1 && getLogs().sleep[0].hours === 7.5, 'sleep: a correction duplicated the day');
+for (let i = 0; i < 21; i += 1) {
+  const d = new Date(Date.UTC(2026, 11, 29) - i * 86400000).toISOString().slice(0, 10);
+  addWeighIn({ date: d, kg: Number((80 + i * 0.07).toFixed(2)), source: 'manual' });
+}
+check(weeklyWeightMeans(getLogs(), '2026-12-29').length === 3, 'weeklyWeightMeans: not three seven-day windows');
+console.log('log store: day-keyed writes replace, sets merge per exercise, RIR null is kept');
+
+// 11. determinism
 check(JSON.stringify(engine.generate(base)) === JSON.stringify(engine.generate(base)), 'not deterministic');
 
 console.log(fails.length ? `FAILURES:\n - ${fails.join('\n - ')}` : 'ALL CHECKS PASSED');
