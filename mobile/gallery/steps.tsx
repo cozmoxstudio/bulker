@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, View, Text, Pressable } from 'react-native';
+import { AppState, ScrollView, View, Text, Pressable } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
 import { num, formatInt } from '../lib/i18n/format';
@@ -7,7 +7,7 @@ import {
   GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, FootprintsIcon, LabeledProgressBar,
   Num,
 } from '../lib/index';
-import { healthStatus, askForSteps, readStepsWeek, readTodayBuckets, readTodayStepsBoth, readHealthSummary, type HealthStatus, type StepsReading, type HealthSummary } from './health';
+import { healthStatus, askForSteps, readStepsWeek, readTodayBuckets, readTodayStepsBoth, readHealthSummary, missingHealthTypes, type HealthStatus, type StepsReading, type HealthSummary } from './health';
 import { saveLastReading } from './notify';
 import { BarStrip, HourBuckets } from '../lib/index';
 import { lastSevenDays } from './measure';
@@ -150,54 +150,58 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
   const [both, setBoth] = React.useState<StepsReading | null>(null);
   /* everything else the phone measures, read in the same pass as the steps */
   const [health, setHealth] = React.useState<HealthSummary | null>(null);
+  /* the types this phone has not allowed, by name, so nothing disappears in silence */
+  const [missing, setMissing] = React.useState<string[]>([]);
+
+  /**
+   * One read of everything, with the numbers swapped in quietly.
+   *
+   * Nothing here resets the scroll or blanks a row first: a refresh that flashes
+   * is worse than a number a minute old.
+   */
+  const refresh = React.useCallback(async (announce: boolean) => {
+    const s = await healthStatus();
+    if (announce) setStatus(s);
+    if (s !== 'granted') return;
+    const days = await readStepsWeek(7);
+    const hours = await readTodayBuckets();
+    const reading = await readTodayStepsBoth();
+    const summary = await readHealthSummary();
+    if (days.length) setWeek(days);
+    setBuckets(hours);
+    setBoth(reading);
+    setHealth(summary);
+    /* what a reminder may quote later, on this device only: the same merged
+       number the screen shows, never the raw sum that double-counts two sources */
+    void saveLastReading({
+      day: dayKey(),
+      steps: reading ? reading.deduped : days.length ? days[days.length - 1] : null,
+      waterMl: summary.waterMl,
+    });
+  }, []);
 
   React.useEffect(() => {
-    let alive = true;
-    (async () => {
-      const s = await healthStatus();
-      if (!alive) return;
-      setStatus(s);
-      if (s === 'granted') {
-        const days = await readStepsWeek(7);
-        const hours = await readTodayBuckets();
-        const reading = await readTodayStepsBoth();
-        const summary = await readHealthSummary();
-        if (alive) {
-          if (days.length) setWeek(days);
-          setBuckets(hours);
-          setBoth(reading);
-          setHealth(summary);
-          /* what a reminder may quote later, on this device only */
-          void saveLastReading({
-            day: dayKey(),
-            steps: days.length ? days[days.length - 1] : null,
-            waterMl: summary.waterMl,
-          });
-        }
-      }
-    })();
-    return () => { alive = false; };
-  }, []);
+    void missingHealthTypes().then(setMissing);
+    void refresh(true);
+    /* the screen is open: read again when the app comes back, and every 45s while
+       it stays open. Nothing runs in the background - Health Connect closes that
+       door, and polling behind a closed app is a battery bill for no number. */
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refresh(false);
+    });
+    const timer = setInterval(() => { void refresh(false); }, 45_000);
+    return () => {
+      sub.remove();
+      clearInterval(timer);
+    };
+  }, [refresh]);
 
   const connect = async () => {
     setBusy(true);
     const s = await askForSteps();
     setStatus(s);
-    if (s === 'granted') {
-      const days = await readStepsWeek(7);
-      const hours = await readTodayBuckets();
-      const reading = await readTodayStepsBoth();
-      const summary = await readHealthSummary();
-      if (days.length) setWeek(days);
-      setBuckets(hours);
-      setBoth(reading);
-      setHealth(summary);
-      void saveLastReading({
-        day: dayKey(),
-        steps: days.length ? days[days.length - 1] : null,
-        waterMl: summary.waterMl,
-      });
-    }
+    setMissing(await missingHealthTypes());
+    if (s === 'granted') await refresh(false);
     setBusy(false);
   };
 
@@ -260,27 +264,16 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
         </View>
       </GlassPanel>
 
-      {/* one day, two counts: the raw sum and the overlap-merged one */}
-      {both ? (
-        <GlassPanel testID="steps-both" padding="lg" intensity={45} style={{ marginTop: 12 }}>
-          <View style={{ gap: 8 }}>
-            <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'steps.bothTitle')}</Text>
-            <View style={{ flexDirection: 'row', gap: 10 }}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'steps.rawSum')}</Text>
-                <Num size={20}>{int(both.raw)}</Num>
-              </View>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'steps.merged')}</Text>
-                <Num size={20}>{int(both.deduped)}</Num>
-              </View>
-            </View>
+      {/* one day, one number. The card used to show the raw sum next to the merged
+          one; now that every screen reads the merged figure, two numbers for the
+          same day is exactly the confusion this fix is for. What is left is the
+          one thing the raw sum still knows: another app wrote the same walk. */}
+      {both && both.raw !== both.deduped ? (
+        <GlassPanel testID="steps-merged" padding="lg" intensity={45} style={{ marginTop: 12 }}>
+          <View style={{ gap: 6 }}>
+            <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'steps.mergedTitle')}</Text>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
-              {both.records === 0
-                ? tr(lang, 'steps.noRecords')
-                : both.raw === both.deduped
-                  ? tr(lang, 'steps.noOverlap', { n: int(both.records) })
-                  : tr(lang, 'steps.overlap', { n: int(both.records), d: int(both.raw - both.deduped) })}
+              {tr(lang, 'steps.overlap', { n: int(both.records), d: int(both.raw - both.deduped) })}
             </Text>
           </View>
         </GlassPanel>
@@ -357,32 +350,49 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
       {/* what else the phone measured. Only the rows the phone can back up are
           drawn: a type he has not granted, or one with no record, simply is not
           here rather than sitting at zero. */}
-      {health && (health.sleepHours !== null || health.heartBpm !== null || health.weightKg !== null || health.workouts !== null || health.waterMl !== null || health.kcalBurned !== null || health.kcalEaten !== null) ? (
+      {(missing.length > 0 || (health && (health.sleepHours !== null || health.heartBpm !== null || health.weightKg !== null || health.workouts !== null || health.waterMl !== null || health.kcalActive !== null || health.kcalTotal !== null || health.kcalEaten !== null))) ? (
         <GlassPanel testID="steps-health" padding="lg" intensity={45} style={{ marginTop: 16 }}>
           <View style={{ gap: 2 }}>
             <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text, marginBottom: 6 }}>{tr(lang, 'hc.title')}</Text>
-            {health.sleepHours !== null ? (
+            {missing.length > 0 ? (
+              <View testID="hc-missing" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                <Text style={{ flex: 1, fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textMuted, lineHeight: t.type.microSm * t.leading.normal }}>
+                  {tr(lang, 'hc.missing', { n: missing.length })}
+                </Text>
+                <Text
+                  testID="hc-allow"
+                  onPress={() => { void connect(); }}
+                  style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.microSm, color: t.color.accent }}
+                >
+                  {tr(lang, 'hc.allow')}
+                </Text>
+              </View>
+            ) : null}
+            {health && health.sleepHours !== null ? (
               <ReadingRow label={tr(lang, 'hc.sleep')} value={`${num(health.sleepHours.toFixed(1))} ${tr(lang, 'hc.hourUnit')}`} />
             ) : null}
-            {health.heartBpm !== null ? (
+            {health && health.heartBpm !== null ? (
               <ReadingRow label={tr(lang, 'hc.heart')} value={`${formatInt(health.heartBpm)} ${tr(lang, 'hc.bpmUnit')}`} />
             ) : null}
-            {health.weightKg !== null ? (
+            {health && health.weightKg !== null ? (
               <ReadingRow label={tr(lang, 'hc.weight')} value={`${num(health.weightKg.toFixed(1))} ${tr(lang, 'unit.kg')}`} />
             ) : null}
-            {health.workouts !== null ? (
+            {health && health.workouts !== null ? (
               <ReadingRow
                 label={tr(lang, 'hc.workouts')}
                 value={`${formatInt(health.workouts.sessions)} ${tr(lang, health.workouts.sessions === 1 ? 'hc.sessionOne' : 'hc.sessionUnit')} · ${formatInt(health.workouts.minutes)} ${tr(lang, 'hc.minuteUnit')}`}
               />
             ) : null}
-            {health.waterMl !== null ? (
+            {health && health.waterMl !== null ? (
               <ReadingRow label={tr(lang, 'hc.water')} value={`${num((health.waterMl / 1000).toFixed(2))} ${tr(lang, 'unit.liter')}`} />
             ) : null}
-            {health.kcalBurned !== null ? (
-              <ReadingRow label={tr(lang, 'hc.burned')} value={`${formatInt(health.kcalBurned)} ${tr(lang, 'unit.kcal')}`} />
+            {health && health.kcalActive !== null ? (
+              <ReadingRow label={tr(lang, 'hc.burnedActive')} value={`${formatInt(health.kcalActive)} ${tr(lang, 'unit.kcal')}`} />
             ) : null}
-            {health.kcalEaten !== null ? (
+            {health && health.kcalTotal !== null ? (
+              <ReadingRow label={tr(lang, 'hc.burnedTotal')} value={`${formatInt(health.kcalTotal)} ${tr(lang, 'unit.kcal')}`} />
+            ) : null}
+            {health && health.kcalEaten !== null ? (
               <ReadingRow label={tr(lang, 'hc.eaten')} value={`${formatInt(health.kcalEaten)} ${tr(lang, 'unit.kcal')}`} />
             ) : null}
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 6, lineHeight: t.type.microSm * t.leading.normal }}>
@@ -400,7 +410,7 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
             <FootprintsIcon size={15} color={t.color.textMuted} />
             <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.label, color: t.color.text }}>Health Connect</Text>
             <View style={{ flex: 1 }} />
-            <GlassChip label={tr(lang, 'steps.allowed')} />
+            <GlassChip label={tr(lang, missing.length === 0 ? 'steps.allowed' : 'steps.partial')} />
           </View>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, lineHeight: t.type.micro * t.leading.normal }}>
             {tr(lang, 'steps.sourceNote')}

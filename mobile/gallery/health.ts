@@ -50,6 +50,7 @@ export const HEALTH_TYPES = [
   'Steps',
   'Hydration',
   'TotalCaloriesBurned',
+  'ActiveCaloriesBurned',
   'Nutrition',
   'Weight',
   'SleepSession',
@@ -63,6 +64,34 @@ const PERMISSIONS = HEALTH_TYPES.map((recordType) => ({ accessType: 'read' as co
 
 const STEPS = { accessType: 'read', recordType: 'Steps' } as const;
 
+/**
+ * Ask for every type, and if the phone rejects the batch, ask one at a time.
+ *
+ * Health Connect throws for a record type its version does not know - and it takes
+ * the whole request with it, which is how a phone ended up granting Steps alone and
+ * the app calling itself connected. Asking type by type costs one more sheet only
+ * on the phones that need it, and a type that cannot be granted no longer decides
+ * the fate of the seven that can.
+ */
+async function requestEach(hc: HealthConnectModule): Promise<{ accessType: string; recordType: string }[]> {
+  try {
+    const all = await hc.requestPermission(PERMISSIONS);
+    if (Array.isArray(all) && all.length) return all;
+  } catch {
+    // fall through: this phone cannot take them in one sheet
+  }
+  const granted: { accessType: string; recordType: string }[] = [];
+  for (const perm of PERMISSIONS) {
+    try {
+      const one = await hc.requestPermission([perm]);
+      if (Array.isArray(one)) granted.push(...one);
+    } catch {
+      // this record type is not supported on this phone; the rest still are
+    }
+  }
+  return granted;
+}
+
 /** Where the phone stands, without asking for anything. */
 export async function healthStatus(): Promise<HealthStatus> {
   const hc = loadModule();
@@ -71,10 +100,20 @@ export async function healthStatus(): Promise<HealthStatus> {
     const ok = await hc.initialize();
     if (!ok) return 'unsupported';
     const granted = await hc.getGrantedPermissions();
-    return granted.some((p) => p.recordType === 'Steps' && p.accessType === 'read') ? 'granted' : 'needs-permission';
+    const have = HEALTH_TYPES.filter((type) => granted.some((p) => p.recordType === type && p.accessType === 'read'));
+    /* Steps is what this screen is made of: with it the screen opens, and every
+       other type it lacks is named on the screen itself rather than turning the
+       whole thing into a permission wall for data the screen does not need. */
+    return have.includes('Steps') ? 'granted' : 'needs-permission';
   } catch {
     return 'error';
   }
+}
+
+/** The types this phone has not allowed yet, so the screen can name them. */
+export async function missingHealthTypes(): Promise<HealthType[]> {
+  const granted = await grantedHealthTypes();
+  return HEALTH_TYPES.filter((t) => !granted.includes(t));
 }
 
 /** The permission sheet. Only ever called from a tap. */
@@ -83,8 +122,11 @@ export async function askForSteps(): Promise<HealthStatus> {
   if (!hc) return 'unsupported';
   try {
     await hc.initialize();
-    const result = await hc.requestPermission(PERMISSIONS);
-    return result.some((p) => p.recordType === 'Steps') ? 'granted' : 'needs-permission';
+    const result = await requestEach(hc);
+    const have = HEALTH_TYPES.filter((type) => result.some((p) => p.recordType === type));
+    /* same rule as healthStatus: Steps opens the screen, the rest is reported by
+       missingHealthTypes() and shown on it */
+    return have.includes('Steps') ? 'granted' : 'needs-permission';
   } catch {
     return 'error';
   }
@@ -105,7 +147,8 @@ export async function readStepsDays(days: number): Promise<number[]> {
       const { records } = await hc.readRecords('Steps', {
         timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: end.toISOString() },
       });
-      out.push(Array.isArray(records) ? records.reduce((sum, r) => sum + (Number.isFinite(r.count) ? r.count : 0), 0) : 0);
+      /* same merge as today: three apps writing one walk is one walk */
+      out.push(Array.isArray(records) ? dedupeSteps(records).deduped : 0);
     }
     return out;
   } catch {
@@ -175,7 +218,8 @@ export async function readTodaySteps(): Promise<number | null> {
 
 /**
  * The last `days` daily totals, oldest first, with `null` for a day the phone has
- * no records for.
+ * no records for. Each day is merged the same way today's number is, so a day
+ * cannot read one thing on Home and another on the steps screen.
  *
  * `readStepsDays` above answers with 0 for a day it could not read, which is
  * indistinguishable from a day he walked nothing - and a chart cannot draw the
@@ -198,7 +242,11 @@ export async function readStepsWeek(days: number): Promise<(number | null)[]> {
       if (!Array.isArray(records) || records.length === 0) {
         out.push(null);
       } else {
-        out.push(records.reduce((sum, r) => sum + (Number.isFinite(r.count) ? r.count : 0), 0));
+        /* Every screen reads this function: Home's card, the week chart, the
+           steps screen. Summing raw records here made Home show a bigger number
+           for the same day than the steps screen did, because the pedometer, Fit
+           and any watch all write the same walk. One merge, one number. */
+        out.push(dedupeSteps(records).deduped);
       }
     }
     return out;
@@ -329,20 +377,57 @@ function kilocalories(energy: { inKilocalories?: number; inCalories?: number } |
 }
 
 export type HealthSummary = {
-  /** Last night's sleep, in hours. */
+  /** Last night's sleep, in hours: every session that overlaps the night, merged. */
   sleepHours: number | null;
-  /** Today's average heart rate, and how many samples it came from. */
+  /** The median heart rate today, and how many samples it came from. */
   heartBpm: number | null;
   heartSamples: number;
   /** The most recent weight on record. */
   weightKg: number | null;
   /** Sessions and minutes over the last seven days. */
   workouts: { sessions: number; minutes: number } | null;
-  /** Today's water, burned calories and eaten calories. */
+  /** Today's water, from one source, so two apps cannot count the same glass twice. */
   waterMl: number | null;
-  kcalBurned: number | null;
+  /** Today's active calories (movement only). */
+  kcalActive: number | null;
+  /** Today's total calories, which include the body's resting burn. */
+  kcalTotal: number | null;
   kcalEaten: number | null;
 };
+
+/**
+ * Which app wrote a record.
+ *
+ * Health Connect holds every app's records side by side, so the same glass of water
+ * or the same half hour of movement can be in here twice. Steps already merge by
+ * overlap; for the totals that carry no overlap information (energy, volume) the
+ * honest move is to read one source rather than add two.
+ */
+const originOf = (record: any): string => String(record?.metadata?.dataOrigin ?? 'unknown');
+
+/** The records from the single app that wrote the most of them. */
+function oneSource<T extends any>(records: T[]): T[] {
+  const byOrigin = new Map<string, T[]>();
+  for (const r of records) {
+    const key = originOf(r);
+    const list = byOrigin.get(key) ?? [];
+    list.push(r);
+    byOrigin.set(key, list);
+  }
+  let best: T[] = [];
+  byOrigin.forEach((list) => {
+    if (list.length > best.length) best = list;
+  });
+  return best;
+}
+
+/** The middle value, which one high reading cannot drag. */
+function median(values: number[]): number | null {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
 
 /**
  * Everything the app reads from the phone, in one pass.
@@ -359,7 +444,8 @@ export async function readHealthSummary(): Promise<HealthSummary> {
     weightKg: null,
     workouts: null,
     waterMl: null,
-    kcalBurned: null,
+    kcalActive: null,
+    kcalTotal: null,
     kcalEaten: null,
   };
   const granted = await grantedHealthTypes();
@@ -369,14 +455,41 @@ export async function readHealthSummary(): Promise<HealthSummary> {
   const out: HealthSummary = { ...empty };
 
   if (has('SleepSession')) {
-    /* The night that just ended: the latest session that finished in the last 30 hours. */
-    const records = await readRaw('SleepSession', daysAgo(2));
+    /*
+     * The night that just ended, as one number.
+     *
+     * A watch writes sleep in sessions - and sometimes one per stage. Taking the
+     * latest session showed the last stage (or an afternoon nap) as "last night".
+     * This takes every session that overlaps 18:00 yesterday -> 12:00 today,
+     * merges the ones that overlap each other, and adds the rest.
+     */
+    const from = startOfToday();
+    from.setDate(from.getDate() - 1);
+    from.setHours(18, 0, 0, 0);
+    const to = startOfToday();
+    to.setHours(12, 0, 0, 0);
+    const records = await readRaw('SleepSession', from, to);
     if (records && records.length) {
-      const latest = records
+      const spans = records
         .map((r) => ({ start: new Date(r?.startTime).getTime(), end: new Date(r?.endTime).getTime() }))
         .filter((r) => Number.isFinite(r.start) && Number.isFinite(r.end) && r.end > r.start)
-        .sort((a, b) => b.end - a.end)[0];
-      if (latest) out.sleepHours = (latest.end - latest.start) / 3600000;
+        .map((r) => ({ start: Math.max(r.start, from.getTime()), end: Math.min(r.end, to.getTime()) }))
+        .filter((r) => r.end > r.start)
+        .sort((a, b) => a.start - b.start);
+      let total = 0;
+      let cursor: { start: number; end: number } | null = null;
+      for (const span of spans) {
+        if (!cursor) {
+          cursor = { ...span };
+        } else if (span.start <= cursor.end) {
+          cursor.end = Math.max(cursor.end, span.end);
+        } else {
+          total += cursor.end - cursor.start;
+          cursor = { ...span };
+        }
+      }
+      if (cursor) total += cursor.end - cursor.start;
+      if (total > 0) out.sleepHours = total / 3600000;
     }
   }
 
@@ -391,9 +504,10 @@ export async function readHealthSummary(): Promise<HealthSummary> {
           if (Number.isFinite(bpm) && bpm > 0) samples.push(bpm);
         }
       }
-      if (samples.length) {
+      const mid = median(samples);
+      if (mid !== null) {
         out.heartSamples = samples.length;
-        out.heartBpm = Math.round(samples.reduce((a, b) => a + b, 0) / samples.length);
+        out.heartBpm = Math.round(mid);
       }
     }
   }
@@ -425,21 +539,41 @@ export async function readHealthSummary(): Promise<HealthSummary> {
   if (has('Hydration')) {
     const records = await readRaw('Hydration', startOfToday());
     if (records && records.length) {
-      out.waterMl = Math.round(records.reduce((sum, r) => sum + millilitres(r?.volume), 0));
+      const source = oneSource(records);
+      out.waterMl = Math.round(source.reduce((sum, r) => sum + millilitres(r?.volume), 0));
     }
   }
 
+  /*
+   * Calories burned, two numbers, never mixed.
+   *
+   * ActiveCaloriesBurned is the movement; TotalCaloriesBurned also carries the
+   * body's resting burn, so on a quiet day it reads ~2,000 while the movement is
+   * near zero. Reading the total and calling it "burned" is what made the number
+   * look wrong next to Google's own. The active figure is the one shown; the total
+   * is kept separately, for a label that says what it is.
+   */
+  const activeGranted = granted.includes('ActiveCaloriesBurned' as HealthType);
+  if (activeGranted) {
+    const records = await readRaw('ActiveCaloriesBurned' as HealthType, startOfToday());
+    if (records && records.length) {
+      const source = oneSource(records);
+      out.kcalActive = Math.round(source.reduce((sum, r) => sum + kilocalories(r?.energy), 0));
+    }
+  }
   if (has('TotalCaloriesBurned')) {
     const records = await readRaw('TotalCaloriesBurned', startOfToday());
     if (records && records.length) {
-      out.kcalBurned = Math.round(records.reduce((sum, r) => sum + kilocalories(r?.energy), 0));
+      const source = oneSource(records);
+      out.kcalTotal = Math.round(source.reduce((sum, r) => sum + kilocalories(r?.energy), 0));
     }
   }
 
   if (has('Nutrition')) {
     const records = await readRaw('Nutrition', startOfToday());
     if (records && records.length) {
-      out.kcalEaten = Math.round(records.reduce((sum, r) => sum + kilocalories(r?.energy), 0));
+      const source = oneSource(records);
+      out.kcalEaten = Math.round(source.reduce((sum, r) => sum + kilocalories(r?.energy), 0));
     }
   }
 
