@@ -205,6 +205,33 @@ const readWater = (): WaterEntry[] => {
 let waterList: WaterEntry[] = readWater();
 const waterListeners = new Set<() => void>();
 
+/** The day the list in memory belongs to. */
+let waterDay = dayStamp();
+
+/**
+ * Midnight on a phone that stayed open.
+ *
+ * The list is read once when the module loads; without this an app left open past
+ * midnight would keep yesterday's glasses, so the day would never go back to zero
+ * and the reminders would think the goal was already met. Every read and every
+ * write asks first whether the day has moved, and if it has, reloads that day's
+ * key — which starts empty.
+ */
+const ensureWaterDay = () => {
+  const today = dayStamp();
+  if (today === waterDay) return;
+  waterDay = today;
+  waterList = readWater();
+};
+
+/** Listen to the day's water, so the reminder plan can follow it. */
+export function subscribeWater(listener: () => void): () => void {
+  waterListeners.add(listener);
+  return () => {
+    waterListeners.delete(listener);
+  };
+}
+
 const commitWater = () => {
   try {
     if (typeof localStorage !== 'undefined') localStorage.setItem(waterKey(), JSON.stringify(waterList));
@@ -215,12 +242,19 @@ const commitWater = () => {
   waterListeners.forEach((l) => l());
 };
 
-export const getWaterLog = () => waterList;
+export const getWaterLog = () => {
+  ensureWaterDay();
+  return waterList;
+};
 
 /** What the day adds up to: the only source of the drunk half of every water figure. */
-export const waterMlTotal = (list: WaterEntry[] = waterList) => list.reduce((sum, e) => sum + e.amount, 0);
+export const waterMlTotal = (list: WaterEntry[] = waterList) => {
+  ensureWaterDay();
+  return list.reduce((sum, e) => sum + e.amount, 0);
+};
 
 export function logWater(amount: number, kind: string) {
+  ensureWaterDay();
   const now = new Date();
   const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   waterList = [...waterList, { time, amount, kind }];
@@ -237,6 +271,7 @@ export function logWater(amount: number, kind: string) {
  * whole glass that was only partly overshot.
  */
 export function setWaterTotal(ml: number) {
+  ensureWaterDay();
   const target = Math.max(0, Math.round(ml));
   let total = waterMlTotal();
   if (total === target) return;
@@ -261,6 +296,7 @@ export function setWaterTotal(ml: number) {
 }
 
 export function undoWater() {
+  ensureWaterDay();
   if (waterList.length === 0) return;
   waterList = waterList.slice(0, -1);
   commitWater();
