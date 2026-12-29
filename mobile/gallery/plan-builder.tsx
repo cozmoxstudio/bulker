@@ -74,22 +74,33 @@ export function PlanBuilder({ onBack, onDone }: { onBack?: () => void; onDone?: 
   const lang = useLang();
   const [profile] = useProfile();
 
+  /*
+   * Every number here is his or it is empty. The form used to open on 25 years,
+   * 175cm, 70kg and 4 days whether or not the profile had them, so a plan could be
+   * built on four numbers nobody entered and nothing on screen said so. A field he
+   * has not answered now stays empty and holds the build.
+   */
   const [sex, setSex] = React.useState<'male' | 'female'>(profile.sex ?? 'male');
-  const [age, setAge] = React.useState<number>(profile.age ?? 25);
-  const [heightCm, setHeightCm] = React.useState<number>(profile.heightCm ?? 175);
-  const [weightKg, setWeightKg] = React.useState<number>(profile.weightKg ?? 70);
+  const [age, setAge] = React.useState<number | null>(profile.age ?? null);
+  const [heightCm, setHeightCm] = React.useState<number | null>(profile.heightCm ?? null);
+  const [weightKg, setWeightKg] = React.useState<number | null>(profile.weightKg ?? null);
   const [experience, setExperience] = React.useState<Experience>(experienceFromMonths(profile.trainingExperienceMonths));
-  const [days, setDays] = React.useState<number>(profile.daysAvailable ?? 4);
+  const [days, setDays] = React.useState<number | null>(profile.daysAvailable ?? null);
   const [equipment, setEquipment] = React.useState<Tier | null>(null);
   const [goal, setGoal] = React.useState<Goal | null>(null);
   const [minutes, setMinutes] = React.useState<number>(60);
   const [injuries, setInjuries] = React.useState<string[]>([]);
   const [refusal, setRefusal] = React.useState<{ status: string; message: string } | null>(null);
 
-  const ready = equipment !== null && goal !== null;
+  const hasMeasurements = age !== null && heightCm !== null && weightKg !== null;
+  const hasDays = days !== null;
+  const ready = equipment !== null && goal !== null && hasMeasurements && hasDays;
 
   const build = () => {
     setRefusal(null);
+    /* the button is disabled without these; the guard is here so a stale press can
+       never send a null into the engine */
+    if (age === null || heightCm === null || weightKg === null || days === null) return;
     const result = engine.generate({
       sex, age, height_cm: heightCm, weight_kg: weightKg, experience,
       days_per_week: days, equipment, goal, session_minutes: minutes,
@@ -101,7 +112,15 @@ export function PlanBuilder({ onBack, onDone }: { onBack?: () => void; onDone?: 
       onDone?.(plan);
       return;
     }
-    setRefusal({ status: result.status, message: (result as any).message ?? '' });
+    /* internal_error carries no message: without this fallback the box opened empty,
+       which reads as a broken screen rather than a refusal. */
+    const said = (result as { message?: string }).message;
+    setRefusal({
+      status: result.status,
+      message: said && said.trim()
+        ? said
+        : L(lang, 'المحرّك مقدرش يبني خطة من الإجابات دي. جرّب تغيّر إجابة أو اتنين.', 'The engine could not build a plan from these answers. Try changing an answer or two.'),
+    });
   };
 
   const section = (title: string) => (
@@ -124,28 +143,28 @@ export function PlanBuilder({ onBack, onDone }: { onBack?: () => void; onDone?: 
 
       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang, lineHeight: 20 }}>
         {L(lang,
-          'الخطة بتتبني من إجاباتك انت، مش من قالب جاهز. أي إجابة ناقصة بتوقف البناء بدل ما نخمّن.',
+          'الخطة بتتعمل حسب إجاباتك، مش من قالب جاهز. لو في إجابة ناقصة، مش هنخمّنها.',
           'The plan is built from your answers, not a template. A missing answer stops it instead of guessing.')}
       </Text>
 
       <GlassPanel padding="xl" style={{ gap: 12 }}>
         {section(L(lang, 'النوع', 'Sex'))}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <GlassChip label={L(lang, 'رجل', 'Male')} active={sex === 'male'} onPress={() => setSex('male')} />
+          <GlassChip label={L(lang, 'ذكر', 'Male')} active={sex === 'male'} onPress={() => setSex('male')} />
           <GlassChip label={L(lang, 'أنثى', 'Female')} active={sex === 'female'} onPress={() => setSex('female')} />
         </View>
 
         {section(L(lang, 'السن والقياسات', 'Age and measurements'))}
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1, gap: 6 }}>
+        <View style={{ gap: 10 }}>
+          <View style={{ gap: 6 }}>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'السن', 'Age')}</Text>
             <NumberField value={age} onChange={setAge} min={10} max={90} suffix={L(lang, 'سنة', 'y')} />
           </View>
-          <View style={{ flex: 1, gap: 6 }}>
+          <View style={{ gap: 6 }}>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'الطول', 'Height')}</Text>
             <NumberField value={heightCm} onChange={setHeightCm} min={120} max={220} suffix="cm" />
           </View>
-          <View style={{ flex: 1, gap: 6 }}>
+          <View style={{ gap: 6 }}>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'الوزن', 'Weight')}</Text>
             <NumberField value={weightKg} onChange={setWeightKg} min={35} max={200} suffix="kg" />
           </View>
@@ -165,7 +184,7 @@ export function PlanBuilder({ onBack, onDone }: { onBack?: () => void; onDone?: 
           ))}
         </View>
 
-        {section(L(lang, 'الأدوات المتاحة', 'Equipment you have'))}
+        {section(L(lang, 'الأدوات اللي عندك', 'Equipment you have'))}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {EQUIPMENT.map((o) => (
             <GlassChip key={o.value} label={L(lang, o.ar, o.en)} active={equipment === o.value} onPress={() => setEquipment(o.value)} />
@@ -179,14 +198,14 @@ export function PlanBuilder({ onBack, onDone }: { onBack?: () => void; onDone?: 
           ))}
         </View>
 
-        {section(L(lang, 'طول الجلسة', 'Session length'))}
+        {section(L(lang, 'وقت التمرين', 'Session length'))}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {MINUTES.map((m) => (
             <GlassChip key={m} label={`${m} ${L(lang, 'د', 'min')}`} active={minutes === m} onPress={() => setMinutes(m)} />
           ))}
         </View>
 
-        {section(L(lang, 'إصابات (اختار اللي عندك، أو سيبها فاضية)', 'Injuries (pick any, or leave empty)'))}
+        {section(L(lang, 'إصاباتك (اختار اللي عندك، أو سيبها فاضية)', 'Injuries (pick any, or leave empty)'))}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {INJURIES.map((o) => (
             <GlassChip
@@ -202,7 +221,7 @@ export function PlanBuilder({ onBack, onDone }: { onBack?: () => void; onDone?: 
       {refusal ? (
         <GlassPanel padding="xl" style={{ gap: 8, borderWidth: 1, borderColor: t.color.warn ?? t.color.accent }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
-            {refusal.status === 'needs_input' ? L(lang, 'محتاجين إجابة كمان', 'One answer missing') : L(lang, 'مش هنبني خطة أوتوماتيك', 'No automatic plan here')}
+            {refusal.status === 'needs_input' ? L(lang, 'ناقصنا إجابة', 'One answer missing') : L(lang, 'مش هنقدر نبني الخطة تلقائيًا', 'No automatic plan here')}
           </Text>
           <Text testID="plan-refusal" style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, lineHeight: 22, writingDirection: lang }}>
             {refusal.message}
@@ -211,14 +230,22 @@ export function PlanBuilder({ onBack, onDone }: { onBack?: () => void; onDone?: 
       ) : null}
 
       <PrimaryButton
-        label={L(lang, 'اعمل الخطة', 'Build the plan')}
+        label={L(lang, 'ابنِ الخطة', 'Build the plan')}
         onPress={build}
         disabled={!ready}
         fullWidth
       />
       {!ready ? (
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, textAlign: 'center', writingDirection: lang }}>
-          {L(lang, 'ناقص: الأدوات والهدف', 'Missing: equipment and goal')}
+        <Text testID="plan-builder-missing" style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, textAlign: 'center', writingDirection: lang }}>
+          {!hasMeasurements
+            ? L(lang, 'محتاج السن والطول والوزن عشان أحسب خطتك', 'I need your age, height and weight to work out your plan')
+            : !hasDays
+              ? L(lang, 'محتاج تعرفني هتتمرن كام يوم في الأسبوع', 'Tell me how many days a week you train')
+              : equipment === null && goal === null
+                ? L(lang, 'ناقص: الأدوات والهدف', 'Missing: equipment and goal')
+                : equipment === null
+                  ? L(lang, 'ناقص: الأدوات المتاحة', 'Missing: the equipment you have')
+                  : L(lang, 'ناقص: هدفك', 'Missing: your goal')}
         </Text>
       ) : null}
       <SecondaryButton label={L(lang, 'رجوع', 'Back')} onPress={() => onBack?.()} fullWidth />
