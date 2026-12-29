@@ -6,6 +6,12 @@
  * short summary at night. Everything is scheduled on the device with
  * expo-notifications; nothing is pushed from anywhere.
  *
+ * Water is the one that is not a fixed hour. Its times are the person's own need
+ * divided into glasses and spread over their day (water-reminders.ts), and they are
+ * scheduled as dated one-offs so that reaching the day's need can take the rest of
+ * today's away and leave tomorrow's alone. A new day starts from zero, and the
+ * reminders come back with it.
+ *
  * The module is required lazily and inside a try, like Health Connect: a build that
  * does not carry it (Expo Go, an older APK, the browser harness) reports
  * "unsupported" and the switches say so instead of pretending a reminder exists.
@@ -14,8 +20,11 @@
  * the last reading the app saved on this device (`bulker.health.last.v1`), and when
  * there is none they say something true without figures.
  */
-import { getProfile } from './store';
+import { getProfile, getWaterLog, subscribeWater, trainingMinutesToday, waterMlTotal, waterTargetMl } from './store';
 import { getLang } from './lang';
+import { waterCupMl } from './data';
+import { clockLabel, planWaterReminders, type WaterDayState, type WaterPlan } from './water-reminders';
+import { waterReminderBodies, waterReminderTitle } from '../lib/i18n/water-strings';
 
 export type NotifyKind = 'water' | 'workout' | 'steps' | 'summary';
 export type NotifySettings = Record<NotifyKind, boolean>;
@@ -189,7 +198,7 @@ const ymd = (d: Date) => `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2,
 
 const ar = (lang: string, a: string, e: string) => (lang === 'ar' ? a : e);
 
-/** The four bodies, built from what the app actually knows. */
+/** The three bodies built from what the app knows; water has its own seven, in water-strings.ts. */
 function bodies(reading: LastReading | null) {
   const lang = getLang();
   const today = ymd(new Date());
@@ -197,10 +206,6 @@ function bodies(reading: LastReading | null) {
   const steps = fresh?.steps ?? null;
   const water = fresh?.waterMl ?? null;
   return {
-    water: {
-      title: ar(lang, 'مية', 'Water'),
-      body: ar(lang, 'كوب مية، وسجّله في التطبيق.', 'A glass of water, and log it in the app.'),
-    },
     workout: {
       title: ar(lang, 'يوم تمرين', 'Training day'),
       body: ar(lang, 'النهارده يوم تمرين في خطتك.', 'Today is a training day in your plan.'),
@@ -226,20 +231,19 @@ function bodies(reading: LastReading | null) {
   };
 }
 
-type Planned = { identifier: string; kind: NotifyKind; hour: number; minute: number; weekday?: number };
+/* Water is not among them: its times are dated one-offs, not a repeating hour. */
+type Planned = { identifier: string; kind: Exclude<NotifyKind, 'water'>; hour: number; minute: number; weekday?: number };
 
 /**
- * When each reminder fires.
+ * When the repeating reminders fire.
  *
- * Water sits in the middle of the day rather than the edges, the workout reminder
- * is on the weekday the plan actually trains, and the two that quote a number run
- * after the day has numbers to quote.
+ * Water is not here: its times are per person and per day (water-reminders.ts), so
+ * they are scheduled as dated one-offs by reschedule() instead of a fixed hour.
+ * The workout reminder is on the weekday the plan actually trains, and the two that
+ * quote a number run after the day has numbers to quote.
  */
 export function planSchedule(settings: NotifySettings, trainingDays: number[]): Planned[] {
   const out: Planned[] = [];
-  if (settings.water) {
-    for (const hour of [11, 15, 19]) out.push({ identifier: `${TAG}:water-${hour}`, kind: 'water', hour, minute: 0 });
-  }
   if (settings.workout) {
     for (const weekday of trainingDays) out.push({ identifier: `${TAG}:workout-${weekday}`, kind: 'workout', hour: 17, minute: 0, weekday });
   }
@@ -249,6 +253,37 @@ export function planSchedule(settings: NotifySettings, trainingDays: number[]): 
 }
 
 export type ScheduleResult = { ok: boolean; scheduled: number; permission: PermissionState };
+
+/** How many days of water reminders are kept on the phone at once. */
+export const WATER_DAYS_AHEAD = 7;
+
+/**
+ * Today's water plan for the person this app is running on.
+ *
+ * The need is the engine's own number (37.5 ml/kg + 750 ml per training hour), the
+ * glass is the app's own cup, and the reminders are what is left of that need
+ * spread over the rest of the day — so the times follow the person and the hour,
+ * not a fixed 11:00/15:00/19:00. A training day asks for more water, so it gets
+ * more reminders; a rest day asks for less.
+ */
+export function waterPlanNow(now: Date = new Date()): WaterPlan {
+  const profile = getProfile();
+  const trainingDays = profile.trainingDays?.length ? profile.trainingDays : [];
+  return planWaterReminders({
+    now,
+    cupMl: waterCupMl,
+    drunkMl: waterMlTotal(getWaterLog()),
+    days: WATER_DAYS_AHEAD,
+    texts: waterReminderBodies.length,
+    targetForDay: (day) => waterTargetMl(profile, trainingMinutesToday(trainingDays.includes(day.getDay()))),
+  });
+}
+
+/** Today alone, for the panel in حسابي: how much is left and when the nudges are. */
+export const todayWaterPlan = (now: Date = new Date()): WaterDayState => waterPlanNow(now).today;
+
+/** The day's times as HH:MM, for the same panel. */
+export const waterPlanClock = clockLabel;
 
 /** Rewrite the phone's schedule from the switches. Safe to call as often as we like. */
 export async function reschedule(settings: NotifySettings, opts: { ask?: boolean } = {}): Promise<ScheduleResult> {
@@ -283,10 +318,15 @@ export async function reschedule(settings: NotifySettings, opts: { ask?: boolean
   const profile = getProfile();
   const days = profile.trainingDays?.length ? profile.trainingDays : [];
   const planned = planSchedule(settings, days);
+  /* The water reminders are dated one-offs, not a repeating hour: today's are built
+     from what is left of the need, and a day that is already complete gets none. */
+  const water = settings.water ? waterPlanNow() : null;
+  const waterTimes = water?.reminders ?? [];
   /* A repeating reminder cannot read today's number when it fires, so it carries
      no figure: a number frozen at the moment the switch was flipped would be
      repeated every night long after it stopped being true. */
   const text = bodies(null);
+  const lang = getLang();
   let scheduled = 0;
   for (const item of planned) {
     const content = text[item.kind];
@@ -304,8 +344,60 @@ export async function reschedule(settings: NotifySettings, opts: { ask?: boolean
       // one refused reminder must not take the other three with it
     }
   }
-  return { ok: scheduled === planned.length, scheduled, permission };
+  /* One dated notification per glass left in the need, on the hour the plan gave it.
+     Dated, not repeating, because reaching the goal has to be able to take the rest
+     of today's reminders away. */
+  for (const item of waterTimes) {
+    const body = waterReminderBodies[item.textIndex % waterReminderBodies.length][lang];
+    const hhmm = `${`${item.at.getHours()}`.padStart(2, '0')}${`${item.at.getMinutes()}`.padStart(2, '0')}`;
+    try {
+      await n.scheduleNotificationAsync({
+        identifier: `${TAG}:water-${item.day}-${hhmm}`,
+        content: { title: waterReminderTitle[lang], body, data: { tag: TAG, kind: 'water', day: item.day } },
+        trigger: { type: 'date', date: item.at },
+      });
+      scheduled += 1;
+    } catch {
+      // a refused water reminder must not take the others with it
+    }
+  }
+  return { ok: scheduled === planned.length + waterTimes.length, scheduled, permission };
 }
+
+/**
+ * The plan is rebuilt whenever the day's water moves.
+ *
+ * This is what makes the goal stop the reminders: the log reaching the target means
+ * today's plan comes back empty, so reschedule() cancels today's remaining nudges and
+ * keeps the days after today. Undoing a glass below the target brings them back.
+ */
+async function refreshWaterSchedule(): Promise<void> {
+  const settings = await loadNotifySettings();
+  if (!settings.water) return;
+  await reschedule(settings);
+}
+
+let watching = false;
+
+/**
+ * Start watching, once per process.
+ *
+ * The switch is what the phone's schedule follows, and the log is what the water
+ * schedule follows, so both are wired here instead of on one screen: a glass logged
+ * from Home or from سجل المياه has to move the reminders without حسابي being open.
+ */
+export function watchWaterReminders(): void {
+  if (watching) return;
+  watching = true;
+  subscribeWater(() => {
+    void refreshWaterSchedule();
+  });
+}
+
+/* A phone that was closed for a while still has the days ahead scheduled; this
+   rebuilds them on the day the app opens, and starts the watch. */
+watchWaterReminders();
+void refreshWaterSchedule();
 
 /** Flip one switch: save it, then make the phone match. */
 export async function setNotifySetting(kind: NotifyKind, on: boolean): Promise<ScheduleResult & { settings: NotifySettings }> {
