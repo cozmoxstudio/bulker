@@ -220,6 +220,28 @@ check(sa !== null && sa.nights === 2 && Math.abs(sa.avg - 7) < 0.01, `sleep aver
 check(sleepAverage(getLogs(), '2026-11-01') === null, 'sleep average: returned a value for an empty window');
 console.log('log store: day-keyed writes replace, sets merge per exercise, RIR null is kept, sleep averages over 7 nights');
 
+// 10b. the goal's extra top set must never break the MRV invariant into an internal error.
+// These eight profiles (hypertrophy+strength, 5 days, 90 minutes, age 45, every equipment tier and
+// both upper experience levels) used to return internal_error: "quads weekly 19 over its MRV ceiling 18".
+for (const tier of ['full_gym', 'rack_barbell_dumbbells', 'dumbbells_only', 'bands_bodyweight']) {
+  for (const exp of ['intermediate', 'advanced']) {
+    const plan = engine.generate({
+      sex: 'male', age: 45, height_cm: 178, weight_kg: 82, experience: exp,
+      days_per_week: 5, equipment: tier, goal: 'hypertrophy_strength',
+      activity_level: 'moderate', session_minutes: 90, injuries: [],
+    });
+    const label = `${tier}/${exp}`;
+    check(plan.status !== 'internal_error', `MRV invariant: ${label} returned internal_error ${JSON.stringify(plan.invariant_errors ?? [])}`);
+    if (plan.days) {
+      for (const m of Object.keys(plan.weekly_sets)) {
+        const ceiling = plan.mrv[m];
+        check(!Number.isFinite(ceiling) || plan.weekly_sets[m] <= ceiling,
+          `MRV invariant: ${label} ${m} ${plan.weekly_sets[m]} over ${ceiling}`);
+      }
+    }
+  }
+}
+
 // 11. determinism
 check(JSON.stringify(engine.generate(base)) === JSON.stringify(engine.generate(base)), 'not deterministic');
 
