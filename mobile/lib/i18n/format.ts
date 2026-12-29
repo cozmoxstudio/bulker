@@ -37,6 +37,13 @@ export function formatClock(totalSeconds: number): string {
   return num(`${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`);
 }
 
+/** "2026-12-29" -> "29/12" in Arabic, "12/29" in English; anything else passes through. */
+export function formatDate(iso: string, lang: 'ar' | 'en' = 'ar'): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));
+  if (!m) return num(iso);
+  return lang === 'ar' ? `${num(m[3])}/${num(m[2])}` : `${num(m[2])}/${num(m[3])}`;
+}
+
 /** 62.5 -> "62.5 كجم" */
 export function formatMeasure(value: number | string, unit: string): string {
   return `${num(value)} ${unit}`;
