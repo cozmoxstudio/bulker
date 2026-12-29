@@ -530,42 +530,7 @@ export type PlanDay = {
 };
 
 
-/**
- * Why this exercise is in his plan, in one line.
- *
- * Nothing here is invented: each sentence names the exercise's own place in the
- * session (first / middle / last), its own set and rep scheme from the source, and
- * — where it matters — the two numbers he gave that decided the plan (weight and
- * height, so BMI). No personal claim beyond those inputs.
- */
-export function whyExercise(ex: PlanExercise, index: number, day: { exercises: PlanExercise[] }, p: Pick<Profile, 'weightKg' | 'heightCm'>): string {
-  const first = index === 0;
-  const last = index === day.exercises.length - 1;
-  const reps = ex.reps;
-  const bmi = p.weightKg / Math.pow(p.heightCm / 100, 2);
-  /*
-   * Compound vs isolation is read off the rep range the source gave: a range that
-   * starts at 10 or more is isolation work, anything starting lower is compound.
-   * The earlier test matched any '12' anywhere, so 8–12 rows were called isolation.
-   */
-  const minReps = Number((reps.match(/\d+/) ?? ['0'])[0]);
-  const compound = minReps > 0 && minReps < 10;
-  const isolation = minReps >= 10;
-
-  if (first) {
-    return `أول تمرين في اليوم: ${compound ? 'مركّب' : 'أساسي'} على ${ex.muscle}، فبياخد أثقل أوزان اليوم وأكبر عائد — وده اللي بيتبني عليه باقي الجلسة.`;
-  }
-  if (last && isolation) {
-    return `آخر تمرين: عزل على ${ex.muscle} بتكرارات عالية (${reps})، بعد ما المركّبات خدت طاقتها، فبيضيف مجموعات من غير ما يسرق من الأساسي.`;
-  }
-  if (isolation) {
-    return `عزل على ${ex.muscle} بتكرارات ${reps} و${ex.sets} مجموعات: بيشتغل على العضلة نفسها بعد المركّبات، وراحته ${Math.round(ex.restS / 60)} د.`;
-  }
-  if (bmi < 18.5 && (ex.muscle === 'الصدر' || ex.muscle === 'الظهر' || ex.muscle === 'الأرجل')) {
-    return `مركّب على ${ex.muscle}: وزنك ${one(p.weightKg)} كجم على ${one(p.heightCm)} سم (مؤشر كتلة الجسم ${bmi.toFixed(1)}) — بنائك محتاج عضلات كبيرة تشتغل، وهي اللي بتزوّد الوزن.`;
-  }
-  return `مركّب على ${ex.muscle}، ${ex.sets} مجموعات × ${reps} قريب من العجز (باقي ${ex.rir} تكرارات) وراحة ${Math.round(ex.restS / 60)} د — ده اللي بيدّي زيادة في القوة.`;
-}
+export { whyExercise } from './exercise-why';
 
 export const plan = {
   name: 'علوي / سفلي',
@@ -583,7 +548,7 @@ export const planDays: PlanDay[] = [
       { name: 'ضغط صدر مائل (بار أو دمبل)', muscle: 'الصدر', sets: 3, reps: '6–10', rir: '2', restS: 150, weight: null, mediaId: '0047', gif: '0047-3TZduzM.gif', thumb: '0047-3TZduzM.jpg', equipment: 'barbell', target: 'pectorals' },
       { name: 'تجديف مدعوم بالصدر + سترابس', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0327', gif: '0327-7vG5o25.gif', thumb: '0327-7vG5o25.jpg', equipment: 'dumbbell', target: 'upper back' },
       { name: 'ضغط صدر مسطح (آلة أو دمبل)', muscle: 'الصدر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0577', gif: '0577-T0yTjgW.gif', thumb: '0577-T0yTjgW.jpg', equipment: 'leverage machine', target: 'pectorals' },
-      { name: 'سحب علوي (Lat Pulldown، قبضة متوسطة)', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0150', gif: '0150-eYnzaCm.gif', thumb: '0150-eYnzaCm.jpg', equipment: 'cable', target: 'lats' },
+      { name: 'سحب عالي (Lat Pulldown)، قبضة متوسطة', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0150', gif: '0150-eYnzaCm.gif', thumb: '0150-eYnzaCm.jpg', equipment: 'cable', target: 'lats' },
       { name: 'رفرفة جانبية بالكابل', muscle: 'الكتف', sets: 3, reps: '12–15', rir: '0–1', restS: 90, weight: null, mediaId: '0178', gif: '0178-goJ6ezq.gif', thumb: '0178-goJ6ezq.jpg', equipment: 'cable', target: 'delts' },
       { name: 'مد ترايسبس فوق الرأس بالكابل', muscle: 'الذراع', sets: 3, reps: '10–15', rir: '0–1', restS: 90, weight: null, mediaId: '0194', gif: '0194-2IxROQ1.gif', thumb: '0194-2IxROQ1.jpg', equipment: 'cable', target: 'triceps' },
     ],
@@ -602,7 +567,7 @@ export const planDays: PlanDay[] = [
   {
     session: 3, programDay: 4, name: 'علوي (ب)', nameEn: 'Upper (B)', setsTotal: 18,
     exercises: [
-      { name: 'ضغط كتف بالآلة أو OHP من Front Rack', muscle: 'الكتف', sets: 3, reps: '6–10', rir: '2', restS: 150, weight: null, mediaId: '0603', gif: '0603-67n3r98.gif', thumb: '0603-67n3r98.jpg', equipment: 'leverage machine', target: 'delts' },
+      { name: 'ضغط كتف بالآلة أو من الرف الأمامي (OHP)', muscle: 'الكتف', sets: 3, reps: '6–10', rir: '2', restS: 150, weight: null, mediaId: '0603', gif: '0603-67n3r98.gif', thumb: '0603-67n3r98.jpg', equipment: 'leverage machine', target: 'delts' },
       { name: 'عقلة أو سحب علوي واسع', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0652', gif: '0652-lBDjFxJ.gif', thumb: '0652-lBDjFxJ.jpg', equipment: 'body weight', target: 'lats' },
       { name: 'تفتيح صدر بالكابل (Cable Fly)', muscle: 'الصدر', sets: 3, reps: '10–15', rir: '0–1', restS: 90, weight: null, mediaId: '0227', gif: '0227-Pr9Rhf4.gif', thumb: '0227-Pr9Rhf4.jpg', equipment: 'cable', target: 'pectorals' },
       { name: 'تجديف أرضي بالكابل (Seated Cable Row)', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0180', gif: '0180-hvV79Si.gif', thumb: '0180-hvV79Si.jpg', equipment: 'cable', target: 'upper back' },
@@ -617,8 +582,8 @@ export const planDays: PlanDay[] = [
       { name: 'سكوات بلغاري (Bulgarian Split Squat)', muscle: 'الفخذ الأمامي', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0410', gif: '0410-qx4fgX7.gif', thumb: '0410-qx4fgX7.jpg', equipment: 'dumbbell', target: 'quads' },
       { name: 'مد الأرجل (Leg Extension)', muscle: 'الفخذ الأمامي', sets: 3, reps: '10–15', rir: '0–1', restS: 90, weight: null, mediaId: '0585', gif: '0585-my33uHU.gif', thumb: '0585-my33uHU.jpg', equipment: 'leverage machine', target: 'quads' },
       { name: 'ثني الأرجل نائماً (Lying Leg Curl)', muscle: 'الخلفيات', sets: 3, reps: '10–12', rir: '0–1', restS: 90, weight: null, mediaId: '0586', gif: '0586-17lJ1kr.gif', thumb: '0586-17lJ1kr.jpg', equipment: 'leverage machine', target: 'hamstrings' },
-      { name: 'رفع سمانة واقفاً على آلة Smith أو Leg Press بركبة مفرودة', muscle: 'السمانة', sets: 4, reps: '10–15', rir: '0–1', restS: 90, weight: null, mediaId: '0773', gif: '0773-6MaEjVA.gif', thumb: '0773-6MaEjVA.jpg', equipment: 'smith machine', target: 'calves' },
-      { name: 'رفع الركبتين معلقاً (Hanging Leg Raises)', muscle: 'البطن', sets: 3, reps: '10–15', rir: '1', restS: 90, weight: null, mediaId: '0472', gif: '0472-I3tsCnC.gif', thumb: '0472-I3tsCnC.jpg', equipment: 'body weight', target: 'abs' },
+      { name: 'رفع سمانة واقفاً (Smith أو Leg Press)، بركبة مفرودة', muscle: 'السمانة', sets: 4, reps: '10–15', rir: '0–1', restS: 90, weight: null, mediaId: '0773', gif: '0773-6MaEjVA.gif', thumb: '0773-6MaEjVA.jpg', equipment: 'smith machine', target: 'calves' },
+      { name: 'رفع الرجلين معلقاً (Hanging Leg Raise)', muscle: 'البطن', sets: 3, reps: '10–15', rir: '1', restS: 90, weight: null, mediaId: '0472', gif: '0472-I3tsCnC.gif', thumb: '0472-I3tsCnC.jpg', equipment: 'body weight', target: 'abs' },
     ],
   },
 ];
@@ -640,7 +605,7 @@ export const trainingRules = {
   repsIsolation: '8–12 أو 8–15',
   rirCompounds: '1–3',
   rirMachines: '0–2',
-  rest: '90–120 ثانية للعزل والأجهزة، 2–3 دقائق للمركّب (حتى 5 للمركّب الثقيل)',
+  rest: '90–120 ثانية للتمارين اللي بتشتغل على عضلة واحدة والأجهزة، 2–3 دقائق للتمارين اللي بتحرّك أكتر من عضلة (حتى 5 للتقيل منها)',
   sessionMinutes: '45–60',
   frequency: 'مرتان أسبوعياً للعضلة',
   cardio: '2–3 جلسات مشي/دراجة خفيفة، مفصولة ≥3 ساعات عن الأثقال',
