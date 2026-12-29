@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
-import { num, formatInt } from '../lib/i18n/format';
+import { num, formatInt, countUnit } from '../lib/i18n/format';
 import {GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon, Num, BottomSheet, TextField, NumberField, FieldLabel, CloseGlyph } from '../lib/index';
 import { lastSeven, todayLabel, waterCupMl, waterBottleMl, waterSegmentsFor, computeWater } from './data';
 import { useProfile, waterTargetFor, useWater, waterMlTotal, logWater, undoWater, setWaterTotal, useWaterPresets, setWaterPreset, useWaterHistory } from './store';
@@ -199,12 +199,8 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
                 to take, so the rules collapsed onto one line and the bars vanished */}
             <BarStrip
               values={weekSlots.map((w) => w.value ?? 0)}
-              /* A day with no entry is not a zero-litre day: it keeps its column and
-                 a dash, and gets no number, so the chart never invents a 0. */
-              missing={weekSlots.map((w) => w.value === null)}
               labels={weekSlots.map((w) => w.label)}
               height={196}
-              printAll
               target={TARGET / 1000}
               targetLabel={tr(lang, 'water.target', { a: dec(TARGET / 1000, 1) })}
               average={avgLitres}
@@ -241,7 +237,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
           {/* nothing logged yet: an undo that cannot undo reads as a dead button */}
           <GhostButton label={tr(lang, 'water.undo')} onPress={undo} disabled={log.length === 0} />
           <View style={{ flex: 1 }} />
-          <GlassChip label={tr(lang, 'water.presetChip', { a: dec(TARGET / 1000, 1), b: int(SEGMENTS), c: int(CUP) })} />
+          <GlassChip label={tr(lang, 'water.presetChip', { a: dec(TARGET / 1000, 1), b: int(SEGMENTS), c: int(CUP), unit: countUnit(lang, SEGMENTS, 'glasses') })} />
         </View>
       </View>
 

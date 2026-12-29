@@ -84,10 +84,13 @@ export type TrainingLogs = {
   sleep: SleepNight[];
   waist: WaistEntry[];
   pain: PainEntry[];
+  /** Reviews read so far. `lastReviewAt` is the day the last 14-day review was read; the cadence in
+   *  rules.tracking.review_cadence_days.training counts from it. Undefined means never reviewed. */
+  reviews?: { lastReviewAt?: string | null; dismissed?: string | null; applied?: { kcalDelta: number; deload: boolean; at: string } | null };
 };
 
 export const emptyLogs = (): TrainingLogs => ({
-  weighIns: [], intake: [], setLogs: [], sleep: [], waist: [], pain: [],
+  weighIns: [], intake: [], setLogs: [], sleep: [], waist: [], pain: [], reviews: {},
 });
 
 /* ── dates ─────────────────────────────────────────────────────────────────── */
@@ -160,6 +163,9 @@ export async function loadLogs(): Promise<TrainingLogs> {
         sleep: Array.isArray(parsed.sleep) ? parsed.sleep : [],
         waist: Array.isArray(parsed.waist) ? parsed.waist : [],
         pain: Array.isArray(parsed.pain) ? parsed.pain : [],
+        /* reviews is what survives a restart: lastReviewAt, the rejected fingerprint, and what was
+           applied. Dropping it here made every reload ask again. */
+        reviews: parsed.reviews && typeof parsed.reviews === 'object' ? parsed.reviews : undefined,
       };
     }
   } catch {
@@ -230,6 +236,39 @@ export function latestPain(logs: TrainingLogs, joint: string): PainEntry | null 
   return forJoint.length ? forJoint[forJoint.length - 1] : null;
 }
 
+/** Stamp the review as read today, so the 14-day cadence counts from here. */
+export function setLastReview(date: string = dateKey()): void {
+  const logs = getLogs();
+  commit({ ...logs, reviews: { ...(logs.reviews ?? {}), lastReviewAt: date } });
+}
+
+/** Remember that this exact review was turned down, so it never asks again. */
+export function dismissReview(fingerprint: string): void {
+  const logs = getLogs();
+  commit({ ...logs, reviews: { ...(logs.reviews ?? {}), dismissed: fingerprint } });
+}
+
+/** Record the changes the person accepted, and stamp the review as read. */
+export function applyReviewChange(change: { kcalDelta: number; deload: boolean }, date: string = dateKey()): void {
+  const logs = getLogs();
+  commit({ ...logs, reviews: { ...(logs.reviews ?? {}), dismissed: null, lastReviewAt: date, applied: { ...change, at: date } } });
+}
+
+/**
+ * A review belongs to the plan it reviewed, not to the person forever: when a new plan is built,
+ * everything the reviews remembered goes with the old one. Otherwise an accepted calorie change
+ * would stack on top of the next plan, once per rebuild.
+ */
+export function resetReviewState(): void {
+  const logs = getLogs();
+  commit({ ...logs, reviews: {} });
+}
+
+/** The day the last review was read, or null when it never was (a user from before reviews existed). */
+export function lastReviewAt(logs: TrainingLogs): string | null {
+  return logs.reviews?.lastReviewAt ?? null;
+}
+
 export function resetLogs(): void {
   commit(emptyLogs());
 }
@@ -284,7 +323,7 @@ export function tdeeFromLogs(logs: TrainingLogs, today: string = dateKey()): Tde
     return {
       status: 'insufficient',
       days,
-      why: 'محتاجين وزن مسجّل ٣ أيام على الأقل في كل أسبوع من الأسبوعين',
+      why: 'محتاجين وزن مسجّل 3 أيام على الأقل في كل أسبوع من الأسبوعين',
     };
   }
 

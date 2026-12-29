@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Plan } from './plan-engine';
+import { resetReviewState } from './logs';
 
 /**
  * The generated plan, held for the session.
@@ -40,6 +41,8 @@ const store = device();
 export const getPlan = () => current;
 
 export function savePlan(plan: Plan) {
+  /* A new plan starts with no review history: the old review's changes die with the old plan. */
+  resetReviewState();
   current = plan;
   listeners.forEach((l) => l());
   store?.set(KEY, JSON.stringify(plan)).catch(() => undefined);

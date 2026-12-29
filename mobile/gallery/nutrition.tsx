@@ -5,7 +5,7 @@ import {
   GlassPanel, GlassChip, IconButton, BackGlyph, Num, ProgressBar, LabeledProgressBar,
   BottomSheet, TextField, FieldLabel, PrimaryButton, GhostButton,
 } from '../lib/index';
-import { num, formatInt } from '../lib/i18n/format';
+import { num, formatInt, countUnit } from '../lib/i18n/format';
 import { computeTargets } from './data';
 import { useProfile, useMeals, mealTotals, addMeal, updateMeal, removeMeal, useTrainingLogs } from './store';
 import { tdeeFromLogs } from './logs';
@@ -51,7 +51,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
   const datedLogs = useTrainingLogs();
   const measured = tdeeFromLogs(datedLogs);
   const measuredLine = measured.status === 'ok'
-    ? `حرقك المقاس ${formatInt(measured.tdee)} سعرة من ${formatInt(measured.days)} يوم مسجّل، والمحسوب ${formatInt(targets.tdee)}`
+    ? `حرقك المقاس ${formatInt(measured.tdee)} ${countUnit(lang, measured.tdee, 'kcal')} من ${formatInt(measured.days)} ${countUnit(lang, measured.days, 'days')} مسجّل، والمحسوب ${formatInt(targets.tdee)}`
     : `حرقك المقاس لسه مش جاهز: ${measured.why}`;
   const left = Math.max(0, targets.kcal - totals.kcal);
   const proteinLeft = Math.max(0, targets.proteinG - totals.protein);
@@ -75,9 +75,9 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
       <GlassPanel padding="lg" intensity={55}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Num size={t.type.title}>{formatInt(left)}</Num>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'nutrition.remaining')}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{countUnit(lang, left, 'kcalLeft')}</Text>
           <View style={{ flex: 1 }} />
-          <GlassChip label={`${formatInt(totals.kcal)} اتاكلت`} />
+          <GlassChip label={`${formatInt(totals.kcal)} ${countUnit(lang, totals.kcal, 'kcalEaten')}`} />
         </View>
         <View style={{ marginTop: 10, gap: 10 }}>
           <LabeledProgressBar label="السعرات" percent={(totals.kcal / targets.kcal) * 100} value={`${formatInt(totals.kcal)} / ${formatInt(targets.kcal)}`} />
@@ -149,7 +149,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
 
       <GlassPanel padding="lg" intensity={40}>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
-          {`الهدف محسوب من بياناتك: ${num(profile.weightKg.toFixed(1))} كجم، ${formatInt(profile.heightCm)} سم، ${formatInt(profile.age)} سنة. غيّرها من «حسابي» والأرقام هنا بتتغير معاها.`}
+          {`الهدف محسوب من بياناتك: ${num(profile.weightKg.toFixed(1))} كجم، ${formatInt(profile.heightCm)} سم، ${formatInt(profile.age)} سنة. غيّرها من حسابي والأرقام هنا بتتغير معاها.`}
         </Text>
       </GlassPanel>
 
