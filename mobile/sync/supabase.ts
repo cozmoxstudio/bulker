@@ -90,6 +90,8 @@ export type Session = {
   user_id: string;
   /** False while the user is anonymous: a wipe loses the session, see mirror.ts. */
   permanent: boolean;
+  /** Set once the account was upgraded: the address a new phone signs in with. */
+  email?: string;
 };
 
 let current: Session | null = null;
@@ -147,6 +149,60 @@ const toSession = (t: TokenResponse): Session => ({
   user_id: t.user.id,
   permanent: t.user.is_anonymous === false,
 });
+
+/**
+ * Email a six-digit code.
+ *
+ * This is the whole sign-in: no password is ever set, and `create_user` means the
+ * same call also creates the account on a new phone. The project's email template
+ * must carry {{ .Token }} for the code to be in the message.
+ */
+export async function sendEmailCode(email: string): Promise<{ ok: boolean; error?: string }> {
+  if (!configured()) return { ok: false, error: 'offline' };
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ email, create_user: true }),
+    });
+    if (!res.ok) return { ok: false, error: (await res.text()).slice(0, 200) };
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'offline' };
+  }
+}
+
+/**
+ * Turn the code into a session that belongs to the email.
+ *
+ * The rows written under the anonymous id stay behind; the caller pushes the
+ * device's data again under the new id right after this, which is what makes the
+ * account useful rather than empty.
+ */
+export async function verifyEmailCode(email: string, token: string): Promise<{ ok: boolean; error?: string }> {
+  if (!configured()) return { ok: false, error: 'offline' };
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ type: 'email', email, token }),
+    });
+    if (!res.ok) return { ok: false, error: (await res.text()).slice(0, 200) };
+    const json = (await res.json()) as TokenResponse;
+    if (!json?.access_token) return { ok: false, error: 'no session' };
+    authDead = false;
+    await writeSession({ ...toSession(json), permanent: true, email });
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'offline' };
+  }
+}
+
+/** The address this device is already saved to, if it is. */
+export async function linkedEmail(): Promise<string | null> {
+  const session = await ensureSession();
+  return session?.permanent ? session.email ?? null : null;
+}
 
 /** The signed-in session, signing in anonymously on first run. */
 export async function ensureSession(): Promise<Session | null> {
