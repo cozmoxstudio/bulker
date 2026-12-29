@@ -42,11 +42,18 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
   const cardio = (plan.cardio ?? {}) as Record<string, any>;
   const goalPlan = (plan.goal_plan ?? {}) as Record<string, any>;
   const programmeLength = Number.isFinite(meso.length_weeks) ? String(meso.length_weeks) : '—';
-  const deloadWeeksLabel = Array.isArray(meso.deload_weeks) && meso.deload_weeks.length
-    ? (meso.deload_weeks as number[]).join(lang === 'ar' ? ' و' : ' & ')
-    : L(lang, 'مفيش ديلود مجدول', 'none scheduled');
+  /* Each week number sits inside its own LTR isolate (U+2066 … U+2069) so Arabic bidi
+     cannot swap their order: week 5 always reads first, week 9 second. */
+  /* One self-describing token per deload week. A single "5 و 9" string gets reordered by Arabic
+     bidi, so the order cannot be trusted; "أسبوع 5" cannot be misread as week 9. */
+  const deloadWeeks: number[] = Array.isArray(meso.deload_weeks)
+    ? (meso.deload_weeks as number[]).slice().sort((a, b) => a - b)
+    : [];
+  /* The words sit next to each number so the RTL line cannot be read as "20 × 2": sessions first, minutes second. */
   const cardioLabel = Number.isFinite(cardio.sessions_per_week) && Number.isFinite(cardio.minutes_per_session)
-    ? `${cardio.sessions_per_week} × ${cardio.minutes_per_session} ${L(lang, 'دقيقة', 'min')}`
+    ? L(lang,
+      `\u2066${cardio.sessions_per_week}\u2069 جلسات × \u2066${cardio.minutes_per_session}\u2069 دقيقة`,
+      `${cardio.sessions_per_week} × ${cardio.minutes_per_session} min`)
     : '—';
   const cardioNote = String(cardio.range_ar ?? '') || (Number.isFinite(cardio.separation_hours)
     ? L(lang, `وبفاصل ${cardio.separation_hours} ساعات عن تمرين الحديد`, `${cardio.separation_hours} h away from lifting`)
@@ -153,12 +160,22 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'أسابيع الديلود', 'Deload weeks')}</Text>
           <View style={{ flex: 1 }} />
-          <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text }}>{deloadWeeksLabel}</Text>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {deloadWeeks.length ? deloadWeeks.map((w) => (
+              <Text key={w} style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text, writingDirection: lang }}>
+                {L(lang, `أسبوع ${w}`, `week ${w}`)}
+              </Text>
+            )) : (
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang }}>
+                {L(lang, 'مفيش ديلود مجدول', 'none scheduled')}
+              </Text>
+            )}
+          </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'الكارديو', 'Cardio')}</Text>
           <View style={{ flex: 1 }} />
-          <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text }}>{cardioLabel}</Text>
+          <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text, writingDirection: lang }}>{cardioLabel}</Text>
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: 18, writingDirection: lang }}>
           {cardioNote}
