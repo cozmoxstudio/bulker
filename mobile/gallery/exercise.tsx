@@ -31,7 +31,8 @@ import { t as tr } from '../lib/i18n/strings';
  * a geometric muscle-group mark stands in if an exercise has no image.
  */
 
-type SetEntry = { weight: number; reps: number; rir: number; done: boolean };
+/* weight is null until he enters it: 0kg is a weight, and the row must not claim one */
+type SetEntry = { weight: number | null; reps: number; rir: number; done: boolean };
 
 const int = (v: number) => formatInt(v);
 
@@ -66,7 +67,7 @@ export function ExerciseTracker({
       // his own last set for this exercise if he has one, otherwise nothing: a
       // weight he did not lift is the one number this screen may never invent, so
       // the row starts unset (a dash) and the weight is what he enters
-      weight: lastSet(exercise.mediaId)?.weight ?? 0,
+      weight: lastSet(exercise.mediaId)?.weight ?? null,
       reps: lastSet(exercise.mediaId)?.reps ?? planReps(exercise.reps),
       rir: progression.weekOneRir,
       done: false,
@@ -98,7 +99,11 @@ export function ExerciseTracker({
 
   const current = entries[selected];
   const done = entries.filter((e) => e.done);
-  const volume = done.reduce((sum, e) => sum + e.weight * e.reps, 0);
+  /* Volume is weight x reps, so a set with no weight contributes nothing - and a
+     total of 0kg is not a fact about his training, it is the absence of one. Only
+     sets that carry a weight are summed, and with none the row says «—». */
+  const weighted = done.filter((e): e is SetEntry & { weight: number } => e.weight !== null);
+  const volume = weighted.reduce((sum, e) => sum + e.weight * e.reps, 0);
   const avgRir = done.length ? num((done.reduce((sum, e) => sum + e.rir, 0) / done.length).toFixed(1)) : '—';
 
   const setEntry = (patch: Partial<SetEntry>) =>
@@ -115,8 +120,8 @@ export function ExerciseTracker({
     setRestLeft(wasDone ? null : exercise.restS);
     /* only a weight he actually entered is remembered as his last set: storing
        the empty 0 would come back as a real "last weight" on the next visit */
-    const logged = entries[selected]?.weight ?? 0;
-    if (!wasDone && logged > 0) saveLastSet(exercise.mediaId, { weight: logged, reps: entries[selected]?.reps ?? 0 });
+    const logged = entries[selected]?.weight ?? null;
+    if (!wasDone && logged !== null && logged > 0) saveLastSet(exercise.mediaId, { weight: logged, reps: entries[selected]?.reps ?? 0 });
   };
 
   return (
@@ -260,7 +265,7 @@ export function ExerciseTracker({
                   <Num size={9} color={isSel ? t.color.accent : t.color.textDim}>{i + 1}</Num>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3, width: 64 }}>
-                  {e.weight > 0 ? (
+                  {e.weight !== null && e.weight > 0 ? (
                     <>
                       <Num size={15} color={e.done ? t.color.text : t.color.textMuted}>{dec(e.weight)}</Num>
                       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
@@ -316,7 +321,7 @@ export function ExerciseTracker({
       >
         {[
           { label: tr(lang, 'ex.logged'), value: `${int(done.length)} ${tr(lang, 'unit.of')} ${int(entries.length)}` },
-          { label: tr(lang, 'ex.volume'), value: `${int(volume)} ${tr(lang, 'unit.kg')}` },
+          { label: tr(lang, 'ex.volume'), value: weighted.length ? `${int(volume)} ${tr(lang, 'unit.kg')}` : '—' },
           { label: tr(lang, 'ex.avgRir'), value: avgRir },
         ].map((s, i) => (
           <View key={s.label} style={{ flex: 1, gap: 2, alignItems: i === 0 ? 'flex-start' : i === 2 ? 'flex-end' : 'center' }}>
@@ -340,13 +345,17 @@ export function ExerciseTracker({
           <View style={{ flex: 1 }} />
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
+          {/* «— كجم» is the honest state: he has not told us what he lifted, so the
+              control shows no weight and the first tap starts the scale at zero plus
+              one plate rather than claiming a number for him */}
           <Stepper
             fluid
             testID="set-weight"
-            value={current.weight}
+            value={current.weight ?? 0}
+            display={current.weight === null ? '—' : undefined}
             unit={tr(lang, 'unit.kg')}
-            onDecrement={() => setEntry({ weight: Math.max(0, current.weight - 2.5) })}
-            onIncrement={() => setEntry({ weight: current.weight + 2.5 })}
+            onDecrement={() => setEntry({ weight: Math.max(0, (current.weight ?? 0) - 2.5) })}
+            onIncrement={() => setEntry({ weight: (current.weight ?? 0) + 2.5 })}
           />
           <Stepper
             fluid

@@ -6,7 +6,7 @@ import { useTabBarInset } from '../lib/theme/insets';
 import { num, formatInt } from '../lib/i18n/format';
 import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
-  PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num,
+  PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num, CountingNum,
 } from '../lib/index';
 import { weekDaysFor, todayIndex, waterCupMl, waterSegmentsFor, computeTargets, computeWater } from './data';
 import { useLang } from './lang';
@@ -255,7 +255,7 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View style={{ alignItems: 'center' }}>
           <HalfGauge percent={percent} size={122} stroke={9}>
-            <Num size={24}>{`${int(percent)}%`}</Num>
+            <CountingNum value={percent} size={24} format={(n) => `${int(Math.round(n))}%`} />
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'home.kcalToday')}</Text>
           </HalfGauge>
         </View>
@@ -285,7 +285,7 @@ function CaloriesCard() {
       <View style={{ gap: 6 }}>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.kcalLeft')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-          <Num size={25}>{int(left)}</Num>
+          <CountingNum value={left} size={25} />
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kcal')}</Text>
         </View>
         <Track value={eaten / target} />
@@ -311,7 +311,7 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
       <View style={{ gap: 6 }}>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.waterLeft')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-          <Num size={25}>{dec(left / 1000, 1)}</Num>
+          <CountingNum value={left / 1000} size={25} format={(n) => dec(n, 1)} />
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.liter')}</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 3 }}>
@@ -383,7 +383,7 @@ function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
             <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.textMuted }}>{tr(lang, 'home.todayPending')}</Text>
           ) : (
             <>
-              <Num size={25}>{int(today)}</Num>
+              <CountingNum value={today} size={25} />
               <Text style={caption}>{tr(lang, 'home.stepsToday')}</Text>
             </>
           )}
