@@ -6,7 +6,7 @@ import { useLang } from './lang';
 import { t } from '../src/i18n/strings';
 import { dismissReview, applyReviewChange } from './logs';
 import type { Review } from './review-engine';
-import { num } from './format-num';
+import { formatInt } from './format-num';
 
 /**
  * The plan-change flow, in two steps and never silently.
@@ -30,10 +30,10 @@ export function ReviewFlow({ review, onApplied }: { review: Review; onApplied?: 
       </Text>
       {/* "قبل" and "بعد" spelled out: an arrow between two numbers flips meaning in RTL. */}
       <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.caption, color: tokens.color.textDim, writingDirection: lang }}>
-        {lang === 'ar' ? `قبل ${num(before)}` : `before ${num(before)}`}
+        {lang === 'ar' ? `قبل ${formatInt(before)}` : `before ${formatInt(before)}`}
       </Text>
       <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.caption, color: tokens.color.text, writingDirection: lang }}>
-        {lang === 'ar' ? `بعد ${num(after)}` : `after ${num(after)}`}
+        {lang === 'ar' ? `بعد ${formatInt(after)}` : `after ${formatInt(after)}`}
       </Text>
     </View>
   );
