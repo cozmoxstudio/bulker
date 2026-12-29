@@ -9,11 +9,12 @@
  * never an internal error, and no session may exceed its cap.
  */
 import { readFileSync } from 'node:fs';
-import { reviewPlan } from './mobile/gallery/review-engine.ts';
+import { reviewPlan, applyChangesToPlan } from './mobile/gallery/review-engine.ts';
 import { makeEngine } from './mobile/gallery/plan-engine.ts';
 import {
   tdeeFromLogs, emptyLogs, KCAL_PER_KG, addWeighIn, setIntakeDay, appendSetLog, setPain, setSleep,
   addWaist, latestWaist, latestPain, sleepAverage, weeklyWeightMeans, getLogs, resetLogs,
+  setLastReview, lastReviewAt, resetReviewState, dismissReview, applyReviewChange,
 } from './mobile/gallery/logs.ts';
 
 const dir = new URL('./mobile/gallery/', import.meta.url);
@@ -27,7 +28,12 @@ const base = { sex: 'male', age: 30, height_cm: 178, weight_kg: 80, experience: 
   session_minutes: 70, injuries: [] };
 const tiers = ['full_gym', 'rack_barbell_dumbbells', 'dumbbells_only', 'bands_bodyweight'];
 const fails = [];
-const check = (c, m) => { if (!c) fails.push(m); };
+let checks = 0;
+const check = (c, m) => { checks += 1; if (!c) fails.push(m); };
+/* The copy gate is reported on its own line, so a failing word never hides an engine failure. */
+const jargonFails = [];
+let jargonChecks = 0;
+const checkJargon = (c, m) => { jargonChecks += 1; if (!c) jargonFails.push(m); };
 
 // 1. the grid
 let ok = 0, refused = 0, broken = 0;
@@ -249,6 +255,17 @@ for (const tier of ['full_gym', 'rack_barbell_dumbbells', 'dumbbells_only', 'ban
   const plan = engine.generate(base);
   const today = '2026-12-29';
 
+  // reviews.lastReviewAt: undefined means never reviewed -> due at once; after reading it, the
+  // cadence counts from that day (13 -> not due, 14 -> due)
+  resetLogs();
+  check(lastReviewAt(getLogs()) === null, 'review store: a fresh log has no lastReviewAt');
+  check(reviewPlan({ plan, logs: getLogs(), rules: reviewRules, today }).due === true, 'review store: undefined lastReviewAt should be due');
+  setLastReview('2026-12-16');
+  check(lastReviewAt(getLogs()) === '2026-12-16', `review store: lastReviewAt not saved (${JSON.stringify(getLogs().reviews)})`);
+  check(reviewPlan({ plan, logs: getLogs(), rules: reviewRules, today, lastReviewDate: lastReviewAt(getLogs()) }).due === false, 'review store: 13 days after reading should not be due');
+  setLastReview('2026-12-15');
+  check(reviewPlan({ plan, logs: getLogs(), rules: reviewRules, today, lastReviewDate: lastReviewAt(getLogs()) }).due === true, 'review store: 14 days after reading should be due');
+
   // no review date yet -> due; a review 13 days ago -> not due; 14 days -> due
   check(reviewPlan({ plan, logs: emptyLogs(), rules: reviewRules, today }).due === true, 'review: never reviewed should be due');
   check(reviewPlan({ plan, logs: emptyLogs(), rules: reviewRules, today, lastReviewDate: '2026-12-16' }).due === false, 'review: 13 days should not be due');
@@ -305,8 +322,66 @@ for (const tier of ['full_gym', 'rack_barbell_dumbbells', 'dumbbells_only', 'ban
   console.log('review: cadence 14, calorie step 200 (ceiling 300), deload from sleep and pain, every message cited');
 }
 
+// 10d. no coach jargon in text that reaches the user. The app is for ordinary people:
+// "deload", "RIR", "volume", "range", "straight sets" mean nothing to them.
+{
+  const BANNED = [/ديلود/, /\bRIR\b/, /Straight sets/i, /Top set/i, /Back-off/i, /\bالحجم\b/, /\bالنطاق\b/, /\bdeload\b/i];
+  const reviewTexts = [];
+  resetLogs();
+  for (let i = 0; i < 14; i += 1) {
+    const d = new Date(Date.UTC(2026, 11, 29) - i * 86400000).toISOString().slice(0, 10);
+    addWeighIn({ date: d, kg: 82, source: 'manual' });
+    setSleep({ date: d, hours: 5 });
+    setPain({ date: '2026-12-15', joint: 'knee_patellofemoral', score: 6 });
+  }
+  const rv = reviewPlan({ plan: engine.generate(base), logs: getLogs(), rules: JSON.parse(readFileSync(new URL('plan-rules.json', dir), 'utf8')), today: '2026-12-29' });
+  for (const m of rv.messages) reviewTexts.push({ id: m.id, text: m.text_ar });
+  for (const t of reviewTexts) {
+    for (const re of BANNED) {
+      checkJargon(!re.test(t.text), `jargon: ${t.id} still says ${re} -> ${t.text}`);
+    }
+  }
+  console.log(`jargon: ${reviewTexts.length} review messages carry no banned term`);
+}
+
+// 10e. what the person accepted is applied to the plan itself, not just recorded.
+{
+  const plan = engine.generate(base);
+  const before = plan.nutrition.kcal;
+  const applied = applyChangesToPlan(plan, { kcalDelta: 200, deload: false });
+  check(applied.nutrition.kcal === Math.round(before + 200), `apply: calories ${applied.nutrition.kcal} != ${before} + 200`);
+  check(plan.nutrition.kcal === before, 'apply: the original plan was mutated');
+  const deloaded = applyChangesToPlan(plan, { kcalDelta: 0, deload: true });
+  const sum = (p) => p.days.reduce((a, d) => a + d.exercises.reduce((b, x) => b + x.sets, 0), 0);
+  check(sum(deloaded) < sum(plan), `apply: deload did not reduce sets (${sum(deloaded)} vs ${sum(plan)})`);
+  check(deloaded.days.every((d) => d.exercises.every((x) => x.sets >= 2)), 'apply: deload went under two sets');
+  check(applyChangesToPlan(plan, null) === plan, 'apply: no record should return the same plan');
+  console.log('apply: calories and deload sets reach the plan itself');
+}
+
+// 10f. a new plan starts with no review history: nothing from the old plan carries over.
+{
+  resetLogs();
+  setLastReview('2026-12-15');
+  dismissReview('kcal:2810>3010');
+  applyReviewChange({ kcalDelta: 200, deload: false }, '2026-12-15');
+  check(lastReviewAt(getLogs()) === '2026-12-15', 'reset: setup did not stamp the review');
+  resetReviewState();
+  const after = getLogs().reviews ?? {};
+  check(!after.lastReviewAt, `reset: lastReviewAt survived (${JSON.stringify(after)})`);
+  check(!after.dismissed, 'reset: the rejected fingerprint survived');
+  check(!after.applied, 'reset: the applied change survived a rebuild');
+  console.log('reset: a rebuilt plan carries no review state from the old one');
+}
+
 // 11. determinism
 check(JSON.stringify(engine.generate(base)) === JSON.stringify(engine.generate(base)), 'not deterministic');
 
-console.log(fails.length ? `FAILURES:\n - ${fails.join('\n - ')}` : 'ALL CHECKS PASSED');
+const engineFails = fails.length;
+console.log(`ENGINE: ${checks - fails.length}/${checks} passed`);
+console.log(jargonFails.length
+  ? `JARGON GATE: FAILED (${jargonFails.length}/${jargonChecks})`
+  : `JARGON GATE: PASSED (${jargonChecks}/${jargonChecks})`);
+if (fails.length) console.log(`FAILURES:\n - ${fails.join('\n - ')}`);
+console.log(engineFails === 0 ? 'ENGINE CHECKS PASSED' : `ENGINE CHECKS FAILED (${engineFails})`);
 process.exit(fails.length ? 1 : 0);
