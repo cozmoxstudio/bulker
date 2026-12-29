@@ -7,6 +7,7 @@ import { num, formatInt } from '../lib/i18n/format';
 import { computeTargets, computeBmr, computeTdee, computeWater } from './data';
 import { useProfile, waterTargetFor } from './store';
 import { MeasurePanel } from './measure-panel';
+import { consumeFocus } from './focus';
 import { useLang, setLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
 import { bmiOf, bmiBand } from './onboarding';
@@ -33,6 +34,18 @@ export function ProfileScreen({
   const [profile, setProfile] = useProfile();
   const lang = useLang();
   const tabBarInset = useTabBarInset();
+  /* The home weight card asked for the weight field before navigating; the request is read once. */
+  const [focusWeight, setFocusWeight] = React.useState(false);
+  React.useEffect(() => { if (consumeFocus('weight')) setFocusWeight(true); }, []);
+  const scrollRef = React.useRef<ScrollView | null>(null);
+  /* The panel's y arrives from onLayout, after the first effect would have run, so it is state:
+     the scroll re-runs once the layout is known. */
+  const [panelY, setPanelY] = React.useState(0);
+  React.useEffect(() => {
+    if (!focusWeight || !panelY) return undefined;
+    const id = setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, panelY - 24), animated: false }), 80);
+    return () => clearTimeout(id);
+  }, [focusWeight, panelY]);
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(profile);
   /* the reminders live on the phone, so the switches read their state from there */
@@ -76,6 +89,7 @@ export function ProfileScreen({
 
   return (
     <ScrollView
+      ref={scrollRef}
       testID="profile-screen"
       style={{ flex: 1 }}
       contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset, gap: 12 }}
@@ -156,7 +170,7 @@ export function ProfileScreen({
         <InfoRow label={tr(lang, 'account.protein')} value={`${formatInt(Math.round(targets.proteinG))} ${tr(lang, 'unit.gram')}`} />
         <InfoRow label={tr(lang, 'account.water')} value={`${num((waterTargetFor(profile) / 1000).toFixed(1))} ${tr(lang, 'unit.liter')}`} />
         <InfoRow label="BMR" value={`${formatInt(Math.round(computeBmr(profile)))} ${tr(lang, 'unit.kcal')}`} />
-        <InfoRow label="TDEE" value={`${formatInt(Math.round(computeTdee(profile)))} ${tr(lang, 'unit.kcal')}`} />
+        <InfoRow label="احتياجك اليومي" value={`${formatInt(Math.round(computeTdee(profile)))} ${tr(lang, 'unit.kcal')}`} />
       </GlassPanel>
 
       {/* the language is a setting like any other: it changes the app now, and it
@@ -198,7 +212,9 @@ export function ProfileScreen({
         </View>
       </GlassPanel>
 
-      <MeasurePanel />
+      <View onLayout={(e) => setPanelY(e.nativeEvent.layout.y)}>
+        <MeasurePanel focus={focusWeight ? 'weight' : null} />
+      </View>
 
       {syncCard}
 

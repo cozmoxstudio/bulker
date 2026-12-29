@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { GlassPanel, GlassChip, NumberField, GhostButton } from '../lib/index';
 import { useTrainingLogs } from './store';
-import { addWaist, setPain, setSleep, latestWaist, latestPain, sleepAverage, dateKey } from './logs';
+import { addWeighIn, addWaist, setPain, setSleep, latestWaist, latestPain, sleepAverage, dateKey } from './logs';
 import { INJURY_AR } from './plan-engine';
 
 /**
@@ -20,9 +20,16 @@ import { INJURY_AR } from './plan-engine';
 
 const JOINTS = Object.keys(INJURY_AR);
 
-export function MeasurePanel() {
+export function MeasurePanel({ focus, onWeightLayout }: { focus?: string | null; onWeightLayout?: (y: number) => void } = {}) {
   const t = useTokens();
   const logs = useTrainingLogs();
+  /* The home weight card routes here with focus='weight'; the panel then marks the weight row so
+     the number the person came to change is the one they see first. */
+  const focusWeight = focus === 'weight';
+  const weighIns = logs.weighIns ?? [];
+  const lastWeighIn = weighIns.length ? weighIns[weighIns.length - 1] : null;
+  const [weight, setWeightDraft] = React.useState<number>(lastWeighIn?.kg ?? 80);
+  /* One decimal, rounded on every change: 0.1 steps accumulate float error (80.4999…). */
   const lastWaist = latestWaist(logs);
   const [waist, setWaistDraft] = React.useState<number>(lastWaist?.cm ?? 80);
   const [joint, setJoint] = React.useState<string>(JOINTS[0]);
@@ -35,6 +42,7 @@ export function MeasurePanel() {
   /* The log loads a moment after the first render, so the fields start on a default and then follow
      what was actually recorded. Without this the panel shows 80 cm beside "آخر تسجيل: 84" and a save
      overwrites the real number with the default. */
+  React.useEffect(() => { if (lastWeighIn) setWeightDraft(lastWeighIn.kg); }, [lastWeighIn?.date, lastWeighIn?.kg]);
   React.useEffect(() => { if (lastWaist) setWaistDraft(lastWaist.cm); }, [lastWaist?.date, lastWaist?.cm]);
   React.useEffect(() => { if (lastSleep) setSleepDraft(lastSleep.hours); }, [lastSleep?.date, lastSleep?.hours]);
   React.useEffect(() => { if (lastPain) setScore(lastPain.score); }, [lastPain?.date, lastPain?.score, joint]);
@@ -44,6 +52,27 @@ export function MeasurePanel() {
       <View testID="measure-panel" style={{ gap: 10 }}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>
           قياسات الأسبوع
+        </Text>
+
+        <View
+          testID="weight-row"
+          onLayout={(e) => onWeightLayout?.(e.nativeEvent.layout.y)}
+          style={{
+            flexDirection: 'row', alignItems: 'center', gap: 8,
+            borderWidth: focusWeight ? 1 : 0, borderColor: focusWeight ? t.color.accent : 'transparent',
+            borderRadius: t.radius.md, paddingVertical: focusWeight ? 4 : 0, paddingHorizontal: focusWeight ? 6 : 0,
+          }}
+        >
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, flex: 1 }}>
+            الوزن
+          </Text>
+          <View testID="weight-field" style={{ width: 110 }}>
+            <NumberField value={weight} onChange={(n) => setWeightDraft(Math.round(n * 10) / 10)} min={30} max={250} step={0.1} suffix="كجم" />
+          </View>
+          <GhostButton testID="weight-save" label="سجّل" onPress={() => addWeighIn({ date: dateKey(), kg: Math.round(weight * 10) / 10, source: 'manual' })} />
+        </View>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
+          {lastWeighIn ? `آخر تسجيل: ${lastWeighIn.kg} كجم · ${lastWeighIn.date}` : 'لسه مفيش تسجيل'}
         </Text>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

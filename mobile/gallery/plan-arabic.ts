@@ -100,6 +100,10 @@ export const muscleArabic: Record<string, string> = {
   quads: 'الفخذ الأمامي', hamstrings: 'الخلفيات', glutes: 'المؤخرة', chest: 'الصدر', mid_back: 'الظهر',
   lats: 'اللاتس', front_delts: 'الكتف الأمامي', side_delts: 'الكتف الجانبي', rear_delts: 'الكتف الخلفي',
   biceps: 'البايسبس', triceps: 'الترايسبس', calves: 'السمانة', abs: 'البطن', traps: 'الترابيس',
+  // free-exercise-db naming (the document plan's own labels), so no screen prints "pectorals"
+  pectorals: 'الصدر', 'upper back': 'أعلى الظهر', 'lower back': 'أسفل الظهر', 'middle back': 'منتصف الظهر',
+  shoulders: 'الكتف', quadriceps: 'الفخذ الأمامي', abdominals: 'البطن', 'hip flexors': 'قابضات الورك',
+  forearms: 'الساعد', adductors: 'الضامّات', abductors: 'المبعدات', neck: 'الرقبة', 'full body': 'الجسم كله',
 };
 
 export const equipmentArabic: Record<string, string> = {
@@ -107,4 +111,8 @@ export const equipmentArabic: Record<string, string> = {
   rack_barbell_dumbbells: 'بار ودمبل',
   dumbbells_only: 'دمبل بس',
   bands_bodyweight: 'وزن الجسم ومقاومة',
+  // equipment labels from the same source
+  barbell: 'بار', dumbbell: 'دمبل', cable: 'كابل', machine: 'جهاز', 'body only': 'وزن الجسم',
+  kettlebells: 'كيتل بل', bands: 'مقاومة', 'e-z curl bar': 'بار متعرج', 'exercise ball': 'كرة', 'foam roll': 'فوم رول',
+  other: 'أخرى',
 };
