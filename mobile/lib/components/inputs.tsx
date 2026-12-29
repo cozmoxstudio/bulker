@@ -197,16 +197,16 @@ export function NumberField({
         <MinusGlyph size={12} color={tokens.color.textMuted} />
       </Pressable>
       {/*
-        * The unit is its own column with a fixed width, and the number takes the
-        * rest and is aligned against it. Before this the whole group was centred,
-        * so "9 سنة" and "175 سم" put their units at three different x positions and
-        * a stack of fields looked ragged. The column width is wide enough for the
-        * longest unit in the app (كجم) at the caption size.
+        * Number and unit are one group, and the group sits at the start of the row -
+        * the right in RTL, next to the minus button - with the empty space left
+        * between the unit and the plus button. The number has a fixed width (62 is
+        * enough for 999.9 at bodyLg in the numerals face) and the unit a fixed 34,
+        * so the unit's x position is the same whether the value is 9 or 64.5.
         */}
-      <View style={{ flex: 1, flexDirection: dirRow(direction), alignItems: 'baseline', justifyContent: 'flex-end', gap: 4 }}>
+      <View style={{ flex: 1, flexDirection: dirRow(direction), alignItems: 'baseline', justifyContent: 'flex-start', gap: 4 }}>
         <Text
           style={{
-            minWidth: 44,
+            width: 62,
             textAlign: direction === 'rtl' ? 'right' : 'left',
             fontFamily: tokens.fonts.numerals,
             fontSize: tokens.type.bodyLg,
