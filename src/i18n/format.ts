@@ -6,7 +6,7 @@
  * and Alan Sans' tabular numerals are drawn for them. Arabic-Indic digits
  * break column alignment on counters and mix badly with "62.5".
  *
- * To switch the whole app to Arabic-Indic (٠١٢٣...), change DIGIT_SYSTEM to
+ * To switch the whole app to Arabic-Indic (0123...), change DIGIT_SYSTEM to
  * 'arabic'. Nothing else needs to change: every number on screen goes through
  * num().
  */
@@ -42,6 +42,57 @@ export function formatMeasure(value: number | string, unit: string): string {
   return `${num(value)} ${unit}`;
 }
 
+/**
+ * A counted noun, in the form Arabic actually uses after a number.
+ *
+ * Arabic has no single plural: 1 is singular, 2 is a dual, 3-10 take the plural, and 11
+ * and up go back to a singular. A sentence that says "72 مجموعات" is wrong to anyone who
+ * speaks the language, so every counted noun in the app goes through here with the number
+ * itself. A noun fixed in the copy can only be right for one band of numbers.
+ */
+export type CountKind =
+  | 'kcal' | 'kcalLeft' | 'kcalEaten'
+  | 'sets' | 'reps' | 'days' | 'weeks' | 'minutes' | 'hours' | 'nights'
+  | 'meals' | 'glasses' | 'exercises' | 'sessions';
+
+const COUNT_AR: Record<CountKind, [string, string, string, string]> = {
+  //                          one             two                 3-10        11+
+  kcal: ['سعرة', 'سعرتين', 'سعرات', 'سعرة'],
+  kcalLeft: ['سعرة فاضلة', 'سعرتين فاضلتين', 'سعرات فاضلة', 'سعرة فاضلة'],
+  kcalEaten: ['سعرة اتاكلت', 'سعرتين اتاكلت', 'سعرات اتاكلت', 'سعرة اتاكلت'],
+  sets: ['مجموعة', 'مجموعتين', 'مجموعات', 'مجموعة'],
+  reps: ['تكرار', 'تكرارين', 'تكرارات', 'تكرار'],
+  days: ['يوم', 'يومين', 'أيام', 'يوم'],
+  weeks: ['أسبوع', 'أسبوعين', 'أسابيع', 'أسبوع'],
+  minutes: ['دقيقة', 'دقيقتين', 'دقايق', 'دقيقة'],
+  hours: ['ساعة', 'ساعتين', 'ساعات', 'ساعة'],
+  nights: ['ليلة', 'ليلتين', 'ليالي', 'ليلة'],
+  meals: ['وجبة', 'وجبتين', 'وجبات', 'وجبة'],
+  glasses: ['جزء', 'جزئين', 'أجزاء', 'جزء'],
+  exercises: ['تمرين', 'تمرينين', 'تمارين', 'تمرين'],
+  sessions: ['جلسة', 'جلستين', 'جلسات', 'جلسة'],
+};
+
+const COUNT_EN: Record<CountKind, [string, string]> = {
+  kcal: ['kcal', 'kcal'], kcalLeft: ['kcal left', 'kcal left'], kcalEaten: ['kcal eaten', 'kcal eaten'],
+  sets: ['set', 'sets'], reps: ['rep', 'reps'], days: ['day', 'days'], weeks: ['week', 'weeks'],
+  minutes: ['min', 'min'], hours: ['hour', 'hours'], nights: ['night', 'nights'],
+  meals: ['meal', 'meals'], glasses: ['glass', 'glasses'], exercises: ['exercise', 'exercises'],
+  sessions: ['session', 'sessions'],
+};
+
+/** countUnit('ar', 72, 'sets') -> "مجموعة"; countUnit('ar', 6, 'sets') -> "مجموعات". */
+export function countUnit(lang: 'ar' | 'en', value: number, kind: CountKind): string {
+  const n = Math.abs(value);
+  if (lang === 'en') return COUNT_EN[kind][n === 1 ? 0 : 1];
+  const forms = COUNT_AR[kind];
+  if (!Number.isInteger(n)) return forms[3];
+  if (n === 1) return forms[0];
+  if (n === 2) return forms[1];
+  if (n >= 3 && n <= 10) return forms[2];
+  return forms[3];
+}
+
 /** 0.72 -> "72%" */
 export function formatPercent(ratio: number): string {
   return `${num(Math.round(ratio * 100))}%`;
@@ -74,4 +125,11 @@ export function repsIsolate(reps: string): string {
 /** Any short latin/digit run as one isolated unit, e.g. a RIR range "1–2". */
 export function ltrRun(value: string | number): string {
   return `\u2066${num(String(value))}\u2069`;
+}
+
+/** '2026-12-29' -> "29/12" in Arabic, "12/29" in English. A date on screen is a date, not an ISO key. */
+export function formatDate(iso: string, lang: 'ar' | 'en' = 'ar'): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));
+  if (!m) return num(iso);
+  return lang === 'ar' ? `${num(m[3])}/${num(m[2])}` : `${num(m[2])}/${num(m[3])}`;
 }
