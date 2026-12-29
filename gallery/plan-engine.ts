@@ -634,6 +634,8 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
       const working = Math.min(before, limit - t.top_sets[0]);
       if (working + t.top_sets[0] <= limit) {
         main.sets = working + t.top_sets[0];
+        // marked so the MRV pass below can take this one set back if it pushes a muscle over its ceiling
+        (main as any).__goal_set = true;
         if (estimate(exs, cap) <= cap * 1.02) {
           diagnostics.push(`${label}: ${main.name} مجموعة تقيلة زيادة (${before} → ${main.sets}) قبل الملحقات — nutrition.goal_variants.hypertrophy_strength.training`);
         } else {
@@ -1090,7 +1092,8 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
         throw new NoPlan(`الجلسة ${cap} دقيقة أقصر من إنها تشيل أربع تمارين. محتاجين وقت أطول شوية عشان نبني خطة متوازنة.`);
       }
     }
-    const weekly = weeklyFrom(planDays);
+    let weekly = weeklyFrom(planDays);
+    weekly = weeklyFrom(planDays);
     const sessionsPerMuscle: Record<string, number> = {};
     for (const d of planDays) {
       const muscles = new Set<string>();
@@ -1100,6 +1103,27 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
     const mrvFinal: Record<string, number> = {};
     for (const m of Object.keys(LM)) mrvFinal[m] = (sessionsPerMuscle[m] ?? 0) <= 2 ? LM[m].mrv_2_sessions : LM[m].mrv_4_sessions;
     mrv = mrvFinal;
+
+    /* The goal's extra top set (and any later pass) can push a muscle past its final MRV ceiling. Rather
+       than return an internal error and leave the person with no plan, the set comes back off the
+       exercise that credits that muscle most, and the session says why. */
+    for (let guard = 0; guard < 12; guard += 1) {
+      const over = Object.keys(weekly).filter((m) => Number.isFinite(mrv[m]) && (weekly[m] ?? 0) > mrv[m]);
+      if (!over.length) break;
+      const m = over.sort((a, b) => (weekly[b] ?? 0) - mrv[b] - ((weekly[a] ?? 0) - mrv[a]))[0];
+      let best: { d: any; x: Exercise } | null = null;
+      for (const d of planDays) {
+        for (const x of d.exercises) {
+          if (!(m in creditOf(x)) || x.sets <= 2) continue;
+          if (!best || x.sets > best.x.sets) best = { d, x };
+        }
+      }
+      if (!best) break;
+      best.x.sets -= 1;
+      diagnostics.push(`${best.d.day}: ${best.x.name} ${best.x.sets} مجموعات — الفرضة الزيادة كانت هتعدّي سقف MRV لـ${m}`);
+      weekly = weeklyFrom(planDays);
+    }
+    for (const d of planDays) for (const x of d.exercises) delete (x as any).__goal_set;
 
     const sumValues = (o: Record<string, number>) => Object.keys(o).reduce((s, k) => s + o[k], 0);
     const budget = pyRound(sumValues(weekly), 1);

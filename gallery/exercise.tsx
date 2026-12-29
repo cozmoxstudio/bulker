@@ -9,6 +9,7 @@ import {
 } from '../src/index';
 import { PlanExercise, progression, exerciseName, exerciseMuscle } from './data';
 import { MuscleGlyph } from './muscle-glyph';
+import { muscleArabic, equipmentArabic } from './plan-arabic';
 import { exerciseArt } from './exercise-art';
 import { exerciseGifs } from './exercise-gifs';
 import { lastSet, saveLastSet, defaultWeight } from './exercise-log';
@@ -225,7 +226,7 @@ export function ExerciseTracker({
           </View>
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 8 }}>
-          {`${exercise.target} · ${exercise.equipment}`}
+          {`${muscleArabic[exercise.target] ?? exercise.target} · ${equipmentArabic[exercise.equipment] ?? exercise.equipment}`}
         </Text>
       </GlassPanel>
 
