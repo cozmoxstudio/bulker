@@ -156,24 +156,16 @@ export function BarStrip({
                   accessibilityLabel={labels?.[i]}
                   style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}
                 >
-                  {printAll && !miss ? (
-                    /*
-                     * Every column is numbered, not only today's: a chart that labels
-                     * one bar makes the other six unreadable. The number is a size
-                     * smaller than the single-bar label so seven of them fit, and it
-                     * never wraps or truncates. A measured zero says 0; a day with no
-                     * record has no number at all, because it is not a zero.
-                     */
+                  {printAll && !miss && v > 0 ? (
                     <Text
-                      numberOfLines={1}
                       style={{
                         fontFamily: c.tokens.fonts.numerals,
-                        fontSize: c.tokens.type.microSm - 1,
+                        fontSize: c.tokens.type.microSm,
                         color: today ? c.chalk : c.muted,
                         marginBottom: today ? 2 : 3,
                       }}
                     >
-                      {v === 0 ? '0' : format(v)}
+                      {format(v)}
                     </Text>
                   ) : today && !miss && printToday && v > 0 ? (
                     <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.chalk, marginBottom: 3 }}>{format(v)}</Text>
