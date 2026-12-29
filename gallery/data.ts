@@ -142,6 +142,9 @@ export const engineRules = {
 } as const;
 
 const roundTo = (value: number, step: number) => Number((Math.round(value / step) * step).toFixed(4));
+
+/** 64.5 -> "64.5", 65 -> "65": the weight a person sees, with one decimal and no ".0". */
+const one = (v: number) => String(Number(v.toFixed(1)));
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /** S2 p2 — Mifflin-St Jeor. */
@@ -294,8 +297,8 @@ export function planFor(p: Profile, lang: 'ar' | 'en' = 'ar'): PlanDecision {
     ? `${days} أيام في الأسبوع ${p.daysAvailable === days ? 'زي ما اخترت' : `(اللي اخترته ${p.daysAvailable}، والخطة بتشتغل من 3 لـ5)`}`
     : `${days} days a week ${p.daysAvailable === days ? 'as you chose' : `(you chose ${p.daysAvailable}; the plan runs 3 to 5)`}`;
   const bmiLine = ar
-    ? `وزنك ${Math.round(p.weightKg)} كجم على ${Math.round(p.heightCm)} سم — BMI ${bmi.toFixed(1)} ${bmi < 18.5 ? 'تحت الطبيعي، فالأولوية لبناء كتلة: مركّبات أول اليوم وحجم تدريجي' : 'داخل النطاق الطبيعي'}`
-    : `You are ${Math.round(p.weightKg)} kg at ${Math.round(p.heightCm)} cm — BMI ${bmi.toFixed(1)} ${bmi < 18.5 ? 'below normal, so the priority is building mass: compounds first, volume rising slowly' : 'inside the normal range'}`;
+    ? `وزنك ${one(p.weightKg)} كجم على ${one(p.heightCm)} سم — مؤشر كتلة الجسم ${bmi.toFixed(1)}، ${bmi < 18.5 ? 'أقل من الطبيعي، فالأولوية إنك تزوّد وزنك' : 'داخل النطاق الطبيعي'}`
+    : `You are ${one(p.weightKg)} kg at ${one(p.heightCm)} cm — body mass index ${bmi.toFixed(1)}, ${bmi < 18.5 ? 'below normal, so the priority is putting weight on' : 'inside the normal range'}`;
   const because = [ar ? `خبرتك ${p.trainingExperienceMonths} شهر — ${experience}` : `Experience ${p.trainingExperienceMonths} months — ${experience}`, daysLine, bmiLine];
   return { id, arabic, days, because, hasFullProgramme: id === 'upperLower' };
 }
@@ -559,7 +562,7 @@ export function whyExercise(ex: PlanExercise, index: number, day: { exercises: P
     return `عزل على ${ex.muscle} بتكرارات ${reps} و${ex.sets} مجموعات: بيشتغل على العضلة نفسها بعد المركّبات، وراحته ${Math.round(ex.restS / 60)} د.`;
   }
   if (bmi < 18.5 && (ex.muscle === 'الصدر' || ex.muscle === 'الظهر' || ex.muscle === 'الأرجل')) {
-    return `مركّب على ${ex.muscle}: وزنك ${Math.round(p.weightKg)} كجم على ${Math.round(p.heightCm)} سم (مؤشر كتلة الجسم ${bmi.toFixed(1)}) — بنائك محتاج عضلات كبيرة تشتغل، وهي اللي بتزوّد الوزن.`;
+    return `مركّب على ${ex.muscle}: وزنك ${one(p.weightKg)} كجم على ${one(p.heightCm)} سم (مؤشر كتلة الجسم ${bmi.toFixed(1)}) — بنائك محتاج عضلات كبيرة تشتغل، وهي اللي بتزوّد الوزن.`;
   }
   return `مركّب على ${ex.muscle}، ${ex.sets} مجموعات × ${reps} قريب من العجز (باقي ${ex.rir} تكرارات) وراحة ${Math.round(ex.restS / 60)} د — ده اللي بيدّي زيادة في القوة.`;
 }
@@ -578,7 +581,7 @@ export const planDays: PlanDay[] = [
     session: 1, programDay: 1, name: 'علوي (أ)', nameEn: 'Upper (A)', setsTotal: 18,
     exercises: [
       { name: 'ضغط صدر مائل (بار أو دمبل)', muscle: 'الصدر', sets: 3, reps: '6–10', rir: '2', restS: 150, weight: null, mediaId: '0047', gif: '0047-3TZduzM.gif', thumb: '0047-3TZduzM.jpg', equipment: 'barbell', target: 'pectorals' },
-      { name: 'تجديف مدعوم بالصدر + Straps', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0327', gif: '0327-7vG5o25.gif', thumb: '0327-7vG5o25.jpg', equipment: 'dumbbell', target: 'upper back' },
+      { name: 'تجديف مدعوم بالصدر + سترابس', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0327', gif: '0327-7vG5o25.gif', thumb: '0327-7vG5o25.jpg', equipment: 'dumbbell', target: 'upper back' },
       { name: 'ضغط صدر مسطح (آلة أو دمبل)', muscle: 'الصدر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0577', gif: '0577-T0yTjgW.gif', thumb: '0577-T0yTjgW.jpg', equipment: 'leverage machine', target: 'pectorals' },
       { name: 'سحب علوي (Lat Pulldown، قبضة متوسطة)', muscle: 'الظهر', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0150', gif: '0150-eYnzaCm.gif', thumb: '0150-eYnzaCm.jpg', equipment: 'cable', target: 'lats' },
       { name: 'رفرفة جانبية بالكابل', muscle: 'الكتف', sets: 3, reps: '12–15', rir: '0–1', restS: 90, weight: null, mediaId: '0178', gif: '0178-goJ6ezq.gif', thumb: '0178-goJ6ezq.jpg', equipment: 'cable', target: 'delts' },
@@ -589,7 +592,7 @@ export const planDays: PlanDay[] = [
     session: 2, programDay: 2, name: 'سفلي (أ)', nameEn: 'Lower (A)', setsTotal: 19,
     exercises: [
       { name: 'سكوات بكعب مرفوع (Low-Bar أو Hack Squat)', muscle: 'الفخذ الأمامي', sets: 3, reps: '6–10', rir: '2', restS: 180, weight: null, mediaId: '0743', gif: '0743-Qa55kX1.gif', thumb: '0743-Qa55kX1.jpg', equipment: 'sled machine', target: 'glutes' },
-      { name: 'رفعة ميتة رومانية (RDL + Straps)', muscle: 'الخلفيات', sets: 3, reps: '8–10', rir: '2', restS: 150, weight: null, mediaId: '0085', gif: '0085-wQ2c4XD.gif', thumb: '0085-wQ2c4XD.jpg', equipment: 'barbell', target: 'glutes' },
+      { name: 'رفعة ميتة رومانية (سترابس)', muscle: 'الخلفيات', sets: 3, reps: '8–10', rir: '2', restS: 150, weight: null, mediaId: '0085', gif: '0085-wQ2c4XD.gif', thumb: '0085-wQ2c4XD.jpg', equipment: 'barbell', target: 'glutes' },
       { name: 'جهاز دفع الأرجل (Leg Press)', muscle: 'الفخذ الأمامي', sets: 3, reps: '10–12', rir: '1–2', restS: 120, weight: null, mediaId: '0739', gif: '0739-10Z2DXU.gif', thumb: '0739-10Z2DXU.jpg', equipment: 'sled machine', target: 'glutes' },
       { name: 'ثني الأرجل جالساً (Seated Leg Curl)', muscle: 'الخلفيات', sets: 3, reps: '10–15', rir: '0–1', restS: 90, weight: null, mediaId: '0599', gif: '0599-Zg3XY7P.gif', thumb: '0599-Zg3XY7P.jpg', equipment: 'leverage machine', target: 'hamstrings' },
       { name: 'رفع سمانة واقفاً (توقف عميق بالأسفل)', muscle: 'السمانة', sets: 4, reps: '10–15', rir: '0–1', restS: 90, weight: null, mediaId: '1372', gif: '1372-8ozhUIZ.gif', thumb: '1372-8ozhUIZ.jpg', equipment: 'barbell', target: 'calves' },
@@ -610,7 +613,7 @@ export const planDays: PlanDay[] = [
   {
     session: 4, programDay: 5, name: 'سفلي (ب)', nameEn: 'Lower (B)', setsTotal: 19,
     exercises: [
-      { name: 'Trap Bar Deadlift أو Sumo (أو سحب من بلوكات)', muscle: 'الخلفيات', sets: 3, reps: '6–8', rir: '2', restS: 180, weight: null, mediaId: '0811', gif: '0811-jQGwmxN.gif', thumb: '0811-jQGwmxN.jpg', equipment: 'trap bar', target: 'glutes' },
+      { name: 'رفعة ميتة بالبار السداسي أو السومو (Trap Bar / Sumo)', muscle: 'الخلفيات', sets: 3, reps: '6–8', rir: '2', restS: 180, weight: null, mediaId: '0811', gif: '0811-jQGwmxN.gif', thumb: '0811-jQGwmxN.jpg', equipment: 'trap bar', target: 'glutes' },
       { name: 'سكوات بلغاري (Bulgarian Split Squat)', muscle: 'الفخذ الأمامي', sets: 3, reps: '8–12', rir: '1–2', restS: 120, weight: null, mediaId: '0410', gif: '0410-qx4fgX7.gif', thumb: '0410-qx4fgX7.jpg', equipment: 'dumbbell', target: 'quads' },
       { name: 'مد الأرجل (Leg Extension)', muscle: 'الفخذ الأمامي', sets: 3, reps: '10–15', rir: '0–1', restS: 90, weight: null, mediaId: '0585', gif: '0585-my33uHU.gif', thumb: '0585-my33uHU.jpg', equipment: 'leverage machine', target: 'quads' },
       { name: 'ثني الأرجل نائماً (Lying Leg Curl)', muscle: 'الخلفيات', sets: 3, reps: '10–12', rir: '0–1', restS: 90, weight: null, mediaId: '0586', gif: '0586-17lJ1kr.gif', thumb: '0586-17lJ1kr.jpg', equipment: 'leverage machine', target: 'hamstrings' },
