@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bulker — every screen opens</title>
+    <link rel="stylesheet" href="../../gallery/fonts.css" />
+    <style>
+      html, body { margin: 0; padding: 0; background: #070910; }
+      #root { width: 390px; height: 844px; overflow: hidden; display: flex; flex-direction: column; }
+      #root div { min-height: 0; }
+      * { box-sizing: border-box; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      /* the bundle reads process.env.EXPO_PUBLIC_* at module top level; esbuild only
+         substitutes process.env.NODE_ENV, so the browser needs the object to exist */
+      window.process = { env: {}, emit: function () {} };
+      /* every uncaught error and rejected promise is recorded with its message, so a
+         screen that throws before it paints is reported instead of showing blank */
+      window.__errors = [];
+      window.addEventListener('error', function (e) {
+        window.__errors.push((e.error && e.error.stack ? e.error.stack.split('\n').slice(0, 3).join(' | ') : e.message) || String(e.message));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        window.__errors.push('unhandled: ' + ((e.reason && e.reason.message) || String(e.reason)));
+      });
+      try {
+        localStorage.setItem('bulker.profile.v1', JSON.stringify({
+          name: 'محمد', age: 24, heightCm: 178, weightKg: 64.5, startWeightKg: 61.2,
+          activity: 'moderate', daysAvailable: 4, trainingDays: [6, 0, 1, 2],
+          trainingExperienceMonths: 3, sex: 'male', goalWeightKg: null, onboarded: true,
+        }));
+        localStorage.setItem('bulker.account.v1', 'skipped');
+        localStorage.setItem('bulker.plan.choice.v1', 'upperLower');
+      } catch (e) {}
+    </script>
+    <script src="./dist/app.js"></script>
+    <script>
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const q = (s) => document.querySelector(s);
+      /* the tab items are plain Pressables with no role attribute, so find the element
+         whose whole text is the label and sits in the bottom strip of the screen */
+      const byText = (t) => {
+        const all = [...document.querySelectorAll('div,button,span')].filter((e) => (e.textContent || '').trim() === t);
+        if (!all.length) return null;
+        const bar = all.filter((e) => e.getBoundingClientRect().top >= 700);
+        return (bar.length ? bar : all).sort((a, b) => b.getBoundingClientRect().top - a.getBoundingClientRect().top)[0];
+      };
+      /* the tab label is a Text inside the Pressable; dispatch on the text and on its
+         ancestors so whichever node carries the handler gets the gesture */
+      function pressChain(el) {
+        if (!el) return false;
+        let node = el;
+        for (let i = 0; i < 4 && node; i += 1) {
+          press(node);
+          node = node.parentElement;
+        }
+        return true;
+      }
+      function press(el) {
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+          const ev = type.indexOf('pointer') === 0
+            ? new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, isPrimary: true, button: 0 })
+            : new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 });
+          el.dispatchEvent(ev);
+        }
+        return true;
+      }
+      const log = [];
+      const visit = (name, ids) => {
+        const found = ids.map((id) => q('[data-testid="' + id + '"]')).find(Boolean);
+        const text = found ? (found.innerText || '').replace(/\s+/g, ' ').slice(0, 70) : '';
+        log.push([name, !!found, text, window.__errors.slice()]);
+        window.__errors.length = 0;
+      };
+      const back = async () => {
+        press(q('[data-testid="back"]'));
+        await sleep(800);
+      };
+      (async () => {
+        await sleep(1400);
+        log.push(['booted', !!q('[data-testid="home-scroll"]'), window.__errors.slice()]);
+        window.__errors.length = 0;
+
+        pressChain(byText('الخطة'));
+        await sleep(1000);
+        visit('plan', ['plan-screen', 'plan-generated']);
+        await back();
+        log.push(['afterPlanBack', !!q('[data-testid="home-scroll"]')]);
+
+        pressChain(byText('حسابي'));
+        await sleep(1000);
+        visit('profile', ['profile-screen']);
+        await back();
+        log.push(['afterProfileBack', !!q('[data-testid="home-scroll"]')]);
+
+        pressChain(byText('الخطوات'));
+        await sleep(1000);
+        visit('steps', ['steps-screen']);
+        await back();
+        log.push(['afterStepsBack', !!q('[data-testid="home-scroll"]')]);
+
+        log.push(['backHome', !!q('[data-testid="home-scroll"]'), window.__errors.slice()]);
+        window.__errors.length = 0;
+
+        press(q('[data-testid="fab"]'));
+        await sleep(1200);
+        visit('workout', ['workout-screen']);
+
+        document.title = 'RESULT ' + JSON.stringify(log);
+      })();
+    </script>
+  </body>
+</html>

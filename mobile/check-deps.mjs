@@ -9,11 +9,13 @@
  *
  * Run it before every build: `node check-deps.mjs`.
  */
+import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
 const pkg = JSON.parse(readFileSync(join(here, 'package.json'), 'utf8'));
 const declared = new Set([
   ...Object.keys(pkg.dependencies ?? {}),
@@ -123,6 +125,63 @@ if (escapes.length) {
   console.error('\nMetro is started inside mobile/: a path above it is not in the bundle.');
   console.error('Import the app\'s own copy instead (e.g. mobile/lib/i18n/format).');
   process.exit(1);
+}
+
+/* ---- a name used but never imported ---- *
+ *
+ * The steps screen shipped `countUnit(...)` with no import for it: every gate
+ * passed, the bundle built, and the screen died on `ReferenceError: countUnit is
+ * not defined` before it painted. esbuild and Metro both treat an unknown name as
+ * a global, so only a type checker sees it. This runs tsc for exactly that error
+ * class (TS2304/TS2552 - cannot find name) and ignores the rest, so the check is
+ * about names, not about a codebase-wide type cleanup.
+ *
+ * typescript is a devDependency; when it is not installed the check says so and
+ * steps aside instead of failing a build for a missing tool.
+ */
+const tsPkg = (() => {
+  try {
+    return require.resolve('typescript/package.json');
+  } catch {
+    return null;
+  }
+})();
+
+if (!tsPkg) {
+  console.log('· skipped the undefined-name check: typescript is not installed');
+} else {
+  const { execFileSync } = await import('node:child_process');
+  const { writeFileSync, mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const tsc = join(dirname(tsPkg), 'bin', 'tsc');
+  const dir = mkdtempSync(join(tmpdir(), 'bulker-tsc-'));
+  const cfg = join(dir, 'tsconfig.json');
+  writeFileSync(cfg, JSON.stringify({
+    compilerOptions: {
+      target: 'ES2020', module: 'ESNext', moduleResolution: 'bundler', jsx: 'react-jsx',
+      strict: false, skipLibCheck: true, esModuleInterop: true, allowSyntheticDefaultImports: true,
+      resolveJsonModule: true, allowImportingTsExtensions: true, noEmit: true, types: [],
+    },
+    include: [
+      join(here, 'App.tsx'), join(here, 'index.ts'),
+      join(here, 'gallery/**/*'), join(here, 'lib/**/*'),
+    ],
+  }, null, 2));
+  let out = '';
+  try {
+    execFileSync(process.execPath, [tsc, '-p', cfg], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (e) {
+    out = `${e.stdout ?? ''}${e.stderr ?? ''}`;
+  }
+  const undefinedNames = out.split('\n').filter((l) => /error TS(2304|2552)/.test(l));
+  if (undefinedNames.length) {
+    console.error('✘ these names are used but never defined or imported:\n');
+    for (const line of undefinedNames) console.error(`  ${line.replace(here + sep, '')}`);
+    console.error('\nAdd the import (or fix the typo). Metro treats an unknown name as a global,');
+    console.error('so this compiles and then throws ReferenceError when the screen paints.');
+    process.exit(1);
+  }
+  console.log('✔ no name is used without being defined or imported (tsc TS2304/TS2552: 0)');
 }
 
 console.log(`✔ ${files.length} files, every bare import is a declared dependency, every relative import stays inside mobile/`);
