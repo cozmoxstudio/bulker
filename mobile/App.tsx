@@ -30,7 +30,7 @@ import type { ActivityLevel } from './gallery/data';
 import { ProfileScreen } from './gallery/profile';
 import { AccountCard, AuthScreen } from './gallery/auth';
 import type { AuthMode } from './gallery/auth';
-import { upgradeToEmailPassword, signInWithPassword, linkedEmail, syncNow, pullAll } from './sync';
+import { upgradeToEmailPassword, signInWithPassword, linkedEmail, syncNow, pullAll, previewRemote, backupLocal } from './sync';
 import { PlanScreen } from './gallery/plan';
 import { PlanBuilder } from './gallery/plan-builder';
 import { GeneratedPlan } from './gallery/plan-generated';
@@ -68,6 +68,25 @@ const SCREEN_LABEL: Partial<Record<ScreenName, string>> = {
   picker: 'اختيار الخطة',
   'plan-builder': 'بناء الخطة',
 };
+
+
+/**
+ * Signing in on this device replaces what it holds with the account's rows.
+ *
+ * Two guards: an account with nothing on it is not "safe to overwrite" - it means
+ * the address was wrong, and wiping the phone for a typo is the worst thing this
+ * flow can do - and whatever is here is copied aside before anything is replaced.
+ */
+async function restoreFromServer(): Promise<{ ok: boolean; error?: string }> {
+  const preview = await previewRemote();
+  if (!preview.ok) return { ok: false, error: 'offline' };
+  if (preview.count === 0) return { ok: false, error: 'empty' };
+  await backupLocal();
+  const pulled = await pullAll({ overwrite: true });
+  if (!pulled.ok) return { ok: false, error: 'offline' };
+  void syncNow();
+  return { ok: true };
+}
 
 function Shell() {
   const [screen, setScreen] = useState<ScreenName>('home');
@@ -273,8 +292,9 @@ function Shell() {
                   },
                   signin: async (email, password) => {
                     const result = await signInWithPassword(email, password);
-                    if (result.ok) void pullAll({ overwrite: true }).then(() => syncNow());
-                    return result;
+                    if (!result.ok) return result;
+                    const restored = await restoreFromServer();
+                    return restored.ok ? result : { ok: false, error: restored.error };
                   },
                   google: async () => ({ ok: false, error: 'unavailable' }),
                 }}
@@ -309,8 +329,9 @@ function Shell() {
                         signin: async (email, password) => {
                           const result = await signInWithPassword(email, password);
                           // a new phone has nothing local, so the server is the source here
-                          if (result.ok) void pullAll({ overwrite: true }).then(() => syncNow());
-                          return result;
+                          if (!result.ok) return result;
+                          const restored = await restoreFromServer();
+                          return restored.ok ? result : { ok: false, error: restored.error };
                         },
                         savedTo: linkedEmail,
                       }}
@@ -408,8 +429,9 @@ function Shell() {
                     },
                     signin: async (email, password) => {
                       const result = await signInWithPassword(email, password);
-                      if (result.ok) void pullAll({ overwrite: true }).then(() => syncNow());
-                      return result;
+                      if (!result.ok) return result;
+                      const restored = await restoreFromServer();
+                      return restored.ok ? result : { ok: false, error: restored.error };
                     },
                     // Google needs an OAuth client on the project; until that exists the
                     // screen says so instead of opening a dead flow
