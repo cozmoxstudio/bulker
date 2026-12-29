@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bulker — التمرين</title>
+    <link rel="stylesheet" href="../../gallery/fonts.css" />
+    <style>
+      html, body { margin: 0; padding: 0; background: #070910; }
+      #root { width: 390px; height: 844px; overflow: hidden; }
+      * { box-sizing: border-box; }
+      #RESULT { position: fixed; left: 0; bottom: 0; z-index: 9999; color: #0f0; font: 10px monospace; background: #000; margin: 0; padding: 2px; max-width: 390px; white-space: pre-wrap; word-break: break-all; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>window.process = { env: {}, emit: function () {} };</script>
+    <script src="./dist/workout-shot.js"></script>
+    <script>
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const q = (s) => document.querySelector(s);
+      const txt = (id) => (q('[data-testid="' + id + '"]')?.innerText || '').replace(/\s+/g, ' ').trim();
+      const rect = (id) => {
+        const el = q('[data-testid="' + id + '"]');
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];
+      };
+      function press(el) {
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+          const ev = type.indexOf('pointer') === 0
+            ? new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, isPrimary: true, button: 0 })
+            : new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 });
+          el.dispatchEvent(ev);
+        }
+        return true;
+      }
+      const log = [];
+      const mode = new URLSearchParams(location.search).get('mode') || 'test';
+      (async () => {
+        await sleep(1200);
+        log.push(['onScreen', !!q('[data-testid="workout-screen"]')]); log.push(['rootRect', (function(){const r=q('#root').getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)];})()]);
+        log.push(['pageWidth', document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+        log.push(['image', rect('workout-ex-image')]);
+        log.push(['name', txt('workout-ex-name')]);
+        log.push(['nameRect', rect('workout-ex-name')]);
+        log.push(['count0', txt('workout-count')]);
+        log.push(['labels', ['workout-prev', 'workout-add-set', 'workout-next'].map((id) => txt(id))]);
+        log.push(['rects', ['workout-prev', 'workout-add-set', 'workout-next'].map((id) => rect(id))]);
+        if (mode === 'shot') {
+          document.title = 'RESULT ' + JSON.stringify(log);
+          return;
+        }
+        if (mode === 'state') {
+          // one set added and moved to the next exercise, so the shot shows the buttons in use
+          press(q('[data-testid="workout-add-set"]'));
+          await sleep(400);
+          press(q('[data-testid="workout-add-set"]'));
+          await sleep(400);
+          press(q('[data-testid="workout-next"]'));
+          await sleep(600);
+          document.title = 'RESULT ' + JSON.stringify([...log, ['stateName', txt('workout-ex-name')], ['stateCount', txt('workout-count')]]);
+          return;
+        }
+        press(q('[data-testid="workout-add-set"]'));
+        await sleep(500);
+        log.push(['afterAddSet', txt('workout-count')]);
+        press(q('[data-testid="workout-add-set"]'));
+        await sleep(500);
+        log.push(['afterAddSet2', txt('workout-count')]);
+        press(q('[data-testid="workout-next"]'));
+        await sleep(600);
+        log.push(['afterNext', txt('workout-ex-name')]);
+        log.push(['countAfterNext', txt('workout-count')]);
+        press(q('[data-testid="workout-prev"]'));
+        await sleep(600);
+        log.push(['afterPrev', txt('workout-ex-name')]);
+        log.push(['countAfterPrev', txt('workout-count')]);
+        // and once more to prove the last exercise disables التالي
+        for (let i = 0; i < 6; i++) { press(q('[data-testid="workout-next"]')); await sleep(250); }
+        log.push(['lastName', txt('workout-ex-name')]);
+        log.push(['nextDisabled', q('[data-testid="workout-next"]')?.getAttribute('aria-disabled')]);
+        const pre = document.createElement('pre');
+        pre.id = 'RESULT';
+        pre.textContent = 'RESULT ' + JSON.stringify(log);
+        document.body.appendChild(pre);
+      })();
+    </script>
+  </body>
+</html>

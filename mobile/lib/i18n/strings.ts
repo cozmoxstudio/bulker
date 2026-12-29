@@ -28,6 +28,8 @@ export const strings = {
   'screen.nutrition': { ar: 'التغذية', en: 'Nutrition' },
 
   'action.back': { ar: 'رجوع', en: 'Back' },
+  'action.prev': { ar: 'السابق', en: 'Previous' },
+  'action.next': { ar: 'التالي', en: 'Next' },
   'action.save': { ar: 'حفظ', en: 'Save' },
   'action.edit': { ar: 'تعديل', en: 'Edit' },
   'action.cancel': { ar: 'إلغاء', en: 'Cancel' },
@@ -194,6 +196,8 @@ export const strings = {
   'workout.noWeightsNote': { ar: 'الأوزان لسه مش محفوظة. الشاشة دي بتسجّل المجموعات اللي خلصتها في التمرين الحالي بس، ومش بتفتكر أوزان المرات اللي فاتت.', en: 'Weights are not stored yet: this screen records the sets you finish in the current session only, and does not claim to remember a weight from last time.' },
   'workout.finish': { ar: 'خلصت التمرين', en: 'Finish workout' },
   'workout.continue': { ar: 'كمّل', en: 'Continue' },
+  'workout.addSet': { ar: 'زود مجموعة', en: 'Add set' },
+  'workout.exerciseOf': { ar: '{n} من {m}', en: '{n} of {m}' },
   'account.title': { ar: 'حسابي', en: 'Account' },
   'account.noName': { ar: 'من غير اسم', en: 'No name' },
   'account.bmi': { ar: 'مؤشر كتلة الجسم', en: 'Body mass index' },
