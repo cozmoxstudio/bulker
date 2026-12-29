@@ -4,7 +4,8 @@ import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
 import { GlassPanel, GlassChip, PrimaryButton, SecondaryButton, BackGlyph, IconButton } from '../lib/index';
 import { useLang } from './lang';
-import { exerciseNameAr, muscleArabic } from './plan-arabic';
+import { exerciseArabic, exerciseNameAr, muscleArabic } from './plan-arabic';
+import { PlanStaleBanner } from './PlanStaleBanner';
 import type { Plan } from './plan-engine';
 
 /**
@@ -64,6 +65,33 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
     ? L(lang, `وبفاصل ${cardio.separation_hours} ساعات عن تمرين الحديد`, `${cardio.separation_hours} h away from lifting`)
     : L(lang, 'المرجع مش بيحدد مدة الكارديو', 'the reference sets no cardio length'));
   const goalRule = String(goalPlan.rule_ar ?? '') || L(lang, '—', '—');
+
+  /* Numbers the engine computed that no screen showed: uncovered muscles, muscles with no exercise
+     for the user's equipment, the shortfall against the target, and how much of the reference volume
+     the session time allows. Empty means the line (and the whole panel) is not drawn at all. */
+  const notCovered: string[] = Array.isArray(plan.not_covered) ? (plan.not_covered as string[]) : [];
+  const libraryGaps: string[] = Array.isArray(plan.library_gaps) ? (plan.library_gaps as string[]) : [];
+  const gapEntries = Object.entries((plan.gaps ?? {}) as Record<string, number>)
+    .filter(([, n]) => Number.isFinite(n) && n > 0)
+    .sort((a, b) => b[1] - a[1]);
+  const budget = (plan.volume_budget ?? {}) as { achievable?: number; evidence_target_total?: number; scale?: number };
+  const budgetShort = Number.isFinite(budget.scale) && Number(budget.scale) < 1
+    && Number.isFinite(budget.achievable) && Number.isFinite(budget.evidence_target_total);
+  const showNumbers = notCovered.length > 0 || libraryGaps.length > 0 || gapEntries.length > 0 || budgetShort;
+  /* Diagnostics carry English exercise names; the screen is Arabic, so each known name is swapped. */
+  const diagLines: string[] = (Array.isArray(plan.diagnostics) ? (plan.diagnostics as string[]) : [])
+    .map((line) => {
+      const withExercises = Object.keys(exerciseArabic)
+        .sort((a, b) => b.length - a.length)
+        .reduce((acc, en) => (acc.includes(en) ? acc.split(en).join(exerciseArabic[en]) : acc), String(line));
+      /* Muscle keys ("calves", "biceps") also appear inside the engine's sentences. */
+      return Object.keys(muscleArabic)
+        .sort((a, b) => b.length - a.length)
+        .reduce((acc, key) => (acc.includes(key) ? acc.split(key).join(muscleArabic[key]) : acc), withExercises);
+    });
+  const [showAllDiag, setShowAllDiag] = React.useState(false);
+  const diagShown = showAllDiag ? diagLines : diagLines.slice(0, 5);
+
   const injuries = (plan.profile.injuries ?? []).filter(Boolean);
   const excluded = plan.excluded_exercises ?? [];
   const shown = excluded.slice(0, 3).join('، ');
@@ -90,6 +118,9 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
           {L(lang, 'خطتك', 'Your plan')}
         </Text>
       </View>
+
+      {/* The plan against the profile as it is now: a banner, never a silent rebuild. */}
+      <PlanStaleBanner plan={plan} onNew={onNew} />
 
       <GlassPanel padding="xl" style={{ gap: 10 }}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
@@ -225,6 +256,86 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
           </Text>
         ) : null}
       </GlassPanel>
+
+
+      {showNumbers ? (
+        <GlassPanel testID="plan-numbers" padding="xl" style={{ gap: 6 }}>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
+            {L(lang, 'أرقام الخطة', 'Plan numbers')}
+          </Text>
+          {notCovered.length ? (
+            <>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang }}>
+                {L(lang, 'مفيش تمرين بالمستوى اللي عندك للعضلات دي', 'No exercise at your equipment level for')}
+              </Text>
+              {notCovered.map((m) => (
+                <Text key={`nc-${m}`} style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.text, writingDirection: lang }}>
+                  · {muscleArabic[m] ?? m}
+                </Text>
+              ))}
+            </>
+          ) : null}
+          {libraryGaps.length ? (
+            <>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang }}>
+                {L(lang, 'مفيش تمرين في المكتبة خالص لـ', 'Nothing in the library for')}
+              </Text>
+              {libraryGaps.map((m) => (
+                <Text key={`lg-${m}`} style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.text, writingDirection: lang }}>
+                  · {muscleArabic[m] ?? m}
+                </Text>
+              ))}
+            </>
+          ) : null}
+          {gapEntries.length ? (
+            <>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang }}>
+                {L(lang, 'الباقي عشان توصل لهدف الأسبوع', 'Still short of the weekly target')}
+              </Text>
+              {gapEntries.map(([m, n]) => (
+                <View key={`gp-${m}`} style={{ flexDirection: 'row', gap: 6 }}>
+                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.text, writingDirection: lang }}>
+                    · {muscleArabic[m] ?? m}
+                  </Text>
+                  <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang }}>
+                    {L(lang, `ناقص ${n} مجموعة`, `${n} sets short`)}
+                  </Text>
+                </View>
+              ))}
+            </>
+          ) : null}
+          {budgetShort ? (
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang, lineHeight: 20 }}>
+              {L(lang,
+                `وقت الجلسة بيسمح بـ${budget.achievable} مجموعة في الأسبوع، والمرجع بيطلب ${budget.evidence_target_total}. قلّل التمارين أو زوّد مدة الجلسة لو عايز تقفل الفرق.`,
+                `Session time allows ${budget.achievable} sets a week; the reference asks for ${budget.evidence_target_total}.`)}
+            </Text>
+          ) : null}
+        </GlassPanel>
+      ) : null}
+
+      {diagLines.length ? (
+        <GlassPanel testID="plan-why" padding="xl" style={{ gap: 6 }}>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
+            {L(lang, 'ليه الخطة كده', 'Why the plan looks like this')}
+          </Text>
+          {diagShown.map((line, i) => (
+            <Text key={`dg-${i}`} style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, lineHeight: 20, writingDirection: lang }}>
+              · {line}
+            </Text>
+          ))}
+          {diagLines.length > 5 ? (
+            <Text
+              onPress={() => setShowAllDiag(!showAllDiag)}
+              style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.textMuted, writingDirection: lang, paddingTop: 4 }}
+            >
+              {showAllDiag
+                ? L(lang, 'اقفل', 'Show less')
+                : L(lang, `و${diagLines.length - 5} كمان`, `and ${diagLines.length - 5} more`)}
+            </Text>
+          ) : null}
+        </GlassPanel>
+      ) : null}
 
       {plan.guidance.length ? (
         <GlassPanel padding="xl" style={{ gap: 6 }}>
