@@ -199,8 +199,12 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
                 to take, so the rules collapsed onto one line and the bars vanished */}
             <BarStrip
               values={weekSlots.map((w) => w.value ?? 0)}
+              /* A day with no entry is not a zero-litre day: it keeps its column and
+                 a dash, and gets no number, so the chart never invents a 0. */
+              missing={weekSlots.map((w) => w.value === null)}
               labels={weekSlots.map((w) => w.label)}
               height={196}
+              printAll
               target={TARGET / 1000}
               targetLabel={tr(lang, 'water.target', { a: dec(TARGET / 1000, 1) })}
               average={avgLitres}
