@@ -3,6 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import Svg, { Path, Circle, Line } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
 import { num, formatInt } from '../i18n/format';
+import { GrowBar, useEnterProgress } from './motion';
 
 /**
  * The app's chart grammar, one place.
@@ -179,10 +180,17 @@ export function BarStrip({
                      */
                     <View style={{ width: 14, height: 3, borderRadius: 1.5, backgroundColor: c.muted }} />
                   ) : (
-                    <View
+                    /*
+                     * The bar grows out of the baseline on mount, 28ms after the one
+                     * before it, so a week fills right to left like a draw. The
+                     * height is the same number it always was; only its arrival is
+                     * animated, and reduce-motion skips straight to the end.
+                     */
+                    <GrowBar
+                      height={typeof h === 'number' ? h : 2}
+                      delay={order.indexOf(i) * 28}
                       style={{
                         alignSelf: 'stretch',
-                        height: h,
                         borderTopLeftRadius: 3,
                         borderTopRightRadius: 3,
                         /*
@@ -243,7 +251,25 @@ export function HalfGauge({
   children?: React.ReactNode;
 }) {
   const c = usePlotColors();
-  const p = Math.max(0, Math.min(100, percent));
+  const target = Math.max(0, Math.min(100, percent));
+  /*
+   * The ring fills from zero on mount, in the same 480ms as the numbers count.
+   * It is the one element on the screen that answers "how much of today is done",
+   * so it should arrive as a fill, not as a finished arc.
+   */
+  const [p, setP] = React.useState(0);
+  React.useEffect(() => {
+    const start = Date.now();
+    const DURATION = 480;
+    let raf = 0;
+    const tick = () => {
+      const t = Math.min(1, (Date.now() - start) / DURATION);
+      setP(target * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
   const r = (size - stroke) / 2;
   const cx = size / 2;
   const cy = size / 2;
@@ -508,10 +534,11 @@ export function HourBuckets({
                 >
                   {short(v)}
                 </Text>
-                <View
+                <GrowBar
+                  height={h}
+                  delay={k * 22}
                   style={{
                     alignSelf: 'stretch',
-                    height: h,
                     borderTopLeftRadius: 2,
                     borderTopRightRadius: 2,
                     backgroundColor: i === peakIndex ? c.accent : v > 0 ? c.steel : c.track,

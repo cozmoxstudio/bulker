@@ -154,16 +154,26 @@ export function NumberField({
   step = 1,
   suffix,
   error,
+  placeholder = '—',
 }: {
-  value: number;
+  /**
+   * null is a real state and it is not zero: the field has no value yet. A form that
+   * opens on an invented number (25 years old, 175cm) puts a guess inside the plan
+   * the person is about to build, so an unanswered field stays unanswered until he
+   * touches it - and then it starts at the smallest value the field allows, not at
+   * a number we chose for him.
+   */
+  value: number | null;
   onChange: (n: number) => void;
   min?: number;
   max?: number;
   step?: number;
   suffix?: string;
   error?: boolean;
+  placeholder?: string;
 }) {
   const { tokens, direction } = useTheme();
+  const empty = value === null;
   const clamp = (n: number) => Math.max(min, Math.min(max, n));
   return (
     <View
@@ -180,7 +190,8 @@ export function NumberField({
     >
       <Pressable
         accessibilityLabel="ناقص"
-        onPress={() => onChange(clamp(value - step))}
+        disabled={empty}
+        onPress={() => onChange(clamp((value ?? min) - step))}
         style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}
       >
         <MinusGlyph size={12} color={tokens.color.textMuted} />
@@ -190,17 +201,17 @@ export function NumberField({
           style={{
             fontFamily: tokens.fonts.numerals,
             fontSize: tokens.type.bodyLg,
-            color: tokens.color.text,
+            color: empty ? tokens.color.textDim : tokens.color.text,
             fontVariant: ['tabular-nums'],
           }}
         >
-          {value}
+          {empty ? placeholder : value}
         </Text>
         {suffix ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim }}>{suffix}</Text> : null}
       </View>
       <Pressable
         accessibilityLabel="زائد"
-        onPress={() => onChange(clamp(value + step))}
+        onPress={() => onChange(empty ? min : clamp(value + step))}
         style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}
       >
         <PlusGlyph size={12} color={tokens.color.textMuted} />
