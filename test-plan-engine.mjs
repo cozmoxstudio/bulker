@@ -8,9 +8,11 @@
  * The grid is the contract: every ordinary profile must produce a plan or a readable refusal,
  * never an internal error, and no session may exceed its cap.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { reviewPlan, applyChangesToPlan } from './mobile/gallery/review-engine.ts';
 import { makeEngine } from './mobile/gallery/plan-engine.ts';
+import { strings } from './mobile/lib/i18n/strings.ts';
+import { exerciseArabic } from './mobile/gallery/plan-arabic.ts';
 import {
   tdeeFromLogs, emptyLogs, KCAL_PER_KG, addWeighIn, setIntakeDay, appendSetLog, setPain, setSleep,
   addWaist, latestWaist, latestPain, sleepAverage, weeklyWeightMeans, getLogs, resetLogs,
@@ -323,10 +325,61 @@ for (const tier of ['full_gym', 'rack_barbell_dumbbells', 'dumbbells_only', 'ban
 }
 
 // 10d. no coach jargon in text that reaches the user. The app is for ordinary people:
-// "deload", "RIR", "volume", "range", "straight sets" mean nothing to them.
+// "deload", "RIR", "volume", "range", "straight sets", "BMR", "BMI", "MRV" mean nothing to them.
+// The gate reads every sentence a person can reach: the string table (both languages), the review
+// messages, and the text fields the plan screen prints. Engine diagnostics, evidence and basis
+// strings are the audit trail, not copy, so they are not in this set - and a separate check below
+// proves they are never rendered.
 {
-  const BANNED = [/ديلود/, /\bRIR\b/, /Straight sets/i, /Top set/i, /Back-off/i, /\bالحجم\b/, /\bالنطاق\b/, /\bdeload\b/i];
-  const reviewTexts = [];
+  const BANNED = [
+    [/ديلود/, 'ديلود'],
+    [/\bRIR\b/, 'RIR'],
+    [/Straight sets/i, 'straight sets'],
+    [/Top set/i, 'top set'],
+    [/Back-off/i, 'back-off'],
+    [/\bالحجم\b/, 'الحجم'],
+    [/\bالنطاق\b/, 'النطاق'],
+    [/\bdeload\b/i, 'deload'],
+    [/\bBMR\b/, 'BMR'],
+    [/\bBMI\b/, 'BMI'],
+    [/\bMRV\b/, 'MRV'],
+    [/ميزانية الحجم/, 'ميزانية الحجم'],
+    [/التقسيمة/, 'التقسيمة'],
+    [/الكتلة الخالية من الدهن/, 'الكتلة الخالية من الدهن'],
+    [/مركّبات/, 'مركّبات'],
+    [/حجم تدريجي/, 'حجم تدريجي'],
+    // "deficit plan" - the sense Mohamed rejected. The approved "فاضل N قبل العجز" (reps left
+    // before you fail) is a different phrase and stays.
+    [/خطة عجز/, 'خطة عجز'],
+  ];
+  const texts = [];
+  const push = (id, text) => { if (typeof text === 'string' && text) texts.push({ id, text }); };
+
+  for (const [key, entry] of Object.entries(strings)) {
+    push(`strings.${key}`, entry.ar);
+    push(`strings.${key}.en`, entry.en);
+  }
+
+  const plan = engine.generate(base);
+  (plan.warnings ?? []).forEach((w, i) => push(`plan.warnings[${i}]`, w));
+  (plan.guidance ?? []).forEach((g, i) => push(`plan.guidance[${i}]`, g));
+  push('plan.progression.how_ar', plan.progression?.how_ar);
+  push('plan.progression.start_load_ar', plan.progression?.start_load_ar);
+  push('plan.deload.how_ar', plan.deload?.how_ar);
+  push('plan.deload.reactive_ar', plan.deload?.reactive_ar);
+  push('plan.nutrition.protein_g_per_kg', plan.nutrition?.protein_g_per_kg);
+  for (const [k, v] of Object.entries(plan.goal_plan ?? {})) push(`plan.goal_plan.${k}`, v);
+
+  // the refusals are copy too: a person reads them instead of a plan
+  const refusals = {
+    'refusal.underweight_fat_loss': { ...base, weight_kg: 45, goal: 'fat_loss' },
+    'refusal.age': { ...base, age: 16 },
+    'refusal.health': { ...base, health_flags: { heart: true } },
+  };
+  for (const [id, profile] of Object.entries(refusals)) {
+    try { push(id, engine.generate(profile).message); } catch (e) { push(id, e?.message); }
+  }
+
   resetLogs();
   for (let i = 0; i < 14; i += 1) {
     const d = new Date(Date.UTC(2026, 11, 29) - i * 86400000).toISOString().slice(0, 10);
@@ -335,13 +388,78 @@ for (const tier of ['full_gym', 'rack_barbell_dumbbells', 'dumbbells_only', 'ban
     setPain({ date: '2026-12-15', joint: 'knee_patellofemoral', score: 6 });
   }
   const rv = reviewPlan({ plan: engine.generate(base), logs: getLogs(), rules: JSON.parse(readFileSync(new URL('plan-rules.json', dir), 'utf8')), today: '2026-12-29' });
-  for (const m of rv.messages) reviewTexts.push({ id: m.id, text: m.text_ar });
-  for (const t of reviewTexts) {
-    for (const re of BANNED) {
-      checkJargon(!re.test(t.text), `jargon: ${t.id} still says ${re} -> ${t.text}`);
+  for (const m of rv.messages) {
+    push(`review.${m.id}`, m.text_ar);
+    push(`review.${m.id}.en`, m.text_en);
+  }
+
+  // Egyptian Arabic has no Persian letters. «سترابس» (straps) must be written with ب, not پ: the
+  // پ came in from the English word and reads as Farsi to an Egyptian reader.
+  const PERSIAN = /[\u067e\u0686\u0698\u06af\u06a9]/;
+  const persianIn = (text) => { const m = text.match(PERSIAN); return m ? m[0] : ''; };
+  // every string a person can read, wherever it is typed: the string table, the exercise names the
+  // workout data carries, and the whole app source with its comments stripped
+  const persianScope = new Set(texts.map((t) => t.text));
+  for (const name of Object.values(exerciseArabic)) persianScope.add(name);
+  for (const dir of ['gallery/', 'mobile/gallery/']) {
+    for (const f of readdirSync(new URL(`./${dir}`, import.meta.url))) {
+      if (!/\.(ts|tsx)$/.test(f)) continue;
+      const code = readFileSync(new URL(`./${dir}${f}`, import.meta.url), 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, ' ')
+        .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
+      for (const line of code.split('\n')) persianScope.add(line);
     }
   }
-  console.log(`jargon: ${reviewTexts.length} review messages carry no banned term`);
+  for (const text of persianScope) {
+    const ch = persianIn(text);
+    checkJargon(!ch, `jargon: Persian letter ${ch} in copy -> ${text.slice(0, 120)}`);
+  }
+
+  for (const item of texts) {
+    for (const [re, label] of BANNED) {
+      checkJargon(!re.test(item.text), `jargon: ${item.id} still says ${label} -> ${item.text}`);
+    }
+  }
+  // Hardcoded copy: a label typed straight into a .tsx never goes through the string table, which is
+  // exactly how "BMR" and "BMI" reached the screen. The sources are read with their comments
+  // stripped, so the code's own notes may still name these words; identifiers may not collide with
+  // the patterns (computeBmr, bmiOf), and "deload" is left out here because it is a field name.
+  const SOURCE_BANNED = BANNED.filter(([, label]) => label !== 'deload');
+  const sources = [
+    ...readdirSync(new URL('./mobile/gallery/', import.meta.url)).filter((f) => f.endsWith('.tsx')).map((f) => `mobile/gallery/${f}`),
+    'mobile/App.tsx',
+  ];
+  for (const file of sources) {
+    const code = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, ' ')
+      .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
+    for (const [re, label] of SOURCE_BANNED) {
+      const m = code.match(re);
+      const where = m ? code.slice(Math.max(0, (m.index ?? 0) - 40), (m.index ?? 0) + 40).replace(/\s+/g, ' ') : '';
+      checkJargon(!m, `jargon: ${file} hardcodes "${label}" -> ...${where}...`);
+    }
+    checkJargon(!persianIn(code), `jargon: ${file} uses a Persian letter`);
+  }
+  // An exercise name is copy too: the pool speaks English because the pictures are keyed by the
+  // English identity, but a person must never read "Deadlift" on their plan.
+  const exerciseNames = new Set();
+  for (const experience of ['novice', 'intermediate', 'advanced'])
+    for (const days_per_week of [2, 3, 4, 5, 6])
+      for (const equipment of ['full_gym', 'rack_barbell_dumbbells', 'dumbbells_only', 'bands_bodyweight'])
+        for (const goal of ['hypertrophy', 'hypertrophy_strength', 'recomp', 'fat_loss', 'general_health']) {
+          let plan;
+          try { plan = engine.generate({ ...base, experience, days_per_week, equipment, goal }); } catch { continue; }
+          for (const day of plan.days ?? []) for (const x of day.exercises ?? []) exerciseNames.add(x.name);
+        }
+  for (const name of exerciseNames) {
+    checkJargon(Boolean(exerciseArabic[name]), `jargon: exercise "${name}" has no Arabic name and would print in English`);
+    checkJargon(!persianIn(name), `jargon: exercise "${name}" uses a Persian letter`);
+  }
+  console.log(`jargon: ${exerciseNames.size} exercise names the grid can produce all have Arabic`);
+
+  console.log(`jargon: ${sources.length} screen sources carry no banned label`);
+
+  console.log(`jargon: ${texts.length} user-facing texts carry no banned term`);
 }
 
 // 10e. what the person accepted is applied to the plan itself, not just recorded.
