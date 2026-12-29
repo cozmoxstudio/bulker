@@ -113,7 +113,7 @@ export function ratioIsolate(done: string, total: string, unit?: string): string
 // A rep range is one LTR run for the same reason: inside an Arabic sentence the
 // bidi algorithm splits "8-10" at the hyphen and prints it as "10-8".
 export function rangeIsolate(lo: string | number, hi: string | number): string {
-  return `\u2066${num(lo)}-${num(hi)}\u2069`;
+  return `\u2066${num(lo)}\u2013${num(hi)}\u2069`;
 }
 
 /** "8-10" or "10" as one LTR run, so a rep range never flips or loses its top end. */

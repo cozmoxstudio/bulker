@@ -207,7 +207,7 @@ export function reviewPlan({
   const prescribed = new Map<string, { top: number; rir: number }>();
   for (const d of plan.days ?? []) {
     for (const x of d.exercises) {
-      const [lo, hi] = String(x.reps).split('-').map((v) => parseInt(v, 10));
+      const [lo, hi] = String(x.reps).split(/[-\u2013]/).map((v) => parseInt(v, 10));
       const top = Number.isFinite(hi) ? hi : lo;
       const rir = Number(String(x.rir).replace(/[^0-9.]/g, ''));
       if (Number.isFinite(top)) prescribed.set(x.name, { top, rir: Number.isFinite(rir) ? rir : 2 });

@@ -196,9 +196,18 @@ export function NumberField({
       >
         <MinusGlyph size={12} color={tokens.color.textMuted} />
       </Pressable>
-      <View style={{ flex: 1, flexDirection: dirRow(direction), alignItems: 'baseline', justifyContent: 'center', gap: 3 }}>
+      {/*
+        * The unit is its own column with a fixed width, and the number takes the
+        * rest and is aligned against it. Before this the whole group was centred,
+        * so "9 سنة" and "175 سم" put their units at three different x positions and
+        * a stack of fields looked ragged. The column width is wide enough for the
+        * longest unit in the app (كجم) at the caption size.
+        */}
+      <View style={{ flex: 1, flexDirection: dirRow(direction), alignItems: 'baseline', gap: 4 }}>
         <Text
           style={{
+            flex: 1,
+            textAlign: direction === 'rtl' ? 'right' : 'left',
             fontFamily: tokens.fonts.numerals,
             fontSize: tokens.type.bodyLg,
             color: empty ? tokens.color.textDim : tokens.color.text,
@@ -207,7 +216,19 @@ export function NumberField({
         >
           {empty ? placeholder : value}
         </Text>
-        {suffix ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim }}>{suffix}</Text> : null}
+        {suffix ? (
+          <Text
+            style={{
+              width: 34,
+              textAlign: direction === 'rtl' ? 'left' : 'right',
+              fontFamily: tokens.fonts.body,
+              fontSize: tokens.type.micro,
+              color: tokens.color.textDim,
+            }}
+          >
+            {suffix}
+          </Text>
+        ) : null}
       </View>
       <Pressable
         accessibilityLabel="زائد"

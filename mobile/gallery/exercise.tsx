@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, Image, ScrollView, Vibration } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
-import { num, formatInt, formatClock, repsIsolate, countUnit } from '../lib/i18n/format';
+import { num, formatInt, repsIsolate, countUnit } from '../lib/i18n/format';
 import {
   GlassPanel, SectionHeaderRow, IconButton, Stepper, TimerStepper, ChipToggle, PrimaryButton,
   CheckGlyph, CloseGlyph,
@@ -146,7 +146,7 @@ export function ExerciseTracker({
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text numberOfLines={2} style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{exerciseName(exercise, lang)}</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {`${exerciseMuscle(exercise, lang)} · ${tr(lang, 'ex.setsRest', { n: formatInt(exercise.sets), t: formatClock(exercise.restS), unit: countUnit(lang, exercise.sets, 'sets') })}`}
+            {`${exerciseMuscle(exercise, lang)} · ${tr(lang, 'ex.setsRest', { n: formatInt(exercise.sets), t: tr(lang, 'plan.restSec', { n: formatInt(exercise.restS) }), unit: countUnit(lang, exercise.sets, 'sets') })}`}
           </Text>
         </View>
         <View style={{ width: 32 }} />
@@ -168,7 +168,8 @@ export function ExerciseTracker({
             borderColor: t.color.accentLine,
           }}
         >
-          <Num size={30} color={t.color.accent}>{formatClock(restLeft)}</Num>
+          <Num size={30} color={t.color.accent}>{formatInt(restLeft)}</Num>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>{tr(lang, 'ex.secUnit')}</Text>
           <View style={{ flex: 1, gap: 1 }}>
             <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.accent }}>{tr(lang, 'ex.restRunning')}</Text>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{tr(lang, 'ex.setN', { n: String(selected + 1) })}</Text>
@@ -211,8 +212,7 @@ export function ExerciseTracker({
               {` ${tr(lang, 'ex.reps')}`}
             </Text>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-              {`${tr(lang, 'ex.rest')} `}
-              <Num size={11} color={t.color.textMuted}>{formatClock(exercise.restS)}</Num>
+              {tr(lang, 'plan.rest', { t: tr(lang, 'plan.restSec', { n: formatInt(exercise.restS) }) })}
             </Text>
             {/*
               * One target RIR, once. The week badge carries no number, and the
@@ -391,9 +391,7 @@ export function ExerciseTracker({
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {`${tr(lang, 'ex.rest')} `}
-            <Num size={11} color={t.color.textDim}>{formatClock(exercise.restS)}</Num>
-            {` · ${tr(lang, 'ex.restStartsOnLog')}`}
+            {`${tr(lang, 'plan.rest', { t: tr(lang, 'plan.restSec', { n: formatInt(exercise.restS) }) })} · ${tr(lang, 'ex.restStartsOnLog')}`}
           </Text>
         </View>
       </View>

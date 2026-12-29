@@ -66,7 +66,7 @@ if (old.status === 'ok') {
   check(old.power_sets_added === old.days.length, `age 66: power work in ${old.power_sets_added}/${old.days.length}`);
   check(old.days.every((d) => d.exercises[0]?.power === true), 'age 66: power work is not first');
   check(old.days.every((d) => d.exercises.every((x) => x.sets <= 3)), 'age 66: more than 3 sets on an exercise');
-  check(old.days.every((d) => d.exercises.every((x) => { const [a, b] = x.reps.split('-').map(Number); return x.mode === 'time' || (a >= 6 && b <= 12); })), 'age 66: reps outside the band 6-12');
+  check(old.days.every((d) => d.exercises.every((x) => { const [a, b] = x.reps.split(/[-–]/).map(Number); return x.mode === 'time' || (a >= 6 && b <= 12); })), 'age 66: reps outside the band 6-12');
   console.log(`age 66: protein ${old.nutrition.protein_g}g, power ${old.power_sets_added}/${old.days.length}`);
 }
 // 45-59 also gets its power set
@@ -92,13 +92,13 @@ const gh = engine.generate({ ...base, goal: 'general_health' });
 check(gh.status === 'ok' && gh.days.length <= 3, 'general_health: more than 3 sessions');
 if (gh.status === 'ok') {
   check(gh.days.every((d) => d.exercises.every((x) => x.sets >= 2 && x.sets <= 3)), 'general_health: sets outside 2-3');
-  check(gh.days.every((d) => d.exercises.every((x) => { const [a, b] = x.reps.split('-').map(Number); return x.mode === 'time' || (a >= 8 && b <= 15); })), 'general_health: reps outside 8-15');
+  check(gh.days.every((d) => d.exercises.every((x) => { const [a, b] = x.reps.split(/[-–]/).map(Number); return x.mode === 'time' || (a >= 8 && b <= 15); })), 'general_health: reps outside 8-15');
 }
 const hs = engine.generate({ ...base, goal: 'hypertrophy_strength' });
 check(hs.status === 'ok', 'hypertrophy_strength: no plan');
 if (hs.status === 'ok') {
-  const [a, b] = hs.days[0].exercises[0].reps.split('-').map(Number);
-  check(a >= 3 && b <= 6, `hypertrophy_strength: main lift ${hs.days[0].exercises[0].reps} not 3-6`);
+  const [a, b] = hs.days[0].exercises[0].reps.split(/[-–]/).map(Number);
+  check(a >= 3 && b <= 6, `hypertrophy_strength: main lift ${hs.days[0].exercises[0].reps} not 3–6`);
 }
 const rc = engine.generate({ ...base, experience: 'novice', goal: 'recomp' });
 check(rc.status === 'ok' && JSON.stringify(rc.targets) === JSON.stringify(engine.generate({ ...base, experience: 'intermediate', goal: 'recomp' }).targets), 'recomp: volume is not the intermediate optimum');
@@ -452,13 +452,17 @@ for (const tier of ['full_gym', 'rack_barbell_dumbbells', 'dumbbells_only', 'ban
   // An exercise name is copy too: the pool speaks English because the pictures are keyed by the
   // English identity, but a person must never read "Deadlift" on their plan.
   const exerciseNames = new Set();
+  const rangeValues = new Set();
   for (const experience of ['novice', 'intermediate', 'advanced'])
     for (const days_per_week of [2, 3, 4, 5, 6])
       for (const equipment of ['full_gym', 'rack_barbell_dumbbells', 'dumbbells_only', 'bands_bodyweight'])
         for (const goal of ['hypertrophy', 'hypertrophy_strength', 'recomp', 'fat_loss', 'general_health']) {
           let plan;
           try { plan = engine.generate({ ...base, experience, days_per_week, equipment, goal }); } catch { continue; }
-          for (const day of plan.days ?? []) for (const x of day.exercises ?? []) exerciseNames.add(x.name);
+          for (const day of plan.days ?? []) for (const x of day.exercises ?? []) {
+            exerciseNames.add(x.name);
+            for (const v of [x.reps, x.rir]) if (typeof v === 'string' || typeof v === 'number') rangeValues.add(String(v));
+          }
         }
   for (const name of exerciseNames) {
     checkJargon(Boolean(exerciseArabic[name]), `jargon: exercise "${name}" has no Arabic name and would print in English`);
@@ -554,6 +558,19 @@ for (const tier of ['full_gym', 'rack_barbell_dumbbells', 'dumbbells_only', 'ban
   checkJargon(!/أقل أوزان/.test(firstLine), `why: the first exercise is described as the lightest -> ${firstLine}`);
   console.log(`why: ${whyLines.size} exercise descriptions carry no coach word`);
 
+  // One range separator, everywhere: an en dash (8–12). A hyphen between two digits is a minus
+  // sign or a keyboard slip, and mixing the two reads as two different products on two screens.
+  const HYPHEN_RANGE = /[0-9\u0660-\u0669]-[0-9\u0660-\u0669]/;
+  // The workout program's own ranges live in data.ts, not in the engine output.
+  for (const m of workoutData.matchAll(/reps: '([^']+)'/g)) rangeValues.add(m[1]);
+  for (const m of workoutData.matchAll(/rir: '([^']+)'/g)) rangeValues.add(m[1]);
+  const rangeCopy = new Set([...rangeValues, ...texts.map((t) => t.text), ...whyLines, ...exerciseNames]);
+  for (const line of rangeCopy) {
+    const m = line.match(HYPHEN_RANGE);
+    checkJargon(!m, `ranges: "${line}" uses a hyphen in "${m ? m[0] : ''}" - the range separator is an en dash`);
+  }
+  console.log(`ranges: ${rangeCopy.size} displayed values use the en dash, never a hyphen`);
+
   console.log(`jargon: ${texts.length} user-facing texts carry no banned term`);
 }
 
@@ -596,5 +613,6 @@ console.log(jargonFails.length
   ? `JARGON GATE: FAILED (${jargonFails.length}/${jargonChecks})`
   : `JARGON GATE: PASSED (${jargonChecks}/${jargonChecks})`);
 if (fails.length) console.log(`FAILURES:\n - ${fails.join('\n - ')}`);
+if (jargonFails.length) console.log(`JARGON FAILURES:\n - ${jargonFails.join('\n - ')}`);
 console.log(engineFails === 0 ? 'ENGINE CHECKS PASSED' : `ENGINE CHECKS FAILED (${engineFails})`);
-process.exit(fails.length ? 1 : 0);
+process.exit(fails.length || jargonFails.length ? 1 : 0);

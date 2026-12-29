@@ -20,10 +20,14 @@ import { PlanPicker } from './plan-pick';
  * repeats on every set.
  */
 
-const fmtRest = (s: number, lang: 'ar' | 'en') =>
-  s >= 120
-    ? tr(lang, 'plan.restMin', { n: num((s / 60).toFixed(s % 60 === 0 ? 0 : 1)) })
-    : tr(lang, 'plan.restSec', { n: formatInt(s) });
+/*
+ * Rest, in seconds, on every screen.
+ *
+ * This used to switch to minutes above two minutes («2.5 د») while the exercise
+ * screen ran a mm:ss clock and short rests said «61 ث». One number, three shapes.
+ * A rest is counted in seconds on a phone, so the plan says «150 ث» too.
+ */
+const fmtRest = (s: number, lang: 'ar' | 'en') => tr(lang, 'plan.restSec', { n: formatInt(s) });
 
 export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () => void; onOpenExercise?: (ex: PlanExercise) => void; onBuild?: () => void } = {}) {
   const t = useTokens();
