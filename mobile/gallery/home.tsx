@@ -8,8 +8,9 @@ import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
   PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num,
 } from '../lib/index';
-import { weekDaysFor, todayIndex, waterCupMl, waterSegmentsFor, computeTargets, computeWater, todaySession } from './data';
+import { weekDaysFor, todayIndex, waterCupMl, waterSegmentsFor, computeTargets, computeWater } from './data';
 import { useLang } from './lang';
+import { useTodaySession, useNextSession } from './plan-source';
 import { t as tr } from '../lib/i18n/strings';
 import { useProfile, waterTargetFor, useMeals, mealTotals, waterTargetMl, useWater, waterMlTotal, logWater, useSetsToday, setsDoneTotal, usePlanChoice, useWeightHistory, useSetsHistory } from './store';
 import { useStepsWeek, seriesFromLog } from './measure';
@@ -199,7 +200,10 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   const planChoice = usePlanChoice();
   const sets = useSetsToday();
   const doneSets = setsDoneTotal(sets);
-  const totalSets = todaySession.exercises.reduce((sum, e) => sum + e.sets, 0);
+  /* The built plan when there is one, so «تمرين النهارده» is the session he was
+     actually given and not the document's first day. */
+  const { session } = useTodaySession();
+  const totalSets = session.exercises.reduce((sum, e) => sum + e.sets, 0);
   const steps = useStepsWeek();
   const stepsToday = steps.slots[steps.slots.length - 1]?.value ?? null;
   const eatenKcal = mealTotals(useMeals()).kcal;
@@ -502,13 +506,16 @@ function WeightCard() {
   );
 }
 
-function SessionCard({ rest }: { rest: boolean }) {
+function SessionCard({ rest, onOpenPlan }: { rest: boolean; onOpenPlan?: () => void }) {
   const t = useTokens();
   const lang = useLang();
   const planChoice = usePlanChoice();
   const sets = useSetsToday();
   const doneSets = setsDoneTotal(sets);
-  const totalSets = todaySession.exercises.reduce((sum, e) => sum + e.sets, 0);
+  /* The built plan when there is one: «تمرين النهارده» is the session he was given. */
+  const { session } = useTodaySession();
+  const next = useNextSession();
+  const totalSets = session.exercises.reduce((sum, e) => sum + e.sets, 0);
   const caption = { fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim } as const;
 
   /*
@@ -533,7 +540,7 @@ function SessionCard({ rest }: { rest: boolean }) {
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-            {rest ? tr(lang, 'home.restDay') : tr(lang, 'home.todaysSession')}
+            {rest ? tr(lang, 'home.today') : tr(lang, 'home.todaysSession')}
           </Text>
           {rest ? null : (
             <Text style={caption}>
@@ -557,28 +564,51 @@ function SessionCard({ rest }: { rest: boolean }) {
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>
-              {rest ? tr(lang, 'home.lightWalk') : lang === 'ar' ? todaySession.name : todaySession.nameEn ?? todaySession.name}
+              {rest ? tr(lang, 'home.restDay') : lang === 'ar' ? session.name : session.nameEn ?? session.name}
             </Text>
             <Text style={caption}>
-              <Num size={11} color={t.color.textMuted}>{int(rest ? 0 : todaySession.exercises.length)}</Num>
-              {rest ? ` ${tr(lang, 'home.dayOffPlan')}` : ` ${tr(lang, 'home.exercisesWord')}`}
+              {rest
+                ? next
+                  ? tr(lang, 'home.nextSession', {
+                      name: lang === 'ar' ? next.session.name : next.session.nameEn ?? next.session.name,
+                      when: next.daysAway === 1 ? tr(lang, 'home.tomorrow') : tr(lang, 'home.inDays', { n: num(next.daysAway) }),
+                    })
+                  : tr(lang, 'home.dayOffPlan')
+                : (
+                  <Text>
+                    <Num size={11} color={t.color.textMuted}>{int(session.exercises.length)}</Num>
+                    {` ${tr(lang, 'home.exercisesWord')}`}
+                  </Text>
+                )}
             </Text>
           </View>
         </View>
-        <View
-          style={{
-            height: 44, borderRadius: t.radius.md,
-            backgroundColor: rest ? 'transparent' : t.color.accent,
-            borderWidth: rest ? 1 : 0,
-            borderColor: t.color.accentLine,
-            alignItems: 'center', justifyContent: 'center',
-            flexDirection: 'row', gap: 6,
-          }}
-        >
-          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: rest ? t.color.accent : t.color.textInverse }}>
-            {rest ? tr(lang, 'home.logLightActivity') : doneSets > 0 ? tr(lang, 'home.continueWorkout') : tr(lang, 'fab.start')}
-          </Text>
-        </View>
+        {rest ? (
+          /* A rest day offers no start button: it names the session it is resting
+             towards, and a plain link to the plan. Nothing here promises a screen. */
+          <View style={{ gap: 6 }}>
+            {onOpenPlan ? (
+              <Pressable testID="home-open-plan" accessibilityRole="button" onPress={onOpenPlan} style={{ paddingVertical: 4 }}>
+                <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.accent }}>
+                  {tr(lang, 'home.seePlan')}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : (
+          <View
+            style={{
+              height: 44, borderRadius: t.radius.md,
+              backgroundColor: t.color.accent,
+              alignItems: 'center', justifyContent: 'center',
+              flexDirection: 'row', gap: 6,
+            }}
+          >
+            <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: t.color.textInverse }}>
+              {doneSets > 0 ? tr(lang, 'home.continueWorkout') : tr(lang, 'fab.start')}
+            </Text>
+          </View>
+        )}
       </View>
     </GlassPanel>
   );
@@ -634,12 +664,27 @@ function Logo() {
   return <Image source={require('./assets/logo-mark.png')} style={{ width: 26, height: 33 }} resizeMode="contain" />;
 }
 
-function TopControls() {
+function TopControls({ onOpenProfile }: { onOpenProfile?: () => void }) {
   const t = useTokens();
   const lang = useLang();
+  const [profile] = useProfile();
+  /* The initials of the name he typed. This slot used to print the millilitre unit
+     («مل») because it asked the string table for a unit instead of a letter. */
+  const initials = (profile.name ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('');
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <View
+      {/* The avatar slot takes his photo; initials until the file lands, and the
+          circle opens حسابي so it is a control and not a decoration. */}
+      <Pressable
+        testID="home-avatar"
+        accessibilityRole="button"
+        onPress={() => onOpenProfile?.()}
         style={{
           width: 36, height: 36, borderRadius: 18,
           backgroundColor: t.color.glassFill,
@@ -647,19 +692,8 @@ function TopControls() {
           alignItems: 'center', justifyContent: 'center',
         }}
       >
-        <BellGlyph color={t.color.text} />
-      </View>
-      {/* The avatar slot takes his photo; initials until the file lands. */}
-      <View
-        style={{
-          width: 36, height: 36, borderRadius: 18,
-          backgroundColor: t.color.glassFill,
-          borderWidth: 1, borderColor: t.color.glassBorder,
-          alignItems: 'center', justifyContent: 'center',
-        }}
-      >
-        <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: t.color.text }}>{tr(lang, 'unit.ml')}</Text>
-      </View>
+        <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: t.color.text }}>{initials || '·'}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -690,6 +724,7 @@ export function Home({
   const [profile] = useProfile();
   // The greeting names a session only when he has chosen a plan.
   const planChoice = usePlanChoice();
+  const { session } = useTodaySession();
   // The day's water is the store's, the same one التغذية and سجل المياه write to.
   const water = useWater();
   const waterMl = waterMlTotal(water);
@@ -748,7 +783,7 @@ export function Home({
           <View style={{ flex: 1, paddingTop: 52, paddingHorizontal: 18 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Logo />
-              <TopControls />
+              <TopControls onOpenProfile={() => go?.('profile')} />
             </View>
             <View style={{ flex: 1 }} />
             <View style={{ gap: 2, marginBottom: 24 }}>
@@ -761,7 +796,7 @@ export function Home({
                 {greetingFor(profile.name, lang)}
               </Text>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-                {rest ? tr(lang, 'home.restDay') : planChoice === null ? tr(lang, 'home.noPlan') : tr(lang, 'home.sessionNamed', { name: lang === 'ar' ? todaySession.name : todaySession.nameEn ?? todaySession.name })}
+                {rest ? tr(lang, 'home.restDay') : planChoice === null ? tr(lang, 'home.noPlan') : tr(lang, 'home.sessionNamed', { name: lang === 'ar' ? session.name : session.nameEn ?? session.name })}
               </Text>
             </View>
           </View>
@@ -777,13 +812,15 @@ export function Home({
               <WaterCard ml={waterMl} target={waterTargetFor(profile)} onAdd={addWater} added={waterAdded} />
             </Pressable>
           </View>
-          <Pressable testID="home-steps" accessibilityRole="button" onPress={() => go?.('steps-gate')}>
+          {/* The steps screen says what is allowed and offers «اسمح» itself, so the
+              card no longer detours to the gate even when the permission is granted. */}
+          <Pressable testID="home-steps" accessibilityRole="button" onPress={() => go?.('steps')}>
             <StepsCard onOpenDay={() => go?.('steps')} />
           </Pressable>
           <View testID="home-week"><WeekCard /></View>
           <WeightCard />
           <Pressable testID="home-session" accessibilityRole="button" onPress={() => go?.(rest ? 'stack' : 'workout')}>
-            <SessionCard rest={rest} />
+            <SessionCard rest={rest} onOpenPlan={() => go?.('plan')} />
           </Pressable>
           <CoachCard rest={rest} />
           {/* room for the floating workout button, which is not a tab */}
@@ -814,7 +851,7 @@ export function Home({
           { label: tr(lang, 'tab.steps'), icon: <TrendIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('steps') },
           { label: tr(lang, 'tab.profile'), icon: <PersonIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('profile') },
         ]}
-        fab={{ label: rest ? tr(lang, 'fab.logActivity') : tr(lang, 'fab.start'), icon: <DumbbellIcon size={22} color={t.color.text} />, onPress: () => go?.(rest ? 'stack' : 'workout'), tone: 'neutral' }}
+        fab={{ label: rest ? tr(lang, 'fab.logActivity') : tr(lang, 'fab.start'), icon: <DumbbellIcon size={22} color={t.color.text} />, onPress: () => go?.(rest ? 'plan' : 'workout'), tone: 'neutral' }}
         fabInline
         style={{ position: 'absolute', left: 0, right: 0, bottom: bottomInset }}
       />

@@ -6,6 +6,8 @@ import { GlassPanel, GlassChip, PrimaryButton, SecondaryButton, BackGlyph, IconB
 import { useLang } from './lang';
 import { exerciseNameAr, muscleArabic } from './plan-arabic';
 import type { Plan } from './plan-engine';
+import { planIsStale } from './plan-source';
+import { useProfile } from './store';
 
 /**
  * خطتك — the plan the engine just built, session by session.
@@ -37,6 +39,9 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
   const lang = useLang();
   const tabBarInset = useTabBarInset();
   const [open, setOpen] = React.useState<number>(0);
+  const [profile] = useProfile();
+  /* The plan in hand against the profile now: a banner, never a silent rebuild. */
+  const stale = planIsStale(plan, profile as unknown as Record<string, unknown>);
   const totalSets = plan.days.reduce((s, d) => s + d.exercises.reduce((a, x) => a + x.sets, 0), 0);
   const nutrition = plan.nutrition as Record<string, number>;
   /* A declared injury no longer stops the plan; it either leaves exercises out or,
@@ -69,6 +74,25 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
         </Text>
       </View>
 
+      {/* Built on numbers he has since changed. It says so instead of quietly
+          rebuilding: a plan that changes under him is worse than one that is out
+          of date and says it. */}
+      {stale ? (
+        <GlassPanel testID="plan-stale" padding="lg" intensity={50}>
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
+              {L(lang, 'خطتك اتبنت على أرقام قديمة', 'Your plan was built on older numbers')}
+            </Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: 21, writingDirection: lang }}>
+              {L(lang,
+                'الوزن أو أيام التمرين أو الهدف اتغيّر بعد ما اتبنت الخطة دي. ابنِ خطة جديدة تاخد الأرقام الجديدة.',
+                'Your weight, training days or goal changed after this plan was built. Build a new one from the new numbers.')}
+            </Text>
+            <PrimaryButton testID="plan-stale-rebuild" label={L(lang, 'ابنِ خطة جديدة', 'Build a new plan')} onPress={() => onNew?.()} fullWidth />
+          </View>
+        </GlassPanel>
+      ) : null}
+
       <GlassPanel padding="xl" style={{ gap: 10 }}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
           {SPLIT_AR[plan.split] ?? plan.split}
@@ -81,8 +105,8 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, lineHeight: 21, writingDirection: lang }}>
           {L(lang,
-            'الخطة دي اتبنت على إجاباتك انت: الخبرة والأدوات والهدف وطول الجلسة. لو غيّرت أي إجابة، الخطة بتتغير معاها.',
-            'This plan is built from your own answers: experience, equipment, goal and session length. Change an answer and the plan changes with it.')}
+            'الخطة دي اتبنت على إجاباتك انت: الخبرة والأدوات والهدف وطول الجلسة. لو غيّرت أي إجابة، الخطة ما بتتغيّرش لوحدها — ابني خطة جديدة من الزرار اللي تحت.',
+            'This plan is built from your own answers: experience, equipment, goal and session length. Changing an answer does not change it on its own - build a new one with the button below.')}
         </Text>
         {injuryNote ? (
           <Text testID="plan-injury-note" style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: 21, writingDirection: lang }}>
