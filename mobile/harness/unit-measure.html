@@ -13,7 +13,9 @@
     <script src="./dist/unit-measure.js"></script>
     <script>
       // measure after layout settles, then write the numbers into the page so
-      // `chrome --headless --dump-dom` can read them without a driver
+      // `chrome --headless --dump-dom` can read them without a driver.
+      // Everything is also expressed relative to the row, so the numbers do not
+      // depend on where the page happens to be scrolled.
       setTimeout(() => {
         const leaves = () => [...document.querySelectorAll('div,span')].filter((e) => e.children.length === 0);
         const exact = (t) => leaves().filter((e) => (e.textContent || '').trim() === t).pop();
@@ -24,18 +26,26 @@
         ];
         const out = [];
         for (const r of rows) {
+          const row = document.querySelector('[data-testid="' + r.id + '"]');
           const n = exact(r.num);
           const u = exact(r.unit);
-          if (!n || !u) { out.push({ row: r.id, error: 'not found' }); continue; }
+          if (!row || !n || !u) { out.push({ row: r.id, error: 'not found' }); continue; }
+          const rr = row.getBoundingClientRect();
           const nr = n.getBoundingClientRect();
           const ur = u.getBoundingClientRect();
+          const plus = row.querySelector('[aria-label="زائد"]');
+          const pr = plus ? plus.getBoundingClientRect() : null;
           out.push({
             row: r.id,
+            rowWidth: Math.round(rr.width),
+            rowRight: Math.round(rr.right),
             numberRight: Math.round(nr.right),
             unitLeft: Math.round(ur.left),
             unitRight: Math.round(ur.right),
             unitWidth: Math.round(ur.width),
-            gap: Math.round(nr.left - ur.right),
+            unitRightFromRowRight: Math.round(rr.right - ur.right),
+            gapNumberToUnit: Math.round(nr.left - ur.right),
+            gapUnitToPlus: pr ? Math.round(ur.left - pr.right) : null,
           });
         }
         document.getElementById('out').textContent = 'MEASURE ' + JSON.stringify(out);
