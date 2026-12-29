@@ -132,29 +132,6 @@ export async function askForSteps(): Promise<HealthStatus> {
   }
 }
 
-/** The last `days` daily totals, oldest first. Empty when the read fails. */
-export async function readStepsDays(days: number): Promise<number[]> {
-  const hc = loadModule();
-  if (!hc) return [];
-  try {
-    const out: number[] = [];
-    for (let i = days - 1; i >= 0; i -= 1) {
-      const start = new Date();
-      start.setDate(start.getDate() - i);
-      start.setHours(0, 0, 0, 0);
-      const end = new Date(start);
-      end.setHours(23, 59, 59, 999);
-      const { records } = await hc.readRecords('Steps', {
-        timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: end.toISOString() },
-      });
-      /* same merge as today: three apps writing one walk is one walk */
-      out.push(Array.isArray(records) ? dedupeSteps(records).deduped : 0);
-    }
-    return out;
-  } catch {
-    return [];
-  }
-}
 
 /**
  * One number from many overlapping records.
@@ -199,31 +176,15 @@ export function dedupeSteps(
   return { raw, deduped: Math.round(deduped), records: records.length };
 }
 
-/** Today's step total, or null when there is nothing honest to show. */
-export async function readTodaySteps(): Promise<number | null> {
-  const hc = loadModule();
-  if (!hc) return null;
-  try {
-    const start = new Date();
-    start.setHours(0, 0, 0, 0);
-    const { records } = await hc.readRecords('Steps', {
-      timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: new Date().toISOString() },
-    });
-    if (!Array.isArray(records) || records.length === 0) return 0;
-    return records.reduce((sum, r) => sum + (Number.isFinite(r.count) ? r.count : 0), 0);
-  } catch {
-    return null;
-  }
-}
 
 /**
  * The last `days` daily totals, oldest first, with `null` for a day the phone has
  * no records for. Each day is merged the same way today's number is, so a day
  * cannot read one thing on Home and another on the steps screen.
  *
- * `readStepsDays` above answers with 0 for a day it could not read, which is
- * indistinguishable from a day he walked nothing - and a chart cannot draw the
- * difference. This one keeps the distinction: `null` means no measurement.
+ * A day the phone could not read is `null`, never 0: a chart cannot draw the
+ * difference between "nothing recorded" and "walked nothing", and a number on a
+ * screen that says 0 when it means "unknown" is the lie this file exists to stop.
  */
 export async function readStepsWeek(days: number): Promise<(number | null)[]> {
   const hc = loadModule();
