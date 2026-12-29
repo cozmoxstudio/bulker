@@ -36,9 +36,10 @@ const SPLIT_AR: Record<string, string> = {
   ppl_x2: 'دفع / سحب / أرجل ×2',
 };
 
-const restLabel = (s: number, lang: 'ar' | 'en') => (s >= 120
-  ? `${Math.round(s / 60 * 10) / 10} ${L(lang, 'دقيقة راحة', 'min rest')}`
-  : `${s} ${L(lang, 'ثانية راحة', 's rest')}`);
+/* Rest is counted in seconds here too: the exercise screen says «150 ث», so the
+ * plan says «150 ث» instead of «2.5 دقيقة». Session length stays in minutes - that
+ * is how long the session is, not how long you stand between two sets. */
+const restLabel = (s: number, lang: 'ar' | 'en') => `${s} ${L(lang, 'ثانية راحة', 's rest')}`;
 
 export function GeneratedPlan({ plan: builtPlan, onBack, onNew, showReview = true }: { plan: Plan; onBack?: () => void; onNew?: () => void; showReview?: boolean }) {
   const t = useTokens();
