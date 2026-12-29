@@ -479,7 +479,7 @@ function WeightCard() {
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
-          <Text style={caption}>{tr(lang, 'home.readingsLogged', { n: int(points.length) })}</Text>
+          <Text style={caption}>{tr(lang, 'home.readingsLogged', { n: int(points.length), unit: countUnit(lang, points.length, 'readings') })}</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Num size={25}>{dec(last, 1)}</Num>

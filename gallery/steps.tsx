@@ -241,8 +241,8 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
               {both.records === 0
                 ? tr(lang, 'steps.noRecords')
                 : both.raw === both.deduped
-                  ? tr(lang, 'steps.noOverlap', { n: int(both.records) })
-                  : tr(lang, 'steps.overlap', { n: int(both.records), d: int(both.raw - both.deduped) })}
+                  ? tr(lang, 'steps.noOverlap', { n: int(both.records), unit: countUnit(lang, both.records, 'records') })
+                  : tr(lang, 'steps.overlap', { n: int(both.records), unit: countUnit(lang, both.records, 'records'), d: int(both.raw - both.deduped), dunit: countUnit(lang, both.raw - both.deduped, 'steps') })}
             </Text>
           </View>
         </GlassPanel>

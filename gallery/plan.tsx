@@ -108,7 +108,7 @@ export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () =>
           <Num size={t.type.title}>{formatInt(plan.daysPerWeek)}</Num>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'plan.daysPerWeek')}</Text>
           <View style={{ flex: 1 }} />
-          <GlassChip label={tr(lang, 'plan.weeks', { n: formatInt(plan.weeks) })} />
+          <GlassChip label={tr(lang, 'plan.weeks', { n: formatInt(plan.weeks), unit: countUnit(lang, plan.weeks, 'weeks') })} />
         </View>
         <View style={{ marginTop: 10, gap: 6 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -175,7 +175,7 @@ export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () =>
 
       <GlassPanel padding="lg" intensity={40}>
         <InfoRow label={tr(lang, 'plan.source')} value={tr(lang, 'plan.sourceValue')} />
-        <InfoRow label={tr(lang, 'plan.commitment')} value={tr(lang, 'plan.weeks', { n: formatInt(plan.weeks) })} />
+        <InfoRow label={tr(lang, 'plan.commitment')} value={tr(lang, 'plan.weeks', { n: formatInt(plan.weeks), unit: countUnit(lang, plan.weeks, 'weeks') })} />
       </GlassPanel>
     </ScrollView>
   );
