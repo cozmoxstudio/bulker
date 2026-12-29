@@ -145,7 +145,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{tr(lang, 'water.today')}</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {tr(lang, 'water.entries', { n: int(log.length) })}
+            {tr(lang, 'water.entries', { n: int(log.length), unit: countUnit(lang, log.length, 'entries') })}
           </Text>
         </View>
         <GlassPanel padding="xxs" intensity={45}>
