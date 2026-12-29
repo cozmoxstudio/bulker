@@ -105,7 +105,7 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
           {/* the counter read backwards in RTL: number first in reading order, then
               the unit, as one isolated run */}
           <View style={{ flex: 1 }} />
-          <GlassChip label={tr(lang, 'workout.nExercises', { n: formatInt(count) })} />
+          <GlassChip label={tr(lang, 'workout.nExercises', { n: formatInt(count), unit: countUnit(lang, count, 'exercises') })} />
         </View>
         <View style={{ marginTop: 10 }}>
           <ProgressBar percent={(doneSets / totalSets) * 100} />

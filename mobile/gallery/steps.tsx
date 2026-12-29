@@ -185,7 +185,7 @@ function WeightProgressCard() {
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
           {title}
-          <Text style={caption}>{tr(lang, 'home.readingsLogged', { n: formatInt(points.length) })}</Text>
+          <Text style={caption}>{tr(lang, 'home.readingsLogged', { n: formatInt(points.length), unit: countUnit(lang, points.length, 'readings') })}</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Num size={25}>{num(last.toFixed(1))}</Num>
@@ -196,7 +196,7 @@ function WeightProgressCard() {
           </Text>
         </View>
         <TrendLine values={points} start={first} height={58} showValue={false} caption="" />
-        <Text style={caption}>{tr(lang, 'steps.weightSpan', { n: formatInt(days) })}</Text>
+        <Text style={caption}>{tr(lang, 'steps.weightSpan', { n: formatInt(days), unit: countUnit(lang, days, 'days') })}</Text>
       </View>
     </GlassPanel>
   );
@@ -343,7 +343,7 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
           <View style={{ gap: 6 }}>
             <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'steps.mergedTitle')}</Text>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
-              {tr(lang, 'steps.overlap', { n: int(both.records), d: int(both.raw - both.deduped) })}
+              {tr(lang, 'steps.overlap', { n: int(both.records), unit: countUnit(lang, both.records, 'records'), d: int(both.raw - both.deduped), dunit: countUnit(lang, both.raw - both.deduped, 'steps') })}
             </Text>
           </View>
         </GlassPanel>
@@ -427,7 +427,7 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
             {missing.length > 0 ? (
               <View testID="hc-missing" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                 <Text style={{ flex: 1, fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textMuted, lineHeight: t.type.microSm * t.leading.normal }}>
-                  {tr(lang, 'hc.missing', { n: missing.length })}
+                  {tr(lang, 'hc.missing', { n: missing.length, unit: countUnit(lang, missing.length, 'typesBlocked') })}
                 </Text>
                 <Text
                   testID="hc-allow"

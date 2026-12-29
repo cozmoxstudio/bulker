@@ -503,7 +503,7 @@ function WeightCard({ onPress }: { onPress?: () => void }) {
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
-          <Text style={caption}>{tr(lang, 'home.readingsLogged', { n: int(points.length) })}</Text>
+          <Text style={caption}>{tr(lang, 'home.readingsLogged', { n: int(points.length), unit: countUnit(lang, points.length, 'readings') })}</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Num size={25}>{dec(last, 1)}</Num>
@@ -591,7 +591,7 @@ function SessionCard({ rest, onOpenPlan }: { rest: boolean; onOpenPlan?: () => v
                 ? next
                   ? tr(lang, 'home.nextSession', {
                       name: lang === 'ar' ? next.session.name : next.session.nameEn ?? next.session.name,
-                      when: next.daysAway === 1 ? tr(lang, 'home.tomorrow') : tr(lang, 'home.inDays', { n: num(next.daysAway) }),
+                      when: next.daysAway === 1 ? tr(lang, 'home.tomorrow') : tr(lang, 'home.inDays', { n: num(next.daysAway), unit: countUnit(lang, next.daysAway, 'days') }),
                     })
                   : tr(lang, 'home.dayOffPlan')
                 : (

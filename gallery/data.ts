@@ -305,7 +305,7 @@ export function planFor(p: Profile, lang: 'ar' | 'en' = 'ar'): PlanDecision {
   const bmiLine = ar
     ? `وزنك ${one(p.weightKg)} كجم على ${one(p.heightCm)} سم — ${bmi < 18.5 ? 'أقل من الطبيعي، فالأولوية إنك تزوّد وزنك' : 'داخل النطاق الطبيعي'}`
     : `You are ${one(p.weightKg)} kg at ${one(p.heightCm)} cm — ${bmi < 18.5 ? 'below normal, so the priority is putting weight on' : 'inside the normal range'}`;
-  const because = [ar ? `خبرتك ${p.trainingExperienceMonths} شهر — ${experience}` : `Experience ${p.trainingExperienceMonths} months — ${experience}`, daysLine, bmiLine];
+  const because = [ar ? `خبرتك ${p.trainingExperienceMonths} ${p.trainingExperienceMonths >= 3 && p.trainingExperienceMonths <= 10 ? 'شهور' : 'شهر'} — ${experience}` : `Experience ${p.trainingExperienceMonths} months — ${experience}`, daysLine, bmiLine];
   return { id, arabic, days, because, hasFullProgramme: id === 'upperLower' };
 }
 
@@ -399,7 +399,7 @@ export function coachingMessages(p: Profile, logs: Logs): CoachMessage[] {
     out.push({
       id: 'sleep',
       copy: 'حاول تنام من 7 لـ9 ساعات. قلة النوم حتى ليلة واحدة ممكن تأثر على بناء البروتين في العضلات.',
-      rule: `النوم المسجل ${logs.sleepHours} ساعة أقل من 7`,
+      rule: `النوم المسجل ${logs.sleepHours} ${logs.sleepHours >= 3 && logs.sleepHours <= 10 ? 'ساعات' : 'ساعة'} أقل من 7`,
       source: 'S1 §2',
     });
   }

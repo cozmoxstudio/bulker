@@ -122,7 +122,7 @@ export function MeasurePanel({ focus, onWeightLayout }: { focus?: string | null;
           <GhostButton testID="sleep-save" label="سجّل" onPress={() => setSleep({ date: dateKey(), hours: sleep })} />
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
-          {lastSleep ? `آخر تسجيل: ${num(lastSleep.hours)} ساعة · ${formatDate(lastSleep.date)}` : 'لسه مفيش تسجيل'}
+          {lastSleep ? `آخر تسجيل: ${num(lastSleep.hours)} ${countUnit(lang, lastSleep.hours, 'hours')} · ${formatDate(lastSleep.date)}` : 'لسه مفيش تسجيل'}
           {sleepWeek ? ` · متوسط آخر 7 ليالي: ${num(sleepWeek.avg)} ${countUnit(lang, sleepWeek.avg, 'hours')} (${num(sleepWeek.nights)} ${countUnit(lang, sleepWeek.nights, 'nights')})` : ''}
         </Text>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>

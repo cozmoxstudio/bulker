@@ -22,6 +22,7 @@
  */
 import { getProfile, getWaterLog, getWeightHistory, subscribeWater, trainingMinutesToday, waterMlTotal, waterTargetMl } from './store';
 import { getLang } from './lang';
+import { countUnit } from '../lib/i18n/format';
 import { waterCupMl } from './data';
 import { WATER_REMINDER_WINDOW, clockLabel, planWaterReminders, windowFromSleep, type DayWindow, type WaterDayState, type WaterPlan } from './water-reminders';
 import { readLastSleep } from './sleep-window';
@@ -218,7 +219,7 @@ function bodies(reading: LastReading | null) {
       body:
         steps === null
           ? ar(lang, 'شوف خطواتك قبل ما اليوم يخلص.', 'Check your steps before the day ends.')
-          : ar(lang, `آخر قراءة: ${steps} خطوة.`, `Last reading: ${steps} steps.`),
+          : ar(lang, `آخر قراءة: ${steps} ${countUnit(lang, steps, 'steps')}.`, `Last reading: ${steps} ${countUnit(lang, steps, 'steps')}.`),
     },
     summary: {
       title: ar(lang, 'ملخص اليوم', 'Today so far'),
@@ -227,8 +228,8 @@ function bodies(reading: LastReading | null) {
           ? ar(lang, 'افتح التطبيق تشوف يومك.', 'Open the app to see your day.')
           : ar(
               lang,
-              [steps === null ? null : `${steps} خطوة`, water === null ? null : `${water} مل مية`].filter(Boolean).join(' · '),
-              [steps === null ? null : `${steps} steps`, water === null ? null : `${water} ml water`].filter(Boolean).join(' · '),
+              [steps === null ? null : `${steps} ${countUnit(lang, steps, 'steps')}`, water === null ? null : `${water} مل مية`].filter(Boolean).join(' · '),
+              [steps === null ? null : `${steps} ${countUnit(lang, steps, 'steps')}`, water === null ? null : `${water} ml water`].filter(Boolean).join(' · '),
             ),
     },
   };

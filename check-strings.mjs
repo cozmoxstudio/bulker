@@ -35,7 +35,8 @@ for (let i = 0; i < sourceLines.length; i += 1) {
     j += 1;
     body += ' ' + sourceLines[j];
   }
-  defined.set(open[1], { ar: /\bar:\s*['"`]/.test(body), en: /\ben:\s*['"`]/.test(body) });
+  const arText = (body.match(/\bar:\s*'([^']*)'/) || body.match(/\bar:\s*"([^"]*)"/) || [])[1] ?? '';
+  defined.set(open[1], { ar: /\bar:\s*['"`]/.test(body), en: /\ben:\s*['"`]/.test(body), arText });
 }
 
 /* ---- the keys that are asked for ---- */
@@ -95,7 +96,30 @@ if (half.length) {
   lines.push(`strings: ${half.length} defined without both languages`);
   for (const key of half) lines.push(`  HALF ${key}`);
 }
-const ok = missing.length === 0 && half.length === 0;
+/*
+ * A number glued to a fixed noun.
+ *
+ * «6 تمرين» was on the workout chip while the language has a dual and a plural:
+ * 3-10 take تمارين, 11 and up go back to تمرين. A noun written into the copy can
+ * only be right for one band of numbers, so any sentence that counts something
+ * must take its noun from countUnit() as {unit}. This flags the ones that do not.
+ */
+const COUNTED = ['تمرين', 'مجموع', 'يوم', 'أسبوع', 'ساعة', 'دقيقة', 'وجبة', 'كوب', 'جزء',
+  'قياس', 'سجل', 'نوع', 'تسجيل', 'خطوة', 'شهر', 'ليلة', 'جلسة', 'تكرار', 'سعرة'];
+const glued = [];
+for (const [key, v] of defined) {
+  const text = v.arText ?? '';
+  if (!text.includes('{n}') || text.includes('{unit}')) continue;
+  const m = text.match(/\{n\}\s+([^\s{،.,)]+)/);
+  if (!m) continue;
+  if (COUNTED.some((noun) => m[1].startsWith(noun))) glued.push(`${key}  «${m[1]}»`);
+}
+if (glued.length) {
+  lines.push(`strings: ${glued.length} counts with a fixed noun (use {unit} + countUnit)`);
+  for (const g of glued.sort()) lines.push(`  PLURAL ${g}`);
+}
+
+const ok = missing.length === 0 && half.length === 0 && glued.length === 0;
 lines.push(ok ? 'STRINGS GATE: PASSED' : 'STRINGS GATE: FAILED');
 console.log(lines.join('\n'));
 process.exit(ok ? 0 : 1);
