@@ -12,7 +12,7 @@ import { ensureSession, userId, isPermanent, configured } from './supabase';
 
 export { syncNow, lastSync, pullAll, pushAll } from './mirror';
 export { userId, isPermanent, ensureSession, signOut, configured } from './supabase';
-export { sendEmailCode, verifyEmailCode, linkedEmail } from './supabase';
+export { upgradeToEmailPassword, signInWithPassword, linkedEmail } from './supabase';
 
 let started = false;
 
