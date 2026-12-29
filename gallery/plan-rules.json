@@ -102,12 +102,7 @@
    "sources": [
     "fragala2019",
     "bauer2013"
-   ],
-   "rep_range": [
-    6,
-    15
-   ],
-   "rep_range_note": "product decision: every lift stays inside 6-15 reps for 60+; the strength range stays 6-12, and isolation is not pushed to 20"
+   ]
   },
   "rule": "Multiply weekly sets by volume_multiplier, then round to whole sets. Never reduce below the minimum effective volume for the experience level."
  },
@@ -2683,5 +2678,165 @@
  "mrv_column": {
   "rule": "MRV is picked by how many sessions actually train that muscle in the plan, not by the number of training days: 2 sessions or fewer -> MRV at 2 sessions, 3 or more -> MRV at 4 sessions.",
   "not_modelled": "MV and MAV are carried in the table for reference but are not used. Only MEV (floor), MRV (ceiling) and the experience target are modelled."
+ },
+ "engine_mirror": {
+  "_note": "Not a reference section. Numbers the reference states in prose, copied here so the engine reads them instead of parsing text. Every entry names the reference key it comes from; nothing here is a new rule.",
+  "nutrition": {
+   "hypertrophy": {
+    "kcal_rule": "surplus per experience table",
+    "kcal_pick": "experience",
+    "protein": {
+     "basis": "bodyweight",
+     "g_per_kg": [
+      1.6,
+      2.2
+     ]
+    },
+    "source": "nutrition.goal_variants.hypertrophy (calories 'surplus per experience table', protein [1.6,2.2])"
+   },
+   "hypertrophy_strength": {
+    "kcal_rule": "surplus at the low end",
+    "kcal_pick": "low",
+    "protein": {
+     "basis": "bodyweight",
+     "g_per_kg": [
+      1.6,
+      2.2
+     ]
+    },
+    "source": "nutrition.goal_variants.hypertrophy_strength"
+   },
+   "recomp": {
+    "kcal_pct": [
+     -5,
+     5
+    ],
+    "protein": {
+     "basis": "bodyweight",
+     "g_per_kg": [
+      2.0,
+      2.4
+     ]
+    },
+    "source": "nutrition.goal_variants.recomp (calories 'maintenance +/- 5%', protein [2.0,2.4])"
+   },
+   "fat_loss": {
+    "kcal_pct": [
+     -20,
+     -10
+    ],
+    "protein": {
+     "basis": "ffm",
+     "g_per_kg": [
+      2.3,
+      3.1
+     ]
+    },
+    "rate_pct_bw_per_week": [
+     0.5,
+     1.0
+    ],
+    "source": "nutrition.goal_variants.fat_loss (calories 'deficit 10-20%', protein_g_per_kg_ffm [2.3,3.1], rate_pct_bw_per_week [0.5,1.0])"
+   },
+   "general_health": {
+    "kcal_pct": [
+     0,
+     0
+    ],
+    "protein": {
+     "basis": "bodyweight",
+     "g_per_kg": [
+      1.2,
+      1.6
+     ]
+    },
+    "source": "nutrition.goal_variants.general_health (calories 'maintenance', protein [1.2,1.6])"
+   }
+  },
+  "training": {
+   "hypertrophy": {
+    "source": "nutrition.goal_variants.hypertrophy.training = 'anchor program as written'"
+   },
+   "hypertrophy_strength": {
+    "top_sets": [
+     1,
+     2
+    ],
+    "accessory_reps": [
+     8,
+     15
+    ],
+    "source": "nutrition.goal_variants.hypertrophy_strength.training = 'main lifts 3-6 reps at 1-2 RIR, accessories 8-15; add 1-2 top sets before accessories'; rep_rir_rest_by_pattern.goal_overrides.hypertrophy_strength"
+   },
+   "recomp": {
+    "volume_from_experience": "intermediate",
+    "source": "nutrition.goal_variants.recomp.training = 'keep volume at the intermediate optimum; prioritise progression over calorie change'"
+   },
+   "fat_loss": {
+    "source": "nutrition.goal_variants.fat_loss.training = 'keep the same sets, drop RIR by 0 (train slightly further from failure) if recovery drops'; rep_rir_rest_by_pattern.goal_overrides.fat_loss.rir_bonus = 0"
+   },
+   "general_health": {
+    "max_sessions_per_week": 3,
+    "sets_per_exercise": [
+     2,
+     3
+    ],
+    "rep_range": [
+     8,
+     15
+    ],
+    "source": "nutrition.goal_variants.general_health.training = '2-3 full-body sessions, 2-3 sets per exercise, 8-15 reps'"
+   }
+  },
+  "mesocycle": {
+   "length_weeks": 12,
+   "length_source": "progression.exercise_lifetime = {min_weeks 6, max_weeks 12} and product length 8-12 weeks confirmed by Mohamed 29 Dec 2026",
+   "deload_weeks": {
+    "novice": [],
+    "intermediate": [
+     5,
+     9
+    ],
+    "advanced": [
+     4,
+     8
+    ]
+   },
+   "deload_source": "deload_practice.schedule_weeks = [5,9]; deload_practice.schedule = 'proactive every 4-8 weeks; advanced closer to 4'; deload_practice.beginners = 'a beginner in year one does not need a deload'",
+   "volume_factor": 0.55,
+   "volume_factor_source": "deload_practice.volume_factor = 0.55",
+   "deload_rir": [
+    4,
+    5
+   ],
+   "deload_rir_source": "deload.prescription.rir_target = [4,5]",
+   "deload_intensity_pct": [
+    5,
+    15
+   ],
+   "deload_intensity_source": "deload.prescription.intensity_reduction_pct = [5,15]",
+   "progression_source": "progression.primary_model = 'double_progression'; progression.load_step (upper 1.25-2.5 kg, lower 2.5-5 kg, 2-10%); progression_practice per experience",
+   "note": "length 12 weeks sits inside progression.exercise_lifetime 6-12 and inside the 8-12 weeks Mohamed approved on 29 Dec 2026"
+  },
+  "cardio": {
+   "sessions_per_week_pick": 2,
+   "minutes_pick": 20,
+   "separation_hours": 6,
+   "source": "session_structure.cardio = {sessions_per_week [2,4], minutes [20,40], separation_from_lifting_hours 6, type [brisk walking, stationary bike, incline treadmill]}; the engine takes the bottom of both ranges",
+   "steps_source": "session_structure.rest_day_activity.steps = [7000,10000]"
+  },
+  "power_work_45_59": {
+   "sets_pick": 2,
+   "reps": [
+    6,
+    10
+   ],
+   "load_pct_1rm": [
+    40,
+    60
+   ],
+   "source": "age_bands.45_59.rules = 'add 1-2 power sets per session (fast concentric intent, 40-60% 1RM)'; reps taken from age_bands.60+.power_work.reps [6,10] because the 45-59 rule states load and intent but no rep count",
+   "conflict": "age_bands.45_59.rules asks for 1-2 power sets and age_bands.60+.power_work.sets is [1,3], while session_limits.sets_per_exercise is [2,4]. 2 is the lowest count both allow, so the engine uses 2 and never 1."
+  }
  }
 }
