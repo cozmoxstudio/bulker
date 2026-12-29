@@ -14,6 +14,9 @@
  *  see `demoTargets` — which is the check that the engine matches the document.
  */
 
+import { engine as planEngine } from './plan-data';
+import { experienceFromMonths } from './plan-engine';
+
 export type DayState = 'done' | 'missed' | 'today' | 'rest' | 'upcoming';
 export type DayKind = 'training' | 'rest';
 
@@ -176,27 +179,57 @@ export type Targets = {
  * With the example profile this returns 1647.5 / 2554 / 383 / 2940 / 123 / 65 / 466 / 20.4 / 24.
  */
 export function computeTargets(p: Profile): Targets {
-  const bmr = roundTo(computeBmr(p), 0.1);
-  const tdee = Math.round(computeTdee(p));
-  const surplus = computeSurplus(p);
-  const kcal = roundTo(tdee + surplus, engineRules.rounding.kcal);
-
-  const proteinG = Math.round(clamp(p.weightKg * engineRules.protein.perKg, p.weightKg * engineRules.protein.minPerKg, p.weightKg * engineRules.protein.maxPerKg));
-  const fatG = Math.round(clamp(p.weightKg * engineRules.fat.perKg, p.weightKg * engineRules.fat.minPerKg, p.weightKg * engineRules.fat.maxPerKg));
-  const carbsG = Math.round((kcal - proteinG * 4 - fatG * 9) / 4);
-
+  const n = planEngine.nutrition(engineProfile(p));
   const bmi = roundTo(p.weightKg / Math.pow(p.heightCm / 100, 2), 0.1);
   const progressPct =
     p.goalWeightKg === null || p.goalWeightKg === p.startWeightKg
       ? null
       : Math.round(clamp((p.weightKg - p.startWeightKg) / (p.goalWeightKg - p.startWeightKg), 0, 1) * 100);
+  const rate: number[] = Array.isArray(n.rate_pct_bw_per_week) ? n.rate_pct_bw_per_week : [];
+  const safeGainKgWeek: [number, number] = rate.length === 2
+    ? [roundTo((p.weightKg * rate[0]) / 100, 0.01), roundTo((p.weightKg * rate[1]) / 100, 0.01)]
+    : [roundTo((p.weightKg * engineRules.safeGain.minPct) / 100, 0.01), roundTo((p.weightKg * engineRules.safeGain.maxPct) / 100, 0.01)];
+  return {
+    bmr: Math.round(n.ree * 10) / 10,
+    tdee: Math.round(n.tdee),
+    surplus: Math.round(n.kcal - n.tdee),
+    kcal: n.kcal,
+    proteinG: Math.round(n.protein_g),
+    fatG: Math.round(n.fat_g),
+    carbsG: Math.round(n.carbs_g),
+    bmi,
+    progressPct,
+    safeGainKgWeek,
+  };
+}
 
-  const safeGainKgWeek: [number, number] = [
-    roundTo((p.weightKg * engineRules.safeGain.minPct) / 100, 0.01),
-    roundTo((p.weightKg * engineRules.safeGain.maxPct) / 100, 0.01),
-  ];
-
-  return { bmr, tdee, surplus, kcal, proteinG, fatG, carbsG, bmi, progressPct, safeGainKgWeek };
+/**
+ * The app's profile in the engine's terms. The engine is the only place that turns a person
+ * into calories and macros (rules.engine_mirror carries the reference numbers), so the food,
+ * home and profile screens all read the same computation as the plan instead of a second copy.
+ *
+ * - experience: the same month thresholds plan-builder.tsx uses, through the engine's own helper
+ * - goal: the app has no goal field, only a target weight, so the target decides the goal
+ *   (above the current weight -> hypertrophy, below -> fat_loss, equal or unset -> recomp)
+ * - equipment and days: the engine needs them present, and nutrition ignores them
+ */
+function engineProfile(p: Profile) {
+  const goal = p.goalWeightKg === null ? 'recomp'
+    : p.goalWeightKg > p.weightKg + 0.5 ? 'hypertrophy'
+      : p.goalWeightKg < p.weightKg - 0.5 ? 'fat_loss' : 'recomp';
+  return {
+    sex: p.sex,
+    age: p.age,
+    height_cm: p.heightCm,
+    weight_kg: p.weightKg,
+    experience: experienceFromMonths(p.trainingExperienceMonths),
+    days_per_week: p.daysAvailable || 3,
+    equipment: 'full_gym' as const,
+    goal: goal as 'hypertrophy' | 'hypertrophy_strength' | 'recomp' | 'fat_loss' | 'general_health',
+    activity_level: p.activity,
+    session_minutes: 60,
+    injuries: [] as string[],
+  };
 }
 
 /**

@@ -1231,5 +1231,1612 @@
   },
   "back_split": "product decision: RP publishes one 'back' row (MV 6 / MEV 10 / MRV 20-30). Split evenly between mid_back and lats.",
   "evidence": "practice: RP coaching averages over thousands of clients, not a measured threshold"
+ },
+ "volume": {
+  "unit": "hard_sets_per_muscle_per_week (direct = 1.0, indirect = 0.5)",
+  "landmarks": {
+   "novice": {
+    "mev": 4,
+    "optimal": {
+     "min": 6,
+     "max": 12
+    },
+    "mrv": 16,
+    "evidence": "moderate",
+    "sources": [
+     "schoenfeld2017vol",
+     "bazvalle2022",
+     "pelland2026"
+    ]
+   },
+   "intermediate": {
+    "mev": 6,
+    "optimal": {
+     "min": 12,
+     "max": 20
+    },
+    "mrv": 25,
+    "evidence": "moderate",
+    "sources": [
+     "bazvalle2022",
+     "pelland2026"
+    ]
+   },
+   "advanced": {
+    "mev": 8,
+    "optimal": {
+     "min": 15,
+     "max": 22
+    },
+    "mrv": 30,
+    "evidence": "weak",
+    "sources": [
+     "pelland2026"
+    ]
+   }
+  },
+  "start_rule": "Start at the low end of 'optimal' for the experience level. Add sets only through the progression rule, never at plan creation.",
+  "per_session_cap": {
+   "max_sets_per_muscle": 10,
+   "evidence": "weak",
+   "sources": [
+    "schoenfeld2019freq"
+   ],
+   "notes": "Keeps set quality high; distribute weekly sets across >=2 sessions instead."
+  },
+  "dose_response_shape": "Continuous with diminishing returns; no measured cliff or individual MRV. Landmark numbers are heuristics, not measured thresholds.",
+  "notes": "Pelland 2026 meta-regression (67 studies) finds hypertrophy rises with volume with a posterior probability near 100% but with sharply diminishing returns and wide individual variance. Indirect sets counted at 0.5."
+ },
+ "frequency": {
+  "target_sessions_per_muscle_per_week": {
+   "min": 2,
+   "max": 4
+  },
+  "rule": "Choose the split by available days; then verify every major muscle reaches >=2 sessions/week. Frequency itself does not change hypertrophy when weekly sets are equal; it is a tool for distributing volume into high-quality sessions.",
+  "strength_note": "Higher frequency gives a small strength benefit through skill practice (Grgic 2018).",
+  "evidence": "strong",
+  "sources": [
+   "schoenfeld2019freq",
+   "grgic2018freq"
+  ]
+ },
+ "intensity": {
+  "effective_rep_range_hypertrophy": {
+   "min_reps": 5,
+   "max_reps": 30,
+   "evidence": "strong",
+   "sources": [
+    "schoenfeld2017load",
+    "lasevicius2018",
+    "lopez2021"
+   ],
+   "notes": "Similar hypertrophy from about 30% to 85% 1RM when sets are taken close to failure. Below about 20-30% 1RM the set usually ends from local discomfort before the muscle is maximally recruited."
+  },
+  "rep_range_by_exercise_type": {
+   "heavy_compound_free_weight": {
+    "min": 5,
+    "max": 10,
+    "evidence": "moderate",
+    "sources": [
+     "schoenfeld2017load",
+     "lasevicius2018"
+    ]
+   },
+   "machine_compound": {
+    "min": 8,
+    "max": 12,
+    "evidence": "moderate",
+    "sources": [
+     "haugen2023"
+    ]
+   },
+   "isolation": {
+    "min": 8,
+    "max": 15,
+    "evidence": "moderate",
+    "sources": [
+     "schoenfeld2017load"
+    ]
+   },
+   "bodyweight_only": {
+    "min": 10,
+    "max": 30,
+    "evidence": "weak",
+    "sources": [
+     "schoenfeld2017load"
+    ],
+    "notes": "Push to 0-2 RIR; progress with unilateral versions, tempo, range of motion, added load."
+   },
+   "calves_forearms_core": {
+    "min": 10,
+    "max": 20,
+    "evidence": "weak",
+    "sources": []
+   }
+  },
+  "rir_targets": {
+   "novice": {
+    "compound": 3,
+    "isolation": 2,
+    "evidence": "weak",
+    "sources": [
+     "refalo2023",
+     "robinson2024"
+    ]
+   },
+   "intermediate": {
+    "compound": 2,
+    "isolation": 1,
+    "evidence": "moderate",
+    "sources": [
+     "refalo2023",
+     "robinson2024"
+    ]
+   },
+   "advanced": {
+    "compound": 1.5,
+    "isolation": 0.5,
+    "evidence": "moderate",
+    "sources": [
+     "refalo2023",
+     "robinson2024"
+    ]
+   }
+  },
+  "rir_accuracy": "Lifters, especially novices, overestimate reps in reserve by 1-3 reps, more so far from failure and on high-rep lower-body sets. Calibrate by taking the last set of a safe machine/isolation exercise to technical failure occasionally.",
+  "failure_policy": {
+   "compounds": "Do not train to momentary failure; keep 1-3 RIR.",
+   "isolation_machines": "Optional 0 RIR on the last set only.",
+   "strength_effect": "Failure adds no strength benefit and increases fatigue (Vieira 2021).",
+   "evidence": "moderate",
+   "sources": [
+    "vieira2021",
+    "refalo2023",
+    "robinson2024"
+   ]
+  }
+ },
+ "rest": {
+  "by_exercise_type": {
+   "heavy_compound_5_8_reps": {
+    "min_sec": 180,
+    "max_sec": 300,
+    "evidence": "moderate",
+    "sources": [
+     "singer2024"
+    ]
+   },
+   "moderate_compound_8_12": {
+    "min_sec": 120,
+    "max_sec": 180,
+    "evidence": "moderate",
+    "sources": [
+     "singer2024"
+    ]
+   },
+   "isolation_machine": {
+    "min_sec": 60,
+    "max_sec": 120,
+    "evidence": "moderate",
+    "sources": [
+     "singer2024"
+    ]
+   },
+   "calves_core": {
+    "min_sec": 60,
+    "max_sec": 90,
+    "evidence": "weak",
+    "sources": []
+   }
+  },
+  "notes": "Rest beyond 60 s gives a small hypertrophy edge (SMD about 0.13-0.17) mainly by preserving reps across sets; benefit plateaus around 90-120 s once volume load is preserved. Rest is prescribed by the plan, not adjustable by the user mid-session."
+ },
+ "progression": {
+  "primary_model": "double_progression",
+  "definition": "Hold the load and add reps across sets until the top of the prescribed range is reached on every set at the target RIR, then increase load by the step below and return to the bottom of the range.",
+  "load_step": {
+   "upper_body": {
+    "kg_min": 1.25,
+    "kg_max": 2.5,
+    "pct_min": 2,
+    "pct_max": 5
+   },
+   "lower_body": {
+    "kg_min": 2.5,
+    "kg_max": 5.0,
+    "pct_min": 2,
+    "pct_max": 10
+   },
+   "evidence": "moderate",
+   "sources": [
+    "acsm2009",
+    "plotkin2022"
+   ],
+   "notes": "ACSM allows 2-10% per step. Use micro-plates (0.5-1.25 kg) on press and shoulder work so a step is not a 7% jump."
+  },
+  "expected_rate_by_experience": {
+   "novice": {
+    "upper_kg_per_week": [
+     1.25,
+     2.5
+    ],
+    "lower_kg_per_week": [
+     2.5,
+     5.0
+    ],
+    "evidence": "weak",
+    "sources": [
+     "acsm2009"
+    ]
+   },
+   "intermediate": {
+    "upper_kg_per_1_2_weeks": [
+     0.5,
+     1.25
+    ],
+    "lower_kg_per_1_2_weeks": [
+     1.25,
+     2.5
+    ],
+    "evidence": "weak",
+    "sources": [
+     "acsm2009"
+    ]
+   },
+   "advanced": {
+    "upper_kg_per_2_4_weeks": [
+     0.25,
+     0.5
+    ],
+    "lower_kg_per_2_4_weeks": [
+     0.5,
+     1.25
+    ],
+    "evidence": "weak",
+    "sources": [
+     "acsm2009"
+    ]
+   }
+  },
+  "rep_progression_alternative": "Adding reps at the same load produces hypertrophy similar to adding load (Plotkin 2022); use it when the next load step is too large or equipment is limited.",
+  "when_to_add_sets": {
+   "conditions": [
+    "all prescribed sets at top of rep range for 2+ sessions",
+    "target RIR achieved",
+    "sleep >=7 h and weight trend on target",
+    "no joint pain >3/10"
+   ],
+   "amount": {
+    "min": 1,
+    "max": 2
+   },
+   "cap": "Do not exceed the 'optimal' upper bound for the experience level plus 4 sets.",
+   "evidence": "weak",
+   "sources": [
+    "pelland2026"
+   ]
+  },
+  "plateau": {
+   "definition": "No rep or load improvement on the primary lift for 3 consecutive sessions at the same RIR.",
+   "response_order": [
+    "check sleep, calories and protein",
+    "reduce load 10% and rebuild over 2-3 weeks",
+    "swap the exercise for the same pattern after 6-8 weeks of use",
+    "add 1-2 sets only if recovery is clearly adequate"
+   ],
+   "evidence": "weak",
+   "sources": [
+    "acsm2009",
+    "plotkin2022"
+   ]
+  },
+  "exercise_lifetime": {
+   "min_weeks": 6,
+   "max_weeks": 12,
+   "evidence": "weak",
+   "notes": "Keep exercises stable long enough to measure overload; 'muscle confusion' has no evidence."
+  }
+ },
+ "deload": {
+  "model": "reactive, not calendar-mandatory",
+  "triggers": [
+   "performance drop >=5% on most lifts across 2 consecutive sessions",
+   "RIR drift: prescribed RIR no longer achievable at the same load for 2 sessions",
+   "joint pain >3/10 lasting more than a week",
+   "sleep <6 h for 5+ consecutive days or illness",
+   "subjective readiness low for a week with worsening sessions"
+  ],
+  "prescription": {
+   "duration_days": 7,
+   "volume_reduction_pct": [
+    30,
+    50
+   ],
+   "intensity_reduction_pct": [
+    5,
+    15
+   ],
+   "rir_target": [
+    4,
+    5
+   ]
+  },
+  "evidence": "weak",
+  "sources": [
+   "coleman2024",
+   "ogasawara2013"
+  ],
+  "notes": "A scheduled 1-week deload produced similar hypertrophy to continuous training (Coleman 2024) and periodic layoffs maintain long-term gains (Ogasawara 2013). Deload for fatigue and joints, not because a calendar says so."
+ },
+ "split_by_days": {
+  "decision_rule": "Pick the split with the fewest training days that still keeps each muscle at <=10 hard sets per session and >=2 sessions per week. Experience raises the exercise count per session, not the number of days.",
+  "days": {
+   "2": {
+    "split": "full_body_a_b",
+    "exercises_per_session": [
+     5,
+     6
+    ],
+    "sets_per_exercise": [
+     2,
+     3
+    ],
+    "session_minutes": [
+     45,
+     60
+    ],
+    "experience_fit": [
+     "novice"
+    ],
+    "evidence": "weak"
+   },
+   "3": {
+    "split": "full_body_a_b_c",
+    "exercises_per_session": [
+     5,
+     6
+    ],
+    "sets_per_exercise": [
+     2,
+     4
+    ],
+    "session_minutes": [
+     50,
+     70
+    ],
+    "experience_fit": [
+     "novice",
+     "intermediate"
+    ],
+    "evidence": "weak"
+   },
+   "4": {
+    "split": "upper_lower_x2",
+    "exercises_per_session": [
+     5,
+     7
+    ],
+    "sets_per_exercise": [
+     3,
+     4
+    ],
+    "session_minutes": [
+     60,
+     75
+    ],
+    "experience_fit": [
+     "intermediate",
+     "advanced"
+    ],
+    "evidence": "moderate",
+    "notes": "The anchor program. Default for intermediate lifters."
+   },
+   "5": {
+    "split": "upper_lower_push_pull_legs_hybrid",
+    "exercises_per_session": [
+     5,
+     7
+    ],
+    "sets_per_exercise": [
+     3,
+     4
+    ],
+    "session_minutes": [
+     60,
+     75
+    ],
+    "experience_fit": [
+     "intermediate",
+     "advanced"
+    ],
+    "evidence": "weak"
+   },
+   "6": {
+    "split": "push_pull_legs_x2",
+    "exercises_per_session": [
+     4,
+     6
+    ],
+    "sets_per_exercise": [
+     3,
+     4
+    ],
+    "session_minutes": [
+     55,
+     75
+    ],
+    "experience_fit": [
+     "advanced"
+    ],
+    "evidence": "weak",
+    "notes": "Only with 7+ h sleep and a calorie surplus; otherwise 4-5 days is better."
+   }
+  },
+  "sources": [
+   "schoenfeld2019freq",
+   "grgic2018freq"
+  ]
+ },
+ "exercise_selection": {
+  "compound_isolation_ratio": {
+   "compound_pct": [
+    50,
+    70
+   ],
+   "isolation_pct": [
+    30,
+    50
+   ],
+   "evidence": "weak"
+  },
+  "exercises_per_muscle_per_session": {
+   "small_muscles": [
+    1,
+    2
+   ],
+   "large_muscles": [
+    2,
+    3
+   ],
+   "evidence": "weak"
+  },
+  "movement_patterns_weekly_minimum": [
+   "squat",
+   "hinge",
+   "horizontal_push",
+   "horizontal_pull",
+   "vertical_push",
+   "vertical_pull",
+   "unilateral_lunge",
+   "core"
+  ],
+  "order": {
+   "rule": "Large multi-joint compounds first; the priority (lagging) muscle may go first in its session.",
+   "evidence": "moderate",
+   "sources": [
+    "nunes2021order"
+   ],
+   "notes": "Order strongly affects strength on the first lift and barely affects hypertrophy; use it to bias emphasis, not to chase growth."
+  },
+  "free_weights_vs_machines": {
+   "rule": "Equivalent hypertrophy when volume and effort are matched; use machines/cables where stability or joint comfort matters, free weights where loading efficiency matters.",
+   "evidence": "strong",
+   "sources": [
+    "haugen2023"
+   ]
+  }
+ },
+ "equipment_tiers": {
+  "substitution_hierarchy": [
+   "same pattern on a machine/cable",
+   "same pattern with barbell",
+   "same pattern with dumbbells",
+   "same pattern unilateral with bodyweight or band"
+  ],
+  "tiers": {
+   "full_gym": {
+    "pool": {
+     "squat": [
+      "back squat",
+      "hack squat",
+      "leg press"
+     ],
+     "hinge": [
+      "romanian deadlift",
+      "trap-bar deadlift",
+      "back extension"
+     ],
+     "horizontal_push": [
+      "incline press",
+      "flat press",
+      "machine press",
+      "cable fly"
+     ],
+     "horizontal_pull": [
+      "chest-supported row",
+      "seated cable row",
+      "one-arm dumbbell row"
+     ],
+     "vertical_push": [
+      "machine shoulder press",
+      "overhead press",
+      "landmine press"
+     ],
+     "vertical_pull": [
+      "lat pulldown",
+      "pull-up",
+      "assisted pull-up"
+     ],
+     "unilateral": [
+      "Bulgarian split squat",
+      "walking lunge",
+      "leg press single-leg"
+     ],
+     "arms": [
+      "cable curl",
+      "incline dumbbell curl",
+      "cable pushdown",
+      "overhead extension"
+     ],
+     "calves_core": [
+      "standing calf raise",
+      "seated calf raise",
+      "cable crunch",
+      "hanging leg raise"
+     ]
+    },
+    "evidence": "moderate"
+   },
+   "rack_barbell_dumbbells": {
+    "pool": {
+     "squat": [
+      "back squat",
+      "front squat",
+      "goblet squat"
+     ],
+     "hinge": [
+      "romanian deadlift",
+      "deadlift",
+      "hip thrust"
+     ],
+     "horizontal_push": [
+      "bench press",
+      "incline dumbbell press",
+      "floor press"
+     ],
+     "horizontal_pull": [
+      "barbell row",
+      "one-arm dumbbell row",
+      "inverted row"
+     ],
+     "vertical_push": [
+      "standing overhead press",
+      "seated dumbbell press"
+     ],
+     "vertical_pull": [
+      "pull-up",
+      "chin-up",
+      "band-assisted pull-up"
+     ],
+     "unilateral": [
+      "Bulgarian split squat",
+      "reverse lunge"
+     ],
+     "arms": [
+      "barbell curl",
+      "dumbbell curl",
+      "skull crusher",
+      "dumbbell overhead extension"
+     ],
+     "calves_core": [
+      "standing calf raise on step",
+      "weighted crunch",
+      "hanging knee raise"
+     ]
+    },
+    "evidence": "moderate"
+   },
+   "dumbbells_only": {
+    "pool": {
+     "squat": [
+      "goblet squat",
+      "dumbbell front squat",
+      "split squat"
+     ],
+     "hinge": [
+      "dumbbell Romanian deadlift",
+      "single-leg RDL",
+      "dumbbell hip thrust"
+     ],
+     "horizontal_push": [
+      "dumbbell bench press",
+      "dumbbell floor press",
+      "push-up"
+     ],
+     "horizontal_pull": [
+      "one-arm dumbbell row",
+      "chest-supported dumbbell row"
+     ],
+     "vertical_push": [
+      "seated dumbbell press",
+      "dumbbell lateral raise"
+     ],
+     "vertical_pull": [
+      "pull-up if a bar exists",
+      "dumbbell pullover"
+     ],
+     "unilateral": [
+      "Bulgarian split squat",
+      "step-up"
+     ],
+     "arms": [
+      "dumbbell curl",
+      "hammer curl",
+      "dumbbell overhead extension",
+      "kickback"
+     ],
+     "calves_core": [
+      "single-leg calf raise with dumbbell",
+      "weighted sit-up",
+      "dumbbell suitcase carry"
+     ]
+    },
+    "evidence": "weak"
+   },
+   "bands_bodyweight": {
+    "pool": {
+     "squat": [
+      "bodyweight squat",
+      "split squat",
+      "pistol progression",
+      "band squat"
+     ],
+     "hinge": [
+      "single-leg hip hinge",
+      "glute bridge",
+      "banded Romanian deadlift"
+     ],
+     "horizontal_push": [
+      "push-up",
+      "deficit push-up",
+      "band chest press"
+     ],
+     "horizontal_pull": [
+      "inverted row under a table",
+      "band row"
+     ],
+     "vertical_push": [
+      "pike push-up",
+      "band overhead press"
+     ],
+     "vertical_pull": [
+      "pull-up if a bar exists",
+      "band lat pulldown"
+     ],
+     "unilateral": [
+      "Bulgarian split squat",
+      "skater squat"
+     ],
+     "arms": [
+      "band curl",
+      "band pushdown",
+      "diamond push-up"
+     ],
+     "calves_core": [
+      "single-leg calf raise",
+      "hollow hold",
+      "band crunch"
+     ]
+    },
+    "evidence": "weak",
+    "notes": "Hypertrophy is achievable but load progression plateaus; progress through unilateral leverage, 3-4 s eccentrics, extended range of motion, and added external load (vest, backpack)."
+   }
+  }
+ },
+ "injury_filters": {
+  "pain_rule": {
+   "statement": "Tolerable pain up to about 3-5/10 during loading that settles within 24 h and does not worsen week to week is not a reason to stop loading; use the pain-monitoring model and progress load as symptoms allow.",
+   "evidence": "moderate",
+   "sources": [
+    "silbernagel2007",
+    "smith2017"
+   ]
+  },
+  "filters": {
+   "low_back": {
+    "avoid": [
+     "heavy conventional deadlift with fatigue",
+     "barbell row with a rounded back",
+     "loaded spinal flexion under fatigue"
+    ],
+    "substitute": [
+     "chest-supported row",
+     "leg press",
+     "belt squat",
+     "hip thrust",
+     "split squat"
+    ],
+    "evidence": "moderate",
+    "sources": [
+     "george2021"
+    ],
+    "blocked_patterns": [
+     "hinge"
+    ],
+    "blocked_keywords": [
+     "deadlift",
+     "good morning",
+     "barbell row",
+     "hyperextension",
+     "back extension"
+    ],
+    "prefer": [
+     "chest-supported",
+     "leg press",
+     "belt squat",
+     "hip thrust",
+     "split squat"
+    ]
+   },
+   "knee_patellofemoral": {
+    "avoid": [
+     "deep loaded knee flexion if pain >4/10",
+     "high-volume jumping"
+    ],
+    "substitute": [
+     "box squat to a pain-free depth",
+     "Romanian deadlift",
+     "hip thrust",
+     "Spanish squat isometric",
+     "leg curl"
+    ],
+    "evidence": "moderate",
+    "sources": [
+     "willy2019"
+    ],
+    "blocked_patterns": [],
+    "blocked_keywords": [
+     "jump",
+     "sissy",
+     "deep"
+    ],
+    "prefer": [
+     "box squat",
+     "romanian deadlift",
+     "hip thrust",
+     "leg curl"
+    ]
+   },
+   "shoulder_subacromial": {
+    "avoid": [
+     "deep barbell bench to the chest",
+     "behind-the-neck press",
+     "upright row"
+    ],
+    "substitute": [
+     "neutral-grip dumbbell press",
+     "floor press",
+     "landmine press",
+     "cable lateral raise below shoulder height"
+    ],
+    "evidence": "moderate",
+    "sources": [
+     "lambers2026",
+     "smith2017"
+    ],
+    "blocked_patterns": [
+     "vertical_push"
+    ],
+    "blocked_keywords": [
+     "behind-the-neck",
+     "behind the neck",
+     "upright row",
+     "dip",
+     "overhead"
+    ],
+    "prefer": [
+     "neutral-grip",
+     "neutral grip",
+     "floor press",
+     "landmine",
+     "cable lateral raise",
+     "machine shoulder press"
+    ]
+   },
+   "elbow_tendinopathy": {
+    "avoid": [
+     "straight-bar curls with a full-stretch grip",
+     "heavy extension work to failure"
+    ],
+    "substitute": [
+     "hammer curl",
+     "rope handles",
+     "wrist straps",
+     "slow eccentrics",
+     "isometric holds"
+    ],
+    "evidence": "weak",
+    "sources": [
+     "smith2017"
+    ],
+    "blocked_patterns": [],
+    "blocked_keywords": [
+     "straight-bar curl",
+     "preacher"
+    ],
+    "prefer": [
+     "hammer",
+     "rope"
+    ]
+   },
+   "wrist": {
+    "avoid": [
+     "extended-wrist barbell front squat",
+     "straight-bar pressing with wrist extension"
+    ],
+    "substitute": [
+     "neutral dumbbells",
+     "straps or hooks",
+     "push-up bars",
+     "machine handles"
+    ],
+    "evidence": "weak",
+    "blocked_patterns": [],
+    "blocked_keywords": [
+     "front squat"
+    ],
+    "prefer": [
+     "neutral",
+     "machine"
+    ]
+   },
+   "hip": {
+    "avoid": [
+     "deep narrow-stance squat if pinching",
+     "aggressive hip flexion under load"
+    ],
+    "substitute": [
+     "box squat to pain-free depth",
+     "wider stance",
+     "hip thrust",
+     "Romanian deadlift"
+    ],
+    "evidence": "weak",
+    "blocked_patterns": [],
+    "blocked_keywords": [
+     "sumo",
+     "narrow"
+    ],
+    "prefer": [
+     "box squat",
+     "hip thrust",
+     "romanian deadlift"
+    ]
+   },
+   "ankle": {
+    "avoid": [
+     "unstable single-leg loading in the acute phase"
+    ],
+    "substitute": [
+     "heel-elevated squat",
+     "seated or machine leg work",
+     "calf isometrics"
+    ],
+    "evidence": "moderate",
+    "sources": [
+     "martin2021"
+    ],
+    "blocked_patterns": [],
+    "blocked_keywords": [],
+    "prefer": [
+     "seated",
+     "machine",
+     "leg press"
+    ]
+   }
+  },
+  "rule": "a declared injury no longer refuses the plan. The engine removes the movements the filter blocks and prefers the substitutes, then says what it changed in guidance. Only an injury with no filter at all still refuses, because there is nothing safe to build from.",
+  "evidence": "practice + the pain-monitoring literature; the per-injury structured mapping is a product decision"
+ },
+ "sex": {
+  "branch_required": true,
+  "why": "Sex changes energy requirements (Mifflin sex term) and adds pregnancy/postpartum screening. It does not change training volume, intensity or rest in the available evidence.",
+  "training": {
+   "rule": "identical defaults for both sexes: same weekly sets, same rep ranges, same RIR targets, same rest",
+   "measured_differences": "relative hypertrophy and lower-body strength gains are equivalent; women show slightly larger relative upper-body strength gains at lower absolute loads",
+   "not_supported": "no longitudinal evidence that women need higher weekly volume, shorter rest, or different exercise selection",
+   "evidence": "strong",
+   "sources": [
+    "roberts2020"
+   ]
+  },
+  "nutrition": {
+   "ree_equation": {
+    "male": "10*weight_kg + 6.25*height_cm - 5*age_years + 5",
+    "female": "10*weight_kg + 6.25*height_cm - 5*age_years - 161",
+    "no_default": "if sex is missing, do not compute calories with a default sex; request it",
+    "evidence": "strong",
+    "sources": [
+     "mifflin1990",
+     "frankenfield2005"
+    ]
+   },
+   "protein": {
+    "same_g_per_kg": true,
+    "range": [
+     1.6,
+     2.2
+    ],
+    "note": "the meta-analytic base is mixed-sex; no evidence for a different g/kg by sex. In a deficit the g/kg fat-free-mass rule applies to both.",
+    "evidence": "moderate",
+    "sources": [
+     "morton2018",
+     "helms2014"
+    ]
+   },
+   "surplus": {
+    "same_pct_bw_per_week": true,
+    "note": "same %body-weight-per-week targets; absolute calories are smaller because TDEE is smaller",
+    "evidence": "weak",
+    "sources": [
+     "slater2019"
+    ]
+   },
+   "fat": {
+    "same_g_per_kg": true,
+    "same_pct_kcal": true,
+    "evidence": "moderate",
+    "sources": [
+     "helms2014"
+    ]
+   },
+   "fluids": {
+    "women_l_per_day": [
+     2.2,
+     2.7
+    ],
+    "men_l_per_day": [
+     3.0,
+     3.7
+    ],
+    "evidence": "moderate",
+    "sources": [
+     "sawka2005"
+    ]
+   }
+  },
+  "menstrual_cycle": {
+   "phase_based_programming": {
+    "verdict": "no_evidence",
+    "detail": "Average effect of cycle phase on strength is trivial and inconsistent; no trial shows that phase-matched periodization improves hypertrophy or strength.",
+    "sources": [
+     "mcnulty2020",
+     "colenso2023"
+    ]
+   },
+   "allowed": "optional cycle logging plus a user-driven override (reduce sets or take a deload week) on symptomatic days, recorded as a user override, never as algorithmic phase mapping",
+   "do_not": "infer cycle phase from dates, auto-deload in the luteal phase, or move volume between phases"
+  },
+  "pregnancy_postpartum": {
+   "screening": "if pregnant: plan must be clinician-cleared before generation; ACOG 2020 supports moderate resistance training in uncomplicated pregnancy",
+   "avoid": [
+    "supine position after the first trimester",
+    "maximal Valsalva / breath-holding",
+    "fall-risk and contact loading",
+    "sets to failure on heavy axial lifts"
+   ],
+   "intensity": "moderate, about 3-4 RIR, no maximal lifts",
+   "postpartum": "progressive return guided by pelvic-floor symptoms and clinician advice; no evidence-based return timeline exists, so the algorithm must not invent one",
+   "evidence": "moderate",
+   "sources": [
+    "acog2020"
+   ]
+  },
+  "lactation": {
+   "verdict": "no_evidence",
+   "detail": "no trial data on hypertrophy programming during lactation; keep energy intake at maintenance or a small surplus and defer to the clinician"
+  },
+  "menopause": {
+   "verdict": "no_evidence",
+   "detail": "no evidence for menopause-specific set or rep programming beyond the general 45-59 and 60+ age bands; resistance training remains indicated for lean mass and bone"
+  },
+  "what_not_to_do": [
+   "do not lower volume or intensity because the user is female",
+   "do not prescribe high-rep 'toning' work",
+   "do not phase-map the menstrual cycle",
+   "do not default a missing sex to male"
+  ]
+ },
+ "special_populations": {
+  "complete_beginner": {
+   "plan": "2-3 full-body sessions, 2-3 sets per exercise, 8-15 reps, 2-3 RIR, machines and basic compounds",
+   "progression": "fast neural gains in weeks 4-8; use double progression from week 1 after a calibration week",
+   "evidence": "strong",
+   "sources": [
+    "acsm2009"
+   ]
+  },
+  "detrained_6mo_plus": {
+   "plan": "start at 50-60% of previous weekly sets, keep 3-4 RIR for weeks 1-2, rebuild over 4-6 weeks",
+   "rationale": "retraining restores size and strength faster than the first acquisition (muscle memory)",
+   "evidence": "moderate",
+   "sources": [
+    "seaborne2018"
+   ]
+  },
+  "adolescent_14_17": {
+   "plan": "2-3 sessions, 6-15 reps, 2-3 RIR, supervision and technique first; resistance training does not stunt growth",
+   "evidence": "moderate",
+   "sources": [
+    "faigenbaum2009"
+   ]
+  },
+  "adult_60_plus": {
+   "plan": "2-3 non-consecutive sessions, 2-3 sets per exercise, 6-12 reps for strength plus 1-3 power sets at 40-60% 1RM with fast intent, protein 1.2-1.6 g/kg",
+   "evidence": "moderate",
+   "sources": [
+    "fragala2019",
+    "bauer2013"
+   ]
+  },
+  "pregnancy_postpartum": {
+   "plan": "moderate intensity (3-4 RIR), no supine work after the first trimester, no breath-holding, no fall-risk loading; postpartum return guided by symptoms",
+   "evidence": "moderate",
+   "sources": [
+    "acog2020"
+   ]
+  },
+  "ramadan_or_fasting": {
+   "plan": "keep total calories and protein >=1.6 g/kg inside the eating window; place training 1-2 h after breaking the fast; split protein across 3 feedings",
+   "evidence": "weak",
+   "sources": [
+    "chaouachi2012"
+   ],
+   "notes": "Performance can drop in the fasted state; hypertrophy data during Ramadan is thin."
+  },
+  "vegan_vegetarian": {
+   "protein_adjustment": "+10-20% above the omnivore target (1.8-2.2 g/kg)",
+   "evidence": "moderate",
+   "sources": [
+    "jager2017"
+   ]
+  }
+ },
+ "session_structure": {
+  "warm_up": {
+   "general_minutes": 5,
+   "ramp_sets": [
+    "50% working load x 8",
+    "70% x 5",
+    "85% x 2-3"
+   ],
+   "evidence": "moderate",
+   "sources": [
+    "mcgowan2015"
+   ]
+  },
+  "cool_down": {
+   "rule": "Optional 3-5 min light movement or breathing; static stretching does not prevent soreness",
+   "evidence": "strong",
+   "sources": [
+    "wiewelhove2019"
+   ]
+  },
+  "session_length": {
+   "target_minutes": [
+    45,
+    75
+   ],
+   "rule": "If session_minutes is supplied and lower, drop isolation accessories first, then reduce sets per exercise to 2; never drop below the minimum effective volume."
+  },
+  "rest_day_activity": {
+   "steps": [
+    7000,
+    10000
+   ],
+   "evidence": "moderate",
+   "sources": [
+    "paluch2022"
+   ]
+  },
+  "cardio": {
+   "type": [
+    "brisk walking",
+    "stationary bike",
+    "incline treadmill"
+   ],
+   "minutes": [
+    20,
+    40
+   ],
+   "sessions_per_week": [
+    2,
+    4
+   ],
+   "separation_from_lifting_hours": 6,
+   "evidence": "moderate",
+   "sources": [
+    "schumann2022"
+   ],
+   "notes": "Moderate cardio does not reduce hypertrophy or maximal strength; explosive power is the only quality mildly blunted, mainly with running and back-to-back sessions."
+  }
+ },
+ "tracking": {
+  "log": [
+   "load and reps for every set",
+   "RIR actually reached on the last set",
+   "body weight each morning",
+   "waist weekly",
+   "sleep hours",
+   "pain score per joint"
+  ],
+  "review_cadence_days": {
+   "training": 14,
+   "calories": 14,
+   "photos": 28
+  },
+  "signals_to_act": {
+   "add_load": "top of rep range on all sets at target RIR",
+   "add_sets": "progress stalled while sleep and calories are on target for 2 weeks",
+   "deload": "see deload triggers",
+   "change_calories": "see nutrition.adjustment_algorithm"
+  }
+ },
+ "muscle_targets_by_experience": {
+  "unit": "hard sets per muscle per week before age multiplier",
+  "per_muscle": {
+   "novice": {
+    "quads": {
+     "mev": 5,
+     "target": 8
+    },
+    "hamstrings": {
+     "mev": 4,
+     "target": 6
+    },
+    "glutes": {
+     "mev": 4,
+     "target": 6
+    },
+    "chest": {
+     "mev": 5,
+     "target": 8
+    },
+    "mid_back": {
+     "mev": 5,
+     "target": 8
+    },
+    "lats": {
+     "mev": 4,
+     "target": 6
+    },
+    "front_delts": {
+     "mev": 2,
+     "target": 4
+    },
+    "side_delts": {
+     "mev": 3,
+     "target": 6
+    },
+    "rear_delts": {
+     "mev": 2,
+     "target": 4
+    },
+    "biceps": {
+     "mev": 3,
+     "target": 6
+    },
+    "triceps": {
+     "mev": 3,
+     "target": 6
+    },
+    "calves": {
+     "mev": 3,
+     "target": 6
+    },
+    "abs": {
+     "mev": 3,
+     "target": 6
+    }
+   },
+   "intermediate": {
+    "quads": {
+     "mev": 6,
+     "target": 12
+    },
+    "hamstrings": {
+     "mev": 5,
+     "target": 9
+    },
+    "glutes": {
+     "mev": 5,
+     "target": 9
+    },
+    "chest": {
+     "mev": 6,
+     "target": 12
+    },
+    "mid_back": {
+     "mev": 6,
+     "target": 12
+    },
+    "lats": {
+     "mev": 5,
+     "target": 9
+    },
+    "front_delts": {
+     "mev": 3,
+     "target": 6
+    },
+    "side_delts": {
+     "mev": 4,
+     "target": 9
+    },
+    "rear_delts": {
+     "mev": 3,
+     "target": 6
+    },
+    "biceps": {
+     "mev": 4,
+     "target": 9
+    },
+    "triceps": {
+     "mev": 4,
+     "target": 9
+    },
+    "calves": {
+     "mev": 4,
+     "target": 8
+    },
+    "abs": {
+     "mev": 3,
+     "target": 6
+    }
+   },
+   "advanced": {
+    "quads": {
+     "mev": 8,
+     "target": 16
+    },
+    "hamstrings": {
+     "mev": 6,
+     "target": 12
+    },
+    "glutes": {
+     "mev": 6,
+     "target": 12
+    },
+    "chest": {
+     "mev": 8,
+     "target": 16
+    },
+    "mid_back": {
+     "mev": 8,
+     "target": 16
+    },
+    "lats": {
+     "mev": 6,
+     "target": 12
+    },
+    "front_delts": {
+     "mev": 4,
+     "target": 8
+    },
+    "side_delts": {
+     "mev": 5,
+     "target": 12
+    },
+    "rear_delts": {
+     "mev": 4,
+     "target": 9
+    },
+    "biceps": {
+     "mev": 5,
+     "target": 12
+    },
+    "triceps": {
+     "mev": 5,
+     "target": 12
+    },
+    "calves": {
+     "mev": 5,
+     "target": 10
+    },
+    "abs": {
+     "mev": 4,
+     "target": 8
+    }
+   }
+  },
+  "mev_meaning": "mev = the floor below which the muscle is genuinely under-trained for that experience level and the user should be told. target = a realistic weekly aim, not a requirement; being under it is normal and is not shown to the user.",
+  "total_volume_check": "Before a plan is built against these numbers, sum(target) is compared with the volume the profile can actually produce (days x session_minutes through the session model). If sum(target) exceeds it, every target is scaled down by that ratio, floored at mev, and the scale factor is recorded in diagnostics. A plan is never judged against a target the profile cannot reach.",
+  "evidence": "product_decision: anchored on rules.volume.landmarks (MEV/optimal/MRV per experience level); the muscle-by-muscle split and the per-muscle floors are judgement calls, not measured values. Large muscles (quads, chest, back) sit at the low end of 'optimal'; small muscles (side/rear delts, arms, calves, abs) sit at MEV-adjacent numbers because indirect work already credits them.",
+  "sources": [
+   "schoenfeld2017vol",
+   "bazvalle2022",
+   "pelland2026"
+  ]
+ },
+ "experience_selection_rules": {
+  "rule": "a novice only gets pool exercises marked beginner; intermediate gets beginner+intermediate; advanced gets everything. If nothing is available at that level, the generator relaxes one level and records it in diagnostics — never silently.",
+  "evidence": "product_decision"
+ },
+ "isometric_holds": {
+  "applies_to": [
+   "Hollow Body Hold",
+   "Bear Plank",
+   "Plank",
+   "Dead Hang",
+   "Wall Sit",
+   "Side Plank"
+  ],
+  "match": "name contains 'Hold', 'Plank', 'Dead Hang' or 'Wall Sit'",
+  "prescription": "time, not reps: 20-40 seconds for novice, 30-45 seconds otherwise, same rest as the pattern",
+  "evidence": "product_decision: isometrics are held, not repped. The 20-45s band is a coaching default, not a measured optimum."
+ },
+ "weekly_target_by_experience": {
+  "novice": "below MEV: round(MEV x 0.75). Beginners start under the MEV because RP numbers are written for intermediate-advanced lifters.",
+  "intermediate": "MEV",
+  "advanced": "MEV + 35% of the distance to MRV: round(MEV + 0.35 x (MRV - MEV)). Halfway produced ~188 weekly sets, more than any week can hold.",
+  "ceiling": "MRV is a ceiling, never a target, and every target is scaled down to what the profile days and session minutes can actually produce. The scale factor is applied, not just logged.",
+  "muscles_with_zero_mev": "glutes, front delts, abs: MEV is 0, meaning compounds cover them. Target 0 means no direct work required.",
+  "warning_basis": "novice: warned against its own target (which sits below MEV on purpose). intermediate and advanced: warned against MEV.",
+  "evidence": "practice + inference from the RP landmark appendix"
+ },
+ "equipment_strategies": {
+  "bands_bodyweight": {
+   "primary": "bodyweight and unilateral work; the band is an addition",
+   "tension": "start with the band already under tension (step back), never slack",
+   "reps": "+2 reps on every range; progress by reps and quality, not load",
+   "rest": "15 seconds shorter than the table",
+   "unilateral_bias": "prefer single-leg and single-arm variants when both exist",
+   "expectations": "bands load hardest where the muscle is shortest, the opposite of what the stretch evidence favours; unilateral work and higher reps partly compensate"
+  },
+  "dumbbells_only": {
+   "primary": "unilateral work so less load goes further; Bulgarian split squat is the main leg movement",
+   "supersets": "superset inside the same muscle (lunge then goblet squat)",
+   "range": "change the range or angle instead of chasing load",
+   "reps": "12-20, up to 30 when the dumbbells run out"
+  },
+  "evidence": "practice: Dr. Swole dumbbell programme, Lopes 2019 meta for bands",
+  "source_urls": [
+   "https://www.youtube.com/watch?v=7mN7W1yTQJM",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC6383082"
+  ]
+ },
+ "exercise_selection_practice": {
+  "stimulus_to_fatigue": "prefer the exercise giving the most tension for the least systemic fatigue; machines and cables are the default for hypertrophy",
+  "stretch": "prefer exercises that load the muscle in its lengthened position (seated leg curl over lying, overhead triceps over pushdown)",
+  "variety": "one exercise per muscle is enough to start; add a second variation when volume rises",
+  "rotation": "keep exercises 1-2 months, then swap deliberately, never every session",
+  "order": "compound first, isolation last; the lagging muscle goes first in its session",
+  "repeats": "repeating an exercise twice in a week is normal",
+  "evidence": "practice + the studies the coaches cite"
+ },
+ "counting_system": {
+  "rule": "direct-only: a set counts in full for the muscle that is the primary mover and for nothing else. Bench counts for chest, not triceps. Squat counts for quads, not glutes.",
+  "why": "the RP thresholds are built on direct-only counting and RP explicitly rejects fractional counting, treating indirect work as already priced into their numbers. Comparing fractional totals against direct-only thresholds is comparing two different scales.",
+  "conflict_recorded": "Pelland et al. 2025 (Sports Medicine) found fractional counting explains the dose-response data better and adopted it in their models. We are not claiming fractional is wrong; we are choosing direct-only to stay consistent with the thresholds we use.",
+  "migration_warning": "if the model is ever recalibrated to fractional counting, the whole MV/MEV/MAV/MRV table must be rebuilt in the same change. Never mix a fractional counter with direct-only thresholds.",
+  "evidence": "practice (RP) + literature disagreement recorded"
+ },
+ "frequency_role": {
+  "rule": "frequency is a strength tool, not a hypertrophy lever. Once weekly volume is matched, frequency does not decide hypertrophy.",
+  "how_used": "frequency is derived from the per-session cap: total weekly volume is fixed first, then split across the days available so no muscle exceeds 8-11 sets in one session.",
+  "evidence": "Pelland 2025: frequency effect on hypertrophy consistent with negligible; clear effect on strength",
+  "source_urls": [
+   "https://link.springer.com/article/10.1007/s40279-025-02344-w"
+  ]
+ },
+ "exercise_order_rule": {
+  "rule": "compounds first, isolation last",
+  "why": "performance and strength: Nunes et al. 2021 found no hypertrophy effect of order (ES = 0.03, p = 0.862) and a real effect on strength for multi-joint lifts (ES = 0.32). Do not claim order grows more muscle.",
+  "exception": "a lagging muscle may go first in its session as a priority",
+  "evidence": "literature"
+ },
+ "machines_vs_free_weights": {
+  "rule": "no difference for hypertrophy: SMD -0.055 across 13 studies and 1016 participants. A machine-based plan must never be refused, deprioritised or treated as inferior.",
+  "consequence": "selection is by stimulus-to-fatigue and by what the user's equipment allows, never by barbell preference",
+  "evidence": "literature (meta-analysis)"
+ },
+ "beginner_shape": {
+  "rule": "beginners get more exercises and fewer sets per exercise",
+  "numbers": "2-3 sets per exercise, 5-7 exercises per session, 2-3 days full body",
+  "evidence": "practice: Outlift, r/Fitness beginner routine, RIGOR"
+ },
+ "equipment_allowed": {
+  "full_gym": [
+   "Barbell",
+   "Dumbbells",
+   "Cable",
+   "Machine",
+   "Bodyweight",
+   "Resistance band",
+   "Kettlebell",
+   "EZ bar",
+   "Trap bar"
+  ],
+  "rack_barbell_dumbbells": [
+   "Barbell",
+   "Dumbbells",
+   "Bodyweight",
+   "EZ bar",
+   "Trap bar",
+   "Kettlebell"
+  ],
+  "dumbbells_only": [
+   "Dumbbells",
+   "Bodyweight"
+  ],
+  "bands_bodyweight": [
+   "Resistance band",
+   "Bodyweight"
+  ],
+  "rule": "equipment is exact, not a ladder: a dumbbells-only user gets dumbbell and bodyweight work and never bands. The old tier ladder handed every user all the tiers below theirs.",
+  "evidence": "product decision"
+ },
+ "mrv_column": {
+  "rule": "MRV is picked by how many sessions actually train that muscle in the plan, not by the number of training days: 2 sessions or fewer -> MRV at 2 sessions, 3 or more -> MRV at 4 sessions.",
+  "not_modelled": "MV and MAV are carried in the table for reference but are not used. Only MEV (floor), MRV (ceiling) and the experience target are modelled."
+ },
+ "engine_mirror": {
+  "_note": "Not a reference section. Numbers the reference states in prose, copied here so the engine reads them instead of parsing text. Every entry names the reference key it comes from; nothing here is a new rule.",
+  "nutrition": {
+   "hypertrophy": {
+    "kcal_rule": "surplus per experience table",
+    "kcal_pick": "experience",
+    "protein": {
+     "basis": "bodyweight",
+     "g_per_kg": [
+      1.6,
+      2.2
+     ]
+    },
+    "source": "nutrition.goal_variants.hypertrophy (calories 'surplus per experience table', protein [1.6,2.2])"
+   },
+   "hypertrophy_strength": {
+    "kcal_rule": "surplus at the low end",
+    "kcal_pick": "low",
+    "protein": {
+     "basis": "bodyweight",
+     "g_per_kg": [
+      1.6,
+      2.2
+     ]
+    },
+    "source": "nutrition.goal_variants.hypertrophy_strength"
+   },
+   "recomp": {
+    "kcal_pct": [
+     -5,
+     5
+    ],
+    "protein": {
+     "basis": "bodyweight",
+     "g_per_kg": [
+      2.0,
+      2.4
+     ]
+    },
+    "source": "nutrition.goal_variants.recomp (calories 'maintenance +/- 5%', protein [2.0,2.4])"
+   },
+   "fat_loss": {
+    "kcal_pct": [
+     -20,
+     -10
+    ],
+    "protein": {
+     "basis": "ffm",
+     "g_per_kg": [
+      2.3,
+      3.1
+     ]
+    },
+    "rate_pct_bw_per_week": [
+     0.5,
+     1.0
+    ],
+    "source": "nutrition.goal_variants.fat_loss (calories 'deficit 10-20%', protein_g_per_kg_ffm [2.3,3.1], rate_pct_bw_per_week [0.5,1.0])"
+   },
+   "general_health": {
+    "kcal_pct": [
+     0,
+     0
+    ],
+    "protein": {
+     "basis": "bodyweight",
+     "g_per_kg": [
+      1.2,
+      1.6
+     ]
+    },
+    "source": "nutrition.goal_variants.general_health (calories 'maintenance', protein [1.2,1.6])"
+   }
+  },
+  "training": {
+   "hypertrophy": {
+    "source": "nutrition.goal_variants.hypertrophy.training = 'anchor program as written'"
+   },
+   "hypertrophy_strength": {
+    "top_sets": [
+     1,
+     2
+    ],
+    "accessory_reps": [
+     8,
+     15
+    ],
+    "source": "nutrition.goal_variants.hypertrophy_strength.training = 'main lifts 3-6 reps at 1-2 RIR, accessories 8-15; add 1-2 top sets before accessories'; rep_rir_rest_by_pattern.goal_overrides.hypertrophy_strength"
+   },
+   "recomp": {
+    "volume_from_experience": "intermediate",
+    "source": "nutrition.goal_variants.recomp.training = 'keep volume at the intermediate optimum; prioritise progression over calorie change'"
+   },
+   "fat_loss": {
+    "source": "nutrition.goal_variants.fat_loss.training = 'keep the same sets, drop RIR by 0 (train slightly further from failure) if recovery drops'; rep_rir_rest_by_pattern.goal_overrides.fat_loss.rir_bonus = 0"
+   },
+   "general_health": {
+    "max_sessions_per_week": 3,
+    "sets_per_exercise": [
+     2,
+     3
+    ],
+    "rep_range": [
+     8,
+     15
+    ],
+    "source": "nutrition.goal_variants.general_health.training = '2-3 full-body sessions, 2-3 sets per exercise, 8-15 reps'"
+   }
+  },
+  "mesocycle": {
+   "length_weeks": 12,
+   "length_source": "progression.exercise_lifetime = {min_weeks 6, max_weeks 12} and product length 8-12 weeks confirmed by Mohamed 29 Dec 2026",
+   "deload_weeks": {
+    "novice": [],
+    "intermediate": [
+     5,
+     9
+    ],
+    "advanced": [
+     4,
+     8
+    ]
+   },
+   "deload_source": "deload_practice.schedule_weeks = [5,9]; deload_practice.schedule = 'proactive every 4-8 weeks; advanced closer to 4'; deload_practice.beginners = 'a beginner in year one does not need a deload'",
+   "volume_factor": 0.55,
+   "volume_factor_source": "deload_practice.volume_factor = 0.55",
+   "deload_rir": [
+    4,
+    5
+   ],
+   "deload_rir_source": "deload.prescription.rir_target = [4,5]",
+   "deload_intensity_pct": [
+    5,
+    15
+   ],
+   "deload_intensity_source": "deload.prescription.intensity_reduction_pct = [5,15]",
+   "progression_source": "progression.primary_model = 'double_progression'; progression.load_step (upper 1.25-2.5 kg, lower 2.5-5 kg, 2-10%); progression_practice per experience",
+   "note": "length 12 weeks sits inside progression.exercise_lifetime 6-12 and inside the 8-12 weeks Mohamed approved on 29 Dec 2026"
+  },
+  "cardio": {
+   "sessions_per_week_pick": 2,
+   "minutes_pick": 20,
+   "separation_hours": 6,
+   "source": "session_structure.cardio = {sessions_per_week [2,4], minutes [20,40], separation_from_lifting_hours 6, type [brisk walking, stationary bike, incline treadmill]}; the engine takes the bottom of both ranges",
+   "steps_source": "session_structure.rest_day_activity.steps = [7000,10000]"
+  },
+  "power_work_45_59": {
+   "sets_pick": 2,
+   "reps": [
+    6,
+    10
+   ],
+   "load_pct_1rm": [
+    40,
+    60
+   ],
+   "source": "age_bands.45_59.rules = 'add 1-2 power sets per session (fast concentric intent, 40-60% 1RM)'; reps taken from age_bands.60+.power_work.reps [6,10] because the 45-59 rule states load and intent but no rep count",
+   "conflict": "age_bands.45_59.rules asks for 1-2 power sets and age_bands.60+.power_work.sets is [1,3], while session_limits.sets_per_exercise is [2,4]. 2 is the lowest count both allow, so the engine uses 2 and never 1."
+  }
  }
 }
