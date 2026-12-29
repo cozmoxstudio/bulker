@@ -12,6 +12,7 @@ import { MuscleGlyph } from './muscle-glyph';
 import { exerciseArt } from './exercise-art';
 import { exerciseGifs } from './exercise-gifs';
 import { lastSet, saveLastSet, defaultWeight } from './exercise-log';
+import { appendSetLog, dateKey } from './logs';
 import { useLang } from './lang';
 import { t as tr } from '../src/i18n/strings';
 
@@ -112,7 +113,20 @@ export function ExerciseTracker({
     });
     // logging a set starts the rest; undoing one ends it
     setRestLeft(wasDone ? null : exercise.restS);
-    if (!wasDone) saveLastSet(exercise.mediaId, { weight: entries[selected]?.weight ?? 0, reps: entries[selected]?.reps ?? 0 });
+    if (!wasDone) {
+      const load = entries[selected]?.weight ?? 0;
+      const reps = entries[selected]?.reps ?? 0;
+      const rir = entries[selected]?.rir;
+      saveLastSet(exercise.mediaId, { weight: load, reps });
+      /* the dated record the plan adapts to: what was actually lifted, and how many reps were left */
+      if (load > 0) {
+        appendSetLog({
+          date: dateKey(),
+          exercise: exercise.name,
+          sets: [{ load, reps, rir: typeof rir === 'number' ? rir : null }],
+        });
+      }
+    }
   };
 
   return (
