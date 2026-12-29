@@ -20,7 +20,14 @@ import {
  * the calorie and water targets on the other screens move with it.
  */
 
-export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
+export function ProfileScreen({
+  onBack,
+  syncCard,
+}: {
+  onBack?: () => void;
+  /** «احفظ بياناتك», handed in by the app: the card needs the server, the screen does not. */
+  syncCard?: React.ReactNode;
+} = {}) {
   const t = useTokens();
   const [profile, setProfile] = useProfile();
   const lang = useLang();
@@ -189,6 +196,9 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
           ) : null}
         </View>
       </GlassPanel>
+
+      {syncCard}
+
 
     </ScrollView>
   );
