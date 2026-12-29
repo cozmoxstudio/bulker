@@ -2,7 +2,7 @@ import React from 'react';
 import { AppState, ScrollView, View, Text, Pressable } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
-import { num, formatInt } from '../lib/i18n/format';
+import { num, formatInt, countUnit } from '../lib/i18n/format';
 import {
   GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, FootprintsIcon, LabeledProgressBar,
   Num, TrendLine,
