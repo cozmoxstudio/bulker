@@ -5,6 +5,7 @@ import { GlassPanel, PrimaryButton, GhostButton, TextField, NumberField, Num, Fi
 import { num, formatInt } from '../src/i18n/format';
 import { computeTargets, computeBmr, computeTdee, computeWater } from './data';
 import { useProfile, waterTargetFor } from './store';
+import { MeasurePanel } from './measure-panel';
 import { useLang, setLang } from './lang';
 import { t as tr } from '../src/i18n/strings';
 import { bmiOf, bmiBand } from './onboarding';
@@ -134,6 +135,8 @@ export function ProfileScreen({
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'profile.languageHint')}</Text>
         </View>
       </GlassPanel>
+
+      <MeasurePanel />
 
       {syncCard}
 

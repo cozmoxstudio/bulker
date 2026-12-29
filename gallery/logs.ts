@@ -55,14 +55,40 @@ export type SleepNight = {
   hours: number;
 };
 
+/**
+ * Waist, measured weekly (tracking.log). One of the four inputs
+ * nutrition.adjustment_algorithm names, and the only one that catches fat gain the scale hides
+ * ("waist grows faster than the weight trend predicts"). The reference says weekly and names no
+ * measurement protocol, so this stores the raw number and nothing else.
+ */
+export type WaistEntry = {
+  date: string;
+  cm: number;
+};
+
+/**
+ * Joint pain, 0-10, per joint (tracking.log, "pain score per joint"). Two rules read it:
+ * deload.triggers fires on pain above 3/10 lasting more than a week, and progression.when_to_add_sets
+ * refuses to add sets while any joint is above 3/10. Raw score, no interpretation.
+ */
+export type PainEntry = {
+  date: string;
+  joint: string;
+  score: number;
+};
+
 export type TrainingLogs = {
   weighIns: WeighIn[];
   intake: IntakeDay[];
   setLogs: SetLog[];
   sleep: SleepNight[];
+  waist: WaistEntry[];
+  pain: PainEntry[];
 };
 
-export const emptyLogs = (): TrainingLogs => ({ weighIns: [], intake: [], setLogs: [], sleep: [] });
+export const emptyLogs = (): TrainingLogs => ({
+  weighIns: [], intake: [], setLogs: [], sleep: [], waist: [], pain: [],
+});
 
 /* ── dates ─────────────────────────────────────────────────────────────────── */
 
@@ -132,6 +158,8 @@ export async function loadLogs(): Promise<TrainingLogs> {
         intake: Array.isArray(parsed.intake) ? parsed.intake : [],
         setLogs: Array.isArray(parsed.setLogs) ? parsed.setLogs : [],
         sleep: Array.isArray(parsed.sleep) ? parsed.sleep : [],
+        waist: Array.isArray(parsed.waist) ? parsed.waist : [],
+        pain: Array.isArray(parsed.pain) ? parsed.pain : [],
       };
     }
   } catch {
@@ -175,6 +203,31 @@ export function setSleep(entry: SleepNight): void {
   const logs = getLogs();
   const rest = logs.sleep.filter((s) => s.date !== entry.date);
   commit({ ...logs, sleep: [...rest, entry].sort((a, b) => a.date.localeCompare(b.date)) });
+}
+
+/** One waist measurement per day; a second entry the same day replaces the first. */
+export function addWaist(entry: WaistEntry): void {
+  const logs = getLogs();
+  const rest = logs.waist.filter((w) => w.date !== entry.date);
+  commit({ ...logs, waist: [...rest, entry].sort((a, b) => a.date.localeCompare(b.date)) });
+}
+
+/** One score per joint per day: the last thing he said about that joint is what counts. */
+export function setPain(entry: PainEntry): void {
+  const logs = getLogs();
+  const rest = logs.pain.filter((p) => !(p.date === entry.date && p.joint === entry.joint));
+  commit({ ...logs, pain: [...rest, entry].sort((a, b) => a.date.localeCompare(b.date)) });
+}
+
+/** The last waist he recorded, or null. */
+export function latestWaist(logs: TrainingLogs): WaistEntry | null {
+  return logs.waist.length ? logs.waist[logs.waist.length - 1] : null;
+}
+
+/** The last score for one joint, or null. */
+export function latestPain(logs: TrainingLogs, joint: string): PainEntry | null {
+  const forJoint = logs.pain.filter((p) => p.joint === joint);
+  return forJoint.length ? forJoint[forJoint.length - 1] : null;
 }
 
 export function resetLogs(): void {

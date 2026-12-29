@@ -144,7 +144,7 @@ const PAT_AR: Record<string, string> = {
   plantarflexion: 'السمانة', knee_flexion: 'ثني الركبة', knee_extension: 'مد الركبة', carry: 'الحمل',
   rear_delt: 'الكتف الخلفي',
 };
-const INJURY_AR: Record<string, string> = {
+export const INJURY_AR: Record<string, string> = {
   low_back: 'أسفل الظهر', knee_patellofemoral: 'الركبة', shoulder_subacromial: 'الكتف',
   elbow_tendinopathy: 'المرفق', wrist: 'الرسغ', hip: 'الورك', ankle: 'الكاحل',
 };
@@ -700,6 +700,10 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
       if (volExp === 'novice') t = pyRound(v.mev * 0.75);
       else if (volExp === 'intermediate') t = v.mev;
       else t = pyRound(v.mev + 0.35 * (mrv[m] - v.mev));
+      /* weekly_target_by_experience.muscles_with_zero_mev: a muscle whose MEV is 0 is covered by the
+         compounds, and "Target 0 means no direct work required". The advanced formula above would
+         otherwise build a target out of MRV alone, which is exactly what the reference rules out. */
+      if ((v.mev ?? 0) <= 0) t = 0;
       targets[m] = Math.max(0, pyRound(t * mult));
     }
     const floor: Record<string, number> = {};
