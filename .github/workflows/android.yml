@@ -51,6 +51,21 @@ jobs:
       - name: Generate the native project (this is where a config plugin fails)
         run: npx expo prebuild --platform android --no-install
 
+      # The APK carried four architectures and weighed 148 MB, 134 MB of it native
+      # libraries the phone never loads. Mohamed's phone (realme C51) is 64-bit, so the
+      # build keeps arm64-v8a only: x86 and x86_64 exist for emulators, armeabi-v7a for
+      # 32-bit phones, and none of the three is needed here.
+      - name: "One architecture: arm64-v8a"
+        run: |
+          set -e
+          GP=android/gradle.properties
+          if ! grep -q '^reactNativeArchitectures=' "$GP"; then
+            echo "::error::reactNativeArchitectures is not in $GP - the prebuild template changed, fix this step instead of shipping 148 MB again"
+            exit 1
+          fi
+          sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=arm64-v8a/' "$GP"
+          grep -n '^reactNativeArchitectures=' "$GP"
+
       - name: Show what the plugin put in the manifest
         run: |
           echo "--- health permissions ---"
@@ -118,6 +133,20 @@ jobs:
             grep -E "Signer #1 certificate (DN|SHA-256)" /tmp/certs.txt || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # What the config asked for and what the file actually contains are two things;
+      # this reads the built APK and fails when a second architecture slipped back in.
+      - name: The APK really carries one architecture
+        run: |
+          set -e
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          echo "--- native libraries in the APK ---"
+          unzip -l "$APK" | grep -oE 'lib/[^/]+/' | sort -u
+          if unzip -l "$APK" | grep -qE 'lib/(x86|x86_64|armeabi-v7a)/'; then
+            echo "::error::the APK still carries an architecture other than arm64-v8a"
+            exit 1
+          fi
+          echo "size: $(du -h "$APK" | cut -f1)"
 
       - uses: actions/upload-artifact@v4
         with:

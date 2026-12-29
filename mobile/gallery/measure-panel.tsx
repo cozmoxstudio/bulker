@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { GlassPanel, GlassChip, NumberField, GhostButton } from '../lib/index';
 import { useTrainingLogs } from './store';
+import { useLang } from './lang';
 import { num, formatDate, countUnit } from './format-num';
 import { addWeighIn, addWaist, setPain, setSleep, latestWaist, latestPain, sleepAverage, dateKey } from './logs';
 import { INJURY_AR } from './plan-engine';
@@ -23,6 +24,9 @@ const JOINTS = Object.keys(INJURY_AR);
 
 export function MeasurePanel({ focus, onWeightLayout }: { focus?: string | null; onWeightLayout?: (y: number) => void } = {}) {
   const t = useTokens();
+  /* the sleep line counts hours and nights; without this the screen threw
+     ReferenceError: lang is not defined before it could paint */
+  const lang = useLang();
   const logs = useTrainingLogs();
   /* The home weight card routes here with focus='weight'; the panel then marks the weight row so
      the number the person came to change is the one they see first. */
