@@ -126,7 +126,24 @@ for (const [injury, items] of Object.entries(exclusions.map)) {
 }
 console.log(`injury name list: ${Object.keys(exclusions.map).length} injuries, every listed exercise kept out`);
 
-// 7. measured TDEE (nutrition.energy.tdee_back_calculation)
+// 7. a muscle whose MEV is 0 gets no direct-volume target (weekly_target_by_experience.muscles_with_zero_mev)
+const LM = rules.volume_landmarks_by_muscle.muscles;
+for (const exp of ['novice', 'intermediate', 'advanced']) {
+  const out = engine.generate({ ...base, experience: exp });
+  if (out.status !== 'ok') { check(false, `${exp}: no plan`); continue; }
+  for (const m of Object.keys(LM)) {
+    if ((LM[m].mev ?? 0) > 0) continue;
+    check(out.targets[m] === 0, `${exp}: ${m} has MEV 0 but target ${out.targets[m]}`);
+  }
+}
+const overrides = rules.exercise_overrides ?? {};
+const gluteOverrides = Object.keys(overrides).filter((k) => k !== 'rule' && overrides[k].primary === 'glutes');
+check(gluteOverrides.length >= 11, `exercise_overrides: only ${gluteOverrides.length} glute overrides`);
+check(gluteOverrides.includes('Hip Thrust Machine') && gluteOverrides.includes('Barbell Glute Bridge'), 'exercise_overrides: hip thrust / glute bridge missing');
+check(!gluteOverrides.includes('Glute-Ham Raise'), 'exercise_overrides: Glute-Ham Raise should stay hamstrings');
+console.log(`zero-MEV targets: 0 for every experience; glute overrides: ${gluteOverrides.length}`);
+
+// 8. measured TDEE (nutrition.energy.tdee_back_calculation)
 const day = (offset) => {
   const d = new Date(Date.UTC(2026, 11, 29) - offset * 86400000);
   return d.toISOString().slice(0, 10);
@@ -155,7 +172,7 @@ const noWeights = mkLogs(3000, 80, 0.5);
 noWeights.weighIns = noWeights.weighIns.slice(0, 3);
 check(tdeeFromLogs(noWeights, day(0)).status === 'insufficient', 'tdee: estimate without two weeks of weights');
 
-// 8. one nutrition computation: the screens read the engine, not a second copy
+// 9. one nutrition computation: the screens read the engine, not a second copy
 const dataTs = readFileSync(new URL('data.ts', dir), 'utf8');
 const body = dataTs.slice(dataTs.indexOf('export function computeTargets'), dataTs.indexOf('function engineProfile'));
 check(body.includes('planEngine.nutrition('), 'data.ts computeTargets does not read the engine');
@@ -163,7 +180,7 @@ for (const gone of ['engineRules.protein.perKg', 'engineRules.surplus.percent', 
   check(!body.includes(gone), `data.ts still computes ${gone} itself`);
 }
 
-// 9. determinism
+// 10. determinism
 check(JSON.stringify(engine.generate(base)) === JSON.stringify(engine.generate(base)), 'not deterministic');
 
 console.log(fails.length ? `FAILURES:\n - ${fails.join('\n - ')}` : 'ALL CHECKS PASSED');
