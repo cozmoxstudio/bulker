@@ -164,14 +164,14 @@ const DAYS_AR: Record<number, string> = { 2: 'يومين', 3: 'تلات أيام
 
 const GUIDANCE: Record<string, string[]> = {
   bands_bodyweight: [
-    'الباند بيحمّل أكتر في آخر المدى، وده عكس اللي الأدلة بتحبه — فخلّي الوزن الأساسي جسمك، والباند إضافة مش أساس.',
-    'اختار حركات فردية (رجل واحدة، دراع واحدة) عشان تحمّل أكتر بوزن أقل.',
-    'التقدم عندك بالتكرارات والجودة مش بالوزن — لو بقيت سهلة، زوّد تكرار أو صعّب الزاوية.',
+    'الباند بيزوّد المقاومة كل ما الحركة تكمل، وده مش الأفضل في كل التمارين. خلي وزن جسمك هو الأساس، والباند إضافة.',
+    'اختار تمارين بدراع واحدة أو رجل واحدة عشان تزود صعوبة الحركة من غير وزن كبير.',
+    'زوّد التكرارات وحسّن أداء الحركة بدل ما تزود الوزن. لو التمرين بقى سهل، صعّب الحركة.',
   ],
   dumbbells_only: [
-    'خلّي الأساس حركات فردية: البلغاري سبليت سكوات هو تمرين الرجل الأساسي.',
-    'سوبرسِت جوه نفس العضلة (لانجز بعدها جوبلت سكوات) عشان تبدأ التاني وانت متعب.',
-    'لو الدمبل بقى خفيف، زوّد التكرارات (١٢–٢٠) أو غيّر الزاوية، مش لازم وزن أكبر.',
+    'خلي التمارين الأساسية برجل واحدة. تمرين البلغاري هو التمرين الأساسي للرجل.',
+    'اعمل تمرينين ورا بعض لنفس العضلة، زي لانجز وبعدها جوبلت سكوات، من غير راحة بينهم.',
+    'لو الدمبل بقى خفيف، زوّد التكرارات لـ12–20 أو صعّب الحركة بدل ما تحتاج وزن أكبر.',
   ],
 };
 
@@ -211,11 +211,11 @@ export function experienceFromMonths(months?: number): Experience {
 }
 
 const GOAL_TRAINING_AR: Record<string, string> = {
-  hypertrophy: 'البرنامج الأساسي زي ما هو — الهدف بيغيّر السعرات مش التمارين',
-  hypertrophy_strength: 'التمارين الأساسية ٣–٦ تكرار على ١–٢ RIR، والملحقات ٨–١٥، ومجموعة تقيلة زيادة قبل الملحقات',
-  recomp: 'الحجم على المستوى الأمثل للمتوسط، والأولوية للتقدم في التمارين مش لتغيير السعرات',
-  fat_loss: 'نفس المجموعات زي ما هي، ولو الاستشفاء نزل باعد عن الفشل شوية (RIR أعلى)',
-  general_health: '٢–٣ جلسات لكامل الجسم في الأسبوع، ٢–٣ مجموعات للتمرين، ٨–١٥ تكرار',
+  hypertrophy: 'التمارين زي ما هي — الهدف بيغيّر السعرات، مش التمرين.',
+  hypertrophy_strength: 'التمارين الأساسية: 3–6 تكرارات بوزن تقيل مع ترك 1–2 تكرار قبل التعب. التمارين الإضافية: 8–15 تكرار، مع مجموعة تقيلة زيادة قبلها.',
+  recomp: 'عدد المجموعات مناسب لمستواك المتوسط. الأولوية إنك تتقدم في التمارين، مش إنك تغيّر السعرات.',
+  fat_loss: 'نفس عدد المجموعات، ولو جسمك مش قادر يكمل، ابعد شوية عن الوصول للتعب التام.',
+  general_health: '2–3 جلسات للجسم كله في الأسبوع، و2–3 مجموعات لكل تمرين، من 8–15 تكرار.',
 };
 
 function rhe(y: number): number {
@@ -350,14 +350,13 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
       }
     }
     if (profile.sex !== 'male' && profile.sex !== 'female') {
-      throw new NeedsInput('محتاجين نعرف النوع: رجل ولا أنثى؟ من غيرها مينفعش نحسب سعراتك.');
+      throw new NeedsInput('محتاجين نعرف النوع: ذكر ولا أنثى؟ عشان نحسب السعرات.');
     }
     if (!Number.isInteger(profile.age) || (profile.age as number) < 10 || (profile.age as number) > 90) {
       throw new NeedsInput('محتاجين نعرف سنك بالأرقام.');
     }
     if ((profile.age as number) < R.safety_gates.age_refusal_below) {
-      throw new NoPlan('السن أقل من ١٤. مش هنبني خطة أوتوماتيك للسن ده — التدريب بالأثقال في السن ده لازم يكون '
-        + 'بإشراف حد متخصص. كلم مدرب مؤهل أو دكتور، وبعدها نقدر نساعد.');
+      throw new NoPlan('سنك أقل من 14 سنة. مش هنقدر نبني خطة تلقائيًا للسن ده. التمرين بالأوزان محتاج إشراف متخصص. اسأل مدرب مؤهل أو دكتور الأول.');
     }
     if (!['novice', 'intermediate', 'advanced'].includes(String(profile.experience))) {
       throw new NeedsInput('محتاجين نعرف خبرتك: مبتدئ، متوسط، ولا متقدم؟');
@@ -366,35 +365,32 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
       throw new NeedsInput('محتاجين نعرف الأدوات اللي عندك: جيم كامل، بار ودمبل، دمبل بس، ولا وزن الجسم ومقاومة؟');
     }
     if (!Number.isInteger(profile.days_per_week) || (profile.days_per_week as number) < 2 || (profile.days_per_week as number) > 6) {
-      throw new NeedsInput('عدد أيام التمرين لازم يكون من ٢ لـ٦ في الأسبوع.');
+      throw new NeedsInput('عدد أيام التمرين لازم يكون من 2 لـ6 في الأسبوع.');
     }
     if (!['hypertrophy', 'hypertrophy_strength', 'recomp', 'fat_loss', 'general_health'].includes(String(profile.goal))) {
       throw new NeedsInput('محتاجين نعرف هدفك: تضخيم، قوة، تنشيف، ولا صحة عامة؟');
     }
     if (profile.injuries === undefined || profile.injuries === null) {
-      throw new NeedsInput('محتاجين نعرف لو عندك أي إصابة قبل ما نبني الخطة.');
+      throw new NeedsInput('محتاجين نعرف لو عندك إصابات قبل بناء الخطة.');
     }
     for (const f of R.safety_gates.screening.fields) {
       if ((profile as any)[f]) {
-        throw new NoPlan('في حالة صحية محتاجة إشراف طبي (قلب أو ضغط أو سكر). مش هنبني خطة أوتوماتيك — '
-          + 'كلم دكتورك الأول، ولو وافق على نوع التدريب وشدته نقدر نساعد.');
+        throw new NoPlan('عندك حالة صحية زي مشكلة في القلب أو الضغط أو السكر، ومحتاج موافقة دكتور قبل التمرين. مش هنقدر نبني خطة تلقائيًا دلوقتي.');
       }
     }
     if ((profile.age as number) < R.safety_gates.min_age_for_generated_plan) {
-      throw new NoPlan('السن أقل من ١٨. مش هنبني خطة أوتوماتيك للسن ده — التدريب بالأثقال في السن ده لازم يكون بإشراف حد متخصص '
-        + 'يشوف وضعك وجسمك. كلم مدرب مؤهل أو دكتور، وبعدها نقدر نساعد.');
+      throw new NoPlan('سنك أقل من 18 سنة. مش هنقدر نبني خطة تلقائيًا للسن ده. التمرين بالأوزان محتاج إشراف متخصص يقيّم حالتك. اسأل مدرب مؤهل أو دكتور الأول.');
     }
     const inj = (profile.injuries ?? []).filter((i) => i) as string[];
     const filters = R.injury_filters?.filters ?? {};
     const unknown = inj.filter((i) => !filters[i] && !INJURY_EXCLUSIONS[i]);
     if (unknown.length) {
       // nothing to build from: no filter means no safe way to choose around it
-      throw new NoPlan('في إصابة مسجّلة عندك ومفيش عندنا قاعدة آمنة لها. مش هنبني خطة أوتوماتيك — '
-        + 'كلم أخصائي علاج طبيعي يحدد التمارين الممنوعة والمسموحة، وبعدها نبني الخطة عليها.');
+      throw new NoPlan('عندك إصابة ومفيش عندنا معلومات كفاية لبناء خطة آمنة. اسأل أخصائي علاج طبيعي عن الحركات المناسبة ليك، وبعدها نقدر نبني الخطة.');
     }
     const preg = String(profile.pregnancy_status ?? '').trim().toLowerCase();
     if (['pregnant', 'postpartum', 'حامل', 'نفاس'].includes(preg)) {
-      throw new NoPlan('في حمل أو نفاس. مش هنبني خطة أوتوماتيك قبل ما الدكتور يوافق على نوع التدريب وشدته.');
+      throw new NoPlan('في حمل أو فترة بعد الولادة. محتاجين موافقة الدكتور على نوع التمرين وشدته قبل بناء الخطة.');
     }
   }
 
@@ -1221,21 +1217,21 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
       let opener: string;
       let lever: string;
       if (cause === 'equipment') {
-        opener = 'التمارين اللي محتاجها مش متوفرة بالأدوات اللي عندك';
-        lever = 'لو تقدر تضيف أدوات، ده هيساعد.';
+        opener = 'التمارين المطلوبة مش متوفرة بالأدوات اللي عندك';
+        lever = 'إضافة أدوات هتساعد.';
       } else if (cause === 'days') {
         opener = `${DAYS_AR[days] ?? String(days)} في الأسبوع مش هتكفي تغطي كل العضلات`;
-        lever = 'لو تقدر تزود يوم في الأسبوع، ده هيساعد.';
+        lever = 'زود يوم في الأسبوع لو تقدر.';
       } else {
         opener = 'الجلسة مش هتكفي تشيل كل الشغل';
-        lever = 'لو تقدر تطوّل الجلسة شوية، ده هيساعد.';
+        lever = 'طوّل الجلسة شوية لو تقدر.';
       }
       if (names.length <= 2 && cause !== 'equipment') {
         const verb = names.length === 1 && FEM.has(names[0]) ? 'هي اللي هتتأخر'
           : names.length === 1 ? 'هو اللي هيتأخر' : 'هما اللي هيتأخروا';
         warnings.push(`${who} ${verb} عندك. ${lever}`);
       } else {
-        warnings.push(`${opener}. اللي هيتأخر: ${who}. ${lever}`);
+        warnings.push(`${opener}. ${lever} اللي هيتأخر: ${who}.`);
       }
     }
     for (const d of planDays) {
@@ -1253,7 +1249,7 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
           x.rest_sec = Math.max(45, x.rest_sec - 15);
         }
       }
-      diagnostics.push('باند/وزن الجسم: التكرارات +٢ والراحة −١٥ ثانية، والتقدم بالتكرارات مش بالوزن');
+      diagnostics.push('باند/وزن الجسم: التكرارات +2 والراحة −15 ثانية، والتقدم بالتكرارات مش بالوزن');
     }
 
     const prog = R.progression_practice;
@@ -1262,17 +1258,14 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
     let how: string;
     let start: string;
     if (bands) {
-      how = 'التقدم عندك بالتكرارات والجودة مش بالوزن: زوّد تكرار في كل مجموعة لحد آخر النطاق، '
-        + 'وبعدها صعّب الزاوية أو ابطّأ النزول أو قرّب من نقطة التثبيت. مفيش أوزان تتزوّد.';
-      start = 'اختار مقاومة تقدر تخلّص بيها آخر مجموعة عند الـRIR المكتوب — لو خلّصتها وأنت مرتاح، الباند خفيف.';
+      how = 'تقدمك بيعتمد على التكرارات وطريقة الأداء، مش الوزن. زوّد تكرار لحد الحد المطلوب، وبعدها صعّب الحركة أو بطّأ النزول. مفيش أوزان تزودها.';
+      start = 'اختار مقاومة تقدر تكمّل بيها آخر مجموعة مع ترك عدد التكرارات المطلوب قبل التعب. لو خلصتها بسهولة، المقاومة خفيفة.';
     } else if (model === 'linear') {
-      how = 'زوّد ١–٢٫٥ كجم في تمارين الجزء العلوي و٢٫٥–٥ كجم في السفلي كل جلسة، لما توصل آخر النطاق في كل '
-        + 'المجموعات. آخر مجموعة سيب عدة أو اتنين في التانك. لو نزلت تحت أول النطاق جلستين ورا بعض، نزّل الوزن ١٠٪.';
-      start = 'اختار وزن تقدر تخلّص بيه آخر مجموعة عند الـRIR المكتوب — مفيش نسبة من أقصى وزن لأننا مش عارفينه.';
+      how = 'لما توصل لآخر عدد تكرارات مطلوب في كل المجموعات، زوّد 1–2.5 كجم لتمارين الجزء العلوي و2.5–5 كجم للسفلي. لو مش قادر توصل لأقل عدد تكرارات جلستين ورا بعض، قلّل الوزن 10%.';
+      start = 'اختار وزن تقدر تكمّل بيه آخر مجموعة مع ترك عدد التكرارات المطلوب قبل التعب. مش هنحدد نسبة من أقصى وزن لأننا مش عارفينه.';
     } else {
-      how = 'أول مجموعة هي المقياس: أول ما توصل آخر النطاق فيها، زوّد الوزن ٢٫٥–٥ كجم (أو ٢–٥٪) الجلسة الجاية '
-        + 'وارجع لأول النطاق، ونزّل الوزن في المجموعات اللي بعدها لو احتجت.';
-      start = 'اختار وزن يقع في نص النطاق أو تحت شوية عند أعلى RIR تقدر عليه.';
+      how = 'أول مجموعة هي مقياسك. لما توصل لآخر عدد تكرارات مطلوب فيها، زوّد 2.5–5 كجم (أو 2–5%) في الجلسة الجاية وابدأ بعدد أقل. قلّل وزن المجموعات الباقية لو احتجت.';
+      start = 'اختار وزن تقدر تعمل بيه عدد تكرارات متوسط، أو أقل شوية، مع ترك أكبر عدد ممكن قبل التعب.';
     }
     const dw = R.deload_practice.schedule_weeks;
     const vf = R.deload_practice.volume_factor;
@@ -1293,8 +1286,8 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
         rir: isD ? mz.deload_rir[0] : null,
         intensity_reduction_pct: isD ? mz.deload_intensity_pct : null,
         note_ar: isD
-          ? `أسبوع ${wk}: ديلود — المجموعات ×${mz.volume_factor} والجهد RPE ٦–٨`
-          : `أسبوع ${wk}: تراكم — نفس الخطة، وزوّد لما توصل آخر النطاق في كل المجموعات`,
+          ? `أسبوع ${wk}: أسبوع أخف — المجموعات ×${mz.volume_factor} والجهد 6–8 من 10`
+          : `أسبوع ${wk}: زيادة تدريجية — نفس الخطة، وزوّد لما توصل آخر عدد في كل المجموعات`,
       });
     }
     const mesocycle = {
@@ -1315,7 +1308,7 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
       separation_hours: cr.separation_from_lifting_hours,
       rest_day_steps: R.session_structure.rest_day_activity.steps,
       range_ar: `${cr.sessions_per_week[0]}–${cr.sessions_per_week[1]} جلسات أسبوعياً، ${cr.minutes[0]}–${cr.minutes[1]} دقيقة للجلسة، وبفاصل ${cr.separation_from_lifting_hours} ساعات عن تمرين الحديد`,
-      note_ar: 'كارديو متوسط الشدة مش بيقلل الضخامة ولا أقصى قوة',
+      note_ar: 'التمرين الهوائي متوسط الشدة مش بيقلل بناء العضل أو القوة القصوى.',
       source: cm.source,
     };
 
@@ -1347,8 +1340,8 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
         schedule_weeks: exp !== 'novice' ? dw : [],
         volume_factor: vf,
         sets_by_exercise: exp !== 'novice' ? deloadSets : {},
-        how_ar: `في أسابيع الديلود كل تمرين ينزل لـ${fpct(vf)} من مجموعاته (بحد أدنى مجموعتين) والجهد RPE ٦–٨`,
-        reactive_ar: 'أو لما الأداء يقف جلستين ورا بعض، أو الـRIR المطلوب بقى مش قابل للتحقيق، أو وجع مفاصل فوق ٣/١٠ أسبوع',
+        how_ar: `في الأسابيع الأخف كل تمرين ينزل لـ${fpct(vf)} من مجموعاته (بحد أدنى مجموعتين) والجهد 6–8 من 10`,
+        reactive_ar: 'أو خفّف لما مستواك يقف جلستين ورا بعض، أو متقدرش تسيب التكرارات المطلوبة قبل التعب، أو وجع المفاصل يعدّي 3/10 لمدة أسبوع.',
         skip_for_novice: true,
         disagreement: 'Menno بيقول مفيش دليل على الديلود المجدول؛ الأغلبية بتعمل مجدول للمتوسط والمتقدم',
       },
@@ -1356,8 +1349,8 @@ export function makeEngine(rulesInput: any, poolRaw: any, exclusionsInput?: any)
       cardio,
       goal_plan: goalPlan,
       guidance: [...(GUIDANCE[profile.equipment as string] ?? []),
-        ...(injuriesApplied.length ? ['عدّلنا الخطة على إصابتك: شيلنا الحركات اللي بتزود الوجع وحطينا بدايلها. لو حاجة وجعتك، وقفها وكلّم الأخصائي.'] : []),
-        ...(powerAdded ? ['في كل جلسة شغل قوة: مجموعة أو اتنين بوزن خفيف ترفعها بسرعة قبل التمارين التقيلة.'] : [])],
+        ...(injuriesApplied.length ? ['عدّلنا الخطة عشان تناسب إصابتك. شيلنا الحركات اللي ممكن تزود الوجع وحطينا بدائل. لو أي تمرين وجعك، وقّفه وكلم الأخصائي.'] : []),
+        ...(powerAdded ? ['ضفنا تمرين قوة في كل جلسة: مجموعة أو اتنين بوزن خفيف ترفعهم بسرعة قبل التمارين التقيلة.'] : [])],
       injuries_applied: injuriesApplied,
       excluded_exercises: [...excludedNames],
       power_sets_added: powerAdded,

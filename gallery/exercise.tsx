@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, Image, ScrollView, Vibration } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
-import { num, formatInt, formatClock, repsIsolate } from '../src/i18n/format';
+import { num, formatInt, formatClock, repsIsolate, countUnit } from '../src/i18n/format';
 import {
   GlassPanel, SectionHeaderRow, IconButton, Stepper, TimerStepper, ChipToggle, PrimaryButton,
   CheckGlyph, CloseGlyph,
@@ -15,7 +15,7 @@ import { exerciseGifs } from './exercise-gifs';
 import { lastSet, saveLastSet, defaultWeight } from './exercise-log';
 import { appendSetLog, dateKey } from './logs';
 import { useLang } from './lang';
-import { t as tr } from '../src/i18n/strings';
+import { t as tr, rirLabel } from '../src/i18n/strings';
 
 /**
  * تمرين — the tracker for one exercise of the plan.
@@ -141,7 +141,7 @@ export function ExerciseTracker({
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text numberOfLines={2} style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{exerciseName(exercise, lang)}</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {`${exerciseMuscle(exercise, lang)} · ${tr(lang, 'ex.setsRest', { n: formatInt(exercise.sets), t: formatClock(exercise.restS) })}`}
+            {`${exerciseMuscle(exercise, lang)} · ${tr(lang, 'ex.setsRest', { n: formatInt(exercise.sets), t: formatClock(exercise.restS), unit: countUnit(lang, exercise.sets, 'sets') })}`}
           </Text>
         </View>
         <View style={{ width: 32 }} />
@@ -219,8 +219,7 @@ export function ExerciseTracker({
                 <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: 10, color: t.color.accent }}>{tr(lang, 'ex.calibration')}</Text>
               </View>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
-                {`${tr(lang, 'ex.targetRir', { n: '' })}`}
-                <Num size={11} color={t.color.textMuted}>{int(progression.weekOneRir)}</Num>
+                {rirLabel(lang, progression.weekOneRir)}
               </Text>
             </View>
           </View>
@@ -290,8 +289,7 @@ export function ExerciseTracker({
                 <View style={{ flex: 1 }} />
                 {e.done ? (
                   <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
-                    {'RIR '}
-                    <Num size={10} color={t.color.textMuted}>{int(e.rir)}</Num>
+                    {rirLabel(lang, e.rir)}
                   </Text>
                 ) : null}
                 <View

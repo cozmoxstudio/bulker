@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { GlassPanel, GlassChip, NumberField, GhostButton } from '../src/index';
 import { useTrainingLogs } from './store';
+import { num, formatDate, countUnit } from './format-num';
 import { addWeighIn, addWaist, setPain, setSleep, latestWaist, latestPain, sleepAverage, dateKey } from './logs';
 import { INJURY_AR } from './plan-engine';
 
@@ -72,7 +73,7 @@ export function MeasurePanel({ focus, onWeightLayout }: { focus?: string | null;
           <GhostButton testID="weight-save" label="سجّل" onPress={() => addWeighIn({ date: dateKey(), kg: Math.round(weight * 10) / 10, source: 'manual' })} />
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
-          {lastWeighIn ? `آخر تسجيل: ${lastWeighIn.kg} كجم · ${lastWeighIn.date}` : 'لسه مفيش تسجيل'}
+          {lastWeighIn ? `آخر تسجيل: ${num(lastWeighIn.kg)} كجم · ${formatDate(lastWeighIn.date)}` : 'لسه مفيش تسجيل'}
         </Text>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -85,7 +86,7 @@ export function MeasurePanel({ focus, onWeightLayout }: { focus?: string | null;
           <GhostButton testID="waist-save" label="سجّل" onPress={() => addWaist({ date: dateKey(), cm: waist })} />
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
-          {lastWaist ? `آخر تسجيل: ${lastWaist.cm} سم · ${lastWaist.date}` : 'لسه مفيش تسجيل'}
+          {lastWaist ? `آخر تسجيل: ${num(lastWaist.cm)} سم · ${formatDate(lastWaist.date)}` : 'لسه مفيش تسجيل'}
         </Text>
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
@@ -101,7 +102,7 @@ export function MeasurePanel({ focus, onWeightLayout }: { focus?: string | null;
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, flex: 1 }}>
-            وجع في المفصل (٠–١٠)
+            وجع في المفصل (0–10)
           </Text>
           <View testID="pain-field" style={{ width: 90 }}>
             <NumberField value={score} onChange={setScore} min={0} max={10} />
@@ -109,7 +110,7 @@ export function MeasurePanel({ focus, onWeightLayout }: { focus?: string | null;
           <GhostButton testID="pain-save" label="سجّل" onPress={() => setPain({ date: dateKey(), joint, score })} />
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
-          {lastPain ? `آخر تسجيل للـ${INJURY_AR[joint]}: ${lastPain.score}/10 · ${lastPain.date}` : `لسه مفيش تسجيل للـ${INJURY_AR[joint]}`}
+          {lastPain ? `آخر تسجيل للـ${INJURY_AR[joint]}: ${num(`${lastPain.score}/10`)} · ${formatDate(lastPain.date)}` : `لسه مفيش تسجيل للـ${INJURY_AR[joint]}`}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, flex: 1 }}>
@@ -121,11 +122,11 @@ export function MeasurePanel({ focus, onWeightLayout }: { focus?: string | null;
           <GhostButton testID="sleep-save" label="سجّل" onPress={() => setSleep({ date: dateKey(), hours: sleep })} />
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
-          {lastSleep ? `آخر تسجيل: ${lastSleep.hours} ساعة · ${lastSleep.date}` : 'لسه مفيش تسجيل'}
-          {sleepWeek ? ` · متوسط آخر ٧ ليالي: ${sleepWeek.avg} ساعة (${sleepWeek.nights} ليلة)` : ''}
+          {lastSleep ? `آخر تسجيل: ${num(lastSleep.hours)} ساعة · ${formatDate(lastSleep.date)}` : 'لسه مفيش تسجيل'}
+          {sleepWeek ? ` · متوسط آخر 7 ليالي: ${num(sleepWeek.avg)} ${countUnit(lang, sleepWeek.avg, 'hours')} (${num(sleepWeek.nights)} ${countUnit(lang, sleepWeek.nights, 'nights')})` : ''}
         </Text>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
-          المرجع بيقرا الوجع فوق ٣/١٠، والخصر مرة في الأسبوع، والنوم ≥٧ ساعات قبل ما يزوّد مجموعات.
+          بنراجع الوجع لو زاد عن 3/10، ومقاس الخصر مرة في الأسبوع، والنوم 7 ساعات أو أكتر قبل ما نزوّد مجموعات.
         </Text>
       </View>
     </GlassPanel>

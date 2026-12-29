@@ -14,6 +14,7 @@
  *  see `demoTargets` — which is the check that the engine matches the document.
  */
 
+import rules from './plan-rules.json';
 import { engine as planEngine } from './plan-data';
 import { experienceFromMonths } from './plan-engine';
 
@@ -283,9 +284,9 @@ export function planFor(p: Profile, lang: 'ar' | 'en' = 'ar'): PlanDecision {
     ? id === 'upperLower' ? 'علوي / سفلي' : id === 'fullBody' ? 'جسم كامل' : 'دفع / سحب / أرجل'
     : id === 'upperLower' ? 'Upper / Lower' : id === 'fullBody' ? 'Full body' : 'Push / Pull / Legs';
   const experience = ar
-    ? id === 'fullBody' ? 'أقل من سنة، فالجسم كامل في الجلسة'
-      : id === 'upperLower' ? 'التقسيم بيقسّم الشغل على علوي وسفلي، وكل عضلة بتتدرّب مرتين في الأسبوع'
-      : 'سنة أو أكتر، فالتقسيم بيسمح بحجم أكبر لكل عضلة'
+    ? id === 'fullBody' ? 'أقل من سنة تمرين، فالأفضل تمرّن الجسم كله في الجلسة.'
+      : id === 'upperLower' ? 'الخطة بتقسّم التمرين لجزء علوي وسفلي، وكل عضلة بتتمرن مرتين في الأسبوع.'
+      : 'سنة أو أكتر، فالتوزيع بيسمح بمجموعات أكتر لكل عضلة'
     : id === 'fullBody' ? 'under a year, so the whole body is trained in one session'
       : id === 'upperLower' ? 'the work splits upper and lower, and every muscle is trained twice a week'
       : 'a year or more, so the split allows more volume per muscle';
@@ -360,14 +361,14 @@ export function coachingMessages(p: Profile, logs: Logs): CoachMessage[] {
     if (change < flatBelow) {
       out.push({
         id: 'surplus-up',
-        copy: 'الوزن واقف من أسبوعين — زوّد 200–300 سعرة في اليوم',
+        copy: 'وزنك ثابت من أسبوعين — زوّد 200–300 سعرة في اليوم.',
         rule: `التغير في متوسط الوزن ${change.toFixed(2)} كجم أقل من ${flatBelow.toFixed(2)} كجم (0.25% من الوزن)`,
         source: 'S1 §6 · S3',
       });
     } else if (change > fastAbove) {
       out.push({
         id: 'surplus-down',
-        copy: 'الزيادة أسرع من 0.5% في الأسبوع — قلل 200 سعرة من الدهون وسيب البروتين زي ما هو',
+        copy: 'وزنك بيزيد أسرع من 0.5% في الأسبوع — قلّل 200 سعرة من الدهون وسيب البروتين زي ما هو.',
         rule: `التغير ${change.toFixed(2)} كجم أعلى من ${fastAbove.toFixed(2)} كجم (0.5% من الوزن)`,
         source: 'S1 §6 · S3',
       });
@@ -388,7 +389,7 @@ export function coachingMessages(p: Profile, logs: Logs): CoachMessage[] {
   if (logs.sleepHours !== null && logs.sleepHours < 7) {
     out.push({
       id: 'sleep',
-      copy: 'النوم 7–9 ساعات — ليلة واحدة من قلة النوم بتقلل بناء البروتين 18%',
+      copy: 'حاول تنام من 7 لـ9 ساعات. قلة النوم حتى ليلة واحدة ممكن تأثر على بناء البروتين في العضلات.',
       rule: `النوم المسجل ${logs.sleepHours} ساعة أقل من 7`,
       source: 'S1 §2',
     });
@@ -397,7 +398,7 @@ export function coachingMessages(p: Profile, logs: Logs): CoachMessage[] {
   if (logs.startedOn && daysBetween(logs.startedOn, now.toISOString().slice(0, 10)) <= 7) {
     out.push({
       id: 'calibrate',
-      copy: 'أسبوع معايرة: أوزان أخف و3 RIR عشان تظبط المسار',
+      copy: 'أول أسبوع لتحديد الأوزان: استخدم أوزان خفيفة وسيب 3 تكرارات قبل التعب.',
       rule: 'أول 7 أيام من بداية الخطة',
       source: 'S1 §4 · §5',
     });
@@ -415,7 +416,7 @@ export function coachingMessages(p: Profile, logs: Logs): CoachMessage[] {
     if (last3.length === 3 && new Set(last3).size === 1) {
       out.push({
         id: 'stall',
-        copy: `${exercise} واقف 3 جلسات — خفف الوزن 10% وابني تاني`,
+        copy: `${exercise} واقف 3 جلسات — خفف الوزن 10% وابدأ تزوّد من جديد.`,
         rule: `أعلى وزن ${last3[0]} كجم في آخر 3 جلسات`,
         source: 'S2 p2 · S1 §5',
       });
@@ -549,18 +550,18 @@ export function whyExercise(ex: PlanExercise, index: number, day: { exercises: P
   const isolation = minReps >= 10;
 
   if (first) {
-    return `أول تمرين في اليوم: ${compound ? 'مركّب' : 'أساسي'} على ${ex.muscle}، فبياخد أوزن أوزان اليوم وأكبر عائد — وده اللي بيتبني عليه باقي الجلسة.`;
+    return `أول تمرين في اليوم: ${compound ? 'مركّب' : 'أساسي'} على ${ex.muscle}، فبياخد أثقل أوزان اليوم وأكبر عائد — وده اللي بيتبني عليه باقي الجلسة.`;
   }
   if (last && isolation) {
-    return `آخر تمرين: عزل على ${ex.muscle} بتكرارات عالية (${reps})، بعد ما المركّبات خدت طاقتها، فبيضيف حجم من غير ما يسرق من الأساسي.`;
+    return `آخر تمرين: عزل على ${ex.muscle} بتكرارات عالية (${reps})، بعد ما المركّبات خدت طاقتها، فبيضيف مجموعات من غير ما يسرق من الأساسي.`;
   }
   if (isolation) {
     return `عزل على ${ex.muscle} بتكرارات ${reps} و${ex.sets} مجموعات: بيشتغل على العضلة نفسها بعد المركّبات، وراحته ${Math.round(ex.restS / 60)} د.`;
   }
   if (bmi < 18.5 && (ex.muscle === 'الصدر' || ex.muscle === 'الظهر' || ex.muscle === 'الأرجل')) {
-    return `مركّب على ${ex.muscle}: وزنك ${Math.round(p.weightKg)} كجم على ${Math.round(p.heightCm)} سم (BMI ${bmi.toFixed(1)}) — بنائك محتاج أكبر كتلة عضلية تشتغل، والعضلات الكبيرة دي هي اللي بتزوّد الوزن.`;
+    return `مركّب على ${ex.muscle}: وزنك ${Math.round(p.weightKg)} كجم على ${Math.round(p.heightCm)} سم (مؤشر كتلة الجسم ${bmi.toFixed(1)}) — بنائك محتاج عضلات كبيرة تشتغل، وهي اللي بتزوّد الوزن.`;
   }
-  return `مركّب على ${ex.muscle}، ${ex.sets} مجموعات × ${reps} بتكرار قريب من الفشل (RIR ${ex.rir}) وراحة ${Math.round(ex.restS / 60)} د — ده اللي بيدّي زيادة في القوة.`;
+  return `مركّب على ${ex.muscle}، ${ex.sets} مجموعات × ${reps} قريب من العجز (باقي ${ex.rir} تكرارات) وراحة ${Math.round(ex.restS / 60)} د — ده اللي بيدّي زيادة في القوة.`;
 }
 
 export const plan = {
