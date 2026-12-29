@@ -42,6 +42,21 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
   /* A declared injury no longer stops the plan; it either leaves exercises out or,
      while the data records no conflict for it, leaves everything in. The line says
      which of the two happened, so the plan is not mistaken for an injury-adjusted one. */
+  /* Every value below comes from the plan; where the engine produced nothing, the screen says "—". */
+  const meso = (plan.mesocycle ?? {}) as Record<string, any>;
+  const cardio = (plan.cardio ?? {}) as Record<string, any>;
+  const goalPlan = (plan.goal_plan ?? {}) as Record<string, any>;
+  const programmeLength = Number.isFinite(meso.length_weeks) ? String(meso.length_weeks) : '—';
+  const deloadWeeksLabel = Array.isArray(meso.deload_weeks) && meso.deload_weeks.length
+    ? (meso.deload_weeks as number[]).join(lang === 'ar' ? ' و' : ' & ')
+    : L(lang, 'مفيش ديلود مجدول', 'none scheduled');
+  const cardioLabel = Number.isFinite(cardio.sessions_per_week) && Number.isFinite(cardio.minutes_per_session)
+    ? `${cardio.sessions_per_week} × ${cardio.minutes_per_session} ${L(lang, 'دقيقة', 'min')}`
+    : '—';
+  const cardioNote = String(cardio.range_ar ?? '') || (Number.isFinite(cardio.separation_hours)
+    ? L(lang, `وبفاصل ${cardio.separation_hours} ساعات عن تمرين الحديد`, `${cardio.separation_hours} h away from lifting`)
+    : L(lang, 'المرجع مش بيحدد مدة الكارديو', 'the reference sets no cardio length'));
+  const goalRule = String(goalPlan.rule_ar ?? '') || L(lang, '—', '—');
   const injuries = (plan.profile.injuries ?? []).filter(Boolean);
   const excluded = plan.excluded_exercises ?? [];
   const shown = excluded.slice(0, 3).join('، ');
@@ -141,6 +156,41 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
           ))}
         </GlassPanel>
       ))}
+
+      {/* What the engine computed about the programme itself: how long it runs, when it deloads,
+          what cardio it asks for, and why the goal changed the training. Every line reads the plan
+          object; a value the engine did not produce shows "—" rather than a zero. */}
+      <GlassPanel testID="plan-programme" padding="xl" style={{ gap: 6 }}>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
+          {L(lang, 'البرنامج', 'The programme')}
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'المدة', 'Length')}</Text>
+          <View style={{ flex: 1 }} />
+          <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text }}>{programmeLength}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{L(lang, 'أسبوع', 'weeks')}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'أسابيع الديلود', 'Deload weeks')}</Text>
+          <View style={{ flex: 1 }} />
+          <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text }}>{deloadWeeksLabel}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'الكارديو', 'Cardio')}</Text>
+          <View style={{ flex: 1 }} />
+          <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text }}>{cardioLabel}</Text>
+        </View>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: 18, writingDirection: lang }}>
+          {cardioNote}
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'هدفك غيّر', 'Your goal changed')}</Text>
+          <View style={{ flex: 1 }} />
+        </View>
+        <Text testID="plan-goal-rule" style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: 20, writingDirection: lang }}>
+          {goalRule}
+        </Text>
+      </GlassPanel>
 
       <GlassPanel padding="xl" style={{ gap: 8 }}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
