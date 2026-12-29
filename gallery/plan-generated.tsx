@@ -37,6 +37,30 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
   const [open, setOpen] = React.useState<number>(0);
   const totalSets = plan.days.reduce((s, d) => s + d.exercises.reduce((a, x) => a + x.sets, 0), 0);
   const nutrition = plan.nutrition as Record<string, number>;
+  /* Every value below comes from the plan; where the engine produced nothing, the screen says "—". */
+  const meso = (plan.mesocycle ?? {}) as Record<string, any>;
+  const cardio = (plan.cardio ?? {}) as Record<string, any>;
+  const goalPlan = (plan.goal_plan ?? {}) as Record<string, any>;
+  const programmeLength = Number.isFinite(meso.length_weeks) ? String(meso.length_weeks) : '—';
+  /* Each week number sits inside its own LTR isolate (U+2066 … U+2069) so Arabic bidi
+     cannot swap their order: week 5 always reads first, week 9 second. */
+  /* One self-describing token per deload week. A single "5 و 9" string gets reordered by Arabic
+     bidi, so the order cannot be trusted; "أسبوع 5" cannot be misread as week 9. */
+  const deloadWeeks: number[] = Array.isArray(meso.deload_weeks)
+    ? (meso.deload_weeks as number[]).slice().sort((a, b) => a - b)
+    : [];
+  /* The words sit next to each number so the RTL line cannot be read as "20 × 2": sessions first, minutes second. */
+  const cardioLabel = Number.isFinite(cardio.sessions_per_week) && Number.isFinite(cardio.minutes_per_session)
+    ? L(lang,
+      `\u2066${cardio.sessions_per_week}\u2069 جلسات × \u2066${cardio.minutes_per_session}\u2069 دقيقة`,
+      `${cardio.sessions_per_week} × ${cardio.minutes_per_session} min`)
+    : '—';
+  const cardioNote = String(cardio.range_ar ?? '') || (Number.isFinite(cardio.separation_hours)
+    ? L(lang, `وبفاصل ${cardio.separation_hours} ساعات عن تمرين الحديد`, `${cardio.separation_hours} h away from lifting`)
+    : L(lang, 'المرجع مش بيحدد مدة الكارديو', 'the reference sets no cardio length'));
+  const goalRule = String(goalPlan.rule_ar ?? '') || '—';
+
+
 
   return (
     <ScrollView
@@ -119,6 +143,51 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
           ))}
         </GlassPanel>
       ))}
+
+      {/* What the engine computed about the programme itself: how long it runs, when it deloads,
+          what cardio it asks for, and why the goal changed the training. Every line reads the plan
+          object; a value the engine did not produce shows "—" rather than a zero. */}
+      <GlassPanel testID="plan-programme" padding="xl" style={{ gap: 6 }}>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
+          {L(lang, 'البرنامج', 'The programme')}
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'المدة', 'Length')}</Text>
+          <View style={{ flex: 1 }} />
+          <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text }}>{programmeLength}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{L(lang, 'أسبوع', 'weeks')}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'أسابيع الديلود', 'Deload weeks')}</Text>
+          <View style={{ flex: 1 }} />
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {deloadWeeks.length ? deloadWeeks.map((w) => (
+              <Text key={w} style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text, writingDirection: lang }}>
+                {L(lang, `أسبوع ${w}`, `week ${w}`)}
+              </Text>
+            )) : (
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang }}>
+                {L(lang, 'مفيش ديلود مجدول', 'none scheduled')}
+              </Text>
+            )}
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'الكارديو', 'Cardio')}</Text>
+          <View style={{ flex: 1 }} />
+          <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.caption, color: t.color.text, writingDirection: lang }}>{cardioLabel}</Text>
+        </View>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: 18, writingDirection: lang }}>
+          {cardioNote}
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'هدفك غيّر', 'Your goal changed')}</Text>
+          <View style={{ flex: 1 }} />
+        </View>
+        <Text testID="plan-goal-rule" style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: 20, writingDirection: lang }}>
+          {goalRule}
+        </Text>
+      </GlassPanel>
 
       <GlassPanel padding="xl" style={{ gap: 8 }}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
