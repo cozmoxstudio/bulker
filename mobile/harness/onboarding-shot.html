@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bulker — أول تشغيل</title>
+    <link rel="stylesheet" href="../../gallery/fonts.css" />
+    <style>
+      html, body { margin: 0; padding: 0; background: #070910; }
+      #root { width: 390px; height: 844px; overflow: hidden; display: flex; flex-direction: column; }
+      #root div { min-height: 0; }
+      * { box-sizing: border-box; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>window.process = { env: {}, emit: function () {} };</script>
+    <script src="./dist/app.js"></script>
+    <script>
+      /* the numbers the BMI card used to read, typed the way a first run does, so the
+         card is on screen instead of its empty state */
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      function setVal(el, v) {
+        const d = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        d.call(el, v);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      (async () => {
+        await sleep(1000);
+        for (const [id, v] of [['ob-name', 'محمد'], ['ob-age', '24'], ['ob-height', '178'], ['ob-weight', '64.5']]) {
+          const f = document.querySelector('[data-testid="' + id + '"]');
+          const inp = f ? (f.tagName === 'INPUT' ? f : f.querySelector('input')) : null;
+          if (inp) setVal(inp, v);
+        }
+        await sleep(400);
+        const sc = document.querySelector('[data-testid="onboarding"]');
+        if (sc) sc.scrollTop = 9999;
+      })();
+    </script>
+  </body>
+</html>

@@ -1,19 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, Image, ScrollView, Vibration } from 'react-native';
-import { useTokens } from '../src/theme/ThemeProvider';
-import { num, formatInt, formatClock, repsIsolate } from '../src/i18n/format';
+import { useTokens } from '../lib/theme/ThemeProvider';
+import { num, formatInt, repsIsolate, countUnit } from '../lib/i18n/format';
 import {
   GlassPanel, SectionHeaderRow, IconButton, Stepper, TimerStepper, ChipToggle, PrimaryButton,
   CheckGlyph, CloseGlyph,
   Num,
-} from '../src/index';
+} from '../lib/index';
 import { PlanExercise, progression, exerciseName, exerciseMuscle } from './data';
 import { MuscleGlyph } from './muscle-glyph';
+import { muscleArabic, equipmentArabic } from './plan-arabic';
 import { exerciseArt } from './exercise-art';
 import { exerciseGifs } from './exercise-gifs';
-import { lastSet, saveLastSet, defaultWeight } from './exercise-log';
+import { lastSet, saveLastSet } from './exercise-log';
+import { appendSetLog, dateKey } from './logs';
 import { useLang } from './lang';
-import { t as tr } from '../src/i18n/strings';
+import { t as tr, rirLabel } from '../lib/i18n/strings';
 
 /**
  * تمرين — the tracker for one exercise of the plan.
@@ -63,9 +65,10 @@ export function ExerciseTracker({
   const lang = useLang();
   const [entries, setEntries] = useState<SetEntry[]>(() =>
     Array.from({ length: exercise.sets }, (_, i) => ({
-      // his own last set for this exercise if he has one, otherwise the empty
-      // implement — never a dash he has to discover by tapping
-      weight: lastSet(exercise.mediaId)?.weight ?? defaultWeight(exercise.equipment),
+      // his own last set for this exercise if he has one, otherwise nothing: a
+      // weight he did not lift is the one number this screen may never invent, so
+      // the row starts unset (a dash) and the weight is what he enters
+      weight: lastSet(exercise.mediaId)?.weight ?? 0,
       reps: lastSet(exercise.mediaId)?.reps ?? planReps(exercise.reps),
       rir: progression.weekOneRir,
       done: false,
@@ -112,7 +115,24 @@ export function ExerciseTracker({
     });
     // logging a set starts the rest; undoing one ends it
     setRestLeft(wasDone ? null : exercise.restS);
-    if (!wasDone) saveLastSet(exercise.mediaId, { weight: entries[selected]?.weight ?? 0, reps: entries[selected]?.reps ?? 0 });
+    /* only a weight he actually entered is remembered as his last set: storing
+       the empty 0 would come back as a real "last weight" on the next visit */
+    /* null means "no weight typed", which is not the same as a logged 0: the set is
+       only written when there is a real number behind it. */
+    const loggedRaw = entries[selected]?.weight ?? null;
+    const logged = loggedRaw ?? 0;
+    if (!wasDone && loggedRaw !== null && logged > 0) {
+      const reps = entries[selected]?.reps ?? 0;
+      const rir = entries[selected]?.rir;
+      saveLastSet(exercise.mediaId, { weight: logged, reps });
+      /* the dated record the plan adapts to: what was actually lifted, and how many reps were left.
+         RIR is what the deload triggers read (deload.triggers, progression.when_to_add_sets). */
+      appendSetLog({
+        date: dateKey(),
+        exercise: exercise.name,
+        sets: [{ load: logged, reps, rir: typeof rir === 'number' ? rir : null }],
+      });
+    }
   };
 
   return (
@@ -126,7 +146,7 @@ export function ExerciseTracker({
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
           <Text numberOfLines={2} style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{exerciseName(exercise, lang)}</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {`${exerciseMuscle(exercise, lang)} · ${tr(lang, 'ex.setsRest', { n: formatInt(exercise.sets), t: formatClock(exercise.restS) })}`}
+            {`${exerciseMuscle(exercise, lang)} · ${tr(lang, 'ex.setsRest', { n: formatInt(exercise.sets), t: tr(lang, 'plan.restSec', { n: formatInt(exercise.restS) }), unit: countUnit(lang, exercise.sets, 'sets') })}`}
           </Text>
         </View>
         <View style={{ width: 32 }} />
@@ -148,7 +168,8 @@ export function ExerciseTracker({
             borderColor: t.color.accentLine,
           }}
         >
-          <Num size={30} color={t.color.accent}>{formatClock(restLeft)}</Num>
+          <Num size={30} color={t.color.accent}>{formatInt(restLeft)}</Num>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.accent }}>{tr(lang, 'ex.secUnit')}</Text>
           <View style={{ flex: 1, gap: 1 }}>
             <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.accent }}>{tr(lang, 'ex.restRunning')}</Text>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{tr(lang, 'ex.setN', { n: String(selected + 1) })}</Text>
@@ -191,8 +212,7 @@ export function ExerciseTracker({
               {` ${tr(lang, 'ex.reps')}`}
             </Text>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-              {`${tr(lang, 'ex.rest')} `}
-              <Num size={11} color={t.color.textMuted}>{formatClock(exercise.restS)}</Num>
+              {tr(lang, 'plan.rest', { t: tr(lang, 'plan.restSec', { n: formatInt(exercise.restS) }) })}
             </Text>
             {/*
               * One target RIR, once. The week badge carries no number, and the
@@ -204,14 +224,13 @@ export function ExerciseTracker({
                 <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: 10, color: t.color.accent }}>{tr(lang, 'ex.calibration')}</Text>
               </View>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
-                {`${tr(lang, 'ex.targetRir', { n: '' })}`}
-                <Num size={11} color={t.color.textMuted}>{int(progression.weekOneRir)}</Num>
+                {rirLabel(lang, progression.weekOneRir)}
               </Text>
             </View>
           </View>
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 8 }}>
-          {`${exercise.target} · ${exercise.equipment}`}
+          {`${muscleArabic[exercise.target] ?? exercise.target} · ${equipmentArabic[exercise.equipment] ?? exercise.equipment}`}
         </Text>
       </GlassPanel>
 
@@ -275,8 +294,7 @@ export function ExerciseTracker({
                 <View style={{ flex: 1 }} />
                 {e.done ? (
                   <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
-                    {'RIR '}
-                    <Num size={10} color={t.color.textMuted}>{int(e.rir)}</Num>
+                    {rirLabel(lang, e.rir)}
                   </Text>
                 ) : null}
                 <View
@@ -373,9 +391,7 @@ export function ExerciseTracker({
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {`${tr(lang, 'ex.rest')} `}
-            <Num size={11} color={t.color.textDim}>{formatClock(exercise.restS)}</Num>
-            {` · ${tr(lang, 'ex.restStartsOnLog')}`}
+            {`${tr(lang, 'plan.rest', { t: tr(lang, 'plan.restSec', { n: formatInt(exercise.restS) }) })} · ${tr(lang, 'ex.restStartsOnLog')}`}
           </Text>
         </View>
       </View>

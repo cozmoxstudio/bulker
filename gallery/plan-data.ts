@@ -11,6 +11,10 @@
  */
 import rules from './plan-rules.json';
 import pool from './plan-pool.json';
+import exclusions from './plan-injury-exclusions.json';
 import { makeEngine } from './plan-engine';
 
-export const engine = makeEngine(rules as any, pool as any);
+export const engine = makeEngine(rules as any, pool as any, exclusions as any);
+
+/** The same rule tables the engine reads, for the review cadence and its signals. */
+export const planRules = rules as Record<string, any>;

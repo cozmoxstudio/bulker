@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
-import { num, formatInt } from '../lib/i18n/format';
+import { num, formatInt, countUnit } from '../lib/i18n/format';
 import {GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon, Num, BottomSheet, TextField, NumberField, FieldLabel, CloseGlyph } from '../lib/index';
 import { lastSeven, todayLabel, waterCupMl, waterBottleMl, waterSegmentsFor, computeWater } from './data';
 import { useProfile, waterTargetFor, useWater, waterMlTotal, logWater, undoWater, setWaterTotal, useWaterPresets, setWaterPreset, useWaterHistory } from './store';
@@ -145,7 +145,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{tr(lang, 'water.today')}</Text>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {tr(lang, 'water.entries', { n: int(log.length) })}
+            {tr(lang, 'water.entries', { n: int(log.length), unit: countUnit(lang, log.length, 'entries') })}
           </Text>
         </View>
         <GlassPanel padding="xxs" intensity={45}>
@@ -237,7 +237,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
           {/* nothing logged yet: an undo that cannot undo reads as a dead button */}
           <GhostButton label={tr(lang, 'water.undo')} onPress={undo} disabled={log.length === 0} />
           <View style={{ flex: 1 }} />
-          <GlassChip label={tr(lang, 'water.presetChip', { a: dec(TARGET / 1000, 1), b: int(SEGMENTS), c: int(CUP) })} />
+          <GlassChip label={tr(lang, 'water.presetChip', { a: dec(TARGET / 1000, 1), b: int(SEGMENTS), c: int(CUP), unit: countUnit(lang, SEGMENTS, 'glasses') })} />
         </View>
       </View>
 

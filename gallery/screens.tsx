@@ -5,8 +5,33 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { ThemeProvider, useTokens } from '../src/theme/ThemeProvider';
 import { num } from '../src/i18n/format';
 import { Home } from './home';
-import { WorkoutSession } from './workout';
+import { WorkoutScreen } from './workout';
 import { PlanScreen } from './plan';
+import { GeneratedPlan } from './plan-generated';
+import { engine } from './plan-data';
+import { useProfile } from './store';
+import { requestFocus } from './focus';
+
+/* The generated plan screen is not reachable from the tab shell, so the preview mounts it
+   directly with a real engine run: every number in it is the engine's own output. */
+const demoProfile = {
+  sex: 'male' as const, age: 23, height_cm: 178, weight_kg: 82,
+  experience: 'intermediate' as const, days_per_week: 4, equipment: 'full_gym' as const,
+  goal: 'hypertrophy' as const, activity_level: 'moderate', session_minutes: 60, injuries: [],
+};
+const demoPlan = engine.generate(demoProfile as any);
+
+/* A profile whose plan has no uncovered muscles, no library gaps and no volume shortfall: the
+   "plan numbers" panel must not appear there at all. */
+const cleanProfile = { ...demoProfile, experience: 'novice' as const, days_per_week: 3 };
+const cleanPlan = engine.generate(cleanProfile as any);
+
+/* A plan built from the profile the store holds right now: the stale banner must stay hidden. */
+function MatchedPlan() {
+  const [profile] = useProfile();
+  const plan = React.useMemo(() => engine.generate(profile as any), [profile]);
+  return (plan as any).days ? <GeneratedPlan plan={plan as any} /> : <View />;
+}
 import { ExerciseTracker } from './exercise';
 import { NutritionScreen } from './nutrition';
 import { PlanPicker } from './plan-pick';
@@ -25,6 +50,13 @@ import {
   DualStepper, TimerStepper, Switch,
   GradientBackground, GlassPanel, GlassChip, GlassTabBar, Pill, DumbbellGlyph, PlusGlyph,
 } from '../src/index';
+
+/* Opens «حسابي» the way the home weight card does: ask for the field, then mount the screen. */
+function ProfileFocusWeight() {
+  const [round, setRound] = React.useState(0);
+  React.useEffect(() => { requestFocus('weight'); setRound(1); }, []);
+  return <ProfileScreen key={round} />;
+}
 
 function Frame({ id, children, h = 844 }: { id: string; children: React.ReactNode; h?: number }) {
   const t = useTokens();
@@ -233,13 +265,17 @@ export const screens = [
   { id: 'home-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="training" scroll={589} /></GradientBackground> },
   { id: 'home-rest', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={0} /></GradientBackground> },
   { id: 'home-rest-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={589} /></GradientBackground> },
-  { id: 'workout', node: <GradientBackground style={{ flex: 1 }}><WorkoutSession /></GradientBackground> },
+  { id: 'workout', node: <GradientBackground style={{ flex: 1 }}><WorkoutScreen /></GradientBackground> },
   { id: 'plan', node: <GradientBackground style={{ flex: 1 }}><PlanScreen /></GradientBackground> },
+  { id: 'plan-generated', node: <GradientBackground style={{ flex: 1 }}>{(demoPlan as any).days ? <GeneratedPlan plan={demoPlan as any} /> : <View />}</GradientBackground> },
+  { id: 'plan-generated-matched', node: <GradientBackground style={{ flex: 1 }}><MatchedPlan /></GradientBackground> },
+  { id: 'plan-generated-clean', node: <GradientBackground style={{ flex: 1 }}>{(cleanPlan as any).days ? <GeneratedPlan plan={cleanPlan as any} showReview={false} /> : <View />}</GradientBackground> },
   { id: 'exercise', node: <GradientBackground style={{ flex: 1 }}><ExerciseTracker exercise={todaySession.exercises[0]} recorded={[{ weight: 40, reps: 9, rir: 2, done: true }, { weight: 40, reps: 8, rir: 3, done: true }]} /></GradientBackground> },
   { id: 'nutrition', node: <GradientBackground style={{ flex: 1 }}><NutritionScreen /></GradientBackground> },
   { id: 'plan-pick', node: <GradientBackground style={{ flex: 1 }}><PlanPicker /></GradientBackground> },
   { id: 'plate-stack', node: <GradientBackground style={{ flex: 1 }}><PlateStack /></GradientBackground> },
   { id: 'profile', node: <GradientBackground style={{ flex: 1 }}><ProfileScreen /></GradientBackground> },
+  { id: 'profile-focus-weight', node: <GradientBackground style={{ flex: 1 }}><ProfileFocusWeight /></GradientBackground> },
   { id: 'water-log', node: <GradientBackground style={{ flex: 1 }}><WaterLog /></GradientBackground> },
   { id: 'steps-gate', node: <GradientBackground style={{ flex: 1 }}><StepsGate /></GradientBackground> },
   { id: 'steps', node: <GradientBackground style={{ flex: 1 }}><StepsScreen /></GradientBackground> },

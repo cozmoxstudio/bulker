@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Image, StyleSheet, Pressable, ScrollView } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop, Path, Polyline, Polygon } from 'react-native-svg';
 import { useTokens } from '../src/theme/ThemeProvider';
-import { num, formatInt } from '../src/i18n/format';
+import { num, formatInt, countUnit } from '../src/i18n/format';
 import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip,
   PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num,
@@ -268,7 +268,7 @@ function CaloriesCard() {
   return (
     <GlassPanel padding="lg" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
       <View style={{ gap: 6 }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.kcalLeft')}</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{countUnit(lang, left, 'kcalLeft')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
           <Num size={25}>{int(left)}</Num>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kcal')}</Text>
@@ -479,7 +479,7 @@ function WeightCard() {
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
-          <Text style={caption}>{tr(lang, 'home.readingsLogged', { n: int(points.length) })}</Text>
+          <Text style={caption}>{tr(lang, 'home.readingsLogged', { n: int(points.length), unit: countUnit(lang, points.length, 'readings') })}</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Num size={25}>{dec(last, 1)}</Num>
@@ -536,7 +536,7 @@ function SessionCard({ rest }: { rest: boolean }) {
               <Num size={11} color={t.color.textDim}>{int(doneSets)}</Num>
               {` ${tr(lang, 'unit.of')} `}
               <Num size={11} color={t.color.textDim}>{int(totalSets)}</Num>
-              {` ${tr(lang, 'unit.sets')}`}
+              {` ${countUnit(lang, totalSets, 'sets')}`}
             </Text>
           )}
         </View>

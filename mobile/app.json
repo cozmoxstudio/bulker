@@ -2,6 +2,7 @@
   "expo": {
     "name": "Bulker",
     "slug": "bulker",
+    "scheme": "bulker",
     "version": "0.8.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -17,7 +18,8 @@
       },
       "permissions": [
         "android.permission.health.READ_STEPS",
-        "android.permission.ACTIVITY_RECOGNITION"
+        "android.permission.ACTIVITY_RECOGNITION",
+        "android.permission.SCHEDULE_EXACT_ALARM"
       ]
     },
     "extra": {

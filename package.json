@@ -8,7 +8,9 @@
   "scripts": {
     "gallery": "node build.mjs",
     "shot": "node shot.mjs",
-    "sksl": "node --experimental-strip-types ./sksl-check.mjs && node --experimental-strip-types ./orient-check.mjs"
+    "sksl": "node --experimental-strip-types ./sksl-check.mjs && node --experimental-strip-types ./orient-check.mjs",
+    "test:engine": "node sync-plan.mjs --check && node --experimental-strip-types test-plan-engine.mjs",
+    "sync:plan": "node sync-plan.mjs"
   },
   "peerDependencies": {
     "react": ">=18",

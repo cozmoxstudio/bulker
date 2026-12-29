@@ -260,26 +260,13 @@ export function Onboarding({
             {tr(lang, 'ob.bmiPending')}
           </Text>
         ) : (
-          <>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-              <View style={{ gap: 2 }}>
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'ob.bmi')}</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-                  <Num size={t.type.titleLg}>{num(bmi.toFixed(1))}</Num>
-                  <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>BMI</Text>
-                </View>
-              </View>
-              <View style={{ flex: 1 }} />
-              <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.textMuted }}>{bmiBand(bmi)}</Text>
-            </View>
-            {/* the arithmetic is one LTR run: without the isolate, bidi reorders it into nonsense */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'ob.bmiFormula')}</Text>
-              <Text style={{ fontFamily: t.fonts.numerals, fontSize: t.type.microSm, color: t.color.textDim, writingDirection: 'ltr' }}>
-                {`\u2066${num(weightKg.toFixed(1))} ÷ ${num((heightCm / 100).toFixed(2))}²\u2069`}
-              </Text>
-            </View>
-          </>
+          /* the plain read only: the term and its number were asked out, and a
+             number with no name tells him nothing */
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'ob.bmi')}</Text>
+            <View style={{ flex: 1 }} />
+            <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.textMuted }}>{bmiBand(bmi)}</Text>
+          </View>
         )}
       </GlassPanel>
 

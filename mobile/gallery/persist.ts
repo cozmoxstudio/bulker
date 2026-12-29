@@ -29,6 +29,16 @@ export type PersistedProfile = {
 
 const KEY = 'bulker.profile.v1';
 
+/**
+ * «كمّل من غير حساب» — a decision, not an error.
+ *
+ * The account screen comes before the tabs on a fresh install. If the server is
+ * unreachable, or he simply does not want an account yet, the app must not lock
+ * him out of his own data: he says so once, it is remembered on the device, and
+ * حسابي keeps the door open for later.
+ */
+const ACCOUNT_KEY = 'bulker.account.v1';
+
 type Store = {
   get: (key: string) => Promise<string | null>;
   set: (key: string, value: string) => Promise<void>;
@@ -100,5 +110,23 @@ export async function saveProfile(next: PersistedProfile): Promise<void> {
     await store.set(KEY, JSON.stringify(next));
   } catch {
     // a full disk is not worth crashing the app over
+  }
+}
+
+export async function loadAccountSkipped(): Promise<boolean> {
+  if (!store) return false;
+  try {
+    return (await store.get(ACCOUNT_KEY)) === 'skipped';
+  } catch {
+    return false;
+  }
+}
+
+export async function saveAccountSkipped(): Promise<void> {
+  if (!store) return;
+  try {
+    await store.set(ACCOUNT_KEY, 'skipped');
+  } catch {
+    // the flag only has to survive a restart; a full disk is not worth a crash
   }
 }

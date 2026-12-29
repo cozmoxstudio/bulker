@@ -3,6 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import Svg, { Path, Circle, Line } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
 import { num, formatInt } from '../i18n/format';
+import { GrowBar, useEnterProgress } from './motion';
 
 /**
  * The app's chart grammar, one place.
@@ -179,10 +180,17 @@ export function BarStrip({
                      */
                     <View style={{ width: 14, height: 3, borderRadius: 1.5, backgroundColor: c.muted }} />
                   ) : (
-                    <View
+                    /*
+                     * The bar grows out of the baseline on mount, 28ms after the one
+                     * before it, so a week fills right to left like a draw. The
+                     * height is the same number it always was; only its arrival is
+                     * animated, and reduce-motion skips straight to the end.
+                     */
+                    <GrowBar
+                      height={typeof h === 'number' ? h : 2}
+                      delay={order.indexOf(i) * 28}
                       style={{
                         alignSelf: 'stretch',
-                        height: h,
                         borderTopLeftRadius: 3,
                         borderTopRightRadius: 3,
                         /*
@@ -243,7 +251,25 @@ export function HalfGauge({
   children?: React.ReactNode;
 }) {
   const c = usePlotColors();
-  const p = Math.max(0, Math.min(100, percent));
+  const target = Math.max(0, Math.min(100, percent));
+  /*
+   * The ring fills from zero on mount, in the same 480ms as the numbers count.
+   * It is the one element on the screen that answers "how much of today is done",
+   * so it should arrive as a fill, not as a finished arc.
+   */
+  const [p, setP] = React.useState(0);
+  React.useEffect(() => {
+    const start = Date.now();
+    const DURATION = 480;
+    let raf = 0;
+    const tick = () => {
+      const t = Math.min(1, (Date.now() - start) / DURATION);
+      setP(target * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
   const r = (size - stroke) / 2;
   const cx = size / 2;
   const cy = size / 2;
@@ -483,19 +509,36 @@ export function HourBuckets({
   const max = Math.max(...values, 1);
   return (
     <View>
-      <View style={{ position: 'relative', height: height + 14, paddingTop: 14 }}>
+      <View style={{ position: 'relative', height: height + 22, paddingTop: 22 }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height }}>
           {values.map((_, k) => {
             /* the day starts at the right, the way the week's first day does */
             const i = k;
             const v = values[i];
             const h = v > 0 ? Math.max(3, Math.round((v / max) * height)) : 2;
+            /* Every bucket is numbered, not just the peak: a chart that labels one
+               column makes the other eleven unreadable. Twelve columns leave ~24px
+               each, so a four-figure count is shortened to 1.2k rather than dropped
+               or cut. A zero bucket is a real zero here, so it says 0. */
+            const short = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : formatInt(n));
             return (
               <View key={k} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
-                <View
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    fontFamily: c.tokens.fonts.numerals,
+                    fontSize: c.tokens.type.microSm - 1,
+                    color: i === peakIndex ? c.chalk : c.muted,
+                    marginBottom: 2,
+                  }}
+                >
+                  {short(v)}
+                </Text>
+                <GrowBar
+                  height={h}
+                  delay={k * 22}
                   style={{
                     alignSelf: 'stretch',
-                    height: h,
                     borderTopLeftRadius: 2,
                     borderTopRightRadius: 2,
                     backgroundColor: i === peakIndex ? c.accent : v > 0 ? c.steel : c.track,
@@ -506,30 +549,6 @@ export function HourBuckets({
           })}
         </View>
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: c.steelStrong }} />
-        {/*
-          * The peak's value gets the plot's own width, not one bar's column: twelve
-          * buckets leave each column about 24px, and a five-figure step count was
-          * first wrapped onto two lines and then, once it could not wrap, cut to
-          * "1,...". Absolute, centred on its column, and never truncated.
-          */}
-        {peakIndex >= 0 && peakIndex < values.length ? (
-          <Text
-            numberOfLines={1}
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: `${(((values.length - 1 - peakIndex) + 0.5) * 100) / values.length}%`,
-              width: 140,
-              marginLeft: -70,
-              textAlign: 'center',
-              fontFamily: c.tokens.fonts.numerals,
-              fontSize: c.tokens.type.microSm,
-              color: c.chalk,
-            }}
-          >
-            {format(values[peakIndex])}
-          </Text>
-        ) : null}
       </View>
       {/* its own row with a fixed height: a label that needs two lines used to grow
           this row and land on the caption underneath */}

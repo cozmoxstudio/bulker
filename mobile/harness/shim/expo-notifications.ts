@@ -36,5 +36,5 @@ export default {
     return req.identifier ?? `shim-${scheduled.length}`;
   },
   AndroidImportance: { DEFAULT: 3, HIGH: 4 },
-  SchedulableTriggerInputTypes: { DAILY: 'daily', WEEKLY: 'weekly' },
+  SchedulableTriggerInputTypes: { DAILY: 'daily', WEEKLY: 'weekly', DATE: 'date' },
 };

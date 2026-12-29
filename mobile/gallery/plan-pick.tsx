@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, View, Text } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
-import { num, formatInt } from '../lib/i18n/format';
+import { num, formatInt, countUnit } from '../lib/i18n/format';
 import {
   GlassPanel, GlassChip, SectionHeaderRow, PrimaryButton, OutlineButton, Badge, CheckGlyph, IconButton, BackGlyph, Num,
 } from '../lib/index';
@@ -51,7 +51,7 @@ export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose
   const [profile] = useProfile();
   const lang = useLang();
   const decision = planFor(profile, lang);
-  const answers = tr(lang, 'pick.answers', { days: int(profile.daysAvailable), exp: experienceLabel(profile.trainingExperienceMonths, lang) });
+  const answers = tr(lang, 'pick.answers', { days: int(profile.daysAvailable), exp: experienceLabel(profile.trainingExperienceMonths, lang), unit: countUnit(lang, profile.daysAvailable, 'days') });
   return (
     <View style={{ flex: 1, paddingBottom: 20 }}>
       {/* header: same shape as التغذية, with the RTL back chevron every sub-screen has */}

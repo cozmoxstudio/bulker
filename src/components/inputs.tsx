@@ -185,19 +185,20 @@ export function NumberField({
       >
         <MinusGlyph size={12} color={tokens.color.textMuted} />
       </Pressable>
-      <View style={{ flex: 1, flexDirection: dirRow(direction), alignItems: 'baseline', justifyContent: 'center', gap: 3 }}>
-        <Text
-          style={{
-            fontFamily: tokens.fonts.numerals,
-            fontSize: tokens.type.bodyLg,
-            color: tokens.color.text,
-            fontVariant: ['tabular-nums'],
-          }}
-        >
-          {value}
-        </Text>
-        {suffix ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim }}>{suffix}</Text> : null}
-      </View>
+      <Text
+        style={{
+          flex: 1,
+          textAlign: 'center',
+          fontFamily: tokens.fonts.numerals,
+          fontSize: tokens.type.bodyLg,
+          color: tokens.color.text,
+          fontVariant: ['tabular-nums'],
+        }}
+      >
+        {value}
+      </Text>
+      {/* the unit keeps its own slot, so it never drifts onto the number when the field is narrow */}
+      <Text style={{ width: 26, textAlign: 'center', fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim }}>{suffix ?? ''}</Text>
       <Pressable
         accessibilityLabel="زائد"
         onPress={() => onChange(clamp(value + step))}

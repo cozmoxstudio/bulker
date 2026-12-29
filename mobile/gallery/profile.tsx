@@ -3,16 +3,21 @@ import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
 import { GlassPanel, PrimaryButton, GhostButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow, GlassChip } from '../lib/index';
-import { num, formatInt } from '../lib/i18n/format';
+import { num, formatInt, countUnit } from '../lib/i18n/format';
 import { computeTargets, computeBmr, computeTdee, computeWater } from './data';
-import { useProfile, waterTargetFor } from './store';
+import { useProfile, waterTargetFor, subscribeWater } from './store';
+import { MeasurePanel } from './measure-panel';
+import { consumeFocus } from './focus';
 import { useLang, setLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
 import { bmiOf, bmiBand } from './onboarding';
 import {
   defaultNotifySettings, loadNotifySettings, notifyKinds, notificationsSupported, permissionState,
-  reschedule, setNotifySetting, type NotifyKind, type NotifySettings, type PermissionState,
+  reschedule, setNotifySetting, todayWaterPlan, waterPlanClock, waterWindowNow, type NotifyKind, type NotifySettings, type PermissionState,
 } from './notify';
+import { waterPlanLine, waterWindowLine } from '../lib/i18n/water-strings';
+import { notifyKindLabel } from '../lib/i18n/weight-strings';
+import { windowClock } from './water-reminders';
 
 /**
  * حسابي — the numbers the whole app is computed from, and the only place that
@@ -32,13 +37,38 @@ export function ProfileScreen({
   const [profile, setProfile] = useProfile();
   const lang = useLang();
   const tabBarInset = useTabBarInset();
+  /* The home weight card asked for the weight field before navigating; the request is read once. */
+  const [focusWeight, setFocusWeight] = React.useState(false);
+  React.useEffect(() => { if (consumeFocus('weight')) setFocusWeight(true); }, []);
+  const scrollRef = React.useRef<ScrollView | null>(null);
+  /* The panel's y arrives from onLayout, after the first effect would have run, so it is state:
+     the scroll re-runs once the layout is known. */
+  const [panelY, setPanelY] = React.useState(0);
+  React.useEffect(() => {
+    if (!focusWeight || !panelY) return undefined;
+    const id = setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, panelY - 24), animated: false }), 80);
+    return () => clearTimeout(id);
+  }, [focusWeight, panelY]);
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(profile);
   /* the reminders live on the phone, so the switches read their state from there */
   const [notify, setNotify] = React.useState<NotifySettings>(defaultNotifySettings);
   const [permission, setPermission] = React.useState<PermissionState>('undetermined');
   const [notifyNote, setNotifyNote] = React.useState<string | null>(null);
+  /* The water reminders are the day's own times, so the panel shows them: the proof
+     that they follow this person's need is that they move when the day or the log does. */
+  const [waterTimes, setWaterTimes] = React.useState<string>('');
+  const [waterWindowText, setWaterWindowText] = React.useState<string>('');
   const supported = notificationsSupported();
+
+  React.useEffect(() => {
+    const read = () => {
+      setWaterTimes(waterPlanLine(lang, todayWaterPlan(), waterPlanClock));
+      setWaterWindowText(waterWindowLine(lang, waterWindowNow(), windowClock));
+    };
+    read();
+    return subscribeWater(read);
+  }, [lang]);
 
   React.useEffect(() => {
     let alive = true;
@@ -61,6 +91,8 @@ export function ProfileScreen({
     setNotify(result.settings);
     setPermission(result.permission);
     if (next && !result.ok) setNotifyNote(tr(lang, result.permission === 'unsupported' ? 'notify.unsupported' : 'notify.denied'));
+    setWaterTimes(waterPlanLine(lang, todayWaterPlan(), waterPlanClock));
+    setWaterWindowText(waterWindowLine(lang, waterWindowNow(), windowClock));
   };
 
   const targets = computeTargets(profile);
@@ -75,6 +107,7 @@ export function ProfileScreen({
 
   return (
     <ScrollView
+      ref={scrollRef}
       testID="profile-screen"
       style={{ flex: 1 }}
       contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset, gap: 12 }}
@@ -93,13 +126,7 @@ export function ProfileScreen({
 
       <GlassPanel padding="lg" intensity={55}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{ gap: 2 }}>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'account.bmi')}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-              <Num size={t.type.title}>{num(bmi.toFixed(1))}</Num>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>BMI</Text>
-            </View>
-          </View>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'account.bmi')}</Text>
           <View style={{ flex: 1 }} />
           <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.textMuted }}>{bmiBand(bmi, lang)}</Text>
         </View>
@@ -150,12 +177,12 @@ export function ProfileScreen({
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text, marginBottom: 8 }}>{tr(lang, 'account.computed')}</Text>
         <InfoRow label={tr(lang, 'account.dailyKcal')} value={`${formatInt(Math.round(targets.kcal))} ${tr(lang, 'unit.kcal')}`} />
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, paddingHorizontal: t.space.xl, paddingBottom: t.space.md, lineHeight: t.type.microSm * t.leading.normal }}>
-          {tr(lang, 'account.surplusNote', { n: formatInt(Math.round(targets.kcal - Math.round(computeTdee(profile)))), tdee: formatInt(Math.round(computeTdee(profile))) })}
+          {tr(lang, 'account.surplusNote', { n: formatInt(Math.round(targets.kcal - targets.tdee)), tdee: formatInt(targets.tdee), unit: countUnit(lang, Math.round(targets.kcal - targets.tdee), 'kcal') })}
         </Text>
         <InfoRow label={tr(lang, 'account.protein')} value={`${formatInt(Math.round(targets.proteinG))} ${tr(lang, 'unit.gram')}`} />
         <InfoRow label={tr(lang, 'account.water')} value={`${num((waterTargetFor(profile) / 1000).toFixed(1))} ${tr(lang, 'unit.liter')}`} />
-        <InfoRow label="BMR" value={`${formatInt(Math.round(computeBmr(profile)))} ${tr(lang, 'unit.kcal')}`} />
-        <InfoRow label="TDEE" value={`${formatInt(Math.round(computeTdee(profile)))} ${tr(lang, 'unit.kcal')}`} />
+        <InfoRow label={tr(lang, 'account.bmr')} value={`${formatInt(Math.round(computeBmr(profile)))} ${tr(lang, 'unit.kcal')}`} />
+        <InfoRow label={tr(lang, 'account.tdee')} value={`${formatInt(Math.round(computeTdee(profile)))} ${tr(lang, 'unit.kcal')}`} />
       </GlassPanel>
 
       {/* the language is a setting like any other: it changes the app now, and it
@@ -177,7 +204,9 @@ export function ProfileScreen({
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'notify.title')}</Text>
           {notifyKinds.map((kind) => (
             <View key={kind} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, `notify.${kind}`)}</Text>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
+                {kind === 'weight' ? notifyKindLabel(lang, kind) : tr(lang, `notify.${kind}`)}
+              </Text>
               <GlassChip
                 testID={`notify-${kind}`}
                 label={tr(lang, notify[kind] ? 'notify.on' : 'notify.off')}
@@ -186,6 +215,16 @@ export function ProfileScreen({
               />
             </View>
           ))}
+          {notify.water ? (
+            <Text testID="notify-water-times" style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textMuted, lineHeight: t.type.microSm * t.leading.normal }}>
+              {waterTimes}
+            </Text>
+          ) : null}
+          {notify.water ? (
+            <Text testID="notify-water-window" style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
+              {waterWindowText}
+            </Text>
+          ) : null}
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
             {tr(lang, 'notify.hint')}
           </Text>
@@ -196,6 +235,10 @@ export function ProfileScreen({
           ) : null}
         </View>
       </GlassPanel>
+
+      <View onLayout={(e) => setPanelY(e.nativeEvent.layout.y)}>
+        <MeasurePanel focus={focusWeight ? 'weight' : null} />
+      </View>
 
       {syncCard}
 

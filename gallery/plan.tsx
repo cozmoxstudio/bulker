@@ -1,12 +1,13 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { useTokens } from '../src/theme/ThemeProvider';
-import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar, ChevronGlyph } from '../src/index';
-import { num, formatInt } from '../src/i18n/format';
+import { useTokens } from '../lib/theme/ThemeProvider';
+import { useTabBarInset } from '../lib/theme/insets';
+import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar, ChevronGlyph, PrimaryButton } from '../lib/index';
+import { num, formatInt, countUnit } from '../lib/i18n/format';
 import { plan, planDays, planFor, exerciseName, exerciseMuscle, type PlanExercise } from './data';
 import { usePlanChoice, choosePlan, useProfile } from './store';
 import { useLang } from './lang';
-import { t as tr } from '../src/i18n/strings';
+import { t as tr, rirLabel } from '../lib/i18n/strings';
 import { PlanPicker } from './plan-pick';
 
 /**
@@ -19,15 +20,20 @@ import { PlanPicker } from './plan-pick';
  * repeats on every set.
  */
 
-const fmtRest = (s: number, lang: 'ar' | 'en') =>
-  s >= 120
-    ? tr(lang, 'plan.restMin', { n: num((s / 60).toFixed(s % 60 === 0 ? 0 : 1)) })
-    : tr(lang, 'plan.restSec', { n: formatInt(s) });
+/*
+ * Rest, in seconds, on every screen.
+ *
+ * This used to switch to minutes above two minutes («2.5 د») while the exercise
+ * screen ran a mm:ss clock and short rests said «61 ث». One number, three shapes.
+ * A rest is counted in seconds on a phone, so the plan says «150 ث» too.
+ */
+const fmtRest = (s: number, lang: 'ar' | 'en') => tr(lang, 'plan.restSec', { n: formatInt(s) });
 
 export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () => void; onOpenExercise?: (ex: PlanExercise) => void; onBuild?: () => void } = {}) {
   const t = useTokens();
   const planChoice = usePlanChoice();
   const lang = useLang();
+  const tabBarInset = useTabBarInset();
   const [profile] = useProfile();
   const decision = planFor(profile, lang);
   /* The lines below explain the recommendation. When he is on a different split,
@@ -54,7 +60,7 @@ export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () =>
     <ScrollView
       testID="plan-screen"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, gap: 12 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset, gap: 12 }}
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
@@ -102,12 +108,12 @@ export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () =>
           <Num size={t.type.title}>{formatInt(plan.daysPerWeek)}</Num>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'plan.daysPerWeek')}</Text>
           <View style={{ flex: 1 }} />
-          <GlassChip label={tr(lang, 'plan.weeks', { n: formatInt(plan.weeks) })} />
+          <GlassChip label={tr(lang, 'plan.weeks', { n: formatInt(plan.weeks), unit: countUnit(lang, plan.weeks, 'weeks') })} />
         </View>
         <View style={{ marginTop: 10, gap: 6 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'plan.setsInCycle', { n: formatInt(totalSets) })}</Text>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'plan.deload', { n: formatInt(plan.deloadEveryWeeks) })}</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'plan.setsInCycle', { n: formatInt(totalSets), unit: countUnit(lang, totalSets, 'sets') })}</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'plan.deload', { n: formatInt(plan.deloadEveryWeeks), unit: countUnit(lang, plan.deloadEveryWeeks, 'weeks') })}</Text>
           </View>
           <ProgressBar percent={100} />
         </View>
@@ -126,7 +132,7 @@ export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () =>
               <View style={{ gap: 2 }}>
                 <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{lang === 'ar' ? day.name : day.nameEn ?? day.name}</Text>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-                  {tr(lang, 'plan.dayLine', { day: formatInt(day.programDay), ex: formatInt(day.exercises.length), sets: formatInt(day.setsTotal) })}
+                  {tr(lang, 'plan.dayLine', { day: formatInt(day.programDay), ex: formatInt(day.exercises.length), sets: formatInt(day.setsTotal), exUnit: countUnit(lang, day.exercises.length, 'exercises'), setUnit: countUnit(lang, day.setsTotal, 'sets') })}
                 </Text>
               </View>
               <View style={{ flex: 1 }} />
@@ -153,7 +159,7 @@ export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () =>
                     </View>
                     <View style={{ flexDirection: 'row', gap: 10 }}>
                       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{exerciseMuscle(ex, lang)}</Text>
-                      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{`RIR ${ex.rir}`}</Text>
+                      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{rirLabel(lang, ex.rir)}</Text>
                       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'plan.rest', { t: fmtRest(ex.restS, lang) })}</Text>
                     </View>
                   </Pressable>
@@ -169,7 +175,7 @@ export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () =>
 
       <GlassPanel padding="lg" intensity={40}>
         <InfoRow label={tr(lang, 'plan.source')} value={tr(lang, 'plan.sourceValue')} />
-        <InfoRow label={tr(lang, 'plan.commitment')} value={tr(lang, 'plan.weeks', { n: formatInt(plan.weeks) })} />
+        <InfoRow label={tr(lang, 'plan.commitment')} value={tr(lang, 'plan.weeks', { n: formatInt(plan.weeks), unit: countUnit(lang, plan.weeks, 'weeks') })} />
       </GlassPanel>
     </ScrollView>
   );
