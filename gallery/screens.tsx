@@ -10,6 +10,7 @@ import { PlanScreen } from './plan';
 import { GeneratedPlan } from './plan-generated';
 import { engine } from './plan-data';
 import { useProfile } from './store';
+import { requestFocus } from './focus';
 
 /* The generated plan screen is not reachable from the tab shell, so the preview mounts it
    directly with a real engine run: every number in it is the engine's own output. */
@@ -49,6 +50,13 @@ import {
   DualStepper, TimerStepper, Switch,
   GradientBackground, GlassPanel, GlassChip, GlassTabBar, Pill, DumbbellGlyph, PlusGlyph,
 } from '../src/index';
+
+/* Opens «حسابي» the way the home weight card does: ask for the field, then mount the screen. */
+function ProfileFocusWeight() {
+  const [round, setRound] = React.useState(0);
+  React.useEffect(() => { requestFocus('weight'); setRound(1); }, []);
+  return <ProfileScreen key={round} />;
+}
 
 function Frame({ id, children, h = 844 }: { id: string; children: React.ReactNode; h?: number }) {
   const t = useTokens();
@@ -267,6 +275,7 @@ export const screens = [
   { id: 'plan-pick', node: <GradientBackground style={{ flex: 1 }}><PlanPicker /></GradientBackground> },
   { id: 'plate-stack', node: <GradientBackground style={{ flex: 1 }}><PlateStack /></GradientBackground> },
   { id: 'profile', node: <GradientBackground style={{ flex: 1 }}><ProfileScreen /></GradientBackground> },
+  { id: 'profile-focus-weight', node: <GradientBackground style={{ flex: 1 }}><ProfileFocusWeight /></GradientBackground> },
   { id: 'water-log', node: <GradientBackground style={{ flex: 1 }}><WaterLog /></GradientBackground> },
   { id: 'steps-gate', node: <GradientBackground style={{ flex: 1 }}><StepsGate /></GradientBackground> },
   { id: 'steps', node: <GradientBackground style={{ flex: 1 }}><StepsScreen /></GradientBackground> },
