@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
-import { useTabBarInset } from '../lib/theme/insets';
 import { GlassPanel, PrimaryButton, GhostButton, OutlineButton, TextField, FieldLabel, IconButton, BackGlyph } from '../lib/index';
 import { useLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
@@ -50,7 +49,6 @@ export function AuthScreen({
 }) {
   const t = useTokens();
   const lang = useLang();
-  const tabBarInset = useTabBarInset();
 
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
@@ -124,7 +122,9 @@ export function AuthScreen({
     <ScrollView
       testID="auth-screen"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset, gap: 12, flexGrow: 1 }}
+      /* No tab bar on this screen: it is the door before the shell, so the tab-bar
+         inset only pushed the block off-centre. The shell pads the safe area. */
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16, flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
@@ -139,6 +139,14 @@ export function AuthScreen({
         />
         <View style={{ flex: 1 }} />
       </View>
+
+      {/*
+        One block, centred: the title, the card, the divider, Google and the two
+        links under it. The links used to be pushed to the bottom by a flex spacer,
+        which left ~400px of dead screen between Google and them on an 844pt phone.
+        Now the whole door is one column with the same 12pt between every part.
+      */}
+      <View style={{ flexGrow: 1, justifyContent: 'center', gap: 12 }}>
 
       <View style={{ gap: 6, paddingHorizontal: 2, marginTop: 4 }}>
         <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.title, color: t.color.text }}>
@@ -225,8 +233,6 @@ export function AuthScreen({
         </Text>
       ) : null}
 
-      <View style={{ flex: 1 }} />
-
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textMuted }}>
           {tr(lang, signup ? 'auth.haveAccount' : 'auth.newAccount')}
@@ -253,6 +259,7 @@ export function AuthScreen({
           </Text>
         </Pressable>
       ) : null}
+      </View>
     </ScrollView>
   );
 }
