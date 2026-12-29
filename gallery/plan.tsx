@@ -2,11 +2,11 @@ import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar, ChevronGlyph } from '../src/index';
-import { num, formatInt } from '../src/i18n/format';
+import { num, formatInt, countUnit } from '../src/i18n/format';
 import { plan, planDays, planFor, exerciseName, exerciseMuscle, type PlanExercise } from './data';
 import { usePlanChoice, choosePlan, useProfile } from './store';
 import { useLang } from './lang';
-import { t as tr } from '../src/i18n/strings';
+import { t as tr, rirLabel } from '../src/i18n/strings';
 import { PlanPicker } from './plan-pick';
 
 /**
@@ -106,8 +106,8 @@ export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () =>
         </View>
         <View style={{ marginTop: 10, gap: 6 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'plan.setsInCycle', { n: formatInt(totalSets) })}</Text>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'plan.deload', { n: formatInt(plan.deloadEveryWeeks) })}</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'plan.setsInCycle', { n: formatInt(totalSets), unit: countUnit(lang, totalSets, 'sets') })}</Text>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'plan.deload', { n: formatInt(plan.deloadEveryWeeks), unit: countUnit(lang, plan.deloadEveryWeeks, 'weeks') })}</Text>
           </View>
           <ProgressBar percent={100} />
         </View>
@@ -126,7 +126,7 @@ export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () =>
               <View style={{ gap: 2 }}>
                 <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{lang === 'ar' ? day.name : day.nameEn ?? day.name}</Text>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-                  {tr(lang, 'plan.dayLine', { day: formatInt(day.programDay), ex: formatInt(day.exercises.length), sets: formatInt(day.setsTotal) })}
+                  {tr(lang, 'plan.dayLine', { day: formatInt(day.programDay), ex: formatInt(day.exercises.length), sets: formatInt(day.setsTotal), exUnit: countUnit(lang, day.exercises.length, 'exercises'), setUnit: countUnit(lang, day.setsTotal, 'sets') })}
                 </Text>
               </View>
               <View style={{ flex: 1 }} />
@@ -153,7 +153,7 @@ export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () =>
                     </View>
                     <View style={{ flexDirection: 'row', gap: 10 }}>
                       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{exerciseMuscle(ex, lang)}</Text>
-                      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{`RIR ${ex.rir}`}</Text>
+                      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{rirLabel(lang, ex.rir)}</Text>
                       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'plan.rest', { t: fmtRest(ex.restS, lang) })}</Text>
                     </View>
                   </Pressable>

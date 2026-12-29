@@ -81,7 +81,7 @@ function Surfaces() {
           </View>
 
           <View style={{ gap: 8 }}>
-            <Label>تدرّج اللوح · حدّ علوي ١px</Label>
+            <Label>تدرّج اللوح · حدّ علوي 1px</Label>
             <GlassPanel padding="lg">
               <View style={{ gap: 6 }}>
                 <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>
