@@ -10,7 +10,7 @@ import { AppState } from 'react-native';
 import { syncNow, lastSync } from './mirror';
 import { ensureSession, userId, isPermanent, configured } from './supabase';
 
-export { syncNow, lastSync, pullAll, pushAll } from './mirror';
+export { syncNow, lastSync, pullAll, pushAll, previewRemote, backupLocal } from './mirror';
 export { userId, isPermanent, ensureSession, signOut, configured } from './supabase';
 export { upgradeToEmailPassword, signInWithPassword, linkedEmail } from './supabase';
 
