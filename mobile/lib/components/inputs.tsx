@@ -203,10 +203,10 @@ export function NumberField({
         * a stack of fields looked ragged. The column width is wide enough for the
         * longest unit in the app (كجم) at the caption size.
         */}
-      <View style={{ flex: 1, flexDirection: dirRow(direction), alignItems: 'baseline', gap: 4 }}>
+      <View style={{ flex: 1, flexDirection: dirRow(direction), alignItems: 'baseline', justifyContent: 'flex-end', gap: 4 }}>
         <Text
           style={{
-            flex: 1,
+            minWidth: 44,
             textAlign: direction === 'rtl' ? 'right' : 'left',
             fontFamily: tokens.fonts.numerals,
             fontSize: tokens.type.bodyLg,
