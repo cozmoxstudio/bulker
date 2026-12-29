@@ -14,14 +14,14 @@ import { SaveCard } from '../gallery/sync-card';
 import { ThemeProvider } from '../lib/theme/ThemeProvider';
 
 const idle = {
-  sendCode: async () => ({ ok: true }),
-  verifyCode: async () => ({ ok: true }),
+  save: async () => ({ ok: true }),
+  restore: async () => ({ ok: true }),
   savedTo: async () => null,
 };
 
 const saved = {
-  sendCode: async () => ({ ok: true }),
-  verifyCode: async () => ({ ok: true }),
+  save: async () => ({ ok: true }),
+  restore: async () => ({ ok: true }),
   savedTo: async () => 'mohamed@example.com',
 };
 
