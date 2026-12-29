@@ -69,15 +69,13 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
   /* Numbers the engine computed that no screen showed: uncovered muscles, muscles with no exercise
      for the user's equipment, the shortfall against the target, and how much of the reference volume
      the session time allows. Empty means the line (and the whole panel) is not drawn at all. */
-  const notCovered: string[] = Array.isArray(plan.not_covered) ? (plan.not_covered as string[]) : [];
-  const libraryGaps: string[] = Array.isArray(plan.library_gaps) ? (plan.library_gaps as string[]) : [];
   const gapEntries = Object.entries((plan.gaps ?? {}) as Record<string, number>)
     .filter(([, n]) => Number.isFinite(n) && n > 0)
     .sort((a, b) => b[1] - a[1]);
   const budget = (plan.volume_budget ?? {}) as { achievable?: number; evidence_target_total?: number; scale?: number };
   const budgetShort = Number.isFinite(budget.scale) && Number(budget.scale) < 1
     && Number.isFinite(budget.achievable) && Number.isFinite(budget.evidence_target_total);
-  const showNumbers = notCovered.length > 0 || libraryGaps.length > 0 || gapEntries.length > 0 || budgetShort;
+  const showNumbers = gapEntries.length > 0 || budgetShort;
   /* Diagnostics carry English exercise names; the screen is Arabic, so each known name is swapped. */
   const diagLines: string[] = (Array.isArray(plan.diagnostics) ? (plan.diagnostics as string[]) : [])
     .map((line) => {
@@ -263,30 +261,6 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
             {L(lang, 'أرقام الخطة', 'Plan numbers')}
           </Text>
-          {notCovered.length ? (
-            <>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang }}>
-                {L(lang, 'مفيش تمرين بالمستوى اللي عندك للعضلات دي', 'No exercise at your equipment level for')}
-              </Text>
-              {notCovered.map((m) => (
-                <Text key={`nc-${m}`} style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.text, writingDirection: lang }}>
-                  · {muscleArabic[m] ?? m}
-                </Text>
-              ))}
-            </>
-          ) : null}
-          {libraryGaps.length ? (
-            <>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang }}>
-                {L(lang, 'مفيش تمرين في المكتبة خالص لـ', 'Nothing in the library for')}
-              </Text>
-              {libraryGaps.map((m) => (
-                <Text key={`lg-${m}`} style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.text, writingDirection: lang }}>
-                  · {muscleArabic[m] ?? m}
-                </Text>
-              ))}
-            </>
-          ) : null}
           {gapEntries.length ? (
             <>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang }}>
