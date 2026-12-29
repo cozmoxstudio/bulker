@@ -11,6 +11,7 @@ import {
 import { weekDaysFor, todayIndex, waterCupMl, waterSegmentsFor, computeTargets, computeWater } from './data';
 import { useLang } from './lang';
 import { useTodaySession, useNextSession } from './plan-source';
+import { requestFocus } from './focus';
 import { t as tr } from '../lib/i18n/strings';
 import { useProfile, waterTargetFor, useMeals, mealTotals, waterTargetMl, useWater, waterMlTotal, logWater, useSetsToday, setsDoneTotal, usePlanChoice, useWeightHistory, useSetsHistory } from './store';
 import { useStepsWeek, seriesFromLog } from './measure';
@@ -273,7 +274,7 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   );
 }
 
-function CaloriesCard() {
+function CaloriesCard({ onAdd }: { onAdd?: () => void }) {
   const t = useTokens();
   const lang = useLang();
   const [profile] = useProfile();
@@ -290,7 +291,7 @@ function CaloriesCard() {
         </View>
         <Track value={eaten / target} />
         <View style={{ flexDirection: 'row', justifyContent: 'flex-start', marginTop: 2 }}>
-          <QuickAdd label={tr(lang, 'unit.kcal')} />
+          <QuickAdd testID="home-kcal-add" label={tr(lang, 'unit.kcal')} onPress={onAdd} />
         </View>
       </View>
     </GlassPanel>
@@ -455,7 +456,7 @@ function WeekCard() {
   );
 }
 
-function WeightCard() {
+function WeightCard({ onPress }: { onPress?: () => void }) {
   const t = useTokens();
   const lang = useLang();
   const [profile] = useProfile();
@@ -470,6 +471,7 @@ function WeightCard() {
 
   if (points.length < 2) {
     return (
+      <Pressable testID="home-weight" accessibilityRole="button" onPress={onPress}>
       <GlassPanel padding="lg" intensity={50}>
         <View style={{ gap: 6 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
@@ -482,14 +484,21 @@ function WeightCard() {
               ? tr(lang, 'home.weightFirstRun')
               : tr(lang, 'home.weightNeedSecond')}
           </Text>
+          {/* a weight with no way to add one is a drawing: the card is the door to
+              the measurement field, and the field itself lives in حسابي */}
+          <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.accent }}>
+            {tr(lang, 'home.weightLogCta')}
+          </Text>
         </View>
       </GlassPanel>
+      </Pressable>
     );
   }
 
   const first = points[0];
   const last = points[points.length - 1];
   return (
+    <Pressable testID="home-weight" accessibilityRole="button" onPress={onPress}>
     <GlassPanel padding="lg" intensity={50}>
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
@@ -503,6 +512,9 @@ function WeightCard() {
         <View style={{ marginTop: 2 }}>
           <TrendLine values={points} start={first} height={58} showValue={false} caption="" />
         </View>
+        <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.accent }}>
+          {tr(lang, 'home.weightLogCta')}
+        </Text>
         <Text style={caption}>
           {tr(lang, 'home.sinceFirst')}{' '}
           <Num size={11} color={t.color.textMuted}>{`${last - first >= 0 ? '+' : ''}${dec(last - first, 1)}`}</Num>
@@ -510,6 +522,7 @@ function WeightCard() {
         </Text>
       </View>
     </GlassPanel>
+    </Pressable>
   );
 }
 
@@ -772,7 +785,7 @@ export function Home({
           <ActivityCard rest={rest} waterMl={waterMl} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <Pressable testID="home-calories" accessibilityRole="button" style={{ flex: 1, alignSelf: 'stretch' }} onPress={() => go?.('nutrition')}>
-              <CaloriesCard />
+              <CaloriesCard onAdd={() => go?.('nutrition')} />
             </Pressable>
             <Pressable testID="home-water" accessibilityRole="button" style={{ flex: 1, alignSelf: 'stretch' }} onPress={() => go?.('water')}>
               <WaterCard ml={waterMl} target={waterTargetFor(profile)} onAdd={addWater} added={waterAdded} />
@@ -784,7 +797,13 @@ export function Home({
             <StepsCard onOpenDay={() => go?.('steps')} />
           </Pressable>
           <View testID="home-week"><WeekCard /></View>
-          <WeightCard />
+          <WeightCard
+            onPress={() => {
+              /* the field lives in حسابي: park the intent, then navigate */
+              requestFocus('weight');
+              go?.('profile');
+            }}
+          />
           <Pressable testID="home-session" accessibilityRole="button" onPress={() => go?.(rest ? 'stack' : 'workout')}>
             <SessionCard rest={rest} onOpenPlan={() => go?.('plan')} />
           </Pressable>
