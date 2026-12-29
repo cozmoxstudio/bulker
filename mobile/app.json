@@ -2,6 +2,7 @@
   "expo": {
     "name": "Bulker",
     "slug": "bulker",
+    "scheme": "bulker",
     "version": "0.8.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
