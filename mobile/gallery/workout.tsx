@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
 import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, ProgressBar, PrimaryButton, SecondaryButton } from '../lib/index';
@@ -117,14 +118,38 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
           <View style={{ gap: 10 }}>
             {/* 1. the exercise's own picture, the biggest thing on the screen */}
             {art ? (
-              <Image
+              /* Portrait frame, whole body inside it. The picture itself is square
+                 (360x360, the CC0 set's own frames) and the body runs to its left and
+                 right edges — the barbell reaches one side, the feet the other — so
+                 `cover` in a tall frame cut both ends off. `contain` keeps every limb
+                 and puts the spare height into the studio's own near-black background,
+                 which is the colour of the frame behind it: no bands, no crop. 4:5 is
+                 the least tall ratio that still reads vertical, so the empty part is
+                 as small as it can be. */
+              <View
                 testID="workout-ex-image"
-                source={art}
-                style={{ width: '100%', height: 190, borderRadius: t.radius.sm, backgroundColor: 'rgba(244, 245, 246, 0.05)' }}
-                resizeMode="cover"
-              />
+                style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: t.radius.sm, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}
+              >
+                {/* The spare height is the studio's own dark, not a flat black panel.
+                    The picture is square (360x360) and the body reaches both of its
+                    side edges - the barbell one side, the feet the other - so filling a
+                    tall frame with `cover` cut limbs off. It is `contain`ed instead, and
+                    the gap fades from the set's median top row (#0a0a0c) to its median
+                    floor (#1b1c20), which it holds before the picture's own edge. */}
+                <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+                  <Defs>
+                    <LinearGradient id="ex-frame" x1="0" y1="0" x2="0" y2="1">
+                      <Stop offset="0" stopColor="#0a0a0c" />
+                      <Stop offset="0.8" stopColor="#1b1c20" />
+                      <Stop offset="1" stopColor="#1b1c20" />
+                    </LinearGradient>
+                  </Defs>
+                  <Rect x="0" y="0" width="100%" height="100%" fill="url(#ex-frame)" />
+                </Svg>
+                <Image source={art} style={{ width: '100%', height: '100%' }} resizeMode="contain" />
+              </View>
             ) : (
-              <View testID="workout-ex-image" style={{ width: '100%', height: 190, borderRadius: t.radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(244, 245, 246, 0.05)' }}>
+              <View testID="workout-ex-image" style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: t.radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: '#08090b' }}>
                 <MuscleGlyph target={ex.target} size={150} />
               </View>
             )}
