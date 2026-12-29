@@ -48,6 +48,7 @@
         log.push(['name', txt('workout-ex-name')]);
         log.push(['nameRect', rect('workout-ex-name')]);
         log.push(['count0', txt('workout-count')]);
+        log.push(['why', txt('workout-why')]);
         log.push(['labels', ['workout-prev', 'workout-add-set', 'workout-next'].map((id) => txt(id))]);
         log.push(['rects', ['workout-prev', 'workout-add-set', 'workout-next'].map((id) => rect(id))]);
         if (mode === 'shot') {
@@ -62,7 +63,7 @@
           await sleep(400);
           press(q('[data-testid="workout-next"]'));
           await sleep(600);
-          document.title = 'RESULT ' + JSON.stringify([...log, ['stateName', txt('workout-ex-name')], ['stateCount', txt('workout-count')]]);
+          document.title = 'RESULT ' + JSON.stringify([...log, ['stateName', txt('workout-ex-name')], ['stateCount', txt('workout-count')], ['stateWhy', txt('workout-why')]]);
           return;
         }
         press(q('[data-testid="workout-add-set"]'));

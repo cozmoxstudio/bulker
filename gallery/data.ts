@@ -303,8 +303,8 @@ export function planFor(p: Profile, lang: 'ar' | 'en' = 'ar'): PlanDecision {
     ? `${days} أيام في الأسبوع ${p.daysAvailable === days ? 'زي ما اخترت' : `(اللي اخترته ${p.daysAvailable}، والخطة بتشتغل من 3 لـ5)`}`
     : `${days} days a week ${p.daysAvailable === days ? 'as you chose' : `(you chose ${p.daysAvailable}; the plan runs 3 to 5)`}`;
   const bmiLine = ar
-    ? `وزنك ${one(p.weightKg)} كجم على ${one(p.heightCm)} سم — مؤشر كتلة الجسم ${bmi.toFixed(1)}، ${bmi < 18.5 ? 'أقل من الطبيعي، فالأولوية إنك تزوّد وزنك' : 'داخل النطاق الطبيعي'}`
-    : `You are ${one(p.weightKg)} kg at ${one(p.heightCm)} cm — body mass index ${bmi.toFixed(1)}, ${bmi < 18.5 ? 'below normal, so the priority is putting weight on' : 'inside the normal range'}`;
+    ? `وزنك ${one(p.weightKg)} كجم على ${one(p.heightCm)} سم — ${bmi < 18.5 ? 'أقل من الطبيعي، فالأولوية إنك تزوّد وزنك' : 'داخل النطاق الطبيعي'}`
+    : `You are ${one(p.weightKg)} kg at ${one(p.heightCm)} cm — ${bmi < 18.5 ? 'below normal, so the priority is putting weight on' : 'inside the normal range'}`;
   const because = [ar ? `خبرتك ${p.trainingExperienceMonths} شهر — ${experience}` : `Experience ${p.trainingExperienceMonths} months — ${experience}`, daysLine, bmiLine];
   return { id, arabic, days, because, hasFullProgramme: id === 'upperLower' };
 }

@@ -181,8 +181,8 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
             </View>
 
             {/* why this exercise is here, from its place in the day and his own numbers */}
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textMuted, lineHeight: t.type.microSm * t.leading.normal }}>
-              {whyExercise(ex, at, session, profile)}
+            <Text testID="workout-why" style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textMuted, lineHeight: t.type.microSm * t.leading.normal }}>
+              {whyExercise(ex, at, session, profile, lang)}
             </Text>
           </View>
         </GlassPanel>

@@ -18,10 +18,16 @@ import { setLang } from '../gallery/lang';
 
 /* the same state a phone is in after أول تشغيل and picking a plan: this harness
    renders التمرين, not the screens in front of it */
-updateProfile({ name: 'محمد', age: 24, heightCm: 192, weightKg: 67, activity: 'moderate', daysAvailable: 4, trainingDays: [6, 0, 1, 2], trainingExperienceMonths: 3, sex: 'male', goalWeightKg: null } as never);
+updateProfile({ name: 'محمد', age: 24, activity: 'moderate', daysAvailable: 4, trainingDays: [6, 0, 1, 2], trainingExperienceMonths: 3, sex: 'male', goalWeightKg: null } as never);
 choosePlan('upperLower');
 
-const ltr = new URLSearchParams(location.search).get('dir') === 'ltr';
+const params = new URLSearchParams(location.search);
+const ltr = params.get('dir') === 'ltr';
+/* his own numbers by default; ?h= overrides them so a render can prove the sentence
+   reads the profile instead of a constant */
+const heightCm = Number(params.get('h') ?? 178);
+const weightKg = Number(params.get('w') ?? 64.5);
+updateProfile({ heightCm, weightKg } as never);
 if (ltr) {
   setLang('en');
   document.documentElement.setAttribute('dir', 'ltr');
