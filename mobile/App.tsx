@@ -28,8 +28,9 @@ import { Onboarding, OnboardingValues } from './gallery/onboarding';
 import { trainsToday } from './gallery/data';
 import type { ActivityLevel } from './gallery/data';
 import { ProfileScreen } from './gallery/profile';
-import { SaveCard } from './gallery/sync-card';
-import { upgradeToEmailPassword, signInWithPassword, linkedEmail, syncNow, pullAll } from './sync';
+import { AccountCard, AuthScreen } from './gallery/auth';
+import type { AuthMode } from './gallery/auth';
+import { upgradeToEmailPassword, signInWithPassword, linkedEmail, syncNow, pullAll, previewRemote, backupLocal } from './sync';
 import { PlanScreen } from './gallery/plan';
 import { PlanBuilder } from './gallery/plan-builder';
 import { GeneratedPlan } from './gallery/plan-generated';
@@ -38,7 +39,7 @@ import { ExerciseTracker } from './gallery/exercise';
 import type { PlanExercise } from './gallery/data';
 import { WorkoutScreen } from './gallery/workout';
 import { NutritionScreen } from './gallery/nutrition';
-import { loadProfile, saveProfile } from './gallery/persist';
+import { loadAccountSkipped, loadProfile, saveAccountSkipped, saveProfile } from './gallery/persist';
 import { loadLang, useLang } from './gallery/lang';
 import { ErrorBoundary } from './ErrorBoundary';
 
@@ -64,13 +65,33 @@ const SCREEN_LABEL: Partial<Record<ScreenName, string>> = {
   plan: 'الخطة',
   nutrition: 'التغذية',
   profile: 'الحساب',
-  stack: 'سجل التمرين',
   picker: 'اختيار الخطة',
   'plan-builder': 'بناء الخطة',
 };
 
+
+/**
+ * Signing in on this device replaces what it holds with the account's rows.
+ *
+ * Two guards: an account with nothing on it is not "safe to overwrite" - it means
+ * the address was wrong, and wiping the phone for a typo is the worst thing this
+ * flow can do - and whatever is here is copied aside before anything is replaced.
+ */
+async function restoreFromServer(): Promise<{ ok: boolean; error?: string }> {
+  const preview = await previewRemote();
+  if (!preview.ok) return { ok: false, error: 'offline' };
+  if (preview.count === 0) return { ok: false, error: 'empty' };
+  await backupLocal();
+  const pulled = await pullAll({ overwrite: true });
+  if (!pulled.ok) return { ok: false, error: 'offline' };
+  void syncNow();
+  return { ok: true };
+}
+
 function Shell() {
   const [screen, setScreen] = useState<ScreenName>('home');
+  /* the account screens open over the app, not as a tab: they are a door, not a place */
+  const [authMode, setAuthMode] = useState<AuthMode | null>(null);
   /* The chosen language also sets the layout direction: English copy in an RTL
      frame reads wrong even when the words are right. */
   const lang = useLang();
@@ -105,6 +126,13 @@ function Shell() {
    */
   const [ready, setReady] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
+  /*
+   * The account screen sits between onboarding and the tabs, because that is where
+   * محمد put it: a new account with an email and a password first, login if he
+   * wants it later. It is not a wall: «كمّل من غير حساب» opens the app anonymously
+   * exactly as before, and حسابي keeps the door open.
+   */
+  const [accountGate, setAccountGate] = useState<'checking' | 'ask' | 'done'>('checking');
   const [prefill, setPrefill] = useState<{ name: string; age: number; heightCm: number; weightKg: number } | undefined>(undefined);
 
   useEffect(() => {
@@ -145,6 +173,41 @@ function Shell() {
     });
     return () => {
       alive = false;
+    };
+  }, []);
+
+  /*
+   * Where the account question stands on this phone.
+   *
+   * A linked address means it was answered already. Otherwise the device flag says
+   * whether he chose to continue without one. The timeout matters: if the server
+   * cannot be reached, `linkedEmail` can hang, and a blank screen is not an answer -
+   * after 2.5s the question is simply asked, and skipping is one tap.
+   */
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      let email: string | null = null;
+      try {
+        email = await linkedEmail();
+      } catch {
+        email = null;
+      }
+      if (!alive) return;
+      if (email) {
+        setAccountGate('done');
+        return;
+      }
+      const skipped = await loadAccountSkipped();
+      if (!alive) return;
+      setAccountGate(skipped ? 'done' : 'ask');
+    })();
+    const timer = setTimeout(() => {
+      if (alive) setAccountGate((gate) => (gate === 'checking' ? 'ask' : gate));
+    }, 2500);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
     };
   }, []);
 
@@ -209,6 +272,34 @@ function Shell() {
             <View style={{ flex: 1 }} />
           ) : !onboarded ? (
             <Onboarding onDone={finishOnboarding} initial={prefill} />
+          ) : accountGate === 'checking' ? (
+            <View style={{ flex: 1 }} />
+          ) : accountGate === 'ask' ? (
+            <View style={{ flex: 1, paddingTop: insets.top }}>
+              <AuthScreen
+                mode="signup"
+                onMode={setAuthMode}
+                onDone={() => setAccountGate('done')}
+                onSkip={() => {
+                  void saveAccountSkipped();
+                  setAccountGate('done');
+                }}
+                api={{
+                  signup: async (email, password) => {
+                    const result = await upgradeToEmailPassword(email, password);
+                    if (result.ok) void syncNow();
+                    return result;
+                  },
+                  signin: async (email, password) => {
+                    const result = await signInWithPassword(email, password);
+                    if (!result.ok) return result;
+                    const restored = await restoreFromServer();
+                    return restored.ok ? result : { ok: false, error: restored.error };
+                  },
+                  google: async () => ({ ok: false, error: 'unavailable' }),
+                }}
+              />
+            </View>
           ) : (
           <View
             style={{
@@ -233,22 +324,18 @@ function Shell() {
                 <ProfileScreen
                   onBack={() => go('home')}
                   syncCard={
-                    <SaveCard
+                    <AccountCard
                       api={{
-                        save: async (email, password) => {
-                          const result = await upgradeToEmailPassword(email, password);
-                          // the account is the same id: push again so the server copy is current
-                          if (result.ok) void syncNow();
-                          return result;
-                        },
-                        restore: async (email, password) => {
+                        signin: async (email, password) => {
                           const result = await signInWithPassword(email, password);
                           // a new phone has nothing local, so the server is the source here
-                          if (result.ok) void pullAll({ overwrite: true }).then(() => syncNow());
-                          return result;
+                          if (!result.ok) return result;
+                          const restored = await restoreFromServer();
+                          return restored.ok ? result : { ok: false, error: restored.error };
                         },
                         savedTo: linkedEmail,
                       }}
+                      onOpen={setAuthMode}
                     />
                   }
                 />
@@ -301,7 +388,7 @@ function Shell() {
                   fab={{
                     label: restDay ? tr(lang, 'fab.logActivity') : tr(lang, 'fab.start'),
                     icon: <DumbbellIcon size={22} color={t.color.text} />,
-                    onPress: () => go(restDay ? 'stack' : 'workout'),
+                    onPress: () => go(restDay ? 'plan' : 'workout'),
                     tone: 'neutral',
                   }}
                   fabInline
@@ -324,6 +411,33 @@ function Shell() {
                     {`${notice} لسه بتتبني`}
                   </Text>
                 </View>
+              </View>
+            ) : null}
+            {authMode ? (
+              <View style={{ position: 'absolute', left: 0, right: 0, top: insets.top, bottom: 0, backgroundColor: t.color.canvas }}>
+                <AuthScreen
+                  mode={authMode}
+                  onMode={setAuthMode}
+                  onBack={() => setAuthMode(null)}
+                  onDone={() => setAuthMode(null)}
+                  api={{
+                    signup: async (email, password) => {
+                      const result = await upgradeToEmailPassword(email, password);
+                      // the account is the same id: push again so the server copy is current
+                      if (result.ok) void syncNow();
+                      return result;
+                    },
+                    signin: async (email, password) => {
+                      const result = await signInWithPassword(email, password);
+                      if (!result.ok) return result;
+                      const restored = await restoreFromServer();
+                      return restored.ok ? result : { ok: false, error: restored.error };
+                    },
+                    // Google needs an OAuth client on the project; until that exists the
+                    // screen says so instead of opening a dead flow
+                    google: async () => ({ ok: false, error: 'unavailable' }),
+                  }}
+                />
               </View>
             ) : null}
           </View>

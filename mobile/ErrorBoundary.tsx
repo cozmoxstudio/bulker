@@ -36,7 +36,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
             حصل خطأ في الشاشة
           </Text>
           <Text style={{ color: '#B8BEC4', fontSize: 14, fontFamily: 'IBMPlexSansArabic' }}>
-            الشاشة اللي قبل دي وقفت. النص ده هو السبب، ابعته زي ما هو.
+            الشاشة اللي فاتت وقفت. ابعت النص ده زي ما هو.
           </Text>
           <Text selectable style={{ color: '#E87A72', fontSize: 13, fontFamily: 'JetBrainsMono' }}>
             {error.name}: {error.message}
@@ -65,7 +65,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
               }}
               style={{ paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(244, 245, 246, 0.18)', alignItems: 'center' }}
             >
-              <Text style={{ color: '#F4F5F6', fontSize: 15, fontFamily: 'IBMPlexSansArabic-SemiBold' }}>رجوع للرئيسية</Text>
+              <Text style={{ color: '#F4F5F6', fontSize: 15, fontFamily: 'IBMPlexSansArabic-SemiBold' }}>ارجع للرئيسية</Text>
             </Pressable>
           ) : null}
         </ScrollView>
