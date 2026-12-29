@@ -3,7 +3,7 @@ import {
   type TrainingLogs,
 } from './logs.ts';
 import type { Plan } from './plan-engine.ts';
-import { num, formatDate } from '../../src/i18n/format.ts';
+import { num, formatDate } from '../lib/i18n/format.ts';
 
 /**
  * The 14-day review.
