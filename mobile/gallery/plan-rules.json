@@ -131,7 +131,51 @@
    "primary": "glutes",
    "note": "a hinge, but hamstring involvement is limited; crediting it as full hamstring work inflated hamstring volume"
   },
-  "rule": "an exercise may override the muscle it credits when the pattern misrepresents it"
+  "rule": "an exercise may override the muscle it credits when the pattern misrepresents it",
+  "Hip Thrust Machine": {
+   "primary": "glutes",
+   "note": "a hip thrust or a glute bridge is glute work, not hamstring work; the hinge pattern misrepresents it the same way it did for Trap Bar Deadlift"
+  },
+  "Smith Machine Hip Thrust": {
+   "primary": "glutes",
+   "note": "a hip thrust or a glute bridge is glute work, not hamstring work; the hinge pattern misrepresents it the same way it did for Trap Bar Deadlift"
+  },
+  "Hip Thrust": {
+   "primary": "glutes",
+   "note": "a hip thrust or a glute bridge is glute work, not hamstring work; the hinge pattern misrepresents it the same way it did for Trap Bar Deadlift"
+  },
+  "Barbell Glute Bridge": {
+   "primary": "glutes",
+   "note": "a hip thrust or a glute bridge is glute work, not hamstring work; the hinge pattern misrepresents it the same way it did for Trap Bar Deadlift"
+  },
+  "Dumbbell Hip Thrust": {
+   "primary": "glutes",
+   "note": "a hip thrust or a glute bridge is glute work, not hamstring work; the hinge pattern misrepresents it the same way it did for Trap Bar Deadlift"
+  },
+  "Bodyweight Hip Thrust": {
+   "primary": "glutes",
+   "note": "a hip thrust or a glute bridge is glute work, not hamstring work; the hinge pattern misrepresents it the same way it did for Trap Bar Deadlift"
+  },
+  "Banded Glute Bridge": {
+   "primary": "glutes",
+   "note": "a hip thrust or a glute bridge is glute work, not hamstring work; the hinge pattern misrepresents it the same way it did for Trap Bar Deadlift"
+  },
+  "Glute Bridge": {
+   "primary": "glutes",
+   "note": "a hip thrust or a glute bridge is glute work, not hamstring work; the hinge pattern misrepresents it the same way it did for Trap Bar Deadlift"
+  },
+  "Band Glute Kickback": {
+   "primary": "glutes",
+   "note": "a hip thrust or a glute bridge is glute work, not hamstring work; the hinge pattern misrepresents it the same way it did for Trap Bar Deadlift"
+  },
+  "Glute Bridge March": {
+   "primary": "glutes",
+   "note": "a hip thrust or a glute bridge is glute work, not hamstring work; the hinge pattern misrepresents it the same way it did for Trap Bar Deadlift"
+  },
+  "Standing Glute Squeezes": {
+   "primary": "glutes",
+   "note": "a hip thrust or a glute bridge is glute work, not hamstring work; the hinge pattern misrepresents it the same way it did for Trap Bar Deadlift"
+  }
  },
  "generation_parameters": {
   "assume_calf_added": {

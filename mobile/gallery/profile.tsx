@@ -6,6 +6,7 @@ import { GlassPanel, PrimaryButton, GhostButton, TextField, NumberField, Num, Fi
 import { num, formatInt } from '../lib/i18n/format';
 import { computeTargets, computeBmr, computeTdee, computeWater } from './data';
 import { useProfile, waterTargetFor } from './store';
+import { MeasurePanel } from './measure-panel';
 import { useLang, setLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
 import { bmiOf, bmiBand } from './onboarding';
@@ -196,6 +197,8 @@ export function ProfileScreen({
           ) : null}
         </View>
       </GlassPanel>
+
+      <MeasurePanel />
 
       {syncCard}
 
