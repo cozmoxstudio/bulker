@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { GlassPanel, GlassChip, NumberField, GhostButton } from '../lib/index';
 import { useTrainingLogs } from './store';
-import { addWaist, setPain, latestWaist, latestPain, dateKey } from './logs';
+import { addWaist, setPain, setSleep, latestWaist, latestPain, dateKey } from './logs';
 import { INJURY_AR } from './plan-engine';
 
 /**
@@ -28,6 +28,8 @@ export function MeasurePanel() {
   const [joint, setJoint] = React.useState<string>(JOINTS[0]);
   const lastPain = latestPain(logs, joint);
   const [score, setScore] = React.useState<number>(lastPain?.score ?? 0);
+  const lastSleep = logs.sleep.length ? logs.sleep[logs.sleep.length - 1] : null;
+  const [sleep, setSleepDraft] = React.useState<number>(lastSleep?.hours ?? 7);
 
   return (
     <GlassPanel padding="lg" intensity={45}>
@@ -72,8 +74,20 @@ export function MeasurePanel() {
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
           {lastPain ? `آخر تسجيل للـ${INJURY_AR[joint]}: ${lastPain.score}/10 · ${lastPain.date}` : `لسه مفيش تسجيل للـ${INJURY_AR[joint]}`}
         </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, flex: 1 }}>
+            نوم آخر ليلة (ساعات)
+          </Text>
+          <View testID="sleep-field" style={{ width: 110 }}>
+            <NumberField value={sleep} onChange={setSleepDraft} min={0} max={14} step={0.5} />
+          </View>
+          <GhostButton testID="sleep-save" label="سجّل" onPress={() => setSleep({ date: dateKey(), hours: sleep })} />
+        </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
-          المرجع بيقرا الوجع فوق ٣/١٠، والخصر مرة في الأسبوع.
+          {lastSleep ? `آخر تسجيل: ${lastSleep.hours} ساعة · ${lastSleep.date}` : 'لسه مفيش تسجيل'}
+        </Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
+          المرجع بيقرا الوجع فوق ٣/١٠، والخصر مرة في الأسبوع، والنوم ≥٧ ساعات قبل ما يزوّد مجموعات.
         </Text>
       </View>
     </GlassPanel>
