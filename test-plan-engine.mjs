@@ -13,6 +13,7 @@ import { reviewPlan, applyChangesToPlan } from './mobile/gallery/review-engine.t
 import { makeEngine } from './mobile/gallery/plan-engine.ts';
 import { strings } from './mobile/lib/i18n/strings.ts';
 import { exerciseArabic } from './mobile/gallery/plan-arabic.ts';
+import { whyExercise } from './mobile/gallery/exercise-why.ts';
 import {
   tdeeFromLogs, emptyLogs, KCAL_PER_KG, addWeighIn, setIntakeDay, appendSetLog, setPain, setSleep,
   addWaist, latestWaist, latestPain, sleepAverage, weeklyWeightMeans, getLogs, resetLogs,
@@ -351,6 +352,14 @@ for (const tier of ['full_gym', 'rack_barbell_dumbbells', 'dumbbells_only', 'ban
     // "deficit plan" - the sense Mohamed rejected. The approved "فاضل N قبل العجز" (reps left
     // before you fail) is a different phrase and stays.
     [/خطة عجز/, 'خطة عجز'],
+    // "مركّب" is how a coach says compound; the plan says what the exercise does instead.
+    // "عائد" and "عزل" came from the same training-book register and are just as opaque.
+    [/مركّب/, 'مركّب'],
+    [/مركبات|مركّبات/, 'مركّبات'],
+    [/\bcompound\b/i, 'compound'],
+    [/\bisolation\b/i, 'isolation'],
+    [/عائد/, 'عائد'],
+    [/عزل/, 'عزل'],
   ];
   const texts = [];
   const push = (id, text) => { if (typeof text === 'string' && text) texts.push({ id, text }); };
@@ -458,6 +467,92 @@ for (const tier of ['full_gym', 'rack_barbell_dumbbells', 'dumbbells_only', 'ban
   console.log(`jargon: ${exerciseNames.size} exercise names the grid can produce all have Arabic`);
 
   console.log(`jargon: ${sources.length} screen sources carry no banned label`);
+
+  // One exercise, one name. The workout data (data.ts) and the engine's Arabic layer
+  // (plan-arabic.ts) each print names for the same movement: two names for one exercise reads as
+  // two different exercises, and the screen a person lands on decides what they think they did.
+  // Keyed by the workout data's mediaId -> the pool's English identity.
+  const SAME_EXERCISE = {
+    '0150': 'Lat Pulldown',
+    '0175': 'Cable Crunch',
+    '0180': 'Seated Cable Row',
+    '0410': 'Bulgarian Split Squat',
+    '0472': 'Hanging Leg Raise',
+    '0585': 'Leg Extension',
+    '0599': 'Seated Leg Curl',
+  };
+  const workoutData = readFileSync(new URL('./mobile/gallery/data.ts', import.meta.url), 'utf8');
+  const workoutNames = new Map();
+  for (const m of workoutData.matchAll(/\{ name: '([^']+)',[^}]*mediaId: '(\d+)'/g)) workoutNames.set(m[2], m[1]);
+  for (const [mediaId, identity] of Object.entries(SAME_EXERCISE)) {
+    const shown = workoutNames.get(mediaId);
+    checkJargon(Boolean(shown), `naming: mediaId ${mediaId} is not in the workout data`);
+    if (!shown) continue;
+    checkJargon(
+      exerciseArabic[identity] === shown,
+      `naming: "${identity}" is "${exerciseArabic[identity]}" in the plan and "${shown}" in the workout data`,
+    );
+  }
+
+  // The bracket order Mohamed asked for: Arabic first, the Latin identity inside parentheses, the
+  // qualifier after the closing paren. A name that carries a Latin word outside the brackets reads
+  // like two names glued together ("رفع سمانة واقفاً على آلة Smith أو Leg Press").
+  const latinOutside = (name) => {
+    const m = name.replace(/\([^)]*\)/g, ' ').match(/[A-Za-z]{3,}/);
+    return m ? m[0] : '';
+  };
+  const everyName = new Set([...workoutNames.values(), ...Object.values(exerciseArabic)]);
+  for (const name of exerciseNames) everyName.add(exerciseArabic[name] ?? name);
+  for (const name of everyName) {
+    const latin = latinOutside(name);
+    checkJargon(!latin, `naming: "${name}" leaves the Latin "${latin}" outside the parentheses`);
+    checkJargon(!/^[A-Za-z]/.test(name), `naming: "${name}" starts in Latin - the Arabic name comes first`);
+  }
+  console.log(`naming: ${everyName.size} exercise names, one Arabic name each, Latin inside the brackets`);
+
+  // Every "why this exercise" line the workout screen can print. The sentences are chosen by the
+  // engine's compound/isolation split, so the matrix walks every branch: first (both kinds),
+  // middle, last, and the underweight line - over the rep schemes and muscles the program uses.
+  const whyLines = new Set();
+  const whyProfiles = [{ weightKg: 64.5, heightCm: 178 }, { weightKg: 55, heightCm: 178 }];
+  for (const p of whyProfiles)
+    for (const muscle of ['الصدر', 'الظهر', 'الأرجل', 'الكتف', 'الذراع', 'البطن'])
+      for (const scheme of [
+        { reps: '6–10', sets: 3, rir: '2', restS: 150 },
+        { reps: '8–12', sets: 3, rir: '1–2', restS: 120 },
+        { reps: '10–15', sets: 3, rir: '0–1', restS: 90 },
+        { reps: '12–15', sets: 3, rir: '0–1', restS: 90 },
+      ]) {
+        const ex = { name: 'x', muscle, ...scheme };
+        const day = { exercises: [ex, ex, ex] };
+        for (const i of [0, 1, 2]) whyLines.add(whyExercise(ex, i, day, p));
+      }
+  for (const line of whyLines) {
+    for (const [re, label] of BANNED) {
+      checkJargon(!re.test(line), `why: the exercise description still says ${label} -> ${line}`);
+    }
+  }
+  // The workout data and the description module are copy too. Only the Arabic terms are scanned:
+  // their English names are identifiers in that file (compound, isolation).
+  const arabicOnly = BANNED.filter(([, label]) => /[\u0600-\u06FF]/.test(label));
+  for (const file of ['mobile/gallery/data.ts', 'mobile/gallery/exercise-why.ts', 'gallery/data.ts', 'gallery/exercise-why.ts']) {
+    const code = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, ' ')
+      .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
+    for (const [re, label] of arabicOnly) {
+      checkJargon(!re.test(code), `why: ${file} still carries "${label}"`);
+    }
+  }
+  // The first exercise of the day carries the heaviest load; everything after it works down from
+  // there. A line that says the opposite sends a beginner in light on his main lift.
+  const firstLine = whyExercise(
+    { name: 'x', muscle: 'الصدر', reps: '6–10', sets: 3, rir: '2', restS: 150 }, 0,
+    { exercises: [{ name: 'x', muscle: 'الصدر', reps: '6–10', sets: 3, rir: '2', restS: 150 }] },
+    { weightKg: 64.5, heightCm: 178 },
+  );
+  checkJargon(firstLine.includes('أثقل أوزان'), `why: the first exercise must carry the heaviest load -> ${firstLine}`);
+  checkJargon(!/أقل أوزان/.test(firstLine), `why: the first exercise is described as the lightest -> ${firstLine}`);
+  console.log(`why: ${whyLines.size} exercise descriptions carry no coach word`);
 
   console.log(`jargon: ${texts.length} user-facing texts carry no banned term`);
 }

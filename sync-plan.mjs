@@ -15,6 +15,7 @@ const FILES = [
   'plan-injury-exclusions.json',
   'plan-data.ts',
   'data.ts',
+  'exercise-why.ts',
   'logs.ts',
   'store.ts',
 ];
