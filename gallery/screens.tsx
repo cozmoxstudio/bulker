@@ -5,7 +5,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { ThemeProvider, useTokens } from '../src/theme/ThemeProvider';
 import { num } from '../src/i18n/format';
 import { Home } from './home';
-import { WorkoutSession } from './workout';
+import { WorkoutScreen } from './workout';
 import { PlanScreen } from './plan';
 import { ExerciseTracker } from './exercise';
 import { NutritionScreen } from './nutrition';
@@ -233,7 +233,7 @@ export const screens = [
   { id: 'home-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="training" scroll={589} /></GradientBackground> },
   { id: 'home-rest', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={0} /></GradientBackground> },
   { id: 'home-rest-lower', node: <GradientBackground style={{ flex: 1 }}><Home mode="rest" scroll={589} /></GradientBackground> },
-  { id: 'workout', node: <GradientBackground style={{ flex: 1 }}><WorkoutSession /></GradientBackground> },
+  { id: 'workout', node: <GradientBackground style={{ flex: 1 }}><WorkoutScreen /></GradientBackground> },
   { id: 'plan', node: <GradientBackground style={{ flex: 1 }}><PlanScreen /></GradientBackground> },
   { id: 'exercise', node: <GradientBackground style={{ flex: 1 }}><ExerciseTracker exercise={todaySession.exercises[0]} recorded={[{ weight: 40, reps: 9, rir: 2, done: true }, { weight: 40, reps: 8, rir: 3, done: true }]} /></GradientBackground> },
   { id: 'nutrition', node: <GradientBackground style={{ flex: 1 }}><NutritionScreen /></GradientBackground> },

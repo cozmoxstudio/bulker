@@ -16,7 +16,7 @@ import { View } from 'react-native';
 import { ThemeProvider, useTokens } from '../src/theme/ThemeProvider';
 import { GradientBackground } from '../src/index';
 import { Home, ScreenName } from './home';
-import { WorkoutSession } from './workout';
+import { WorkoutScreen } from './workout';
 import { PlanScreen } from './plan';
 import { NutritionScreen } from './nutrition';
 import { PlanPicker } from './plan-pick';
@@ -48,7 +48,7 @@ function App() {
       <GradientBackground style={{ flex: 1 }}>
         <View testID={`screen-${screen}`} style={{ flex: 1 }}>
           {screen === 'home' ? <Home mode={mode} live go={go} /> : null}
-          {screen === 'workout' ? <WorkoutSession onClose={() => go('home')} /> : null}
+          {screen === 'workout' ? <WorkoutScreen onBack={() => go('home')} /> : null}
           {screen === 'plan' ? <PlanScreen go={go} /> : null}
           {screen === 'nutrition' ? <NutritionScreen onBack={() => go('home')} /> : null}
           {screen === 'profile' ? <ProfileScreen go={go} /> : null}
