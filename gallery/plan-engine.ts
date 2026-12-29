@@ -17,6 +17,18 @@
  *
  * The data is injected rather than imported so this file is testable outside the
  * bundler: makeEngine(rules, pool).
+ *
+ * Divergence from the Python reference (29 Dec 2026, branch fix/plan-engine) — the Python file has
+ * NOT been ported yet, so do not assume cell-for-cell parity until it is:
+ * 1. nutrition: protein is dosed on a reference bodyweight (lean mass / 0.8) and the fat-loss deficit
+ *    is sized by fat mass (31 kcal per kg of fat per day, capped at 25% of TDEE, floored at REE);
+ *    body fat is estimated with Deurenberg. Protein also respects the age band's g/kg range.
+ * 2. age bands: 60+ caps sets per exercise, clamps reps into 6-15 and requires power work
+ *    (one fast low-load exercise at the start of every session).
+ * 3. injuries: a declared injury with a filter now modifies the plan (blocked patterns/keywords,
+ *    preferred substitutes) instead of refusing it. Only an injury with no filter refuses.
+ * 4. rules: plan-rules.json now carries all 41 rule sections (was 14), including injury_filters,
+ *    session_structure, special_populations, intensity, rest and equipment_strategies.
  */
 
 export type Experience = 'novice' | 'intermediate' | 'advanced';
@@ -49,6 +61,7 @@ export type Exercise = {
   rir: number;
   rest_sec: number;
   mode: 'reps' | 'time';
+  power?: boolean;
 };
 
 export type PlanDay = { day: string; exercises: Exercise[]; est_minutes: number; template: string[] };
@@ -61,6 +74,8 @@ export type Plan = {
   progression: Record<string, unknown>;
   deload: Record<string, unknown>;
   guidance: string[];
+  injuries_applied?: { injury: string; label: string; blocked_patterns: string[]; substitutes: string[] }[];
+  power_sets_added?: number;
   weekly_sets: Record<string, number>;
   targets: Record<string, number>;
   mev: Record<string, number>;
@@ -74,7 +89,7 @@ export type Plan = {
   not_covered: string[];
   warnings: string[];
   diagnostics: string[];
-  nutrition: Record<string, number | boolean>;
+  nutrition: Record<string, number | boolean | string>;
   parameters: Record<string, unknown>;
 };
 
@@ -325,12 +340,13 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
       throw new NoPlan('السن أقل من ١٨. مش هنبني خطة أوتوماتيك للسن ده — التدريب بالأثقال في السن ده لازم يكون بإشراف حد متخصص '
         + 'يشوف وضعك وجسمك. كلم مدرب مؤهل أو دكتور، وبعدها نقدر نساعد.');
     }
-    const inj = (profile.injuries ?? []).filter((i) => i);
-    if (inj.length) {
-      const known = inj.filter((i) => INJURY_AR[i]).map((i) => INJURY_AR[i]);
-      const where = known.length ? known.join(' و') : 'حاجة مسجّلة عندك';
-      throw new NoPlan(`في إصابة في ${where}. مش هنبني لك خطة أوتوماتيك دلوقتي — التمارين لازم تتظبط على إصابتك، `
-        + 'وده شغل طبيب أو أخصائي علاج طبيعي مش خوارزمية. بعد ما تشوف الأخصائي، ابعت لنا التمارين الممنوعة والمسموحة ونبني الخطة عليها.');
+    const inj = (profile.injuries ?? []).filter((i) => i) as string[];
+    const filters = R.injury_filters?.filters ?? {};
+    const unknown = inj.filter((i) => !filters[i]);
+    if (unknown.length) {
+      // nothing to build from: no filter means no safe way to choose around it
+      throw new NoPlan('في إصابة مسجّلة عندك ومفيش عندنا قاعدة آمنة لها. مش هنبني خطة أوتوماتيك — '
+        + 'كلم أخصائي علاج طبيعي يحدد التمارين الممنوعة والمسموحة، وبعدها نبني الخطة عليها.');
     }
     const preg = String(profile.pregnancy_status ?? '').trim().toLowerCase();
     if (['pregnant', 'postpartum', 'حامل', 'نفاس'].includes(preg)) {
@@ -338,9 +354,19 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
     }
   }
 
+  // injury filters are set per build; empty means nothing is excluded
+  let ACTIVE: { blockedPatterns: string[]; blockedKeywords: string[]; prefer: string[] } =
+    { blockedPatterns: [], blockedKeywords: [], prefer: [] };
+
+  function allowedByInjury(e: any): boolean {
+    if (ACTIVE.blockedPatterns.includes(e.pattern)) return false;
+    const n = String(e.name).toLowerCase();
+    return !ACTIVE.blockedKeywords.some((k) => k && n.includes(k));
+  }
+
   function candidates(pattern: string, tier: Tier, experience: Experience): { cands: any[]; relaxed: boolean } {
     const allowEq = EQ_ALLOWED[tier];
-    const pool = POOL.filter((e) => e.pattern === pattern && allowEq.includes(eqClass(e)));
+    const pool = POOL.filter((e) => e.pattern === pattern && allowEq.includes(eqClass(e)) && allowedByInjury(e));
     const allow = experience === 'novice' ? ['beginner']
       : experience === 'intermediate' ? ['beginner', 'intermediate']
         : ['beginner', 'intermediate', 'advanced'];
@@ -350,7 +376,8 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
     const can = CANON[pattern] ?? [];
     const lvlOf: Record<string, number> = { beginner: 0, intermediate: 1, advanced: 2 };
     const score = (e: any): (number | string)[] => {
-      const c = can.indexOf(e.name) >= 0 ? can.indexOf(e.name) : 99;
+      const preferred = ACTIVE.prefer.some((p) => p && String(e.name).toLowerCase().includes(p));
+      const c = preferred ? -1 : (can.indexOf(e.name) >= 0 ? can.indexOf(e.name) : 99);
       const lvl = lvlOf[e.level] ?? 3;
       return [c, lvl, e.category === 'compound' ? 0 : 1, e.name];
     };
@@ -358,13 +385,18 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
     return { cands: sorted, relaxed };
   }
 
-  function setsFor(pattern: string, experience: Experience, isFirst: boolean): number {
-    if (experience === 'novice') return isFirst ? 3 : 2;
-    if (ISO_PATTERNS.includes(pattern) || pattern === 'carry') return 3;
-    return isFirst ? 4 : 3;
+  function setsFor(pattern: string, experience: Experience, isFirst: boolean, band = '18_29'): number {
+    let n: number;
+    if (experience === 'novice') n = isFirst ? 3 : 2;
+    else if (ISO_PATTERNS.includes(pattern) || pattern === 'carry') n = 3;
+    else n = isFirst ? 4 : 3;
+    // the age band may cap sets per exercise (60+ is 2-3)
+    const cap = R.age_bands?.[band]?.sets_per_exercise;
+    if (Array.isArray(cap)) n = Math.min(Math.max(n, cap[0]), cap[1]);
+    return n;
   }
 
-  function prescription(pattern: string, experience: Experience, goal: Goal, isFirst: boolean, equipment = ''): { reps: string; rir: number; rest: number } {
+  function prescription(pattern: string, experience: Experience, goal: Goal, isFirst: boolean, equipment = '', band = '18_29'): { reps: string; rir: number; rest: number } {
     const t = R.rep_rir_rest_by_pattern[pattern];
     let reps: number[] = [...t.reps];
     let rir: number = t.rir;
@@ -380,7 +412,20 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
     }
     const eq = String(equipment || '').toLowerCase();
     if (eq.includes('bodyweight') || eq.includes('band')) rest = Math.min(rest, 120);
+    // age band rules: clamp the rep range and keep at least the band's RIR floor
+    const ab: any = R.age_bands?.[band] ?? {};
+    const bandReps = ab.rep_range ?? (isFirst ? ab.rep_range_strength : undefined);
+    if (Array.isArray(bandReps)) {
+      reps = [Math.max(reps[0], bandReps[0]), Math.min(reps[1], bandReps[1])];
+      if (reps[1] < reps[0]) reps = [bandReps[0], bandReps[1]];
+    }
+    if (Array.isArray(ab.rir)) rir = Math.max(rir, ab.rir[0]);
     return { reps: `${reps[0]}-${reps[1]}`, rir, rest };
+  }
+
+  function maxSetsFor(band: string): number {
+    const cap = R.age_bands?.[band]?.sets_per_exercise;
+    return Array.isArray(cap) ? cap[1] : 4;
   }
 
   function warmMinutes(cap: number): number {
@@ -434,7 +479,17 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
     return out;
   }
 
-  function nutrition(profile: Profile): Record<string, number | boolean> {
+  // body-fat estimate (Deurenberg 1991) — an estimate, never a measurement; used only to size protein and the deficit
+  function bodyFatPct(profile: Profile): number {
+    const w = profile.weight_kg as number;
+    const h = profile.height_cm as number;
+    const a = profile.age as number;
+    const bmi = w / Math.pow(h / 100, 2);
+    const bf = 1.20 * bmi + 0.23 * a - 10.8 * (profile.sex === 'male' ? 1 : 0) - 5.4;
+    return Math.min(50, Math.max(5, bf));
+  }
+
+  function nutrition(profile: Profile): Record<string, number | boolean | string> {
     const w = profile.weight_kg as number;
     const h = profile.height_cm as number;
     const a = profile.age as number;
@@ -444,26 +499,49 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
     const mult = multTable[String(profile.activity_level ?? 'moderate')];
     const tdee = ree * mult;
     const goal = profile.goal;
+    const bf = bodyFatPct(profile);
+    const fatMass = w * bf / 100;
+    const leanMass = w - fatMass;
+    const bmi = w / Math.pow(h / 100, 2);
+    const underweight = bmi < R.safety_gates.underweight.bmi_threshold;
+
+    // fat loss: the deficit is sized by fat mass (about 31 kcal per kg of fat per day, Alpert 2005),
+    // capped at 25% of expenditure, and never below resting expenditure
     let pct: number;
-    if (goal === 'recomp' || goal === 'general_health') pct = 0.0;
-    else if (goal === 'fat_loss') pct = -0.15;
-    else {
+    let deficitKcal = 0;
+    if (goal === 'fat_loss' && !underweight) {
+      deficitKcal = Math.min(0.25 * tdee, 31 * fatMass);
+      pct = -deficitKcal / tdee;
+    } else if (goal === 'recomp' || goal === 'general_health' || underweight) {
+      pct = 0.0;
+    } else {
       const band = R.nutrition.surplus.by_experience[profile.experience as string];
       pct = (band.surplus_pct[0] + band.surplus_pct[1]) / 200;
     }
-    const bmi = w / Math.pow(h / 100, 2);
-    const underweight = bmi < R.safety_gates.underweight.bmi_threshold;
-    if (underweight && pct < 0) pct = 0.0;
     let kcal = pyRound(tdee * (1 + pct) / 10) * 10;
     kcal = Math.max(kcal, pyRound(ree / 10) * 10);
-    const pGkg = goal === 'fat_loss' ? 2.2 : 1.9;
-    const protein = pyRound(Math.min(Math.max(w * pGkg, w * 1.6), w * 2.2));
+
+    // protein is dosed on a reference bodyweight (lean mass at 20% body fat), not on total weight,
+    // so a heavier person with more fat is not prescribed protein for the fat
+    const refWeight = Math.min(w, leanMass / 0.8);
+    const perKg = goal === 'fat_loss' ? 2.0 : 1.8;
+    let protein = pyRound(refWeight * perKg);
+    const bandProtein = R.age_bands?.[ageBand(a)]?.protein_g_per_kg;
+    if (Array.isArray(bandProtein)) {
+      protein = Math.min(Math.max(protein, bandProtein[0] * refWeight), bandProtein[1] * refWeight);
+    } else {
+      protein = Math.min(Math.max(protein, 1.6 * refWeight), 2.2 * refWeight);
+    }
+    protein = pyRound(protein);
     let fat = pyRound(Math.min(Math.max(w * 0.9, w * 0.6), w * 1.2));
     if (fat * 9 > kcal * 0.35) fat = pyRound(kcal * 0.30 / 9);
     const carbs = pyRound(Math.max(0, (kcal - protein * 4 - fat * 9) / 4));
     return {
       ree: pyRound(ree), tdee: pyRound(tdee), surplus_pct: pyRound(pct * 100), kcal, bmi: pyRound(bmi, 1),
       underweight, protein_g: protein, fat_g: fat, carbs_g: carbs,
+      body_fat_pct: pyRound(bf, 1), fat_mass_kg: pyRound(fatMass, 1), lean_mass_kg: pyRound(leanMass, 1),
+      deficit_kcal: pyRound(deficitKcal),
+      protein_basis: Array.isArray(bandProtein) ? 'age_band' : 'lean_mass',
     };
   }
 
@@ -472,6 +550,18 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
   function build(profile: Profile): Plan | Refusal {
     const exp = profile.experience as Experience;
     const goal = profile.goal as Goal;
+    // injuries filter the pool instead of refusing the plan
+    const filters = R.injury_filters?.filters ?? {};
+    const declared = ((profile.injuries ?? []) as string[]).filter((i) => i && filters[i]);
+    ACTIVE = { blockedPatterns: [], blockedKeywords: [], prefer: [] };
+    for (const i of declared) {
+      const f = filters[i];
+      for (const p of f.blocked_patterns ?? []) if (!ACTIVE.blockedPatterns.includes(p)) ACTIVE.blockedPatterns.push(p);
+      for (const k of f.blocked_keywords ?? []) ACTIVE.blockedKeywords.push(String(k).toLowerCase());
+      for (const p of f.prefer ?? []) ACTIVE.prefer.push(String(p).toLowerCase());
+    }
+    const injuriesApplied = declared.map((i) => ({ injury: i, label: INJURY_AR[i] ?? i,
+      blocked_patterns: filters[i].blocked_patterns ?? [], substitutes: filters[i].prefer ?? [] }));
     const bmi0 = (profile.weight_kg as number) / Math.pow((profile.height_cm as number) / 100, 2);
     if (bmi0 < R.safety_gates.underweight.bmi_threshold && goal === 'fat_loss') {
       return {
@@ -533,7 +623,7 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
       let running = warmMinutes(cap);
       for (const pat of day.patterns) {
         const t = R.rep_rir_rest_by_pattern[pat];
-        const n = setsFor(pat, exp, chosen.length === 0);
+        const n = setsFor(pat, exp, chosen.length === 0, band);
         const cost = n * WORK_MIN + (n - 1) * t.rest_sec / 60 + TRANS;
         if (chosen.length >= R.session_limits.exercises_per_session[1]) break;
         if (chosen.length > 0 && running + cost > cap * 1.02 && chosen.length >= 4 && pat !== 'core') continue;
@@ -547,11 +637,11 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
         if (relaxed) diagnostics.push(`${day.label}: ${PAT_AR[pat] ?? pat} — مفيش تمرين بمستوى خبرتك، اتوسّعنا مستوى واحد`);
         const pick = pickFrom(cands);
         bumpUsed(pick.name);
-        const p = prescription(pat, exp, goal, idx === 0, pick.equipment ?? '');
+        const p = prescription(pat, exp, goal, idx === 0, pick.equipment ?? '', band);
         const hold = isHold(pick.name);
         exs.push({
           pattern: pat, name: pick.name, illustrated: pick.illustrated,
-          sets: setsFor(pat, exp, idx === 0), reps: hold ? holdReps(exp) : p.reps,
+          sets: setsFor(pat, exp, idx === 0, band), reps: hold ? holdReps(exp) : p.reps,
           rir: p.rir, rest_sec: p.rest, mode: hold ? 'time' : 'reps',
         });
       }
@@ -605,15 +695,53 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
         if (deficit < 2) continue;
         const pats = Object.keys(credit).filter((p) => muscle in credit[p]);
         for (const d of planDays) {
-          const hit = d.exercises.find((x) => pats.includes(x.pattern) && x.sets < 4);
+          const hit = d.exercises.find((x) => pats.includes(x.pattern) && x.sets < maxSetsFor(band));
           if (hit) {
-            const add = Math.min(2, Math.ceil(deficit), 4 - hit.sets);
+            const add = Math.min(2, Math.ceil(deficit), maxSetsFor(band) - hit.sets);
             hit.sets += add;
             break;
           }
         }
       }
     }
+    // 60+ rule: power work is required, so every session opens with a fast low-load set before the strength work
+    let powerAdded = 0;
+    if (band === '60+' && R.age_bands['60+']?.power_work?.required) {
+      const pw = R.age_bands['60+'].power_work;
+      for (const d of planDays) {
+        const firstPattern = d.exercises.length ? d.exercises[0].pattern : null;
+        if (!firstPattern) continue;
+        const taken = new Set(d.exercises.map((x) => x.name));
+        const cand = candidates(firstPattern, profile.equipment as Tier, exp).cands.find((e: any) => !taken.has(e.name));
+        if (!cand) continue;
+        const entry: Exercise = {
+          pattern: firstPattern, name: cand.name, illustrated: cand.illustrated !== false,
+          sets: Math.max(2, pw.sets[0]), reps: `${pw.reps[0]}-${pw.reps[1]}`, rir: 3, rest_sec: 90, mode: 'reps', power: true,
+        };
+        let trial = [entry, ...d.exercises];
+        const maxEx = R.session_limits.exercises_per_session[1];
+        while (trial.length > maxEx) {
+          const last = [...trial].reverse().find((x) => !x.power);
+          if (!last) break;
+          trial = trial.filter((x) => x !== last);
+          diagnostics.push(`${d.day}: ${last.name} اتشال عشان شغل القوة يدخل في سقف التمارين`);
+        }
+        while (estimate(trial, cap) > cap * 1.02) {
+          const big = trial.filter((x) => !x.power && x.sets > 2).sort((a, b) => b.sets - a.sets)[0];
+          if (!big) break;
+          big.sets -= 1;
+        }
+        if (estimate(trial, cap) > cap * 1.02) {
+          diagnostics.push(`${d.day}: مكانش فيه وقت لشغل القوة (power) — الجلسة مليانة`);
+          continue;
+        }
+        d.exercises = trial;
+        d.est_minutes = estimate(d.exercises, cap);
+        powerAdded += 1;
+        diagnostics.push(`${d.day}: ${cand.name} شغل قوة ${pw.sets[0]} مجموعات × ${pw.reps[0]}-${pw.reps[1]} بوزن خفيف ونية سريعة`);
+      }
+    }
+
     // second time pass: the top-up may have pushed a session over its budget
     for (const d of planDays) {
       const exs = d.exercises;
@@ -668,7 +796,7 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
         if (cap * 1.05 - estimate(planDays[i].exercises, cap) < cost) continue;
         const pick = pickFrom(cands);
         bumpUsed(pick.name);
-        const p = prescription(pat, exp, goal, false, pick.equipment ?? '');
+        const p = prescription(pat, exp, goal, false, pick.equipment ?? '', band);
         const hold = isHold(pick.name);
         if (planDays[i].exercises.length >= R.session_limits.exercises_per_session[1]) continue;
         planDays[i].exercises.push({
@@ -693,7 +821,7 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
         for (const [m] of deficit) {
           const pats = Object.keys(creditMap).filter((p) => m in creditMap[p]);
           for (const d of planDays) {
-            const hit = d.exercises.find((x) => pats.includes(x.pattern) && x.sets < 4);
+            const hit = d.exercises.find((x) => pats.includes(x.pattern) && x.sets < maxSetsFor(band));
             if (!hit) continue;
             if (estimate(d.exercises, cap) + WORK_MIN + hit.rest_sec / 60 > cap * 1.02) continue;
             hit.sets += 1;
@@ -708,7 +836,7 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
         for (const [m] of deficit) {
           const pats = Object.keys(creditMap).filter((p) => m in creditMap[p]);
           for (const d of planDays) {
-            const hit = d.exercises.find((x) => pats.includes(x.pattern) && x.sets < 4);
+            const hit = d.exercises.find((x) => pats.includes(x.pattern) && x.sets < maxSetsFor(band));
             if (!hit) continue;
             const donors = d.exercises.filter((x) => x.sets > 2 && x !== hit);
             donors.sort((a, b) => -cmpNum(a.sets, b.sets));
@@ -786,7 +914,7 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
             }
             if (exs.length >= R.session_limits.exercises_per_session[1] && !swapped) continue;
             const pick = pickFrom(cands);
-            const p = prescription(pat, exp, goal, false, pick.equipment ?? '');
+            const p = prescription(pat, exp, goal, false, pick.equipment ?? '', band);
             const hold = isHold(pick.name);
             bumpUsed(pick.name);
             exs.push({
@@ -868,7 +996,7 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
       diagnostics.push(`ميزانية الحجم: ${fnum(budget)} مجموعة متاحة، الهدف ${pyRound(evTotal)} — من غير تصغير`);
     }
     for (const m of Object.keys(targets)) {
-      if ((weekly[m] ?? 0) > mrv[m]) diagnostics.push(`فوق سقف MRV: ${m} ${wkStr(m)} مقابل سقف ${mrv[m]}`);
+      if ((weekly[m] ?? 0) > mrv[m]) diagnostics.push(`فوق سقف MRV: ${m} ${fnum(weekly[m] ?? 0)} مقابل سقف ${mrv[m]}`);
     }
     const gaps: Record<string, number> = {};
     for (const m of Object.keys(targets)) {
@@ -1024,7 +1152,11 @@ export function makeEngine(rulesInput: any, poolRaw: any) {
         skip_for_novice: true,
         disagreement: 'Menno بيقول مفيش دليل على الديلود المجدول؛ الأغلبية بتعمل مجدول للمتوسط والمتقدم',
       },
-      guidance: GUIDANCE[profile.equipment as string] ?? [],
+      guidance: [...(GUIDANCE[profile.equipment as string] ?? []),
+        ...(injuriesApplied.length ? ['عدّلنا الخطة على إصابتك: شيلنا الحركات اللي بتزود الوجع وحطينا بدايلها. لو حاجة وجعتك، وقفها وكلّم الأخصائي.'] : []),
+        ...(powerAdded ? ['في كل جلسة شغل قوة: مجموعة أو اتنين بوزن خفيف ترفعها بسرعة قبل التمارين التقيلة.'] : [])],
+      injuries_applied: injuriesApplied,
+      power_sets_added: powerAdded,
       weekly_sets: weekly,
       targets,
       mev,
