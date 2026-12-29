@@ -9,35 +9,38 @@ import { t as tr } from '../src/i18n/strings';
  * «احفظ بياناتك» — the one place that turns the anonymous device account into
  * something he can get back after a wipe.
  *
- * The app has no login and no password by design: the first run creates an
- * anonymous user and the data belongs to it. That account dies with the device.
- * This card is the only bridge: an email and a six-digit code, once, and the same
- * rows answer to that address on any phone afterwards.
+ * The app has no login by design: the first run creates an anonymous user and the
+ * data belongs to it, and that account dies with the device. This card is the only
+ * bridge: an email and a password, once, and the same user id - with every row it
+ * already owns - answers to them on any phone afterwards. The id does not change,
+ * so nothing has to be migrated.
  *
- * It is deliberately quiet — one panel, one field, one button — and it says the
- * cost of skipping it in one line instead of hiding it.
+ * No email is sent: the project has confirmation off, so the upgrade is instant.
  */
 
 export type SyncApi = {
-  /** Email the six-digit code, creating the account if this address is new. */
-  sendCode: (email: string) => Promise<{ ok: boolean; error?: string }>;
-  /** Check the code; on success the session belongs to that email for good. */
-  verifyCode: (email: string, code: string) => Promise<{ ok: boolean; error?: string }>;
+  /** Attach an email and password to the anonymous user on this device. */
+  save: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  /** Sign in on a device that has nothing, and get the same rows back. */
+  restore: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   /** The address already linked to this device, if any. */
   savedTo: () => Promise<string | null>;
 };
 
-type Phase = 'idle' | 'sending' | 'sent' | 'checking' | 'saved';
+type Mode = 'save' | 'restore';
+type Phase = 'idle' | 'busy' | 'saved';
 
-const CODE_LENGTH = 6;
+const MIN_PASSWORD = 8;
 
 export function SaveCard({ api }: { api: SyncApi }) {
   const t = useTokens();
   const lang = useLang();
 
+  const [mode, setMode] = React.useState<Mode>('save');
   const [phase, setPhase] = React.useState<Phase>('idle');
   const [email, setEmail] = React.useState('');
-  const [code, setCode] = React.useState('');
+  const [password, setPassword] = React.useState('');
+  const [shown, setShown] = React.useState(false);
   const [saved, setSaved] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -58,39 +61,38 @@ export function SaveCard({ api }: { api: SyncApi }) {
     };
   }, [api]);
 
-  const send = async () => {
+  const submit = async () => {
     const clean = email.trim();
     if (!clean.includes('@') || clean.length < 5) {
       setError(tr(lang, 'sync.badEmail'));
       return;
     }
-    setError(null);
-    setPhase('sending');
-    const result = await api.sendCode(clean);
-    if (result.ok) {
-      setPhase('sent');
-      return;
-    }
-    setPhase('idle');
-    setError(result.error === 'offline' ? tr(lang, 'sync.offline') : tr(lang, 'sync.sendFailed'));
-  };
-
-  const confirm = async () => {
-    const clean = code.replace(/[^0-9]/g, '');
-    if (clean.length !== CODE_LENGTH) {
-      setError(tr(lang, 'sync.badCode'));
+    if (password.length < MIN_PASSWORD) {
+      setError(tr(lang, 'sync.shortPassword'));
       return;
     }
     setError(null);
-    setPhase('checking');
-    const result = await api.verifyCode(email.trim(), clean);
+    setPhase('busy');
+    const result = mode === 'save' ? await api.save(clean, password) : await api.restore(clean, password);
     if (result.ok) {
-      setSaved(email.trim());
+      setSaved(clean);
+      setPassword('');
       setPhase('saved');
       return;
     }
-    setPhase('sent');
-    setError(result.error === 'offline' ? tr(lang, 'sync.offline') : tr(lang, 'sync.wrongCode'));
+    setPhase('idle');
+    const code = result.error ?? '';
+    setError(
+      code === 'offline'
+        ? tr(lang, 'sync.offline')
+        : code === 'taken'
+          ? tr(lang, 'sync.taken')
+          : code === 'weak'
+            ? tr(lang, 'sync.weak')
+            : code === 'bad'
+              ? tr(lang, 'sync.bad')
+              : tr(lang, mode === 'save' ? 'sync.saveFailed' : 'sync.bad'),
+    );
   };
 
   const line = (text: string) => (
@@ -119,6 +121,8 @@ export function SaveCard({ api }: { api: SyncApi }) {
     );
   }
 
+  const busy = phase === 'busy';
+
   return (
     <GlassPanel testID="sync-card" padding="lg" intensity={45}>
       <View style={{ gap: 10 }}>
@@ -126,59 +130,73 @@ export function SaveCard({ api }: { api: SyncApi }) {
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>
             {tr(lang, 'sync.title')}
           </Text>
-          {line(phase === 'sent' ? tr(lang, 'sync.sentBody', { email: email.trim() }) : tr(lang, 'sync.body'))}
+          {line(tr(lang, 'sync.body'))}
         </View>
 
-        {phase === 'sent' || phase === 'checking' ? (
-          <View style={{ gap: 6 }}>
-            <FieldLabel>{tr(lang, 'sync.codeLabel')}</FieldLabel>
-            <TextField
-              testID="sync-code"
-              value={code}
-              onChangeText={(v) => setCode(v.replace(/[^0-9]/g, '').slice(0, CODE_LENGTH))}
-              placeholder="123456"
-              keyboardType="number-pad"
-              maxLength={CODE_LENGTH}
-              style={{ textAlign: 'left', letterSpacing: 6 }}
-            />
-            <PrimaryButton
-              label={phase === 'checking' ? tr(lang, 'sync.checking') : tr(lang, 'sync.confirm')}
-              onPress={confirm}
-              disabled={phase === 'checking'}
-            />
-            <Pressable onPress={() => { setPhase('idle'); setCode(''); setError(null); }}>
-              <Text
-                style={{
-                  fontFamily: t.fonts.body,
-                  fontSize: t.type.microSm,
-                  color: t.color.textMuted,
-                  textAlign: 'center',
-                }}
-              >
-                {tr(lang, 'sync.changeEmail')}
+        <View style={{ gap: 6 }}>
+          <FieldLabel>{tr(lang, 'sync.emailLabel')}</FieldLabel>
+          <TextField
+            testID="sync-email"
+            value={email}
+            onChangeText={setEmail}
+            placeholder="name@example.com"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            maxLength={120}
+            style={{ textAlign: 'left' }}
+          />
+        </View>
+
+        <View style={{ gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <FieldLabel>{tr(lang, 'sync.passwordLabel')}</FieldLabel>
+            <Pressable testID="sync-show" onPress={() => setShown((v) => !v)} hitSlop={8}>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textMuted }}>
+                {tr(lang, shown ? 'sync.hide' : 'sync.show')}
               </Text>
             </Pressable>
           </View>
-        ) : (
-          <View style={{ gap: 6 }}>
-            <FieldLabel>{tr(lang, 'sync.emailLabel')}</FieldLabel>
-            <TextField
-              testID="sync-email"
-              value={email}
-              onChangeText={setEmail}
-              placeholder="name@example.com"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              maxLength={120}
-              style={{ textAlign: 'left' }}
-            />
-            <PrimaryButton
-              label={phase === 'sending' ? tr(lang, 'sync.sending') : tr(lang, 'sync.send')}
-              onPress={send}
-              disabled={phase === 'sending'}
-            />
-          </View>
-        )}
+          <TextField
+            testID="sync-password"
+            value={password}
+            onChangeText={setPassword}
+            placeholder="••••••••"
+            secureTextEntry={!shown}
+            autoCapitalize="none"
+            maxLength={72}
+            style={{ textAlign: 'left' }}
+          />
+        </View>
+
+        <PrimaryButton
+          label={
+            busy
+              ? tr(lang, mode === 'save' ? 'sync.saving' : 'sync.restoring')
+              : tr(lang, mode === 'save' ? 'sync.save' : 'sync.restore')
+          }
+          onPress={submit}
+          disabled={busy}
+        />
+
+        <Pressable
+          testID="sync-switch-mode"
+          onPress={() => {
+            setMode((m) => (m === 'save' ? 'restore' : 'save'));
+            setError(null);
+          }}
+          hitSlop={8}
+        >
+          <Text
+            style={{
+              fontFamily: t.fonts.body,
+              fontSize: t.type.microSm,
+              color: t.color.textMuted,
+              textAlign: 'center',
+            }}
+          >
+            {tr(lang, mode === 'save' ? 'sync.haveAccount' : 'sync.newAccount')}
+          </Text>
+        </Pressable>
 
         {error ? (
           <Text testID="sync-error" style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.text }}>
