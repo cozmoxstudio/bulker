@@ -53,7 +53,8 @@ export function formatMeasure(value: number | string, unit: string): string {
 export type CountKind =
   | 'kcal' | 'kcalLeft' | 'kcalEaten'
   | 'sets' | 'reps' | 'days' | 'weeks' | 'minutes' | 'hours' | 'nights'
-  | 'meals' | 'glasses' | 'exercises' | 'sessions';
+  | 'meals' | 'glasses' | 'exercises' | 'sessions'
+  | 'entries' | 'readings' | 'records' | 'typesBlocked' | 'steps' | 'months';
 
 const COUNT_AR: Record<CountKind, [string, string, string, string]> = {
   //                          one             two                 3-10        11+
@@ -71,6 +72,14 @@ const COUNT_AR: Record<CountKind, [string, string, string, string]> = {
   glasses: ['جزء', 'جزئين', 'أجزاء', 'جزء'],
   exercises: ['تمرين', 'تمرينين', 'تمارين', 'تمرين'],
   sessions: ['جلسة', 'جلستين', 'جلسات', 'جلسة'],
+  entries: ['تسجيل', 'تسجيلين', 'تسجيلات', 'تسجيل'],
+  readings: ['قياس متسجل', 'قياسين متسجلين', 'قياسات متسجلة', 'قياس متسجل'],
+  records: ['سجل', 'سجلين', 'سجلات', 'سجل'],
+  /* the adjective rides in the noun: «أنواع مش مسموحة» and «نوع مش مسموح» cannot
+     share one ending, so the whole phrase is the counted unit */
+  typesBlocked: ['نوع مش مسموح', 'نوعين مش مسموحين', 'أنواع مش مسموحة', 'نوع مش مسموح'],
+  steps: ['خطوة', 'خطوتين', 'خطوات', 'خطوة'],
+  months: ['شهر', 'شهرين', 'شهور', 'شهر'],
 };
 
 const COUNT_EN: Record<CountKind, [string, string]> = {
@@ -79,6 +88,12 @@ const COUNT_EN: Record<CountKind, [string, string]> = {
   minutes: ['min', 'min'], hours: ['hour', 'hours'], nights: ['night', 'nights'],
   meals: ['meal', 'meals'], glasses: ['glass', 'glasses'], exercises: ['exercise', 'exercises'],
   sessions: ['session', 'sessions'],
+  entries: ['entry', 'entries'],
+  readings: ['reading logged', 'readings logged'],
+  records: ['record', 'records'],
+  typesBlocked: ['type not allowed', 'types not allowed'],
+  steps: ['step', 'steps'],
+  months: ['month', 'months'],
 };
 
 /** countUnit('ar', 72, 'sets') -> "مجموعة"; countUnit('ar', 6, 'sets') -> "مجموعات". */
