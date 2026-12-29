@@ -1,5 +1,8 @@
 import React from 'react';
 import { Profile, Logs, demoProfile, computeWater, waterCupMl, waterBottleMl, trainsToday } from './data';
+import {
+  addWeighIn, setIntakeDay, getLogs, loadLogs, subscribe as subscribeLogs, dateKey, type TrainingLogs,
+} from './logs';
 
 /**
  * The one profile the app is running on.
@@ -130,6 +133,7 @@ const commitMeals = () => {
   } catch {
     /* private mode: the edit still holds for this session */
   }
+  syncIntakeDay();
   mealListeners.forEach((l) => l());
 };
 
@@ -384,12 +388,53 @@ export function recordWaterTotal(ml: number) {
   commitHistory();
 }
 
-/** A weight he saved, as the day's point on the weight line. */
+/**
+ * A weight he saved, as the day's point on the weight line — and as the dated weigh-in the plan
+ * adapts to. Weight is the first input the reference's adjustment rules read
+ * (nutrition.adjustment_algorithm.inputs), so it goes to both: the chart's day series and logs.ts.
+ */
 export function recordWeight(kg: number) {
   const day = dayStamp();
+  addWeighIn({ date: day, kg, source: 'manual' });
   if (history.weight[day] === kg) return;
   history = { ...history, weight: { ...history.weight, [day]: kg } };
   commitHistory();
+}
+
+/**
+ * The day's intake as the reference needs it: one entry per day, with whether the day was finished.
+ * A day with nothing logged is not written at all, so the average is taken over the days he actually
+ * logged rather than over zeros.
+ */
+function syncIntakeDay() {
+  const total = mealTotals(mealList);
+  if (total.kcal <= 0 && total.protein <= 0) return;
+  setIntakeDay({ date: dayStamp(), kcal: total.kcal, proteinG: total.protein, complete: true });
+}
+
+/**
+ * Yesterday's meals, read once at startup and written to the dated log.
+ *
+ * The app keeps one storage key per day, so a day that is over is a key nobody writes to again:
+ * that is what "complete" means here. It is the app's own convention — the reference says nothing
+ * about how a day is known to be finished, only that intake is averaged over 14-21 days.
+ */
+function finalizePreviousDay() {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const raw = localStorage.getItem(`bulker.meals.v2.${dateKey(yesterday)}`);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as Meal[];
+    if (!Array.isArray(parsed) || !parsed.length) return;
+    const kcal = parsed.reduce((sum, m) => sum + (m.kcal ?? 0), 0);
+    const proteinG = parsed.reduce((sum, m) => sum + (m.protein ?? 0), 0);
+    if (kcal <= 0) return;
+    setIntakeDay({ date: dateKey(yesterday), kcal, proteinG, complete: true });
+  } catch {
+    /* a missing or unreadable day is simply not finalized */
+  }
 }
 
 /** Sets he tapped today, as the day's point in the training chart. */
@@ -534,3 +579,26 @@ export function usePlanChoice(): PlanChoice {
   }, []);
   return snapshot;
 }
+
+/**
+ * The dated record the plan adapts to, for a screen.
+ *
+ * `loadLogs` reads the store once; every write after that re-renders. A screen that shows a measured
+ * number reads this instead of a module-level sample, so what it draws is what was logged.
+ */
+export function useTrainingLogs(): TrainingLogs {
+  const [snapshot, setSnapshot] = React.useState<TrainingLogs>(getLogs());
+  React.useEffect(() => {
+    let alive = true;
+    loadLogs().then((loaded) => { if (alive) setSnapshot(loaded); });
+    const unsubscribe = subscribeLogs(() => setSnapshot(getLogs()));
+    return () => {
+      alive = false;
+      unsubscribe();
+    };
+  }, []);
+  return snapshot;
+}
+
+/* the day before this one is closed, so its intake counts in the measured TDEE */
+finalizePreviousDay();

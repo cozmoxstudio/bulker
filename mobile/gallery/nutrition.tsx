@@ -7,7 +7,8 @@ import {
 } from '../lib/index';
 import { num, formatInt } from '../lib/i18n/format';
 import { computeTargets } from './data';
-import { useProfile, useMeals, mealTotals, addMeal, updateMeal, removeMeal } from './store';
+import { useProfile, useMeals, mealTotals, addMeal, updateMeal, removeMeal, useTrainingLogs } from './store';
+import { tdeeFromLogs } from './logs';
 import { useLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
 
@@ -42,6 +43,16 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
     setEdit(null);
   };
   const totals = mealTotals(meals);
+  /*
+   * The measured burn rate beside the calculated one. nutrition.energy.tdee_back_calculation reads
+   * the dated log, so this is the number that comes from what actually happened; when there is not
+   * enough record it says what is missing instead of showing the calculated number twice.
+   */
+  const datedLogs = useTrainingLogs();
+  const measured = tdeeFromLogs(datedLogs);
+  const measuredLine = measured.status === 'ok'
+    ? `حرقك المقاس ${formatInt(measured.tdee)} سعرة من ${formatInt(measured.days)} يوم مسجّل، والمحسوب ${formatInt(targets.tdee)}`
+    : `حرقك المقاس لسه مش جاهز: ${measured.why}`;
   const left = Math.max(0, targets.kcal - totals.kcal);
   const proteinLeft = Math.max(0, targets.proteinG - totals.protein);
 
@@ -78,6 +89,9 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 10 }}>
           {`فاضل ${formatInt(proteinLeft)} جم بروتين على الهدف`}
+        </Text>
+        <Text testID="measured-tdee" style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, marginTop: 4 }}>
+          {measuredLine}
         </Text>
       </GlassPanel>
 
