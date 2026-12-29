@@ -5,6 +5,9 @@ import { GlassPanel, GlassChip, PrimaryButton, SecondaryButton, BackGlyph, IconB
 import { useLang } from './lang';
 import { exerciseArabic, exerciseNameAr, muscleArabic } from './plan-arabic';
 import { PlanStaleBanner } from './PlanStaleBanner';
+import { useTrainingLogs } from './store';
+import { planRules } from './plan-data';
+import { reviewPlan } from './review-engine';
 import type { Plan } from './plan-engine';
 
 /**
@@ -82,6 +85,8 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
         .sort((a, b) => b.length - a.length)
         .reduce((acc, key) => (acc.includes(key) ? acc.split(key).join(muscleArabic[key]) : acc), withExercises);
     });
+  const logs = useTrainingLogs();
+  const review = React.useMemo(() => reviewPlan({ plan, logs, rules: planRules }), [plan, logs]);
   const [showAllDiag, setShowAllDiag] = React.useState(false);
   const diagShown = showAllDiag ? diagLines : diagLines.slice(0, 5);
 
@@ -104,6 +109,20 @@ export function GeneratedPlan({ plan, onBack, onNew }: { plan: Plan; onBack?: ()
 
       {/* The plan against the profile as it is now: a banner, never a silent rebuild. */}
       <PlanStaleBanner plan={plan} onNew={onNew} />
+
+      {/* rules.tracking.review_cadence_days.training = 14: what the last two weeks say, in his words. */}
+      {review.due && review.messages.length ? (
+        <GlassPanel testID="plan-review" padding="xl" style={{ gap: 6 }}>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
+            {L(lang, 'مراجعة آخر أسبوعين', 'The last two weeks')}
+          </Text>
+          {review.messages.map((m) => (
+            <Text key={m.id} style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, lineHeight: 21, writingDirection: lang }}>
+              · {lang === 'ar' ? m.text_ar : m.text_en}
+            </Text>
+          ))}
+        </GlassPanel>
+      ) : null}
 
       <GlassPanel padding="xl" style={{ gap: 10 }}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
