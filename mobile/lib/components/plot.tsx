@@ -483,15 +483,31 @@ export function HourBuckets({
   const max = Math.max(...values, 1);
   return (
     <View>
-      <View style={{ position: 'relative', height: height + 14, paddingTop: 14 }}>
+      <View style={{ position: 'relative', height: height + 22, paddingTop: 22 }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height }}>
           {values.map((_, k) => {
             /* the day starts at the right, the way the week's first day does */
             const i = k;
             const v = values[i];
             const h = v > 0 ? Math.max(3, Math.round((v / max) * height)) : 2;
+            /* Every bucket is numbered, not just the peak: a chart that labels one
+               column makes the other eleven unreadable. Twelve columns leave ~24px
+               each, so a four-figure count is shortened to 1.2k rather than dropped
+               or cut. A zero bucket is a real zero here, so it says 0. */
+            const short = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : formatInt(n));
             return (
               <View key={k} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    fontFamily: c.tokens.fonts.numerals,
+                    fontSize: c.tokens.type.microSm - 1,
+                    color: i === peakIndex ? c.chalk : c.muted,
+                    marginBottom: 2,
+                  }}
+                >
+                  {short(v)}
+                </Text>
                 <View
                   style={{
                     alignSelf: 'stretch',
@@ -506,30 +522,6 @@ export function HourBuckets({
           })}
         </View>
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: c.steelStrong }} />
-        {/*
-          * The peak's value gets the plot's own width, not one bar's column: twelve
-          * buckets leave each column about 24px, and a five-figure step count was
-          * first wrapped onto two lines and then, once it could not wrap, cut to
-          * "1,...". Absolute, centred on its column, and never truncated.
-          */}
-        {peakIndex >= 0 && peakIndex < values.length ? (
-          <Text
-            numberOfLines={1}
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: `${(((values.length - 1 - peakIndex) + 0.5) * 100) / values.length}%`,
-              width: 140,
-              marginLeft: -70,
-              textAlign: 'center',
-              fontFamily: c.tokens.fonts.numerals,
-              fontSize: c.tokens.type.microSm,
-              color: c.chalk,
-            }}
-          >
-            {format(values[peakIndex])}
-          </Text>
-        ) : null}
       </View>
       {/* its own row with a fixed height: a label that needs two lines used to grow
           this row and land on the caption underneath */}
