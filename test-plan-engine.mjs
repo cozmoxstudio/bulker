@@ -1,16 +1,22 @@
 /**
  * Plan-engine checks. Run: node --experimental-strip-types test-plan-engine.mjs
  *
+ * The engine under test is mobile/gallery/plan-engine.ts — the copy the app reads. Testing the
+ * preview copy proved nothing: the two trees had already drifted apart when this suite passed
+ * against gallery/ while the phone still ran the old engine.
+ *
  * The grid is the contract: every ordinary profile must produce a plan or a readable refusal,
  * never an internal error, and no session may exceed its cap.
  */
 import { readFileSync } from 'node:fs';
-import { makeEngine } from './gallery/plan-engine.ts';
+import { makeEngine } from './mobile/gallery/plan-engine.ts';
+import { tdeeFromLogs, emptyLogs, KCAL_PER_KG } from './mobile/gallery/logs.ts';
 
-const dir = new URL('./gallery/', import.meta.url);
+const dir = new URL('./mobile/gallery/', import.meta.url);
 const rules = JSON.parse(readFileSync(new URL('plan-rules.json', dir), 'utf8'));
 const pool = JSON.parse(readFileSync(new URL('plan-pool.json', dir), 'utf8'));
-const engine = makeEngine(rules, pool);
+const exclusions = JSON.parse(readFileSync(new URL('plan-injury-exclusions.json', dir), 'utf8'));
+const engine = makeEngine(rules, pool, exclusions);
 
 const base = { sex: 'male', age: 30, height_cm: 178, weight_kg: 80, experience: 'intermediate',
   days_per_week: 4, equipment: 'full_gym', goal: 'hypertrophy', activity_level: 'moderate',
@@ -109,7 +115,55 @@ for (const injury of ['knee_patellofemoral', 'shoulder_subacromial', 'low_back']
 }
 check(engine.generate({ ...base, injuries: ['mystery'] }).status === 'no_plan', 'unknown injury did not refuse');
 
-// 6. determinism
+// 6. the reviewed injury name list keeps its exercises out
+for (const [injury, items] of Object.entries(exclusions.map)) {
+  const out = engine.generate({ ...base, injuries: [injury] });
+  check(out.status === 'ok', `${injury}: refused instead of planning around it`);
+  if (out.status !== 'ok') continue;
+  const names = out.days.flatMap((d) => d.exercises.map((x) => x.name));
+  for (const it of items) check(!names.includes(it.name), `${injury}: kept "${it.name}" from plan-injury-exclusions.json`);
+  check(out.excluded_exercises.includes(items[0]?.name), `${injury}: excluded_exercises missing from the plan`);
+}
+console.log(`injury name list: ${Object.keys(exclusions.map).length} injuries, every listed exercise kept out`);
+
+// 7. measured TDEE (nutrition.energy.tdee_back_calculation)
+const day = (offset) => {
+  const d = new Date(Date.UTC(2026, 11, 29) - offset * 86400000);
+  return d.toISOString().slice(0, 10);
+};
+const mkLogs = (intakeKcal, startKg, gainPerWeek, days = 21) => {
+  const logs = emptyLogs();
+  for (let i = 0; i < days; i += 1) {
+    logs.intake.push({ date: day(i), kcal: intakeKcal, proteinG: 150, complete: true });
+    logs.weighIns.push({ date: day(i), kg: Number((startKg + (gainPerWeek * (days - 1 - i)) / 7).toFixed(2)), source: 'manual' });
+  }
+  return logs;
+};
+const steady = tdeeFromLogs(mkLogs(3000, 80, 0.5), day(0));
+check(steady.status === 'ok', 'tdee: no estimate on 21 complete days');
+if (steady.status === 'ok') {
+  check(Math.abs(steady.tdee - (3000 - 0.5 * KCAL_PER_KG)) <= 20, `tdee: ${steady.tdee} not within 20 of ${3000 - 0.5 * KCAL_PER_KG}`);
+  check(steady.days === 21, `tdee: ${steady.days} days counted, expected 21`);
+  console.log(`measured TDEE: ${steady.tdee} kcal (intake ${steady.intakeAvg}, ${steady.weeklyChangeKg} kg/week, ${steady.days} days)`);
+}
+const short = tdeeFromLogs(mkLogs(3000, 80, 0.5, 10), day(0));
+check(short.status === 'insufficient', 'tdee: 10 days was enough for an estimate');
+const incomplete = mkLogs(3000, 80, 0.5);
+incomplete.intake.forEach((d, i) => { if (i % 2 === 0) d.complete = false; });
+check(tdeeFromLogs(incomplete, day(0)).status === 'insufficient', 'tdee: half-logged days were counted');
+const noWeights = mkLogs(3000, 80, 0.5);
+noWeights.weighIns = noWeights.weighIns.slice(0, 3);
+check(tdeeFromLogs(noWeights, day(0)).status === 'insufficient', 'tdee: estimate without two weeks of weights');
+
+// 8. one nutrition computation: the screens read the engine, not a second copy
+const dataTs = readFileSync(new URL('data.ts', dir), 'utf8');
+const body = dataTs.slice(dataTs.indexOf('export function computeTargets'), dataTs.indexOf('function engineProfile'));
+check(body.includes('planEngine.nutrition('), 'data.ts computeTargets does not read the engine');
+for (const gone of ['engineRules.protein.perKg', 'engineRules.surplus.percent', 'computeSurplus(p)']) {
+  check(!body.includes(gone), `data.ts still computes ${gone} itself`);
+}
+
+// 9. determinism
 check(JSON.stringify(engine.generate(base)) === JSON.stringify(engine.generate(base)), 'not deterministic');
 
 console.log(fails.length ? `FAILURES:\n - ${fails.join('\n - ')}` : 'ALL CHECKS PASSED');
