@@ -28,6 +28,8 @@ import { Onboarding, OnboardingValues } from './gallery/onboarding';
 import { trainsToday } from './gallery/data';
 import type { ActivityLevel } from './gallery/data';
 import { ProfileScreen } from './gallery/profile';
+import { SaveCard } from './gallery/sync-card';
+import { upgradeToEmailPassword, signInWithPassword, linkedEmail, syncNow, pullAll } from './sync';
 import { PlanScreen } from './gallery/plan';
 import { PlanBuilder } from './gallery/plan-builder';
 import { GeneratedPlan } from './gallery/plan-generated';
@@ -227,7 +229,30 @@ function Shell() {
               {screen === 'water' ? <WaterLog onBack={() => go('home')} /> : null}
               {screen === 'steps-gate' ? <StepsGate onBack={() => go('home')} onAllow={() => go('steps')} /> : null}
               {screen === 'steps' ? <StepsScreen onBack={() => go('home')} /> : null}
-              {screen === 'profile' ? <ProfileScreen onBack={() => go('home')} /> : null}
+              {screen === 'profile' ? (
+                <ProfileScreen
+                  onBack={() => go('home')}
+                  syncCard={
+                    <SaveCard
+                      api={{
+                        save: async (email, password) => {
+                          const result = await upgradeToEmailPassword(email, password);
+                          // the account is the same id: push again so the server copy is current
+                          if (result.ok) void syncNow();
+                          return result;
+                        },
+                        restore: async (email, password) => {
+                          const result = await signInWithPassword(email, password);
+                          // a new phone has nothing local, so the server is the source here
+                          if (result.ok) void pullAll({ overwrite: true }).then(() => syncNow());
+                          return result;
+                        },
+                        savedTo: linkedEmail,
+                      }}
+                    />
+                  }
+                />
+              ) : null}
               {screen === 'plan' ? (
                 generatedPlan
                   ? <GeneratedPlan plan={generatedPlan} onBack={() => go('home')} onNew={() => go('plan-builder')} />

@@ -90,6 +90,8 @@ export type Session = {
   user_id: string;
   /** False while the user is anonymous: a wipe loses the session, see mirror.ts. */
   permanent: boolean;
+  /** Set once the account was upgraded: the address a new phone signs in with. */
+  email?: string;
 };
 
 let current: Session | null = null;
@@ -147,6 +149,75 @@ const toSession = (t: TokenResponse): Session => ({
   user_id: t.user.id,
   permanent: t.user.is_anonymous === false,
 });
+
+/**
+ * Turn this device's anonymous user into one an email and password can reach.
+ *
+ * The id does not change, so every row already written under it stays attached -
+ * there is no migration step and nothing to reconcile. With email confirmation
+ * off in the project, this returns a confirmed user and sends no mail at all.
+ */
+export async function upgradeToEmailPassword(
+  email: string,
+  password: string,
+): Promise<{ ok: boolean; error?: string }> {
+  if (!configured()) return { ok: false, error: 'offline' };
+  const token = await accessToken();
+  if (!token) return { ok: false, error: 'no session' };
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: 'PUT',
+      headers: { ...headers(token), Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!res.ok) {
+      const body = await res.text();
+      if (/already|exists|registered/i.test(body)) return { ok: false, error: 'taken' };
+      if (/password/i.test(body)) return { ok: false, error: 'weak' };
+      return { ok: false, error: body.slice(0, 200) };
+    }
+    const json = (await res.json()) as { user?: { id: string } } & TokenResponse;
+    const session = await ensureSession();
+    if (session) {
+      authDead = false;
+      await writeSession({ ...session, permanent: true, email });
+    }
+    void json;
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'offline' };
+  }
+}
+
+/** Sign in on a device that has nothing: the same rows come back with the email. */
+export async function signInWithPassword(email: string, password: string): Promise<{ ok: boolean; error?: string }> {
+  if (!configured()) return { ok: false, error: 'offline' };
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ email, password }),
+    });
+    if (!res.ok) {
+      const body = await res.text();
+      if (/invalid_credentials|Invalid login/i.test(body)) return { ok: false, error: 'bad' };
+      return { ok: false, error: body.slice(0, 200) };
+    }
+    const json = (await res.json()) as TokenResponse;
+    if (!json?.access_token) return { ok: false, error: 'no session' };
+    authDead = false;
+    await writeSession({ ...toSession(json), permanent: true, email });
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'offline' };
+  }
+}
+
+/** The address this device is already saved to, if it is. */
+export async function linkedEmail(): Promise<string | null> {
+  const session = await ensureSession();
+  return session?.permanent ? session.email ?? null : null;
+}
 
 /** The signed-in session, signing in anonymously on first run. */
 export async function ensureSession(): Promise<Session | null> {
