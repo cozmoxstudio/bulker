@@ -23,7 +23,8 @@
 import { getProfile, getWaterLog, subscribeWater, trainingMinutesToday, waterMlTotal, waterTargetMl } from './store';
 import { getLang } from './lang';
 import { waterCupMl } from './data';
-import { clockLabel, planWaterReminders, type WaterDayState, type WaterPlan } from './water-reminders';
+import { WATER_REMINDER_WINDOW, clockLabel, planWaterReminders, windowFromSleep, type DayWindow, type WaterDayState, type WaterPlan } from './water-reminders';
+import { readLastSleep } from './sleep-window';
 import { waterReminderBodies, waterReminderTitle } from '../lib/i18n/water-strings';
 
 export type NotifyKind = 'water' | 'workout' | 'steps' | 'summary';
@@ -258,6 +259,18 @@ export type ScheduleResult = { ok: boolean; scheduled: number; permission: Permi
 export const WATER_DAYS_AHEAD = 7;
 
 /**
+ * The hours reminders may fire in, for this person.
+ *
+ * 08:00–22:00 until the phone says otherwise; when Health Connect has last night's
+ * sleep, it is an hour after he woke to an hour before he went to bed. Read once by
+ * refreshWaterSchedule() and used by every plan built after it.
+ */
+let waterWindow: DayWindow = { ...WATER_REMINDER_WINDOW, source: 'default' };
+
+/** The window the day's times were built in, so the screen can show it. */
+export const waterWindowNow = (): DayWindow => waterWindow;
+
+/**
  * Today's water plan for the person this app is running on.
  *
  * The need is the engine's own number (37.5 ml/kg + 750 ml per training hour), the
@@ -271,6 +284,7 @@ export function waterPlanNow(now: Date = new Date()): WaterPlan {
   const trainingDays = profile.trainingDays?.length ? profile.trainingDays : [];
   return planWaterReminders({
     now,
+    window: waterWindow,
     cupMl: waterCupMl,
     drunkMl: waterMlTotal(getWaterLog()),
     days: WATER_DAYS_AHEAD,
@@ -374,6 +388,13 @@ export async function reschedule(settings: NotifySettings, opts: { ask?: boolean
 async function refreshWaterSchedule(): Promise<void> {
   const settings = await loadNotifySettings();
   if (!settings.water) return;
+  /* His own day first: a phone that recorded the night moves the window, and a plan
+     built on the old window would put a reminder at 07:00 for someone still asleep. */
+  try {
+    waterWindow = windowFromSleep(await readLastSleep());
+  } catch {
+    waterWindow = { ...WATER_REMINDER_WINDOW, source: 'default' };
+  }
   await reschedule(settings);
 }
 

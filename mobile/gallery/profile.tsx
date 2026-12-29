@@ -11,9 +11,10 @@ import { t as tr } from '../lib/i18n/strings';
 import { bmiOf, bmiBand } from './onboarding';
 import {
   defaultNotifySettings, loadNotifySettings, notifyKinds, notificationsSupported, permissionState,
-  reschedule, setNotifySetting, todayWaterPlan, waterPlanClock, type NotifyKind, type NotifySettings, type PermissionState,
+  reschedule, setNotifySetting, todayWaterPlan, waterPlanClock, waterWindowNow, type NotifyKind, type NotifySettings, type PermissionState,
 } from './notify';
-import { waterPlanLine } from '../lib/i18n/water-strings';
+import { waterPlanLine, waterWindowLine } from '../lib/i18n/water-strings';
+import { windowClock } from './water-reminders';
 
 /**
  * حسابي — the numbers the whole app is computed from, and the only place that
@@ -42,10 +43,14 @@ export function ProfileScreen({
   /* The water reminders are the day's own times, so the panel shows them: the proof
      that they follow this person's need is that they move when the day or the log does. */
   const [waterTimes, setWaterTimes] = React.useState<string>('');
+  const [waterWindowText, setWaterWindowText] = React.useState<string>('');
   const supported = notificationsSupported();
 
   React.useEffect(() => {
-    const read = () => setWaterTimes(waterPlanLine(lang, todayWaterPlan(), waterPlanClock));
+    const read = () => {
+      setWaterTimes(waterPlanLine(lang, todayWaterPlan(), waterPlanClock));
+      setWaterWindowText(waterWindowLine(lang, waterWindowNow(), windowClock));
+    };
     read();
     return subscribeWater(read);
   }, [lang]);
@@ -72,6 +77,7 @@ export function ProfileScreen({
     setPermission(result.permission);
     if (next && !result.ok) setNotifyNote(tr(lang, result.permission === 'unsupported' ? 'notify.unsupported' : 'notify.denied'));
     setWaterTimes(waterPlanLine(lang, todayWaterPlan(), waterPlanClock));
+    setWaterWindowText(waterWindowLine(lang, waterWindowNow(), windowClock));
   };
 
   const targets = computeTargets(profile);
@@ -200,6 +206,11 @@ export function ProfileScreen({
           {notify.water ? (
             <Text testID="notify-water-times" style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textMuted, lineHeight: t.type.microSm * t.leading.normal }}>
               {waterTimes}
+            </Text>
+          ) : null}
+          {notify.water ? (
+            <Text testID="notify-water-window" style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
+              {waterWindowText}
             </Text>
           ) : null}
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
