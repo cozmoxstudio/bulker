@@ -5,14 +5,15 @@ import { useTabBarInset } from '../lib/theme/insets';
 import { GlassPanel, PrimaryButton, GhostButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow, GlassChip } from '../lib/index';
 import { num, formatInt } from '../lib/i18n/format';
 import { computeTargets, computeBmr, computeTdee, computeWater } from './data';
-import { useProfile, waterTargetFor } from './store';
+import { useProfile, waterTargetFor, subscribeWater } from './store';
 import { useLang, setLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
 import { bmiOf, bmiBand } from './onboarding';
 import {
   defaultNotifySettings, loadNotifySettings, notifyKinds, notificationsSupported, permissionState,
-  reschedule, setNotifySetting, type NotifyKind, type NotifySettings, type PermissionState,
+  reschedule, setNotifySetting, todayWaterPlan, waterPlanClock, type NotifyKind, type NotifySettings, type PermissionState,
 } from './notify';
+import { waterPlanLine } from '../lib/i18n/water-strings';
 
 /**
  * حسابي — the numbers the whole app is computed from, and the only place that
@@ -38,7 +39,16 @@ export function ProfileScreen({
   const [notify, setNotify] = React.useState<NotifySettings>(defaultNotifySettings);
   const [permission, setPermission] = React.useState<PermissionState>('undetermined');
   const [notifyNote, setNotifyNote] = React.useState<string | null>(null);
+  /* The water reminders are the day's own times, so the panel shows them: the proof
+     that they follow this person's need is that they move when the day or the log does. */
+  const [waterTimes, setWaterTimes] = React.useState<string>('');
   const supported = notificationsSupported();
+
+  React.useEffect(() => {
+    const read = () => setWaterTimes(waterPlanLine(lang, todayWaterPlan(), waterPlanClock));
+    read();
+    return subscribeWater(read);
+  }, [lang]);
 
   React.useEffect(() => {
     let alive = true;
@@ -61,6 +71,7 @@ export function ProfileScreen({
     setNotify(result.settings);
     setPermission(result.permission);
     if (next && !result.ok) setNotifyNote(tr(lang, result.permission === 'unsupported' ? 'notify.unsupported' : 'notify.denied'));
+    setWaterTimes(waterPlanLine(lang, todayWaterPlan(), waterPlanClock));
   };
 
   const targets = computeTargets(profile);
@@ -186,6 +197,11 @@ export function ProfileScreen({
               />
             </View>
           ))}
+          {notify.water ? (
+            <Text testID="notify-water-times" style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textMuted, lineHeight: t.type.microSm * t.leading.normal }}>
+              {waterTimes}
+            </Text>
+          ) : null}
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
             {tr(lang, 'notify.hint')}
           </Text>
