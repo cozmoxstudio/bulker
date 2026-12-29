@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { makeEngine } from './mobile/gallery/plan-engine.ts';
 import {
   tdeeFromLogs, emptyLogs, KCAL_PER_KG, addWeighIn, setIntakeDay, appendSetLog, setPain, setSleep,
-  addWaist, latestWaist, latestPain, weeklyWeightMeans, getLogs, resetLogs,
+  addWaist, latestWaist, latestPain, sleepAverage, weeklyWeightMeans, getLogs, resetLogs,
 } from './mobile/gallery/logs.ts';
 
 const dir = new URL('./mobile/gallery/', import.meta.url);
@@ -213,7 +213,12 @@ for (let i = 0; i < 21; i += 1) {
   addWeighIn({ date: d, kg: Number((80 + i * 0.07).toFixed(2)), source: 'manual' });
 }
 check(weeklyWeightMeans(getLogs(), '2026-12-29').length === 3, 'weeklyWeightMeans: not three seven-day windows');
-console.log('log store: day-keyed writes replace, sets merge per exercise, RIR null is kept');
+setSleep({ date: '2026-12-27', hours: 8 });
+setSleep({ date: '2026-12-28', hours: 6 });
+const sa = sleepAverage(getLogs(), '2026-12-29');
+check(sa !== null && sa.nights === 2 && Math.abs(sa.avg - 7) < 0.01, `sleep average: got ${JSON.stringify(sa)}`);
+check(sleepAverage(getLogs(), '2026-11-01') === null, 'sleep average: returned a value for an empty window');
+console.log('log store: day-keyed writes replace, sets merge per exercise, RIR null is kept, sleep averages over 7 nights');
 
 // 11. determinism
 check(JSON.stringify(engine.generate(base)) === JSON.stringify(engine.generate(base)), 'not deterministic');
