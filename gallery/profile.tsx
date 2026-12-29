@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../src/theme/ThemeProvider';
 import { GlassPanel, PrimaryButton, GhostButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow, GlassChip } from '../src/index';
-import { num, formatInt } from '../src/i18n/format';
+import { num, formatInt, countUnit } from '../src/i18n/format';
 import { computeTargets, computeBmr, computeTdee, computeWater } from './data';
 import { useProfile, waterTargetFor } from './store';
 import { MeasurePanel } from './measure-panel';
@@ -129,7 +129,7 @@ export function ProfileScreen({
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text, marginBottom: 8 }}>{tr(lang, 'account.computed')}</Text>
         <InfoRow label={tr(lang, 'account.dailyKcal')} value={`${formatInt(Math.round(targets.kcal))} ${tr(lang, 'unit.kcal')}`} />
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, paddingHorizontal: t.space.xl, paddingBottom: t.space.md, lineHeight: t.type.microSm * t.leading.normal }}>
-          {tr(lang, 'account.surplusNote', { n: formatInt(Math.round(targets.kcal - Math.round(computeTdee(profile)))), tdee: formatInt(Math.round(computeTdee(profile))) })}
+          {tr(lang, 'account.surplusNote', { n: formatInt(Math.round(targets.kcal - Math.round(computeTdee(profile)))), tdee: formatInt(Math.round(computeTdee(profile))), unit: countUnit(lang, Math.round(targets.kcal - Math.round(computeTdee(profile))), 'kcal') })}
         </Text>
         <InfoRow label={tr(lang, 'account.protein')} value={`${formatInt(Math.round(targets.proteinG))} ${tr(lang, 'unit.gram')}`} />
         <InfoRow label={tr(lang, 'account.water')} value={`${num((waterTargetFor(profile) / 1000).toFixed(1))} ${tr(lang, 'unit.liter')}`} />

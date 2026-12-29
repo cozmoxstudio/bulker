@@ -33,11 +33,11 @@ export function PlanStaleBanner({ plan, onNew }: { plan: Plan; onNew?: () => voi
     <GlassPanel testID="plan-stale" padding="lg" intensity={50}>
       <View style={{ gap: 8 }}>
         <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
-          {L(lang, 'خطتك اتبنت على أرقام قديمة', 'Your plan was built on older numbers')}
+          {L(lang, 'خطتك مبنية على بيانات قديمة', 'Your plan was built on older numbers')}
         </Text>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: 21, writingDirection: lang }}>
           {L(lang,
-            'الوزن أو أيام التمرين أو الهدف اتغيّر بعد ما اتبنت الخطة دي. ابنِ خطة جديدة تاخد الأرقام الجديدة.',
+            'وزنك أو أيام تمرينك أو هدفك اتغيّر بعد بناء الخطة. ابنِ خطة جديدة عشان تناسب بياناتك الحالية.',
             'Your weight, training days or goal changed after this plan was built. Build a new one from the new numbers.')}
         </Text>
         <PrimaryButton testID="plan-stale-rebuild" label={L(lang, 'ابنِ خطة جديدة', 'Build a new plan')} onPress={() => onNew?.()} fullWidth />

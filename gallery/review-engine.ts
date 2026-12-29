@@ -3,6 +3,7 @@ import {
   type TrainingLogs,
 } from './logs.ts';
 import type { Plan } from './plan-engine.ts';
+import { num, formatDate } from '../src/i18n/format.ts';
 
 /**
  * The 14-day review.
@@ -29,6 +30,9 @@ export type CoachingMessage = {
   basis: string;
 };
 
+/** One line of the before/after screen: what changes, from what to what. */
+export type ReviewChange = { id: string; kind: 'calories' | 'sets'; before: number; after: number };
+
 export type Review = {
   due: boolean;
   days_since: number | null;
@@ -45,19 +49,32 @@ export type Review = {
   load: { ready: boolean };
   messages: CoachingMessage[];
   missing: string[];
+  /** Short stable id of this review's content: the same numbers never ask twice. */
+  fingerprint: string;
+  changes: ReviewChange[];
 };
 
 type Rules = Record<string, any>;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** The rate the plan is aiming at, in kg per week, positive for gain. */
+/**
+ * The rate the plan is aiming at, in kg per week, positive for gain.
+ *
+ * nutrition.rate_pct_bw_per_week is the reference's band (percent of body weight per week), and it
+ * is the only rate the engine returns — reading a kg/week key that does not exist made this return
+ * null for every real plan, so the calorie correction never fired outside the tests.
+ */
 function targetRate(plan: Plan): number | null {
   const n = (plan.nutrition ?? {}) as Record<string, any>;
-  const rate = Number(n.rate_kg_per_week ?? n.target_rate_kg_per_week ?? NaN);
-  if (Number.isFinite(rate)) return rate;
-  const pct = Number(n.surplus_pct ?? NaN);
   const kg = Number((plan.profile as any)?.weight_kg ?? NaN);
+  const direct = Number(n.rate_kg_per_week ?? n.target_rate_kg_per_week ?? NaN);
+  if (Number.isFinite(direct)) return direct;
+  const band = n.rate_pct_bw_per_week;
+  if (Array.isArray(band) && band.length === 2 && Number.isFinite(kg)) {
+    return round1((((Number(band[0]) + Number(band[1])) / 2) * kg) / 100);
+  }
+  const pct = Number(n.surplus_pct ?? NaN);
   if (Number.isFinite(pct) && Number.isFinite(kg)) return round1((kg * (pct / 100)) / 4.33);
   return null;
 }
@@ -120,8 +137,8 @@ export function reviewPlan({
       kind: 'calories',
       basis: 'nutrition.adjustment_algorithm.rules',
       text_ar: deltaKcal > 0
-        ? `وزنك واقف آخر أسبوعين. زوّد ${Math.abs(deltaKcal)} سعرة في اليوم وشوف الأسبوع الجاي.`
-        : `وزنك واقف آخر أسبوعين. قلّل ${Math.abs(deltaKcal)} سعرة في اليوم وشوف الأسبوع الجاي.`,
+        ? `وزنك واقف آخر أسبوعين. زوّد ${num(Math.abs(deltaKcal))} سعرة في اليوم وشوف الأسبوع الجاي.`
+        : `وزنك واقف آخر أسبوعين. قلّل ${num(Math.abs(deltaKcal))} سعرة في اليوم وشوف الأسبوع الجاي.`,
       text_en: `Your weight has been flat for two weeks. Change calories by ${Math.abs(deltaKcal)} a day and check next week.`,
     });
   } else if (weightStatus === 'fast') {
@@ -131,7 +148,7 @@ export function reviewPlan({
       id: 'calories-down',
       kind: 'calories',
       basis: 'nutrition.adjustment_algorithm.rules',
-      text_ar: `وزنك بيتغيّر أسرع من الهدف. عدّل ${Math.abs(deltaKcal)} سعرة في اليوم.`,
+      text_ar: `وزنك بيتغيّر أسرع من الهدف. عدّل ${num(Math.abs(deltaKcal))} سعرة في اليوم.`,
       text_en: `Your weight is moving faster than the target. Adjust ${Math.abs(deltaKcal)} calories a day.`,
     });
   } else if (weightStatus === 'on_track') {
@@ -139,7 +156,7 @@ export function reviewPlan({
       id: 'calories-hold',
       kind: 'calories',
       basis: 'nutrition.adjustment_algorithm.rules',
-      text_ar: 'الوزن ماشي على الهدف — مفيش تغيير في السعرات.',
+      text_ar: 'وزنك ماشي حسب الهدف. مفيش داعي نغيّر السعرات.',
       text_en: 'Weight is on target — no calorie change.',
     });
   }
@@ -154,8 +171,8 @@ export function reviewPlan({
       id: 'sleep',
       kind: 'sleep',
       basis: 'deload.triggers',
-      text_ar: `نومك متوسطه ${sleep.avg} ساعة آخر ${sleep.nights} ليالي. الأسبوع ده خفّف الحجم وارجع تكمل.`,
-      text_en: `Sleep averages ${sleep.avg} h over the last ${sleep.nights} nights. Cut volume this week.`,
+      text_ar: `نومك متوسطه ${num(sleep.avg)} ساعة آخر ${num(sleep.nights)} ليالي. الأسبوع ده خفّف المجموعات وارجع تكمل.`,
+      text_en: `Sleep averages ${sleep.avg} h over the last ${sleep.nights} nights. Take this week easier and pick it back up.`,
     });
   }
   const joints = ['low_back', 'knee_patellofemoral', 'shoulder_subacromial', 'elbow_tendinopathy', 'wrist', 'hip', 'ankle'];
@@ -169,7 +186,7 @@ export function reviewPlan({
         id: `pain-${joint}`,
         kind: 'pain',
         basis: 'deload.triggers',
-        text_ar: `وجع ${joint} فوق 3/10 بقاله ${age} يوم. وقّف التمرين اللي بيوجعه وشوف أسبوع.`,
+        text_ar: `وجع ${joint} فوق ${num('3/10')} بقاله ${num(age)} يوم. وقّف التمرين اللي بيوجعه وشوف أسبوع.`,
         text_en: `Joint pain above 3/10 for ${age} days. Stop the exercise that provokes it and review.`,
       });
     }
@@ -179,8 +196,8 @@ export function reviewPlan({
       id: 'deload',
       kind: 'deload',
       basis: 'deload.triggers',
-      text_ar: 'الأسبوع الجاي ديلود: الحجم ينزل ٣٠–٥٠٪ والـRIR يبقى ٤–٥.',
-      text_en: 'Next week is a deload: volume down 30-50%, RIR 4-5.',
+      text_ar: 'الأسبوع الجاي أسبوع تخفيف: قلّل المجموعات من 30 لـ50% وسيب 4–5 تكرارات قبل التعب.',
+      text_en: 'Next week is a lighter week: 30–50% fewer sets, and stop 4–5 reps before you feel tired.',
     });
   }
 
@@ -210,7 +227,7 @@ export function reviewPlan({
       id: 'load',
       kind: 'load',
       basis: 'rules.tracking.signals_to_act.add_load',
-      text_ar: 'وصلت آخر النطاق في معظم المجموعات — زوّد الوزن الجلسة الجاية وارجع لأول النطاق.',
+      text_ar: 'وصلت لآخر عدد تكرارات مطلوب في معظم المجموعات. زوّد الوزن الجلسة الجاية وابدأ بعدد تكرارات أقل.',
       text_en: 'You hit the top of the range on most sets — add load next session and start at the bottom.',
     });
   }
@@ -222,13 +239,13 @@ export function reviewPlan({
       id: 'waist',
       kind: 'waist',
       basis: 'nutrition.adjustment_algorithm.inputs',
-      text_ar: `الخصر آخر قياس ${waist.cm} سم (${waist.date}). قيسه كل أسبوع عشان نعرف الوزن بيزيد دهون ولا عضل.`,
-      text_en: `Last waist ${waist.cm} cm (${waist.date}). Measure weekly.`,
+      text_ar: `الخصر آخر قياس ${num(waist.cm)} سم (${formatDate(waist.date, 'ar')}). قيسه كل أسبوع عشان نعرف الزيادة دهون ولا عضل.`,
+      text_en: `Last waist ${waist.cm} cm (${formatDate(waist.date, 'en')}). Measure weekly.`,
     });
   }
 
   // --- what is missing, said plainly ----------------------------------------------------------
-  if (weighIns.length < 7) missing.push(`وزن ${weighIns.length} يوم من ${cadence}`);
+  if (weighIns.length < 7) missing.push(`وزن ${num(weighIns.length)} يوم من ${num(cadence)}`);
   if (!logs.intake.some((d) => d.date >= from && d.date <= today && d.complete)) missing.push('سعرات اليوم');
   if (!sleep) missing.push('ساعات النوم');
   if (!waist) missing.push('محيط الخصر');
@@ -242,7 +259,23 @@ export function reviewPlan({
     });
   }
 
+  /* What the person will see before/after, and the fingerprint the rejection is stored against. */
+  const changes: ReviewChange[] = [];
+  const baseKcal = Number((plan.nutrition as any)?.kcal ?? NaN);
+  if (Number.isFinite(baseKcal) && deltaKcal !== 0) {
+    changes.push({ id: 'kcal', kind: 'calories', before: Math.round(baseKcal), after: Math.round(baseKcal + deltaKcal) });
+  }
+  if (deloadTrigger) {
+    const totalSets = (plan.days ?? []).reduce((s, d) => s + d.exercises.reduce((a, x) => a + x.sets, 0), 0);
+    changes.push({ id: 'sets', kind: 'sets', before: totalSets, after: Math.round(totalSets * 0.55) });
+  }
+  const fingerprint = changes.length
+    ? `${changes.map((c) => `${c.id}:${c.before}>${c.after}`).join('|')}`
+    : 'none';
+
   return {
+    fingerprint,
+    changes,
     due,
     days_since: since,
     cadence_days: cadence,
@@ -254,4 +287,27 @@ export function reviewPlan({
     messages,
     missing,
   };
+}
+
+/**
+ * The plan as the person is living it: what they accepted is applied to the numbers the screens show.
+ *
+ * `reviews.applied` is the record of an accepted change; this turns it into the plan itself, so the
+ * calories on screen are the calories they agreed to, and a deload week really carries fewer sets.
+ * Nothing is applied until `applyReviewChange` has written that record.
+ */
+export function applyChangesToPlan(plan: Plan, applied?: { kcalDelta?: number; deload?: boolean } | null): Plan {
+  if (!applied || (!applied.kcalDelta && !applied.deload)) return plan;
+  const nutrition = { ...(plan.nutrition ?? {}) } as Record<string, any>;
+  if (Number.isFinite(Number(applied.kcalDelta)) && Number(applied.kcalDelta) !== 0) {
+    const base = Number(nutrition.kcal);
+    if (Number.isFinite(base)) nutrition.kcal = Math.round(base + Number(applied.kcalDelta));
+  }
+  const days = applied.deload
+    ? (plan.days ?? []).map((d) => ({
+      ...d,
+      exercises: d.exercises.map((x) => ({ ...x, sets: Math.max(2, Math.round(x.sets * 0.55)) })),
+    }))
+    : plan.days;
+  return { ...plan, nutrition, days } as Plan;
 }

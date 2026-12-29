@@ -269,7 +269,7 @@ export const screens = [
   { id: 'plan', node: <GradientBackground style={{ flex: 1 }}><PlanScreen /></GradientBackground> },
   { id: 'plan-generated', node: <GradientBackground style={{ flex: 1 }}>{(demoPlan as any).days ? <GeneratedPlan plan={demoPlan as any} /> : <View />}</GradientBackground> },
   { id: 'plan-generated-matched', node: <GradientBackground style={{ flex: 1 }}><MatchedPlan /></GradientBackground> },
-  { id: 'plan-generated-clean', node: <GradientBackground style={{ flex: 1 }}>{(cleanPlan as any).days ? <GeneratedPlan plan={cleanPlan as any} /> : <View />}</GradientBackground> },
+  { id: 'plan-generated-clean', node: <GradientBackground style={{ flex: 1 }}>{(cleanPlan as any).days ? <GeneratedPlan plan={cleanPlan as any} showReview={false} /> : <View />}</GradientBackground> },
   { id: 'exercise', node: <GradientBackground style={{ flex: 1 }}><ExerciseTracker exercise={todaySession.exercises[0]} recorded={[{ weight: 40, reps: 9, rir: 2, done: true }, { weight: 40, reps: 8, rir: 3, done: true }]} /></GradientBackground> },
   { id: 'nutrition', node: <GradientBackground style={{ flex: 1 }}><NutritionScreen /></GradientBackground> },
   { id: 'plan-pick', node: <GradientBackground style={{ flex: 1 }}><PlanPicker /></GradientBackground> },
