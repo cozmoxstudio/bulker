@@ -9,6 +9,7 @@ import { WorkoutScreen } from './workout';
 import { PlanScreen } from './plan';
 import { GeneratedPlan } from './plan-generated';
 import { engine } from './plan-data';
+import { useProfile } from './store';
 
 /* The generated plan screen is not reachable from the tab shell, so the preview mounts it
    directly with a real engine run: every number in it is the engine's own output. */
@@ -18,6 +19,18 @@ const demoProfile = {
   goal: 'hypertrophy' as const, activity_level: 'moderate', session_minutes: 60, injuries: [],
 };
 const demoPlan = engine.generate(demoProfile as any);
+
+/* A profile whose plan has no uncovered muscles, no library gaps and no volume shortfall: the
+   "plan numbers" panel must not appear there at all. */
+const cleanProfile = { ...demoProfile, experience: 'novice' as const, days_per_week: 3 };
+const cleanPlan = engine.generate(cleanProfile as any);
+
+/* A plan built from the profile the store holds right now: the stale banner must stay hidden. */
+function MatchedPlan() {
+  const [profile] = useProfile();
+  const plan = React.useMemo(() => engine.generate(profile as any), [profile]);
+  return (plan as any).days ? <GeneratedPlan plan={plan as any} /> : <View />;
+}
 import { ExerciseTracker } from './exercise';
 import { NutritionScreen } from './nutrition';
 import { PlanPicker } from './plan-pick';
@@ -247,6 +260,8 @@ export const screens = [
   { id: 'workout', node: <GradientBackground style={{ flex: 1 }}><WorkoutScreen /></GradientBackground> },
   { id: 'plan', node: <GradientBackground style={{ flex: 1 }}><PlanScreen /></GradientBackground> },
   { id: 'plan-generated', node: <GradientBackground style={{ flex: 1 }}>{(demoPlan as any).days ? <GeneratedPlan plan={demoPlan as any} /> : <View />}</GradientBackground> },
+  { id: 'plan-generated-matched', node: <GradientBackground style={{ flex: 1 }}><MatchedPlan /></GradientBackground> },
+  { id: 'plan-generated-clean', node: <GradientBackground style={{ flex: 1 }}>{(cleanPlan as any).days ? <GeneratedPlan plan={cleanPlan as any} /> : <View />}</GradientBackground> },
   { id: 'exercise', node: <GradientBackground style={{ flex: 1 }}><ExerciseTracker exercise={todaySession.exercises[0]} recorded={[{ weight: 40, reps: 9, rir: 2, done: true }, { weight: 40, reps: 8, rir: 3, done: true }]} /></GradientBackground> },
   { id: 'nutrition', node: <GradientBackground style={{ flex: 1 }}><NutritionScreen /></GradientBackground> },
   { id: 'plan-pick', node: <GradientBackground style={{ flex: 1 }}><PlanPicker /></GradientBackground> },
