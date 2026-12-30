@@ -23,14 +23,17 @@ import { ExerciseTracker } from '../gallery/exercise';
 import { Onboarding } from '../gallery/onboarding';
 import { AuthScreen } from '../gallery/auth';
 import { PlanPicker } from '../gallery/plan-pick';
-import { choosePlan, updateProfile, setExerciseSets, logWater } from '../gallery/store';
+import { choosePlan, updateProfile, setExerciseSets } from '../gallery/store';
 import { todaySession } from '../gallery/data';
 
 /* a phone that has answered أول تشغيل, picked a plan and logged a little */
 updateProfile({ name: 'محمد', age: 24, heightCm: 178, weightKg: 64.5, activity: 'moderate', daysAvailable: 4, trainingDays: [6, 0, 1, 2], trainingExperienceMonths: 3, sex: 'male', goalWeightKg: null } as never);
 choosePlan('upperLower');
-setExerciseSets(`${todaySession.exercises[0].mediaId}-0`, 1);
-try { logWater(250, 'كوب'); } catch (e) { /* the store owns it; a harness does not */ }
+/* half of today's session is behind him: nine of the eighteen sets */
+[3, 3, 3].forEach((n, i) => {
+  const ex = todaySession.exercises[i];
+  if (ex) setExerciseSets(`${ex.mediaId}-${i}`, Math.min(ex.sets, n));
+});
 
 /* a plan the engine actually built, so the generated-plan screen has one to draw */
 const builtPlan = engine.generate({

@@ -16,25 +16,77 @@
     <div id="root"></div>
     <script>
       window.process = { env: {}, emit: function () {} };
-      /* a phone that has logged a few weigh-ins: the steps screen's reading rows only
-         render when there is something to read, and that is the branch that threw */
-      try {
-        localStorage.setItem('bulker.logs.v1', JSON.stringify({
-          weighIns: [
-            { date: '2026-12-18', kg: 65.2, source: 'manual' },
-            { date: '2026-12-20', kg: 64.9, source: 'manual' },
-            { date: '2026-12-22', kg: 64.7, source: 'manual' },
-            { date: '2026-12-24', kg: 64.6, source: 'manual' },
-            { date: '2026-12-26', kg: 64.5, source: 'manual' },
-            { date: '2026-12-28', kg: 64.5, source: 'manual' },
-          ],
-          intake: [], setLogs: [],
-          sleep: [{ date: '2026-12-28', hours: 7.5 }],
-          waist: [{ date: '2026-12-22', cm: 76 }],
-          pain: [{ date: '2026-12-27', joint: 'knee_patellofemoral', score: 2 }],
-          reviews: {},
-        }));
-      } catch (e) {}
+      /*
+       * The harness's phone: a man six weeks into the plan.
+       *
+       * A browser has no Health Connect and a fresh localStorage has no history, so
+       * without this every screen renders its empty state - zero calorie hero, a
+       * "no measurement" card, a weight with no line. This seeds the same keys the
+       * app's own stores write, dated off today so it never goes stale. It lives in
+       * the harness page only: the app never reads this file, and no demo number is
+       * in the store, the bundle or the repo's data.
+       */
+      (function () {
+        var pad = function (n) { return String(n).length < 2 ? '0' + n : String(n); };
+        var now = new Date();
+        var day = function (off) {
+          var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - off);
+          return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+        };
+        try {
+          /* six weeks of weigh-ins, one a week */
+          var kg = [66.9, 66.4, 66.0, 65.6, 65.2, 64.8, 64.5];
+          var weighIns = kg.map(function (v, i) { return { date: day(42 - i * 7), kg: v, source: 'manual' }; });
+          var intake = [];
+          for (var d = 1; d <= 13; d++) intake.push({ date: day(d), kcal: 2200 + ((d * 137) % 400), proteinG: 130, complete: true });
+          var setLogs = [];
+          for (var t = 0; t < 6; t++) {
+            setLogs.push({
+              date: day(t * 2 + 1), exercise: 'قرفصاء', pattern: 'squat',
+              sets: [{ load: 60, reps: 8, rir: 2 }, { load: 60, reps: 8, rir: 1 }, { load: 60, reps: 7, rir: 1 }],
+            });
+          }
+          localStorage.setItem('bulker.logs.v1', JSON.stringify({
+            weighIns: weighIns,
+            intake: intake,
+            setLogs: setLogs,
+            sleep: [{ date: day(1), hours: 7.4 }, { date: day(2), hours: 6.9 }, { date: day(3), hours: 7.1 }],
+            waist: [{ date: day(14), cm: 78 }, { date: day(7), cm: 77 }],
+            pain: [{ date: day(3), joint: 'knee_patellofemoral', score: 1 }],
+            reviews: { lastReviewAt: day(1) },
+          }));
+
+          /* today's two meals: 1,850 kcal */
+          localStorage.setItem('bulker.meals.v2.' + day(0), JSON.stringify([
+            { id: 'm1', name: 'فطار', detail: 'شوفان وحليب وموز', kcal: 780, protein: 32, fromTemplate: false },
+            { id: 'm2', name: 'غدا', detail: 'فراخ وأرز وسلطة', kcal: 1070, protein: 68, fromTemplate: false },
+          ]));
+
+          /* water: 1.9 L today, and a total for every day this week */
+          localStorage.setItem('bulker.water.v1.' + day(0), JSON.stringify([
+            { time: '07:40', amount: 250, kind: 'كوب' },
+            { time: '09:15', amount: 250, kind: 'كوب' },
+            { time: '11:30', amount: 450, kind: 'تيرموس' },
+            { time: '14:05', amount: 250, kind: 'كوب' },
+            { time: '17:20', amount: 450, kind: 'تيرموس' },
+            { time: '20:10', amount: 250, kind: 'كوب' },
+          ]));
+          var weekWater = [1900, 2350, 2100, 2400, 1750, 2250, 1900];
+          var water = {};
+          var weight = {};
+          var sets = {};
+          for (var i = 0; i < 7; i++) {
+            var k = day(6 - i);
+            water[k] = weekWater[i];
+            if (i < 6) localStorage.setItem('bulker.water.v1.' + k, JSON.stringify([{ time: '12:00', amount: weekWater[i], kind: 'تيرموس' }]));
+          }
+          /* the chart reads the last seven days, the plan reads the six weeks */
+          var weekKg = [64.9, 64.8, 64.8, 64.7, 64.6, 64.6, 64.5];
+          weekKg.forEach(function (v, j) { weight[day(6 - j)] = v; });
+          [3, 4, 2, 4, 3, 4].forEach(function (n, j) { sets[day(j * 2 + 1)] = n; });
+          localStorage.setItem('bulker.history.v1', JSON.stringify({ water: water, weight: weight, sets: sets }));
+        } catch (e) {}
+      })();
       window.__errors = [];
       window.addEventListener('error', function (e) {
         window.__errors.push((e.error && e.error.stack ? e.error.stack.split('\n').slice(0, 2).join(' | ') : e.message) || String(e.message));
@@ -44,10 +96,11 @@
       });
     </script>
     <script>
-      /* `?health=demo` gives the health shim a dataset for the shot. A browser has no
-         Health Connect, so without this the steps screen is empty. This lives in the
-         harness page only - nothing here ships, and the app's own build never sees it. */
-      if (new URLSearchParams(location.search).get('health') === 'demo') {
+      /* The health shim's dataset: a browser has no Health Connect, so without this
+         every step count is empty and the screen shows its gate instead of numbers.
+         On by default; `?health=none` gives the empty state when that is what a shot
+         needs. Harness page only - the app's own build never sees this. */
+      if (new URLSearchParams(location.search).get('health') !== 'none') {
         (function () {
           var DAYS = [4120, 6890, 5210, 9340, 7420, 6180, 8770, 7420];
           var HOURS = [0, 0, 40, 210, 620, 880, 340, 180, 90, 260, 980, 1420];
