@@ -82,6 +82,16 @@ export const store: Store | null = nativeStore() ?? webStore();
 
 const SESSION_KEY = 'bulker.session.v1';
 
+/**
+ * Set when he signs out on purpose.
+ *
+ * Without it the next launch would mint a fresh anonymous user: the app would look
+ * signed in to nobody, and the door that is supposed to ask for the account would
+ * never open. A refresh that fails is NOT this - that is the server's answer, not
+ * his choice - so a dead session clears the session only.
+ */
+const SIGNED_OUT_KEY = 'bulker.signedout.v1';
+
 export type Session = {
   access_token: string;
   refresh_token: string;
@@ -135,6 +145,47 @@ async function writeSession(s: Session | null): Promise<void> {
   await store.set(SESSION_KEY, JSON.stringify(s));
 }
 
+async function markSignedOut(): Promise<void> {
+  if (!store) return;
+  try {
+    await store.set(SIGNED_OUT_KEY, '1');
+  } catch {
+    // a store that cannot write simply forgets the decision; the session is gone
+  }
+}
+
+async function clearSignedOut(): Promise<void> {
+  if (!store) return;
+  try {
+    await store.remove(SIGNED_OUT_KEY);
+  } catch {
+    // same: the next successful sign-in rewrites the session anyway
+  }
+}
+
+/** Did he sign out of this phone on purpose? */
+export async function wasSignedOut(): Promise<boolean> {
+  if (!store) return false;
+  try {
+    return (await store.get(SIGNED_OUT_KEY)) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * What this phone already holds, answered from the device alone.
+ *
+ * The launch gate asks this, so it must not touch the network: a stored account
+ * opens the app, an explicit sign-out opens the door in sign-in mode, and anything
+ * else is a first run and asks him to create the account.
+ */
+export async function storedAccount(): Promise<{ signedIn: boolean; email: string | null; signedOut: boolean }> {
+  const session = await readSession();
+  if (session?.permanent) return { signedIn: true, email: session.email ?? null, signedOut: false };
+  return { signedIn: false, email: null, signedOut: await wasSignedOut() };
+}
+
 type TokenResponse = {
   access_token: string;
   refresh_token: string;
@@ -181,6 +232,7 @@ export async function upgradeToEmailPassword(
     if (session) {
       authDead = false;
       await writeSession({ ...session, permanent: true, email });
+      await clearSignedOut();
     }
     void json;
     return { ok: true };
@@ -207,16 +259,64 @@ export async function signInWithPassword(email: string, password: string): Promi
     if (!json?.access_token) return { ok: false, error: 'no session' };
     authDead = false;
     await writeSession({ ...toSession(json), permanent: true, email });
+    await clearSignedOut();
     return { ok: true };
   } catch {
     return { ok: false, error: 'offline' };
   }
 }
 
-/** The address this device is already saved to, if it is. */
-export async function linkedEmail(): Promise<string | null> {
+/**
+ * Create an account with an email and a password.
+ *
+ * Two shapes, because the phone may already hold an identity:
+ *  - an anonymous session (the first launch bootstrapped one): the address is
+ *    attached to it, the user id does not change, and every row already written
+ *    stays attached - nothing to migrate;
+ *  - no session at all (after a sign-out, or a phone that never reached the
+ *    server): a real GoTrue signup, which is a new user.
+ *
+ * Email confirmation is off on this project, so both come back with a session.
+ */
+export async function signUpWithPassword(email: string, password: string): Promise<{ ok: boolean; error?: string }> {
+  if (!configured()) return { ok: false, error: 'offline' };
   const session = await ensureSession();
-  return session?.permanent ? session.email ?? null : null;
+  if (session && !session.permanent) {
+    const upgraded = await upgradeToEmailPassword(email, password);
+    if (upgraded.ok) await clearSignedOut();
+    return upgraded;
+  }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ email, password, data: { app: 'bulker' } }),
+    });
+    const text = await res.text();
+    if (!res.ok) {
+      if (/already|exists|registered/i.test(text)) return { ok: false, error: 'taken' };
+      if (/weak|password/i.test(text)) return { ok: false, error: 'weak' };
+      if (res.status === 429) return { ok: false, error: 'rate' };
+      return { ok: false, error: text.slice(0, 200) };
+    }
+    const json = JSON.parse(text || '{}') as TokenResponse & { user?: { id: string } };
+    if (!json?.access_token) {
+      // confirmation is on in the project: no session until the link is opened
+      return { ok: false, error: 'confirm' };
+    }
+    authDead = false;
+    await writeSession({ ...toSession(json), permanent: true, email });
+    await clearSignedOut();
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'offline' };
+  }
+}
+
+/** The address this device is already saved to, if it is. No network: the gate asks this on launch. */
+export async function linkedEmail(): Promise<string | null> {
+  const account = await storedAccount();
+  return account.signedIn ? account.email : null;
 }
 
 /** The signed-in session, signing in anonymously on first run. */
@@ -231,6 +331,10 @@ export async function ensureSession(): Promise<Session | null> {
       current = stored;
       return stored;
     }
+    // An explicit sign-out is a decision. Minting an anonymous user here would put
+    // the app behind the login screen while already holding an identity nobody asked
+    // for, so the door stays shut until he signs in.
+    if (await wasSignedOut()) return null;
     // First run: an anonymous user. It owns the rows from this moment, and the
     // email upgrade in حسابي makes it permanent without ever setting a password.
     const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
@@ -272,6 +376,51 @@ export async function accessToken(): Promise<string | null> {
   if (!session) return null;
   if (session.expires_at - 60_000 < Date.now()) session = await refresh(session);
   return session?.access_token ?? null;
+}
+
+/**
+ * Google sign-in: prepared, switched off.
+ *
+ * Turning it on needs three things that are not in this repo: a Google Cloud OAuth
+ * client for the Android package com.bulker.app (console, on محمد's account), its
+ * client id in app.json under expo.extra.googleClientId, and the Google provider
+ * enabled in the Supabase project. The exchange below is finished and tested - what
+ * this build does not carry is the native module that produces the id_token, so the
+ * button answers "not live yet" and the email door stays open.
+ */
+export const googleClientId = () => process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ?? '';
+
+/** True once a client id exists; the button's behaviour is still gated on the module. */
+export const googleConfigured = () => googleClientId().length > 0;
+
+/** Exchange a Google id_token for a Supabase session. The half that is already real. */
+export async function signInWithGoogleIdToken(idToken: string): Promise<{ ok: boolean; error?: string }> {
+  if (!configured()) return { ok: false, error: 'offline' };
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=id_token`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ provider: 'google', id_token: idToken }),
+    });
+    const text = await res.text();
+    if (!res.ok) {
+      if (/invalid|token|credential/i.test(text)) return { ok: false, error: 'bad' };
+      return { ok: false, error: text.slice(0, 200) };
+    }
+    const json = JSON.parse(text) as TokenResponse & { user?: { email?: string } };
+    if (!json?.access_token) return { ok: false, error: 'no session' };
+    authDead = false;
+    await writeSession({ ...toSession(json), permanent: true, email: json.user?.email });
+    await clearSignedOut();
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'offline' };
+  }
+}
+
+/** What the Google button calls. Off until the provider and the native module exist. */
+export async function signInWithGoogle(): Promise<{ ok: boolean; error?: string }> {
+  return { ok: false, error: 'unavailable' };
 }
 
 export type RestResult<T> = { ok: true; data: T } | { ok: false; status: number; error: string };
@@ -327,8 +476,28 @@ export async function userId(): Promise<string | null> {
 
 export const isPermanent = async () => (await ensureSession())?.permanent ?? false;
 
-/** Forget the session (not the rows). */
+/**
+ * Sign out: revoke the session on the server, forget it on this phone, and leave the
+ * app at the door. The rows stay - they belong to the account, not to the device.
+ *
+ * The revoke is best effort: with no network the local session still goes, which is
+ * what he asked for, and the refresh token dies on its own expiry.
+ */
 export const signOut = async () => {
+  const session = current ?? (await readSession());
+  if (session?.access_token) {
+    try {
+      await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+        method: 'POST',
+        headers: headers(session.access_token),
+      });
+    } catch {
+      // offline: the device side of the sign-out still happens
+    }
+  }
   authDead = false;
+  loading = null;
+  current = null;
   await writeSession(null);
+  await markSignedOut();
 };

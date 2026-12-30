@@ -122,6 +122,16 @@ export async function loadAccountSkipped(): Promise<boolean> {
   }
 }
 
+/** Undo the "continue without an account" answer: signing in or out both clear it. */
+export async function clearAccountSkipped(): Promise<void> {
+  if (!store) return;
+  try {
+    await store.remove(ACCOUNT_KEY);
+  } catch {
+    // the flag only has to survive a restart; a full disk is not worth a crash
+  }
+}
+
 export async function saveAccountSkipped(): Promise<void> {
   if (!store) return;
   try {

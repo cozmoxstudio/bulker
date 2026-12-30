@@ -89,6 +89,10 @@ export function AuthScreen({
         return tr(lang, 'sync.bad');
       case 'unavailable':
         return tr(lang, 'auth.googleUnavailable');
+      case 'confirm':
+        return tr(lang, 'auth.confirmEmail');
+      case 'rate':
+        return tr(lang, 'auth.rate');
       default:
         return tr(lang, signup ? 'sync.saveFailed' : 'sync.bad');
     }
@@ -313,9 +317,12 @@ export function AuthScreen({
 export function AccountCard({
   api,
   onOpen,
+  onSignOut,
 }: {
   api: Pick<AuthApi, 'signin'> & { savedTo: () => Promise<string | null> };
   onOpen: (mode: AuthMode) => void;
+  /** Leave the account: the caller drops the session and lands back on the door. */
+  onSignOut?: () => void | Promise<void>;
 }) {
   const t = useTokens();
   const lang = useLang();
@@ -346,6 +353,16 @@ export function AccountCard({
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
             {tr(lang, 'auth.savedBody', { email: saved })}
           </Text>
+          {/*
+            Signing out is the other half of signing in: without it the only way off
+            an account is to reinstall. It sits under the address it ends, in the same
+            card, so nothing else on حسابي moves.
+          */}
+          {onSignOut ? (
+            <View style={{ marginTop: 8 }}>
+              <GhostButton testID="account-signout" label={tr(lang, 'auth.signOut')} onPress={() => void onSignOut()} />
+            </View>
+          ) : null}
         </View>
       </GlassPanel>
     );

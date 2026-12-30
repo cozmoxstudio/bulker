@@ -130,6 +130,9 @@ const reset = async () => {
   mode = { signup: 'ok', rest: 'ok', refresh: 'ok' };
   // the module keeps the live session in memory; drop it so a test starts clean
   await sync.signOut();
+  // a sign-out also records the decision, which is what keeps the next launch from
+  // minting an anonymous user. These tests start on a phone that never signed out.
+  memory.delete('bulker.signedout.v1');
 };
 
 // config is read at import time, so the env has to be set before it
