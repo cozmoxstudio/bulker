@@ -30,27 +30,25 @@ import { useStepsWeek, seriesFromLog } from './measure';
  * topographic texture and the depth layers come from the reference image.
  */
 
-// Hero framing. The photo is 756x1344 and the hero is 390x268, so a plain
-// cover puts his face under the greeting; it is scaled and offset so the eyes
-// land at FACE_AT, below the top row and above the greeting.
 /*
- * The photo is 1170x2080 (9:16) and the hero is a wide band, so the frame can only
- * ever show part of the height - but it used to zoom to 1.25x as well, which cut
- * the sides too and left a head and shoulders. At 1.0 the full width is visible and
- * the taller band shows him from the head to below the hips; FACE_Y is where the
- * face actually sits in this file (38.6% of the height), not a guess.
+ * Hero framing. The photo is 1170x2080 and the band is 176 tall, so the frame can
+ * only show a slice of it. The slice is the barbell: the right plate stack and the
+ * bar crossing it, taken from the right 45% of the frame, so the picture reads as
+ * the app's material - steel, chalk, warm light - and not as a portrait. His face
+ * sits at 37-53% of the width and is deliberately outside the crop.
  */
 const HERO_H = 176;
-/* 420 is the band on a normal phone; on a short screen it takes 62% of the
-   height instead, so the greeting and the first card are still above the bar. */
+/* On a short screen the band takes 30% of the height instead, so the greeting and
+   the first card are still above the bar. */
 const HERO_H_MAX_RATIO = 0.30;
-const HERO_SCALE = 1;
+/** The part of the photo the band shows: x 55%..100%, starting at y 32%. */
+const HERO_FOCUS_X = 0.55;
+const HERO_FOCUS_Y = 0.32;
+const HERO_SCALE = 1 / (1 - HERO_FOCUS_X);
 const HERO_W = Math.round(390 * HERO_SCALE);
 const HERO_IMG_H = Math.round(HERO_W * (2080 / 1170));
-const FACE_Y = 803;
-const FACE_AT = 168;
-const HERO_TOP = -Math.round((FACE_Y / 1344) * HERO_IMG_H - FACE_AT);
-const HERO_LEFT = -Math.round((HERO_W - 390) / 2);
+const HERO_LEFT = -Math.round(HERO_FOCUS_X * HERO_W);
+const HERO_TOP = -Math.round(HERO_FOCUS_Y * HERO_IMG_H);
 
 const TRACK = 'rgba(244, 245, 246, 0.10)';
 
@@ -753,7 +751,7 @@ export function Home({
               <Rect x="0" y="0" width="100%" height="100%" fill="url(#homeScrimTop)" />
               <Rect x="0" y="0" width="100%" height="100%" fill="url(#homeScrimBottom)" />
               {/* the photo is a bed for the greeting and the figures, not the subject */}
-              <Rect x="0" y="0" width="100%" height="100%" fill={t.color.canvas} fillOpacity="0.46" />
+              <Rect x="0" y="0" width="100%" height="100%" fill={t.color.canvas} fillOpacity="0.56" />
             </Svg>
           </View>
           <View style={{ flex: 1, paddingTop: 46, paddingHorizontal: 18 }}>
