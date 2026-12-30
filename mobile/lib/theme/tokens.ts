@@ -19,6 +19,8 @@ export const color = {
      only accent - and every semantic colour keeps its role and its contrast. */
   canvas: '#101216',
   surface: '#1E232B',
+  /** A tile: the card surface, no edge - one step of grey over the field is the whole separation. */
+  surfaceTile: '#1E232B',
   surfaceRaised: '#272E37',
   surfaceSunken: '#161A21',
   surfaceGlass: 'rgba(30, 35, 43, 0.72)',
@@ -97,6 +99,8 @@ export const radius = {
   lg: 18,
   /** cards: 22, the top of the 20-24 band */
   xl: 22,
+  /** the identity pass's card corner */
+  xxl: 24,
   pill: 999,
 } as const;
 
@@ -144,6 +148,10 @@ export const type = {
   displayLg: 42.3,
   /** The one big number on a screen: home's stat tiles, the day's total. */
   num: 48,
+  /** A stat tile's figure. */
+  numTile: 56,
+  /** The headline figure a screen is built around. */
+  numHero: 64,
   hero: 50.76,
 } as const;
 

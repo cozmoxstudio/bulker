@@ -43,6 +43,29 @@
         window.__errors.push('unhandled: ' + ((e.reason && e.reason.message) || String(e.reason)));
       });
     </script>
+    <script>
+      /* `?health=demo` gives the health shim a dataset for the shot. A browser has no
+         Health Connect, so without this the steps screen is empty. This lives in the
+         harness page only - nothing here ships, and the app's own build never sees it. */
+      if (new URLSearchParams(location.search).get('health') === 'demo') {
+        (function () {
+          var DAYS = [4120, 6890, 5210, 9340, 7420, 6180, 8770, 7420];
+          var HOURS = [0, 0, 40, 210, 620, 880, 340, 180, 90, 260, 980, 1420];
+          var days = {};
+          var today = new Date();
+          for (var i = 0; i < DAYS.length; i++) {
+            var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (DAYS.length - 1 - i));
+            var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            days[k] = DAYS[i];
+          }
+          globalThis.__BULKER_HEALTH__ = {
+            days: days,
+            hours: HOURS,
+            summary: { sleepHours: 7.4, heartBpm: 68, heartSamples: 42, workouts: { sessions: 3, minutes: 145 } },
+          };
+        })();
+      }
+    </script>
     <script src="./dist/screen-shot.js"></script>
     <script>
       const params = new URLSearchParams(location.search);

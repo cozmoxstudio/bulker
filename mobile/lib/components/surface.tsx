@@ -209,9 +209,9 @@ export function GlassPanel({
              field itself is dark. `intensity` and `tint` stay in the signature so
              every caller keeps working; they are simply not drawn. */
           backgroundColor: base,
-          borderRadius: t.radius[radius],
+          borderRadius: radius === 'xl' ? t.radius.xxl : t.radius[radius],
           padding: t.space[padding],
-          borderWidth: t.border.hair,
+          borderWidth: tone === 'bright' ? t.border.hair : 0,
           borderColor: t.color.glassBorder,
           overflow: 'hidden',
         },
@@ -507,9 +507,7 @@ export function GlassTabBar({
         <View
           style={{
             height: t.size.tabBar,
-            borderRadius: t.radius.xl,
-            borderWidth: t.border.hair,
-            borderColor: t.color.glassBorder,
+            borderRadius: t.radius.xxl,
             overflow: 'hidden',
             flexDirection: row(direction),
             alignItems: 'center',
@@ -558,9 +556,9 @@ export function GlassTabBar({
                   borderRadius: t.radius.lg,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: on ? t.color.accentSoft : 'transparent',
-                  borderWidth: on ? t.border.hair : 0,
-                  borderColor: on ? t.color.accentLine : 'transparent',
+                  /* Icons only, and the active one is the accent itself: a filled
+                     pill around it made the bar read as five buttons. */
+                  backgroundColor: 'transparent',
                 }}
               >
                 {it.icon}

@@ -40,10 +40,10 @@ export function StatTile({
    * figure. The size steps down as the value gets longer, so «2,550» never wraps
    * in a half-width tile while «142» still gets the full 48.
    */
-  const base = size ?? tokens.type.num;
+  const base = size ?? tokens.type.numTile;
   /* A placeholder is not a figure: «—» at 48px reads as a rule, so a value with no
      digit in it takes a smaller step of the same scale. */
-  const fit = !/\d/.test(value) ? 0.5 : value.length >= 6 ? 0.62 : value.length >= 5 ? 0.74 : value.length >= 4 ? 0.86 : 1;
+  const fit = !/\d/.test(value) ? 0.44 : value.length >= 6 ? 0.58 : value.length >= 5 ? 0.72 : value.length >= 4 ? 0.84 : 1;
   const fig = Math.round(base * fit);
   const body = (
     <View style={{ flex: 1, justifyContent: 'space-between', gap: 10 }}>
@@ -51,14 +51,14 @@ export function StatTile({
         {label}
       </Text>
       <View style={{ flexDirection: dirRow(direction), alignItems: 'baseline', gap: 4 }}>
-        <Num size={fig}>{value}</Num>
+        <Num size={fig} style={{ fontWeight: '700' }}>{value}</Num>
         {unit ? (
-          <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textMuted }}>{unit}</Text>
+          <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textMuted }}>{unit}</Text>
         ) : null}
       </View>
       {barNode !== undefined && barNode !== null ? barNode : bar === undefined || bar === null ? null : (
-        <View style={{ height: 6, borderRadius: 3, backgroundColor: tokens.color.line, overflow: 'hidden', flexDirection: dirRow(direction) }}>
-          <View style={{ width: `${Math.max(0, Math.min(100, Math.round(bar * 100)))}%`, minWidth: bar > 0 ? 4 : 0, height: '100%', borderRadius: 3, backgroundColor: tokens.color.accent }} />
+        <View style={{ height: 3, borderRadius: 2, backgroundColor: tokens.color.line, overflow: 'hidden', flexDirection: dirRow(direction) }}>
+          <View style={{ width: `${Math.max(0, Math.min(100, Math.round(bar * 100)))}%`, minWidth: bar > 0 ? 4 : 0, height: '100%', borderRadius: 2, backgroundColor: tokens.color.accent }} />
         </View>
       )}
       {footer ? <View>{footer}</View> : null}
@@ -66,11 +66,11 @@ export function StatTile({
   );
   const shell: StyleProp<ViewStyle> = [
     {
-      backgroundColor: tokens.color.surface,
-      borderRadius: tokens.radius.xl,
-      borderWidth: tokens.border.hair,
-      borderColor: tokens.color.line,
-      padding: tokens.space.lg,
+      /* A tile has no edge: the fill alone lifts it off the field, and the corner
+         is the wide 24 of the identity pass. */
+      backgroundColor: tokens.color.surfaceTile,
+      borderRadius: tokens.radius.xxl,
+      padding: tokens.space.xxl,
     },
     style,
   ];

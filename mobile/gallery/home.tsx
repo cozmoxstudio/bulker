@@ -1,12 +1,12 @@
 import React from 'react';
-import { useWindowDimensions, View, Text, Image, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { View, Text, Image, Pressable, ScrollView } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop, Path, Polyline, Polygon } from 'react-native-svg';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
 import { num, formatInt, countUnit } from '../lib/i18n/format';
 import {
   GlassPanel, GlassTabBar, GlowRing, WeekStrip, StatTile, SectionLabel,
-  PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num, CountingNum,
+  PlusGlyph, CheckGlyph, DumbbellGlyph, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num, ProgressRing,
 } from '../lib/index';
 import { weekDaysFor, todayIndex, waterCupMl, waterSegmentsFor, computeTargets, computeWater } from './data';
 import { useLang } from './lang';
@@ -29,26 +29,6 @@ import { useStepsWeek, seriesFromLog } from './measure';
  * #3B4954, Calibration Amber #E06D1F, Chalk White #F4F5F6). The glass, the
  * topographic texture and the depth layers come from the reference image.
  */
-
-/*
- * Hero framing. The photo is 1170x2080 and the band is 176 tall, so the frame can
- * only show a slice of it. The slice is the barbell: the right plate stack and the
- * bar crossing it, taken from the right 45% of the frame, so the picture reads as
- * the app's material - steel, chalk, warm light - and not as a portrait. His face
- * sits at 37-53% of the width and is deliberately outside the crop.
- */
-const HERO_H = 176;
-/* On a short screen the band takes 30% of the height instead, so the greeting and
-   the first card are still above the bar. */
-const HERO_H_MAX_RATIO = 0.30;
-/** The part of the photo the band shows: x 55%..100%, starting at y 32%. */
-const HERO_FOCUS_X = 0.55;
-const HERO_FOCUS_Y = 0.32;
-const HERO_SCALE = 1 / (1 - HERO_FOCUS_X);
-const HERO_W = Math.round(390 * HERO_SCALE);
-const HERO_IMG_H = Math.round(HERO_W * (2080 / 1170));
-const HERO_LEFT = -Math.round(HERO_FOCUS_X * HERO_W);
-const HERO_TOP = -Math.round(HERO_FOCUS_Y * HERO_IMG_H);
 
 const TRACK = 'rgba(244, 245, 246, 0.10)';
 
@@ -77,11 +57,11 @@ function dayStampFor(weekIndex: number): string {
 }
 const dec = (v: number, d = 1) => num(v.toFixed(d));
 
-/** A 4px progress track. */
-export function Track({ value, color }: { value: number; color?: string }) {
+/** A hairline progress track: 3px, the weight of every bar on this screen. */
+export function Track({ value, color, height = 3 }: { value: number; color?: string; height?: number }) {
   const t = useTokens();
   return (
-    <View style={{ height: 4, borderRadius: 2, backgroundColor: TRACK, overflow: 'hidden' }}>
+    <View style={{ height, borderRadius: height / 2, backgroundColor: TRACK, overflow: 'hidden' }}>
       {/*
         Anchored to the logical start, not laid out as a row: the row version filled
         from the left while every other bar in the app filled from the right, so the
@@ -96,7 +76,7 @@ export function Track({ value, color }: { value: number; color?: string }) {
           width: `${Math.max(0, Math.min(100, Math.round(value * 100)))}%`,
           // same rule as the library bar: a non-zero day is never invisible
           minWidth: value > 0 ? 3 : 0,
-          borderRadius: 2,
+          borderRadius: height / 2,
           backgroundColor: color ?? t.color.accent,
         }}
       />
@@ -161,114 +141,125 @@ function Ratio({ a, b, unit }: { a: string; b: string; unit?: string }) {
   );
 }
 
-function ActivityRow({
-  label,
-  value,
-  ratio,
-}: {
-  label: string;
-  value: React.ReactNode;
-  /** null means this row has no target to measure against, so it draws no bar. */
-  ratio: number | null;
-}) {
+/**
+ * The day's headline.
+ *
+ * One number, no frame: the calories he has left, set at the size a headline gets.
+ * The glass card that used to hold this - three rows and a ring on the side - was
+ * the single strongest thing making the screen look like the old app, so the rows
+ * moved into a strip of their own below and the ring shrank to an indicator beside
+ * the figure it measures.
+ */
+function DayHero() {
   const t = useTokens();
+  const lang = useLang();
+  const [profile] = useProfile();
+  const targets = computeTargets(profile);
+  const eaten = mealTotals(useMeals()).kcal;
+  const left = target(eaten, targets.kcal);
   return (
-    <View style={{ gap: 5 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{label}</Text>
-        {value}
+    <View style={{ paddingHorizontal: 20, gap: 14 }}>
+      <View style={{ gap: 2 }}>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, letterSpacing: 0.2 }}>
+          {countUnit(lang, left, 'kcalLeft')}
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+          <Num size={t.type.numHero} style={{ fontWeight: '700' }}>{int(left)}</Num>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'unit.kcal')}</Text>
+        </View>
       </View>
-      {ratio === null ? null : <Track value={ratio} />}
+      <Track value={eaten / targets.kcal} />
+      {/* Where the two targets come from: his own inputs, not a number the app picked. */}
+      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'home.targetsNote')}</Text>
     </View>
   );
 }
 
-/** The screen's headline element: the share of today's tasks that are done. */
-function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
+/** 2,550 - eaten, never below zero. */
+function target(eaten: number, goal: number) {
+  return Math.max(0, goal - eaten);
+}
+
+/** One figure in the day strip: the label above, the reading, the bar under it. */
+function StripCell({ label, ratio, children }: { label: string; ratio: number | null; children: React.ReactNode }) {
+  const t = useTokens();
+  return (
+    <View style={{ flex: 1, gap: 6 }}>
+      <Text numberOfLines={1} style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, letterSpacing: 0.2 }}>{label}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', height: 26 }}>{children}</View>
+      {ratio === null ? <View style={{ height: 3 }} /> : <Track value={ratio} />}
+    </View>
+  );
+}
+
+/**
+ * The rest of the day's figures, in one line.
+ *
+ * These were three rows inside a glass card with the calorie ring beside them.
+ * The card is gone: the ring is now the small indicator that leads this strip,
+ * and the three readings sit next to it, each over its own hairline bar.
+ */
+function DayStrip({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   const t = useTokens();
   const lang = useLang();
   const [profile] = useProfile();
   const targets = computeTargets(profile);
   const waterTarget = waterTargetFor(profile);
-  /*
-   * Every row here is a measurement or an input of his, never a number the code
-   * made up. Training reads the sets he actually tapped today and the session's
-   * own size; with no plan chosen there is no session to count, so the row says
-   * so instead of showing a ratio against a plan he never picked.
-   */
   const planChoice = usePlanChoice();
   const sets = useSetsToday();
   const doneSets = setsDoneTotal(sets);
-  /* The built plan when there is one, so «تمرين النهارده» is the session he was
-     actually given and not the document's first day. */
   const { session } = useTodaySession();
   const totalSets = session.exercises.reduce((sum, e) => sum + e.sets, 0);
   const steps = useStepsWeek();
   const stepsToday = steps.slots[steps.slots.length - 1]?.value ?? null;
-  const eatenKcal = mealTotals(useMeals()).kcal;
-  /* The best day he has measured this week: the only honest reference for a step
-     count, since the app has no step goal of its own. */
   const bestSteps = steps.slots.reduce<number | null>((best, s2) => (s2.value !== null && (best === null || s2.value > best) ? s2.value : best), null);
-  const dim = { fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim } as const;
-  const rows = [
-    {
-      label: tr(lang, 'home.training'),
-      value: rest ? (
-        <Text style={dim}>{tr(lang, 'home.rest')}</Text>
-      ) : planChoice === null ? (
-        <Text style={dim}>{tr(lang, 'home.noPlanShort')}</Text>
-      ) : (
-        <Ratio a={int(doneSets)} b={int(totalSets)} />
-      ),
-      ratio: rest || planChoice === null ? null : doneSets / totalSets,
-    },
-    {
-      label: tr(lang, 'home.kcalToday'),
-      value: <Ratio a={int(eatenKcal)} b={int(targets.kcal)} />,
-      ratio: eatenKcal / targets.kcal,
-    },
-    {
-      /* The number here is what he drank of the target, so the label says today,
-         not "left" - the water card below already owns "left" with the remainder. */
-      label: tr(lang, 'home.waterToday'),
-      value: <Ratio a={dec(waterMl / 1000, 1)} b={dec(waterTarget / 1000, 1)} unit={tr(lang, 'unit.liter')} />,
-      ratio: waterMl / waterTarget,
-    },
-    {
-      label: tr(lang, 'home.steps'),
-      value:
-        stepsToday === null ? (
-          <Text style={dim}>{steps.status === 'granted' ? tr(lang, 'home.noMeasurement') : tr(lang, 'steps.unsupported')}</Text>
-        ) : (
-          <Num size={12} color={t.color.text}>{int(stepsToday)}</Num>
-        ),
-      // against his own best day, never against a goal we invented
-      ratio: stepsToday === null || !bestSteps ? null : stepsToday / bestSteps,
-    },
-  ];
-  // One named measure, not an average of four: calories against today's target.
+  const eatenKcal = mealTotals(useMeals()).kcal;
   const percent = Math.round(Math.min(1, eatenKcal / targets.kcal) * 100);
+  const dim = { fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim } as const;
+  const small = { fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim } as const;
 
   return (
-    <GlassPanel padding="lg" intensity={55}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <View style={{ alignItems: 'center' }}>
-          <HalfGauge percent={percent} size={102} stroke={8}>
-            <CountingNum value={percent} size={24} format={(n) => `${int(Math.round(n))}%`} />
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'home.kcalToday')}</Text>
-          </HalfGauge>
-        </View>
-        <View style={{ flex: 1, gap: 7 }}>
-          {rows.map((r) => (
-            <ActivityRow key={r.label} label={r.label} value={r.value} ratio={r.ratio} />
-          ))}
+    <View style={{ flexDirection: 'row', gap: 14, paddingHorizontal: 20, alignItems: 'flex-start' }}>
+      {/* The share of the day's calories eaten: a small indicator, not a gauge. */}
+      <View style={{ gap: 6 }}>
+        <Text numberOfLines={1} style={small}>{tr(lang, 'home.kcalToday')}</Text>
+        <View style={{ width: 34, height: 34 }}>
+          <ProgressRing percent={percent} size={34} stroke={3} showValue={false} />
+          <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
+            <Num size={t.type.microSm}>{`${percent}%`}</Num>
+          </View>
         </View>
       </View>
-      {/* Where the two targets come from: his own inputs, not a number the app picked. */}
-      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, marginTop: 10 }}>
-        {tr(lang, 'home.targetsNote')}
-      </Text>
-    </GlassPanel>
+      <StripCell label={tr(lang, 'home.training')} ratio={rest || planChoice === null ? null : doneSets / totalSets}>
+        {rest ? (
+          <Text style={dim}>{tr(lang, 'home.rest')}</Text>
+        ) : planChoice === null ? (
+          <Text style={dim}>{tr(lang, 'home.noPlanShort')}</Text>
+        ) : (
+          <Text>
+            <Num size={t.type.body}>{int(doneSets)}</Num>
+            <Text style={small}>{` ${tr(lang, 'unit.of')} `}</Text>
+            <Num size={t.type.micro} color={t.color.textDim}>{int(totalSets)}</Num>
+          </Text>
+        )}
+      </StripCell>
+      <StripCell label={tr(lang, 'home.waterToday')} ratio={waterMl / waterTarget}>
+        <Text>
+          <Num size={t.type.body}>{dec(waterMl / 1000, 1)}</Num>
+          <Text style={small}>{` ${tr(lang, 'unit.of')} ${dec(waterTarget / 1000, 1)} ${tr(lang, 'unit.liter')}`}</Text>
+        </Text>
+      </StripCell>
+      <StripCell label={tr(lang, 'home.steps')} ratio={stepsToday === null || !bestSteps ? null : stepsToday / bestSteps}>
+        {stepsToday === null ? (
+          <Text style={dim}>{'\u2014'}</Text>
+        ) : (
+          <Text>
+            <Num size={t.type.body}>{int(stepsToday)}</Num>
+            <Text style={small}>{` ${countUnit(lang, stepsToday, 'steps')}`}</Text>
+          </Text>
+        )}
+      </StripCell>
+    </View>
   );
 }
 
@@ -688,7 +679,6 @@ export function Home({
   /** Device-only: the system nav bar height, so the bar never sits under the Android buttons. */
   bottomInset?: number;
 }) {
-  const { height: winH } = useWindowDimensions();
   const t = useTokens();
   const rest = mode === 'rest';
   const lang = useLang();
@@ -726,89 +716,71 @@ export function Home({
         {...(live ? { showsVerticalScrollIndicator: false, contentContainerStyle: { paddingBottom: tabBarInset + 36 } } : {})}
       >
       <View testID="home-content" style={live ? { position: 'relative' } : { position: 'absolute', top: -scroll, left: 0, right: 0 }}>
-        <View style={{ height: Math.min(HERO_H, Math.round(winH * HERO_H_MAX_RATIO)), overflow: 'hidden' }}>
-          <Image
-            source={require('./assets/hero.jpg')}
-            style={{ position: 'absolute', top: HERO_TOP, left: HERO_LEFT, width: HERO_W, height: HERO_IMG_H }}
-            resizeMode="cover"
-          />
-          <View style={StyleSheet.absoluteFill} pointerEvents="none">
-            <Svg width="100%" height="100%">
-              <Defs>
-                <LinearGradient id="homeScrimTop" x1="0" y1="0" x2="0" y2="1">
-                  {/* the photo now fills the top of the frame with barbell and plates:
-                      the row and the logo need a darker bed than a 0.52 wash */}
-                  <Stop offset="0" stopColor={t.color.gradientBottom} stopOpacity="0.82" />
-                  <Stop offset="0.34" stopColor={t.color.gradientBottom} stopOpacity="0.42" />
-                  <Stop offset="1" stopColor={t.color.gradientBottom} stopOpacity="0.06" />
-                </LinearGradient>
-                <LinearGradient id="homeScrimBottom" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0.40" stopColor={t.color.gradientSeam} stopOpacity="0" />
-                  <Stop offset="0.78" stopColor={t.color.gradientSeam} stopOpacity="0.55" />
-                  <Stop offset="1" stopColor={t.color.gradientSeam} stopOpacity="1" />
-                </LinearGradient>
-              </Defs>
-              <Rect x="0" y="0" width="100%" height="100%" fill="url(#homeScrimTop)" />
-              <Rect x="0" y="0" width="100%" height="100%" fill="url(#homeScrimBottom)" />
-              {/* the photo is a bed for the greeting and the figures, not the subject */}
-              <Rect x="0" y="0" width="100%" height="100%" fill={t.color.canvas} fillOpacity="0.56" />
-            </Svg>
+        {/* The top of the screen is type, not a photograph: the mark on one side,
+            the avatar on the other, then the greeting in small grey and the day's
+            sentence in white. Nothing sits behind them. */}
+        <View style={{ paddingTop: 54, paddingHorizontal: 20, gap: 22 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Logo />
+            <TopControls onOpenProfile={() => go?.('profile')} />
           </View>
-          <View style={{ flex: 1, paddingTop: 46, paddingHorizontal: 18 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Logo />
-              <TopControls onOpenProfile={() => go?.('profile')} />
-            </View>
-            <View style={{ flex: 1 }} />
-            <View style={{ gap: 2, marginBottom: 32 }}>
-              {/*
-                The greeting is his, and the day's state is its own line. The name is
-                the one he typed at first run; with no name the greeting stands alone
-                rather than inventing «مستخدم» or moving the plan into its place.
-              */}
-              <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>
-                {greetingFor(profile.name, lang)}
-              </Text>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-                {rest ? tr(lang, 'home.restDay') : planChoice === null ? tr(lang, 'home.noPlan') : tr(lang, 'home.sessionNamed', { name: lang === 'ar' ? session.name : session.nameEn ?? session.name })}
-              </Text>
-            </View>
+          <View style={{ gap: 6 }}>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
+              {greetingFor(profile.name, lang)}
+            </Text>
+            {/*
+              The day's sentence is the loudest line up here. The name is the one he
+              typed at first run; with no name the greeting stands alone rather than
+              inventing «مستخدم» or moving the plan into its place.
+            */}
+            <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.title, color: t.color.text, letterSpacing: -0.2 }}>
+              {rest ? tr(lang, 'home.restDay') : planChoice === null ? tr(lang, 'home.noPlan') : tr(lang, 'home.sessionNamed', { name: lang === 'ar' ? session.name : session.nameEn ?? session.name })}
+            </Text>
           </View>
         </View>
 
-        <View style={{ paddingHorizontal: 16, marginTop: -18, gap: 12 }}>
-          <ActivityCard rest={rest} waterMl={waterMl} />
-          {/* One number per tracker, four of them side by side: the day's figures
-              read as a grid instead of four full-width cards stacked. */}
-          <SectionLabel style={{ marginTop: 2 }}>{tr(lang, 'home.today')}</SectionLabel>
-          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'stretch' }}>
-            <CaloriesTile onAdd={() => go?.('nutrition')} />
-            <WaterTile ml={waterMl} target={waterTargetFor(profile)} onAdd={addWater} added={waterAdded} />
+        {/* 24 between blocks: the rhythm is wider than a stack of rows. */}
+        <View style={{ paddingTop: 28, gap: 24 }}>
+          <DayHero />
+          <DayStrip rest={rest} waterMl={waterMl} />
+          <View style={{ paddingHorizontal: 20, gap: 14 }}>
+            <SectionLabel>{tr(lang, 'home.today')}</SectionLabel>
+            {/* One number per tracker, four of them side by side: the day's figures
+                read as a grid instead of four full-width cards stacked. */}
+            <View style={{ flexDirection: 'row', gap: 12, alignItems: 'stretch' }}>
+              <CaloriesTile onAdd={() => go?.('nutrition')} />
+              <WaterTile ml={waterMl} target={waterTargetFor(profile)} onAdd={addWater} added={waterAdded} />
+            </View>
+            <View style={{ flexDirection: 'row', gap: 12, alignItems: 'stretch' }}>
+              <StepsTile onOpen={() => go?.('steps')} />
+              <WeightTile
+                onPress={() => {
+                  /* the field lives in حسابي: park the intent, then navigate */
+                  requestFocus('weight');
+                  go?.('profile');
+                }}
+              />
+            </View>
           </View>
-          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'stretch' }}>
-            <StepsTile onOpen={() => go?.('steps')} />
-            <WeightTile
-              onPress={() => {
-                /* the field lives in حسابي: park the intent, then navigate */
-                requestFocus('weight');
-                go?.('profile');
-              }}
-            />
-          </View>
-          <View testID="home-week"><WeekCard /></View>
+          <View style={{ paddingHorizontal: 20 }} testID="home-week"><WeekCard /></View>
           {/* The steps screen says what is allowed and offers «اسمح» itself, so the
               card no longer detours to the gate even when the permission is granted. */}
-          <Pressable testID="home-steps-bars-card" accessibilityRole="button" onPress={() => go?.('steps')}>
-            <StepsCard onOpenDay={() => go?.('steps')} />
-          </Pressable>
-          <SectionLabel style={{ marginTop: 4 }}>{tr(lang, 'home.todaysSession')}</SectionLabel>
-          <Pressable testID="home-session" accessibilityRole="button" onPress={() => go?.(rest ? 'stack' : 'workout')}>
-            <SessionCard rest={rest} onOpenPlan={() => go?.('plan')} />
-          </Pressable>
+          <View style={{ paddingHorizontal: 20 }}>
+            <Pressable testID="home-steps-bars-card" accessibilityRole="button" onPress={() => go?.('steps')}>
+              <StepsCard onOpenDay={() => go?.('steps')} />
+            </Pressable>
+          </View>
+          <View style={{ paddingHorizontal: 20, gap: 14 }}>
+            <SectionLabel>{tr(lang, 'home.todaysSession')}</SectionLabel>
+            <Pressable testID="home-session" accessibilityRole="button" onPress={() => go?.(rest ? 'stack' : 'workout')}>
+              <SessionCard rest={rest} onOpenPlan={() => go?.('plan')} />
+            </Pressable>
+          </View>
           {/* the coach card is gone: five of its six lines repeated the session
               card or a tile that was already on the screen, under the same title */}
-          {/* room for the floating workout button, which is not a tab */}
-          <View style={{ height: 130 }} />
+          {/* the action sits inside the tab bar, so the content only needs to clear
+              the bar itself, not a floating button */}
+          <View style={{ height: 24 }} />
         </View>
       </View>
       </Scroll>
