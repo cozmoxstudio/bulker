@@ -137,7 +137,7 @@ export function Onboarding({
     <ScrollView
       testID="onboarding"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 40, paddingBottom: 40, gap: 16 }}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 40, paddingBottom: 40, gap: 24 }}
       showsVerticalScrollIndicator={false}
     >
       <View style={{ gap: 6 }}>
@@ -147,7 +147,7 @@ export function Onboarding({
         </Text>
       </View>
 
-      <GlassPanel padding="lg" intensity={55}>
+      <GlassPanel padding="xxl" intensity={55}>
         <View style={{ gap: 14 }}>
           <View style={{ gap: 6 }}>
             <FieldLabel>{tr(lang, 'ob.name')}</FieldLabel>

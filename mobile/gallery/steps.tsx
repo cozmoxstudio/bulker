@@ -59,7 +59,7 @@ export function StepsGate({ onBack, onAllow }: { onBack?: () => void; onAllow?: 
     <ScrollView
       testID="steps-screen"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, flexGrow: 1 }}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24, flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
     >
       <Header onBack={onBack} />
@@ -277,7 +277,7 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
 
   if (status !== 'granted' || !week) {
     return (
-      <ScrollView testID="steps-screen" style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset, flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+      <ScrollView testID="steps-screen" style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: tabBarInset, flexGrow: 1 }} showsVerticalScrollIndicator={false}>
         <Header onBack={onBack} />
         <GlassPanel padding="lg" intensity={55} style={{ marginTop: 16 }}>
           <View style={{ gap: 10 }}>
@@ -308,7 +308,7 @@ export function StepsScreen({ onBack }: { onBack?: () => void } = {}) {
     <ScrollView
       testID="steps-screen"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset, flexGrow: 1 }}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: tabBarInset, flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
     >
       <Header onBack={onBack} />

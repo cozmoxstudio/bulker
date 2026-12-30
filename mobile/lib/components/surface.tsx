@@ -371,8 +371,9 @@ export function GlassChip({
     <View
       style={{
         borderRadius: t.radius.md,
-        borderWidth: t.border.hair,
-        borderColor: active ? t.color.accentLine : t.color.glassBorder,
+        /* a chip is a fill, not a box: only the chosen one draws an edge */
+        borderWidth: active ? t.border.hair : 0,
+        borderColor: active ? t.color.accentLine : 'transparent',
         overflow: 'hidden',
         backgroundColor: active ? t.color.accentSoft : t.color.glassFill,
       }}

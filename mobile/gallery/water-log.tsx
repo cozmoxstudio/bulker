@@ -83,7 +83,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
       <ScrollView
         testID="water-screen"
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
       >
       {/* header, same shape as التغذية */}

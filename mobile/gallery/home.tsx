@@ -172,8 +172,9 @@ function DayHero() {
             {`${tr(lang, 'unit.of')} `}
             <Num size={t.type.caption} color={t.color.textMuted}>{int(targets.kcal)}</Num>
           </Text>
-          <View style={{ width: 36, height: 36, marginHorizontal: 2 }}>
-            <ProgressRing percent={percent} size={36} stroke={3} showValue={false} />
+          {/* 42 not 36: three characters of "73%" sat on top of the arc at 36. */}
+          <View style={{ width: 42, height: 42, marginHorizontal: 2 }}>
+            <ProgressRing percent={percent} size={42} stroke={3} showValue={false} />
             <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
               <Num size={t.type.microSm}>{`${percent}%`}</Num>
             </View>

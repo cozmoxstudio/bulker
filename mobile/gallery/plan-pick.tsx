@@ -66,7 +66,7 @@ export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose
       {/* the three splits are taller than one screen: as a plain View the third card
           and its button were cut off with no way to reach them, and the footer note
           painted in the navigation-bar band behind the tab bar */}
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 14, paddingBottom: 96, marginTop: 10 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 24, paddingBottom: 96, marginTop: 10 }} showsVerticalScrollIndicator={false}>
         {/* his answers, so the recommendation is not a black box */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'pick.basedOn')}</Text>
@@ -90,14 +90,15 @@ export function PlanPicker({ onBack, onChoose }: { onBack?: () => void; onChoose
                   <View style={{ flex: 1 }} />
                   {rec ? <GlassChip label={tr(lang, 'pick.recommended')} active /> : <GlassChip label={tr(lang, 'pick.draft')} />}
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                {/* one sentence, wrapped: with a spacer in the row the third item broke
+                    into two lines with a gap in the middle of it */}
+                <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 10, rowGap: 3 }}>
                   <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{tr(lang, p.levelKey)}</Text>
                   <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>·</Text>
                   <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
                     <Num size={11} color={t.color.textMuted}>{int(p.days)}</Num>
                     {` ${tr(lang, 'plan.daysPerWeek')}`}
                   </Text>
-                  <View style={{ flex: 1 }} />
                   <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, p.forWhomKey)}</Text>
                 </View>
                 {rec ? (

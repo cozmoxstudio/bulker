@@ -141,7 +141,7 @@ export function AuthScreen({
       style={{ flex: 1 }}
       /* No tab bar on this screen: it is the door before the shell, so the tab-bar
          inset only pushed the block off-centre. The shell pads the safe area. */
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16, flexGrow: 1 }}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16, flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
@@ -163,10 +163,10 @@ export function AuthScreen({
         which left ~400px of dead screen between Google and them on an 844pt phone.
         Now the whole door is one column with the same 12pt between every part.
       */}
-      <View style={{ flexGrow: 1, justifyContent: 'center', gap: 12 }}>
+      <View style={{ flexGrow: 1, justifyContent: 'flex-start', paddingTop: 56, gap: 24 }}>
 
       <View style={{ gap: 6, paddingHorizontal: 2, marginTop: 4 }}>
-        <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.title, color: t.color.text }}>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.title, color: t.color.text }}>
           {tr(lang, signup ? 'auth.signupTitle' : 'auth.signinTitle')}
         </Text>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>

@@ -131,7 +131,7 @@ export function PlanBuilder({ onBack, onDone }: { onBack?: () => void; onDone?: 
     <ScrollView
       testID="plan-builder"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, gap: 14 }}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40, gap: 24 }}
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 }}>

@@ -66,7 +66,7 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
      never chose. */
   if (planChoice === null) {
     return (
-      <ScrollView testID="workout-screen" style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset + 36, gap: 12 }}>
+      <ScrollView testID="workout-screen" style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: tabBarInset + 36, gap: 24 }}>
         <GlassPanel padding="lg" intensity={50}>
           <View style={{ gap: 8 }}>
             <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'workout.noPlan')}</Text>
@@ -87,7 +87,7 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
     <ScrollView
       testID="workout-screen"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset + 36, gap: 12 }}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: tabBarInset + 36, gap: 24 }}
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>

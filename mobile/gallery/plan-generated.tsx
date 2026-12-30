@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
-import { GlassPanel, GlassChip, PrimaryButton, SecondaryButton, BackGlyph, IconButton, SectionLabel } from '../lib/index';
+import { GlassPanel, GlassChip, PrimaryButton, SecondaryButton, BackGlyph, IconButton, SectionLabel, Num } from '../lib/index';
 import { useLang } from './lang';
 import { exerciseNameAr, muscleArabic } from './plan-arabic';
 import { PlanStaleBanner } from './PlanStaleBanner';
@@ -115,7 +115,7 @@ export function GeneratedPlan({ plan: builtPlan, onBack, onNew, showReview = tru
     <ScrollView
       testID="plan-generated"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset, gap: 12 }}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: tabBarInset, gap: 24 }}
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 }}>
@@ -135,11 +135,26 @@ export function GeneratedPlan({ plan: builtPlan, onBack, onNew, showReview = tru
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
           {SPLIT_AR[plan.split] ?? plan.split}
         </Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <GlassChip label={`${formatInt(plan.days.length)} ${countUnit(lang, plan.days.length, 'days')}`} />
-          <GlassChip label={`${formatInt(totalSets)} ${countUnit(lang, totalSets, 'sets')} ${L(lang, 'في الأسبوع', 'a week')}`} />
-          <GlassChip label={`${formatInt(nutrition.kcal)} ${countUnit(lang, nutrition.kcal, 'kcal')}`} />
-          <GlassChip label={L(lang, `${formatInt(nutrition.protein_g)} جم بروتين`, `${formatInt(nutrition.protein_g)}g protein`)} />
+        {/* The four figures of the plan, as the home screen sets a figure: the name
+            above in small grey, the number under it, the unit beside it. They were
+            four chips, which read as filters rather than as the plan's numbers. */}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 18 }}>
+          {[
+            { label: L(lang, 'أيام التمرين', 'Training days'), value: formatInt(plan.days.length), unit: countUnit(lang, plan.days.length, 'days') },
+            { label: L(lang, 'مجموعات في الأسبوع', 'Sets a week'), value: formatInt(totalSets), unit: countUnit(lang, totalSets, 'sets') },
+            { label: L(lang, 'سعرات اليوم', 'Calories a day'), value: formatInt(nutrition.kcal), unit: countUnit(lang, nutrition.kcal, 'kcal') },
+            { label: L(lang, 'بروتين اليوم', 'Protein a day'), value: formatInt(nutrition.protein_g), unit: L(lang, 'جم', 'g') },
+          ].map((f) => (
+            <View key={f.label} style={{ width: '44%', gap: 2 }}>
+              <Text numberOfLines={1} style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, letterSpacing: 0.2 }}>
+                {f.label}
+              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+                <Num size={t.type.title} style={{ fontWeight: '700' }}>{f.value}</Num>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{f.unit}</Text>
+              </View>
+            </View>
+          ))}
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, lineHeight: 21, writingDirection: lang }}>
           {L(lang,

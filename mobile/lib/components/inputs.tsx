@@ -342,9 +342,12 @@ export function FieldLabel({ children, required }: { children: React.ReactNode; 
   return (
     <Text
       style={{
+        /* a field's name is a label, not a heading: the same small grey the tiles
+           use above their figures */
         fontFamily: tokens.fonts.bodyMedium,
-        fontSize: tokens.type.label,
-        color: tokens.color.textMuted,
+        fontSize: tokens.type.micro,
+        color: tokens.color.textDim,
+        letterSpacing: 0.2,
         textAlign: dirTextAlign(direction),
         writingDirection: direction,
       }}
