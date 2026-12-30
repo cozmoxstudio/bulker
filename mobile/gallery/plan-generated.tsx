@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
-import { GlassPanel, GlassChip, PrimaryButton, SecondaryButton, BackGlyph, IconButton } from '../lib/index';
+import { GlassPanel, GlassChip, PrimaryButton, SecondaryButton, BackGlyph, IconButton, SectionLabel } from '../lib/index';
 import { useLang } from './lang';
 import { exerciseNameAr, muscleArabic } from './plan-arabic';
 import { PlanStaleBanner } from './PlanStaleBanner';
@@ -208,9 +208,7 @@ export function GeneratedPlan({ plan: builtPlan, onBack, onNew, showReview = tru
           what cardio it asks for, and why the goal changed the training. Every line reads the plan
           object; a value the engine did not produce shows "—" rather than a zero. */}
       <GlassPanel testID="plan-programme" padding="xl" style={{ gap: 6 }}>
-        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
-          {L(lang, 'البرنامج', 'The programme')}
-        </Text>
+        <SectionLabel>{L(lang, 'البرنامج', 'The programme')}</SectionLabel>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{L(lang, 'المدة', 'Length')}</Text>
           <View style={{ flex: 1 }} />
@@ -250,9 +248,7 @@ export function GeneratedPlan({ plan: builtPlan, onBack, onNew, showReview = tru
       </GlassPanel>
 
       <GlassPanel padding="xl" style={{ gap: 8 }}>
-        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
-          {L(lang, 'إزاي تزود مستواك', 'How to progress')}
-        </Text>
+        <SectionLabel>{L(lang, 'إزاي تزود مستواك', 'How to progress')}</SectionLabel>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, lineHeight: 22, writingDirection: lang }}>
           {String(plan.progression.how_ar ?? '')}
         </Text>
@@ -269,9 +265,7 @@ export function GeneratedPlan({ plan: builtPlan, onBack, onNew, showReview = tru
 
       {showNumbers ? (
         <GlassPanel testID="plan-numbers" padding="xl" style={{ gap: 6 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
-            {L(lang, 'تفاصيل الخطة', 'Plan numbers')}
-          </Text>
+          <SectionLabel>{L(lang, 'تفاصيل الخطة', 'Plan numbers')}</SectionLabel>
           {gapEntries.length ? (
             <>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, writingDirection: lang }}>
@@ -303,9 +297,7 @@ export function GeneratedPlan({ plan: builtPlan, onBack, onNew, showReview = tru
           longer printed here: «MRV ceiling», «volume budget» and pattern names are developer words. */}
       {plan.guidance.length ? (
         <GlassPanel padding="xl" style={{ gap: 6 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
-            {L(lang, 'نصايح حسب أدواتك', 'Notes for your equipment')}
-          </Text>
+          <SectionLabel>{L(lang, 'نصايح حسب أدواتك', 'Notes for your equipment')}</SectionLabel>
           {plan.guidance.map((g) => (
             <Text key={g} style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, lineHeight: 22, writingDirection: lang }}>
               · {g}
@@ -315,9 +307,7 @@ export function GeneratedPlan({ plan: builtPlan, onBack, onNew, showReview = tru
       ) : null}
 
       <GlassPanel padding="xl" style={{ gap: 6 }}>
-        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text, writingDirection: lang }}>
-          {L(lang, 'العضلات اللي بتتمرن كل أسبوع', 'Weekly sets per muscle')}
-        </Text>
+        <SectionLabel>{L(lang, 'العضلات اللي بتتمرن كل أسبوع', 'Weekly sets per muscle')}</SectionLabel>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {Object.keys(plan.weekly_sets).map((m) => (
             <GlassChip key={m} label={`${muscleArabic[m] ?? m} ${formatInt(plan.weekly_sets[m])}`} />

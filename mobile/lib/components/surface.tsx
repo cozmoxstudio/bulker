@@ -201,11 +201,14 @@ export function GlassPanel({
   const gid = `glass${raw.replace(/[^a-zA-Z0-9]/g, '')}`;
   const base = tone === 'bright' ? t.color.glassFill : t.color.glassFillPanel;
   return (
-    <BlurView
-      intensity={intensity}
-      tint={tint}
+    <View
       style={[
         {
+          /* a solid surface with one hairline edge: the identity pass drops the
+             frosted glass, because a blur under a card reads as haze once the
+             field itself is dark. `intensity` and `tint` stay in the signature so
+             every caller keeps working; they are simply not drawn. */
+          backgroundColor: base,
           borderRadius: t.radius[radius],
           padding: t.space[padding],
           borderWidth: t.border.hair,
@@ -222,32 +225,8 @@ export function GlassPanel({
         one flat fill reads as a grey rectangle, a faint top-down wash plus a lit
         top edge reads as a surface.
       */}
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Svg width="100%" height="100%">
-          <Defs>
-            <LinearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.10" />
-              <Stop offset="0.55" stopColor="#FFFFFF" stopOpacity="0.025" />
-              <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
-            </LinearGradient>
-          </Defs>
-          <Rect x="0" y="0" width="100%" height="100%" fill={base} />
-          <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${gid})`} />
-        </Svg>
-      </View>
-      <View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 1,
-          backgroundColor: t.color.glassHighlight,
-        }}
-      />
       {children}
-    </BlurView>
+    </View>
   );
 }
 
@@ -389,14 +368,13 @@ export function GlassChip({
   const t = useTokens();
   const { direction } = useTheme();
   return (
-    <BlurView
-      intensity={45}
-      tint="dark"
+    <View
       style={{
-        borderRadius: t.radius.pill,
+        borderRadius: t.radius.md,
         borderWidth: t.border.hair,
         borderColor: active ? t.color.accentLine : t.color.glassBorder,
         overflow: 'hidden',
+        backgroundColor: active ? t.color.accentSoft : t.color.glassFill,
       }}
     >
       <Pressable
@@ -413,7 +391,7 @@ export function GlassChip({
             // 44dp: a chip is a tap target, not a label
             height: 44,
           },
-          active ? { backgroundColor: t.color.accentSoft } : { backgroundColor: t.color.glassFill },
+          { backgroundColor: 'transparent' },
         ]}
       >
         {icon}
@@ -427,7 +405,7 @@ export function GlassChip({
           {label}
         </Text>
       </Pressable>
-    </BlurView>
+    </View>
   );
 }
 
@@ -526,12 +504,10 @@ export function GlassTabBar({
             }}
           />
         ) : null}
-        <BlurView
-          intensity={70}
-          tint="dark"
+        <View
           style={{
             height: t.size.tabBar,
-            borderRadius: t.radius.pill,
+            borderRadius: t.radius.xl,
             borderWidth: t.border.hair,
             borderColor: t.color.glassBorder,
             overflow: 'hidden',
@@ -539,12 +515,9 @@ export function GlassTabBar({
             alignItems: 'center',
             paddingHorizontal: t.space.sm,
             gap: t.space.xs,
+            backgroundColor: t.color.glassFillDark,
           }}
         >
-          <View
-            pointerEvents="none"
-            style={[StyleSheet.absoluteFill, { backgroundColor: t.color.glassFillDark }]}
-          />
           {/*
             Inline, the action is a fifth destination, so it is drawn as one: the same
             48pt hit area and radius as the tabs, with the label's icon at the same
@@ -594,7 +567,7 @@ export function GlassTabBar({
               </Pressable>
             );
           })}
-        </BlurView>
+        </View>
       </View>
     </View>
   );

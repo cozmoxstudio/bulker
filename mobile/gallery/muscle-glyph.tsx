@@ -52,7 +52,7 @@ export function MuscleGlyph({ target, size = 132 }: { target: string; size?: num
     width: s,
     height: s,
     borderRadius: t.radius.md,
-    backgroundColor: '#2B3035',
+    backgroundColor: '#222831',
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
   };

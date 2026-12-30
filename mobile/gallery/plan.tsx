@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
-import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar, ChevronGlyph, PrimaryButton } from '../lib/index';
+import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, InfoRow, ProgressBar, ChevronGlyph, PrimaryButton, SectionLabel } from '../lib/index';
 import { num, formatInt, countUnit } from '../lib/i18n/format';
 import { plan, planDays, planFor, exerciseName, exerciseMuscle, type PlanExercise } from './data';
 import { usePlanChoice, choosePlan, useProfile } from './store';
@@ -80,9 +80,9 @@ export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () =>
 
       {/* why this plan, in his own numbers — every line cites one of them */}
       <GlassPanel testID="plan-because" padding="lg" intensity={45}>
-        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text, marginBottom: 8 }}>
+        <SectionLabel style={{ marginBottom: 8 }}>
           {onRecommended ? tr(lang, 'plan.builtOn') : tr(lang, 'plan.otherChosen')}
-        </Text>
+        </SectionLabel>
         <View style={{ gap: 6 }}>
           {!onRecommended ? (
             <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
@@ -105,7 +105,7 @@ export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () =>
         {/* the big number used to sit flush against the card's edge: an inset of
             its own keeps it off the padding line in both directions */}
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, paddingHorizontal: t.space.xs }}>
-          <Num size={t.type.title}>{formatInt(plan.daysPerWeek)}</Num>
+          <Num size={t.type.num}>{formatInt(plan.daysPerWeek)}</Num>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'plan.daysPerWeek')}</Text>
           <View style={{ flex: 1 }} />
           <GlassChip label={tr(lang, 'plan.weeks', { n: formatInt(plan.weeks), unit: countUnit(lang, plan.weeks, 'weeks') })} />

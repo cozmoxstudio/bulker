@@ -194,7 +194,7 @@ export function ExerciseTracker({
               <Image
                 testID="exercise-art"
                 source={exerciseGifs[exercise.mediaId] ?? exerciseArt[exercise.mediaId]}
-                style={{ width: 104, height: 104, borderRadius: t.radius.md, backgroundColor: '#2B3035' }}
+                style={{ width: 104, height: 104, borderRadius: t.radius.md, backgroundColor: t.color.surfaceRaised }}
                 resizeMode="cover"
               />
             ) : (

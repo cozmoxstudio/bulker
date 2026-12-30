@@ -187,12 +187,12 @@ export function BarStrip({
                      * animated, and reduce-motion skips straight to the end.
                      */
                     <GrowBar
-                      height={typeof h === 'number' ? h : 2}
+                      height={typeof h === 'number' ? Math.max(h, 4) : 4}
                       delay={order.indexOf(i) * 28}
                       style={{
                         alignSelf: 'stretch',
-                        borderTopLeftRadius: 3,
-                        borderTopRightRadius: 3,
+                        borderTopLeftRadius: 6,
+                        borderTopRightRadius: 6,
                         /*
                          * Measured days carry the accent at reduced weight and today
                          * carries it whole, so a week reads as one colour of data
@@ -211,21 +211,38 @@ export function BarStrip({
         </View>
       </View>
       {labels ? (
-        <View style={{ flexDirection: 'row', gap: 5, marginTop: 5 }}>
-          {order.map((i) => (
-            <Text
-              key={i}
-              style={{
-                flex: 1,
-                textAlign: 'center',
-                fontFamily: c.tokens.fonts.body,
-                fontSize: c.tokens.type.microSm,
-                color: accentIndex === null ? c.dim : i === (accentIndex ?? n - 1) ? c.accent : c.dim,
-              }}
-            >
-              {labels[i]}
-            </Text>
-          ))}
+        <View style={{ flexDirection: 'row', gap: 5, marginTop: 6 }}>
+          {order.map((i) => {
+            const isToday = accentIndex === null ? false : i === (accentIndex ?? n - 1);
+            return (
+              <View key={i} style={{ flex: 1, alignItems: 'center' }}>
+                {/*
+                  The day's name sits under its own column, and today's name sits in a
+                  pill: a chart with an unlabelled row of bars asks the reader to guess
+                  which column is which day, and which one is now.
+                */}
+                <View
+                  style={{
+                    paddingHorizontal: 6,
+                    paddingVertical: 2,
+                    borderRadius: 9,
+                    backgroundColor: isToday ? c.tokens.color.accentSoft : 'transparent',
+                  }}
+                >
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      fontFamily: c.tokens.fonts.body,
+                      fontSize: c.tokens.type.microSm,
+                      color: isToday ? c.accent : c.dim,
+                    }}
+                  >
+                    {labels[i]}
+                  </Text>
+                </View>
+              </View>
+            );
+          })}
         </View>
       ) : null}
       {!labels ? <View style={{ height: 0 }} /> : null}

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { num, formatInt, countUnit } from '../lib/i18n/format';
-import {GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon, Num, BottomSheet, TextField, NumberField, FieldLabel, CloseGlyph } from '../lib/index';
+import {GlassPanel, GlassChip, PrimaryButton, GhostButton, IconButton, BackGlyph, DropletsIcon, Num, BottomSheet, TextField, NumberField, FieldLabel, CloseGlyph, SectionLabel } from '../lib/index';
 import { lastSeven, todayLabel, waterCupMl, waterBottleMl, waterSegmentsFor, computeWater } from './data';
 import { useProfile, waterTargetFor, useWater, waterMlTotal, logWater, undoWater, setWaterTotal, useWaterPresets, setWaterPreset, useWaterHistory } from './store';
 import { seriesFromLog } from './measure';
@@ -118,7 +118,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
             />
             <View style={{ flex: 1, gap: 2 }}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-                <Num size={30}>{total === 0 ? '0' : dec(total / 1000, Number.isInteger(total / 100) ? 1 : 2)}</Num>
+                <Num size={t.type.num}>{total === 0 ? '0' : dec(total / 1000, Number.isInteger(total / 100) ? 1 : 2)}</Num>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
                   {`${tr(lang, 'unit.of')} `}
                   <Num size={12} color={t.color.textDim}>{dec(TARGET / 1000)}</Num>
@@ -142,12 +142,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
 
       {/* today's glasses */}
       <View style={{ marginTop: 16, gap: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{tr(lang, 'water.today')}</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {tr(lang, 'water.entries', { n: int(log.length), unit: countUnit(lang, log.length, 'entries') })}
-          </Text>
-        </View>
+        <SectionLabel meta={tr(lang, 'water.entries', { n: int(log.length), unit: countUnit(lang, log.length, 'entries') })}>{tr(lang, 'water.today')}</SectionLabel>
         <GlassPanel padding="xxs" intensity={45}>
           <View>
             {log.map((e, i) => (
@@ -171,18 +166,12 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
           The card takes the screen's slack: a taller plot reads as deliberate,
           where a dead band between the chart and the buttons reads as broken. */}
       <View style={{ marginTop: 16, flex: 1 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2, marginBottom: 10 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{tr(lang, 'water.week')}</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {avgLitres === null ? (
-              tr(lang, 'water.noEntries')
-            ) : (
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-                {tr(lang, 'water.average', { a: dec(avgLitres, 1) })}
-              </Text>
-            )}
-          </Text>
-        </View>
+        <SectionLabel
+          style={{ marginBottom: 10 }}
+          meta={avgLitres === null ? tr(lang, 'water.noEntries') : tr(lang, 'water.average', { a: dec(avgLitres, 1) })}
+        >
+          {tr(lang, 'water.week')}
+        </SectionLabel>
         <GlassPanel padding="lg" intensity={45} style={{ flex: 1 }}>
           {done.length === 0 ? (
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
@@ -199,8 +188,9 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
                 to take, so the rules collapsed onto one line and the bars vanished */}
             <BarStrip
               values={weekSlots.map((w) => w.value ?? 0)}
+              missing={weekSlots.map((w) => w.value === null)}
               labels={weekSlots.map((w) => w.label)}
-              height={196}
+              height={158}
               target={TARGET / 1000}
               targetLabel={tr(lang, 'water.target', { a: dec(TARGET / 1000, 1) })}
               average={avgLitres}
@@ -214,7 +204,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
       {/* the same two amounts as التغذية, plus taking the last one back */}
       <View style={{ gap: 10, marginTop: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.body, color: t.color.text }}>{tr(lang, 'water.quickAdd')}</Text>
+          <SectionLabel>{tr(lang, 'water.quickAdd')}</SectionLabel>
           <Pressable
             testID="water-presets-edit"
             accessibilityRole="button"

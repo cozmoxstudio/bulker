@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import {
-  GlassPanel, GlassChip, IconButton, BackGlyph, Num, ProgressBar, LabeledProgressBar,
+  GlassPanel, GlassChip, IconButton, BackGlyph, Num, ProgressBar, LabeledProgressBar, SectionLabel,
   BottomSheet, TextField, FieldLabel, PrimaryButton, GhostButton,
 } from '../lib/index';
 import { num, formatInt, countUnit } from '../lib/i18n/format';
@@ -73,11 +73,12 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
       </View>
 
       <GlassPanel padding="lg" intensity={55}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <Num size={t.type.title}>{formatInt(left)}</Num>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{countUnit(lang, left, 'kcalLeft')}</Text>
-          <View style={{ flex: 1 }} />
-          <GlassChip label={`${formatInt(totals.kcal)} ${countUnit(lang, totals.kcal, 'kcalEaten')}`} />
+        <SectionLabel meta={<GlassChip label={`${formatInt(totals.kcal)} ${countUnit(lang, totals.kcal, 'kcalEaten')}`} />}>
+          {countUnit(lang, left, 'kcalLeft')}
+        </SectionLabel>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5, marginTop: 6 }}>
+          <Num size={t.type.num}>{formatInt(left)}</Num>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{tr(lang, 'unit.kcal')}</Text>
         </View>
         <View style={{ marginTop: 10, gap: 10 }}>
           <LabeledProgressBar label="السعرات" percent={(totals.kcal / targets.kcal) * 100} value={`${formatInt(totals.kcal)} / ${formatInt(targets.kcal)}`} />
@@ -95,11 +96,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
         </Text>
       </GlassPanel>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{tr(lang, 'nutrition.mealsToday')}</Text>
-        <View style={{ flex: 1 }} />
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`${formatInt(meals.length)} ${tr(lang, 'unit.meal')}`}</Text>
-      </View>
+      <SectionLabel meta={`${formatInt(meals.length)} ${tr(lang, 'unit.meal')}`}>{tr(lang, 'nutrition.mealsToday')}</SectionLabel>
 
       {/* an empty day says so: no sample meals, no zero rows pretending to be his */}
       {meals.length === 0 ? (

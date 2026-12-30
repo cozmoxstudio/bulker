@@ -12,52 +12,53 @@
  */
 
 export const color = {
-  canvas: '#1C1F22',
-  surface: '#23272B',
-  surfaceRaised: '#2B3035',
-  surfaceSunken: '#171A1C',
-  surfaceGlass: 'rgba(35, 39, 43, 0.72)',
+  /* The identity pass (30 Dec 2026): a flatter, calmer field than the first
+     brand pass. Cards are solid surfaces with a hairline edge instead of frosted
+     glass, so the depth comes from one step of grey and one 1px line rather than
+     a blur and a heavy shadow. Calibration Amber is untouched - it is still the
+     only accent - and every semantic colour keeps its role and its contrast. */
+  canvas: '#101216',
+  surface: '#1E232B',
+  surfaceRaised: '#272E37',
+  surfaceSunken: '#0C0E11',
+  surfaceGlass: 'rgba(30, 35, 43, 0.72)',
 
-  line: '#33393F',
-  lineSoft: '#282D31',
-  lineStrong: '#3B4954',
+  line: '#2C333D',
+  lineSoft: '#242A33',
+  lineStrong: '#3A434E',
 
-  text: '#F4F5F6',
-  textMuted: '#B8BEC4',
-  /** Secondary text. Raised from #7C858C: it read 3.55:1 on surfaceRaised
-   *  and 4.0:1 on surface, under the 4.5:1 floor for small text. */
-  textDim: '#929BA3',
-  textInverse: '#1C1F22',
+  text: '#F2F4F6',
+  /** Secondary text: 5.4:1 on the card, 6.1:1 on the field. */
+  textMuted: '#8D96A1',
+  /** Tertiary text: 4.8:1 on the card. */
+  textDim: '#868F9A',
+  textInverse: '#101216',
 
   accent: '#E06D1F',
   accentPressed: '#C85E17',
-  accentSoft: 'rgba(224, 109, 31, 0.14)',
-  accentLine: 'rgba(224, 109, 31, 0.38)',
+  accentSoft: 'rgba(224, 109, 31, 0.16)',
+  accentLine: 'rgba(224, 109, 31, 0.42)',
 
-  // Surface depth. The gradient every screen sits on, and the glass used by
-  // panels, chips and the tab bar. The gradient steps are Steel Slate #3B4954
-  // darkened toward black - a darker step of the brand slate, not a new hue.
-  canvasDeep: '#14171A',
-  gradientTop: '#252B30',
-  gradientMid: '#191D21',
+  canvasDeep: '#0A0C0F',
+  gradientTop: '#15191F',
+  gradientMid: '#12151A',
   /** Gradient colour at 40% down the screen: the seam a full-bleed hero fades into. */
-  gradientSeam: '#1C1F22',
-  gradientBottom: '#15181B',
-  /** Light glass: chips, small overlays, tab-bar buttons. Steel Slate, high alpha. */
-  glassFill: 'rgba(59, 73, 84, 0.86)',
-  /** Content panels: the same Steel Slate, low alpha, so they sit darker than chips. */
-  glassFillPanel: 'rgba(59, 73, 84, 0.46)',
-  glassBorder: 'rgba(184, 190, 196, 0.16)',
-  /** Glass over the page field rather than over photography, e.g. the tab bar. */
-  glassFillDark: 'rgba(28, 31, 34, 0.97)',
-  glassHighlight: 'rgba(244, 245, 246, 0.14)',
+  gradientSeam: '#101216',
+  gradientBottom: '#0C0E11',
+  /** Chips and small elements: one step above the card. */
+  glassFill: '#222831',
+  /** Content panels: the card surface itself. */
+  glassFillPanel: '#1E232B',
+  glassBorder: '#2C333D',
+  /** The tab bar, which sits over the field rather than over photography. */
+  glassFillDark: '#181C22',
+  glassHighlight: 'rgba(242, 244, 246, 0.08)',
 
   success: '#4F8A6B',
   successSoft: 'rgba(79, 138, 107, 0.16)',
   warn: '#C9A227',
   warnSoft: 'rgba(201, 162, 39, 0.16)',
   danger: '#C0453F',
-  /** The red for text on dangerSoft: #C0453F reads 2.6:1 there, this 4.7:1. */
   dangerText: '#E87A72',
   dangerSoft: 'rgba(192, 69, 63, 0.16)',
   info: '#5B7FA6',
@@ -70,8 +71,8 @@ export const color = {
   chart5: '#7F8B94',
   chart6: '#4E575E',
 
-  scrim: 'rgba(15, 17, 19, 0.66)',
-  overlay: 'rgba(15, 17, 19, 0.88)',
+  scrim: 'rgba(8, 10, 12, 0.66)',
+  overlay: 'rgba(8, 10, 12, 0.88)',
   transparent: 'transparent',
 } as const;
 
@@ -89,11 +90,13 @@ export const space = {
 } as const;
 
 export const radius = {
-  xs: 6,
-  sm: 10,
+  xs: 8,
+  sm: 12,
+  /** chips and fields: the 14 the identity pass asks for */
   md: 14,
   lg: 18,
-  xl: 24,
+  /** cards: 22, the top of the 20-24 band */
+  xl: 22,
   pill: 999,
 } as const;
 
@@ -139,6 +142,8 @@ export const type = {
   titleLg: 29.38,
   display: 35.25,
   displayLg: 42.3,
+  /** The one big number on a screen: home's stat tiles, the day's total. */
+  num: 48,
   hero: 50.76,
 } as const;
 
@@ -170,12 +175,14 @@ export const motion = {
 
 export const elevation = {
   none: {},
+  /* The identity pass leans on the 1px edge, so the shadow is a hint under the
+     card, not the thing that separates it from the field. */
   card: {
-    shadowColor: '#0F1113',
-    shadowOpacity: 0.4,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 6,
+    shadowColor: '#05070A',
+    shadowOpacity: 0.22,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
   },
   sheet: {
     shadowColor: '#0F1113',

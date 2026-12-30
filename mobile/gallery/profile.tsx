@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
-import { GlassPanel, PrimaryButton, GhostButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow, GlassChip } from '../lib/index';
+import { GlassPanel, PrimaryButton, GhostButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow, GlassChip, SectionLabel } from '../lib/index';
 import { num, formatInt, countUnit } from '../lib/i18n/format';
 import { computeTargets, computeBmr, computeTdee, computeWater } from './data';
 import { useProfile, waterTargetFor, subscribeWater } from './store';
@@ -164,9 +164,9 @@ export function ProfileScreen({
       ) : (
         <GlassPanel padding="lg" intensity={50}>
           <InfoRow label={tr(lang, 'account.name')} value={profile.name || '—'} />
-          <InfoRow label={tr(lang, 'account.age')} value={`${formatInt(profile.age)} ${tr(lang, 'unit.year')}`} />
-          <InfoRow label={tr(lang, 'account.height')} value={`${formatInt(profile.heightCm)} ${tr(lang, 'unit.cm')}`} />
-          <InfoRow label={tr(lang, 'account.weight')} value={`${num(profile.weightKg.toFixed(1))} ${tr(lang, 'unit.kg')}`} />
+          <InfoRow label={tr(lang, 'account.age')} value={formatInt(profile.age)} unit={tr(lang, 'unit.year')} />
+          <InfoRow label={tr(lang, 'account.height')} value={formatInt(profile.heightCm)} unit={tr(lang, 'unit.cm')} />
+          <InfoRow label={tr(lang, 'account.weight')} value={num(profile.weightKg.toFixed(1))} unit={tr(lang, 'unit.kg')} />
           <View style={{ marginTop: 12 }}>
             <PrimaryButton label={tr(lang, 'account.edit')} onPress={() => { setDraft(profile); setEditing(true); }} />
           </View>
@@ -174,22 +174,22 @@ export function ProfileScreen({
       )}
 
       <GlassPanel padding="lg" intensity={45}>
-        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text, marginBottom: 8 }}>{tr(lang, 'account.computed')}</Text>
-        <InfoRow label={tr(lang, 'account.dailyKcal')} value={`${formatInt(Math.round(targets.kcal))} ${tr(lang, 'unit.kcal')}`} />
+        <SectionLabel style={{ paddingHorizontal: t.space.xl, marginBottom: 2 }}>{tr(lang, 'account.computed')}</SectionLabel>
+        <InfoRow label={tr(lang, 'account.dailyKcal')} value={formatInt(Math.round(targets.kcal))} unit={tr(lang, 'unit.kcal')} />
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, paddingHorizontal: t.space.xl, paddingBottom: t.space.md, lineHeight: t.type.microSm * t.leading.normal }}>
           {tr(lang, 'account.surplusNote', { n: formatInt(Math.round(targets.kcal - targets.tdee)), tdee: formatInt(targets.tdee), unit: countUnit(lang, Math.round(targets.kcal - targets.tdee), 'kcal') })}
         </Text>
-        <InfoRow label={tr(lang, 'account.protein')} value={`${formatInt(Math.round(targets.proteinG))} ${tr(lang, 'unit.gram')}`} />
-        <InfoRow label={tr(lang, 'account.water')} value={`${num((waterTargetFor(profile) / 1000).toFixed(1))} ${tr(lang, 'unit.liter')}`} />
-        <InfoRow label={tr(lang, 'account.bmr')} value={`${formatInt(Math.round(computeBmr(profile)))} ${tr(lang, 'unit.kcal')}`} />
-        <InfoRow label={tr(lang, 'account.tdee')} value={`${formatInt(Math.round(computeTdee(profile)))} ${tr(lang, 'unit.kcal')}`} />
+        <InfoRow label={tr(lang, 'account.protein')} value={formatInt(Math.round(targets.proteinG))} unit={tr(lang, 'unit.gram')} />
+        <InfoRow label={tr(lang, 'account.water')} value={num((waterTargetFor(profile) / 1000).toFixed(1))} unit={tr(lang, 'unit.liter')} />
+        <InfoRow label={tr(lang, 'account.bmr')} value={formatInt(Math.round(computeBmr(profile)))} unit={tr(lang, 'unit.kcal')} />
+        <InfoRow label={tr(lang, 'account.tdee')} value={formatInt(Math.round(computeTdee(profile)))} unit={tr(lang, 'unit.kcal')} />
       </GlassPanel>
 
       {/* the language is a setting like any other: it changes the app now, and it
           survives a restart */}
       <GlassPanel testID="lang-panel" padding="lg" intensity={45}>
         <View style={{ gap: 10 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'profile.language')}</Text>
+          <SectionLabel>{tr(lang, 'profile.language')}</SectionLabel>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <GlassChip testID="lang-ar" label={tr(lang, 'profile.arabic')} active={lang === 'ar'} onPress={() => setLang('ar')} />
             <GlassChip testID="lang-en" label={tr(lang, 'profile.english')} active={lang === 'en'} onPress={() => setLang('en')} />
@@ -201,7 +201,7 @@ export function ProfileScreen({
       {/* four reminders, each one a switch; nothing here is pushed from a server */}
       <GlassPanel testID="notify-panel" padding="lg" intensity={45}>
         <View style={{ gap: 10 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'notify.title')}</Text>
+          <SectionLabel>{tr(lang, 'notify.title')}</SectionLabel>
           {notifyKinds.map((kind) => (
             <View key={kind} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>

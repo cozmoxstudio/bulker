@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, Pressable, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 import { row as dirRow, textAlign as dirTextAlign } from '../rtl';
 import { num, formatInt } from '../i18n/format';
@@ -7,15 +7,110 @@ import { Body, Num } from '../primitives/base';
 import { ChevronGlyph } from '../primitives/glyphs';
 import { ProgressRing } from './progress';
 
-export function StatTile({ label, value, unit }: { label: string; value: string; unit?: string }) {
+export function StatTile({
+  label,
+  value,
+  unit,
+  bar,
+  barNode,
+  footer,
+  size,
+  onPress,
+  style,
+  testID,
+}: {
+  label: string;
+  value: string;
+  unit?: string;
+  /** 0-1. The bar under the number; omitted means this tile has nothing to fill. */
+  bar?: number | null;
+  /** Replaces the plain bar when the measure has its own shape, such as a curve. */
+  barNode?: React.ReactNode;
+  footer?: React.ReactNode;
+  /** Overrides the big-number size; it also shrinks by itself when the value is long. */
+  size?: number;
+  onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+}) {
+  const { tokens, direction } = useTheme();
+  /*
+   * One number per tile, big enough to read across a room, and the unit beside it
+   * at a third of the size - a unit set at the number's size reads as part of the
+   * figure. The size steps down as the value gets longer, so «2,550» never wraps
+   * in a half-width tile while «142» still gets the full 48.
+   */
+  const base = size ?? tokens.type.num;
+  /* A placeholder is not a figure: «—» at 48px reads as a rule, so a value with no
+     digit in it takes a smaller step of the same scale. */
+  const fit = !/\d/.test(value) ? 0.5 : value.length >= 6 ? 0.62 : value.length >= 5 ? 0.74 : value.length >= 4 ? 0.86 : 1;
+  const fig = Math.round(base * fit);
+  const body = (
+    <View style={{ flex: 1, justifyContent: 'space-between', gap: 10 }}>
+      <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim, letterSpacing: 0.2, textAlign: dirTextAlign(direction) }}>
+        {label}
+      </Text>
+      <View style={{ flexDirection: dirRow(direction), alignItems: 'baseline', gap: 4 }}>
+        <Num size={fig}>{value}</Num>
+        {unit ? (
+          <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textMuted }}>{unit}</Text>
+        ) : null}
+      </View>
+      {barNode !== undefined && barNode !== null ? barNode : bar === undefined || bar === null ? null : (
+        <View style={{ height: 6, borderRadius: 3, backgroundColor: tokens.color.line, overflow: 'hidden', flexDirection: dirRow(direction) }}>
+          <View style={{ width: `${Math.max(0, Math.min(100, Math.round(bar * 100)))}%`, minWidth: bar > 0 ? 4 : 0, height: '100%', borderRadius: 3, backgroundColor: tokens.color.accent }} />
+        </View>
+      )}
+      {footer ? <View>{footer}</View> : null}
+    </View>
+  );
+  const shell: StyleProp<ViewStyle> = [
+    {
+      backgroundColor: tokens.color.surface,
+      borderRadius: tokens.radius.xl,
+      borderWidth: tokens.border.hair,
+      borderColor: tokens.color.line,
+      padding: tokens.space.lg,
+    },
+    style,
+  ];
+  if (onPress) {
+    return (
+      <Pressable testID={testID} accessibilityRole="button" onPress={onPress} style={shell}>
+        {body}
+      </Pressable>
+    );
+  }
+  return (
+    <View testID={testID} style={shell}>
+      {body}
+    </View>
+  );
+}
+
+/**
+ * The name of a block, above it: small, grey, and never competing with the card it
+ * introduces. The old section titles were set at body size in full white, which put
+ * four headings per screen at the same weight as the content they labelled.
+ */
+export function SectionLabel({
+  children,
+  meta,
+  style,
+}: {
+  children: React.ReactNode;
+  meta?: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
   const { tokens, direction } = useTheme();
   return (
-    <View style={{ backgroundColor: tokens.color.surface, borderRadius: tokens.radius.md, borderWidth: 1, borderColor: tokens.color.line, padding: tokens.space.lg, gap: 2 }}>
-      <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim }}>{label}</Text>
-      <View style={{ flexDirection: dirRow(direction), alignItems: 'baseline', gap: 3 }}>
-        <Num size={tokens.type.titleLg}>{num(value)}</Num>
-        {unit ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textMuted }}>{unit}</Text> : null}
-      </View>
+    <View style={[{ flexDirection: dirRow(direction), alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 2 }, style]}>
+      <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim, letterSpacing: 0.3 }}>{children}</Text>
+      {meta === undefined || meta === null ? null : typeof meta === 'string' ? (
+        <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textDim }}>{meta}</Text>
+      ) : (
+        meta
+      )}
     </View>
   );
 }

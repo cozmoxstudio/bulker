@@ -245,12 +245,17 @@ export function SelectRow({ title, meta, selected }: { title: string; meta?: str
   );
 }
 
-export function InfoRow({ label, value }: { label: string; value: string }) {
+export function InfoRow({ label, value, unit }: { label: string; value: string; unit?: string }) {
   const { tokens, direction } = useTheme();
   return (
-    <View style={{ flexDirection: dirRow(direction), justifyContent: 'space-between', paddingVertical: tokens.space.md, paddingHorizontal: tokens.space.xl }}>
+    <View style={{ flexDirection: dirRow(direction), alignItems: 'baseline', justifyContent: 'space-between', paddingVertical: tokens.space.md, paddingHorizontal: tokens.space.xl }}>
       <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textDim }}>{label}</Text>
-      <Text style={{ fontFamily: tokens.fonts.bodyMedium, fontSize: tokens.type.caption, color: tokens.color.text }}>{value}</Text>
+      {/* the figure carries the row; the unit beside it stays small so it reads as a
+          unit and not as part of the number */}
+      <View style={{ flexDirection: dirRow(direction), alignItems: 'baseline', gap: 3 }}>
+        <Text style={{ fontFamily: tokens.fonts.numerals, fontSize: tokens.type.bodyLg, color: tokens.color.text }}>{value}</Text>
+        {unit ? <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.micro, color: tokens.color.textMuted }}>{unit}</Text> : null}
+      </View>
     </View>
   );
 }

@@ -365,7 +365,7 @@ function Shell() {
                   // above the tab bar, which is a later sibling and would otherwise
                   // paint over the tracker's log button
                   zIndex: 10,
-                  backgroundColor: '#1C1F22',
+                  backgroundColor: t.color.canvas,
                 }}
               >
                 <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
@@ -450,7 +450,7 @@ function Shell() {
 
 function App() {
   const [fontsLoaded] = useFonts(fontAssets);
-  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#1C1F22' }} />;
+  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#101216' }} />;
   return (
     <SafeAreaProvider>
       <Shell />

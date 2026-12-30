@@ -5,7 +5,7 @@ import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
 import { num, formatInt, countUnit } from '../lib/i18n/format';
 import {
-  GlassPanel, GlassTabBar, GlowRing, WeekStrip,
+  GlassPanel, GlassTabBar, GlowRing, WeekStrip, StatTile, SectionLabel,
   PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num, CountingNum,
 } from '../lib/index';
 import { weekDaysFor, todayIndex, waterCupMl, waterSegmentsFor, computeTargets, computeWater } from './data';
@@ -40,10 +40,10 @@ import { useStepsWeek, seriesFromLog } from './measure';
  * the taller band shows him from the head to below the hips; FACE_Y is where the
  * face actually sits in this file (38.6% of the height), not a guess.
  */
-const HERO_H = 420;
+const HERO_H = 240;
 /* 420 is the band on a normal phone; on a short screen it takes 62% of the
    height instead, so the greeting and the first card are still above the bar. */
-const HERO_H_MAX_RATIO = 0.62;
+const HERO_H_MAX_RATIO = 0.38;
 const HERO_SCALE = 1;
 const HERO_W = Math.round(390 * HERO_SCALE);
 const HERO_IMG_H = Math.round(HERO_W * (2080 / 1170));
@@ -155,9 +155,9 @@ function Ratio({ a, b, unit }: { a: string; b: string; unit?: string }) {
   const lang = useLang();
   return (
     <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-      <Num size={12} color={t.color.text}>{a}</Num>
+      <Num size={16} color={t.color.text}>{a}</Num>
       {` ${tr(lang, 'unit.of')} `}
-      <Num size={11} color={t.color.textDim}>{b}</Num>
+      <Num size={12} color={t.color.textDim}>{b}</Num>
       {unit ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{` ${unit}`}</Text> : null}
     </Text>
   );
@@ -255,12 +255,12 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
     <GlassPanel padding="lg" intensity={55}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View style={{ alignItems: 'center' }}>
-          <HalfGauge percent={percent} size={122} stroke={9}>
+          <HalfGauge percent={percent} size={102} stroke={8}>
             <CountingNum value={percent} size={24} format={(n) => `${int(Math.round(n))}%`} />
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'home.kcalToday')}</Text>
           </HalfGauge>
         </View>
-        <View style={{ flex: 1, gap: 10 }}>
+        <View style={{ flex: 1, gap: 7 }}>
           {rows.map((r) => (
             <ActivityRow key={r.label} label={r.label} value={r.value} ratio={r.ratio} />
           ))}
@@ -274,31 +274,32 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   );
 }
 
-function CaloriesCard({ onAdd }: { onAdd?: () => void }) {
-  const t = useTokens();
+/** Calories, as one tile: the label above, the number big, the bar under it. */
+function CaloriesTile({ onAdd }: { onAdd?: () => void }) {
   const lang = useLang();
   const [profile] = useProfile();
   const target = computeTargets(profile).kcal;
   const eaten = mealTotals(useMeals()).kcal;
   const left = Math.max(0, target - eaten);
   return (
-    <GlassPanel padding="lg" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
-      <View style={{ gap: 6 }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{countUnit(lang, left, 'kcalLeft')}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-          <CountingNum value={left} size={25} />
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kcal')}</Text>
-        </View>
-        <Track value={eaten / target} />
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-start', marginTop: 2 }}>
+    <StatTile
+      testID="home-calories"
+      style={{ flex: 1 }}
+      label={countUnit(lang, left, 'kcalLeft')}
+      value={int(left)}
+      unit={tr(lang, 'unit.kcal')}
+      bar={eaten / target}
+      footer={
+        <View style={{ flexDirection: 'row' }}>
           <QuickAdd testID="home-kcal-add" label={tr(lang, 'unit.kcal')} onPress={onAdd} />
         </View>
-      </View>
-    </GlassPanel>
+      }
+    />
   );
 }
 
-function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; onAdd?: () => void; added?: boolean }) {
+/** Water, as one tile. The bar is the same ten-segment rack the card drew. */
+function WaterTile({ ml, target, onAdd, added }: { ml: number; target: number; onAdd?: () => void; added?: boolean }) {
   const t = useTokens();
   const lang = useLang();
   // One segment per 240 ml glass, and the count follows the target: a rest day
@@ -306,15 +307,14 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
   const SEGMENTS = waterSegmentsFor(target);
   const filled = Math.floor(ml / waterCupMl);
   const left = Math.max(0, target - ml);
-  const litres = dec(ml / 1000, 1);
   return (
-    <GlassPanel padding="lg" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
-      <View style={{ gap: 6 }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.waterLeft')}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-          <CountingNum value={left / 1000} size={25} format={(n) => dec(n, 1)} />
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.liter')}</Text>
-        </View>
+    <StatTile
+      testID="home-water"
+      style={{ flex: 1 }}
+      label={tr(lang, 'home.waterLeft')}
+      value={dec(left / 1000, 1)}
+      unit={tr(lang, 'unit.liter')}
+      barNode={
         <View style={{ flexDirection: 'row', gap: 3 }}>
           {Array.from({ length: SEGMENTS }).map((_, i) => {
             const isFilled = i < filled;
@@ -332,11 +332,39 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
             );
           })}
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', marginTop: 2 }}>
+      }
+      footer={
+        <View style={{ flexDirection: 'row' }}>
           <QuickAdd testID="water-add" label={added ? tr(lang, 'home.added') : `${int(waterCupMl)}`} done={added} onPress={onAdd} />
         </View>
-      </View>
-    </GlassPanel>
+      }
+    />
+  );
+}
+
+/** Steps today, as a tile; the week's bars stay in their own card below. */
+function StepsTile({ onOpen }: { onOpen?: () => void }) {
+  const t = useTokens();
+  const lang = useLang();
+  const steps = useStepsWeek();
+  const today = steps.slots[steps.slots.length - 1]?.value ?? null;
+  const bestSteps = steps.slots.reduce<number | null>((best, s2) => (s2.value !== null && (best === null || s2.value > best) ? s2.value : best), null);
+  const caption = { fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim } as const;
+  return (
+    <StatTile
+      testID="home-steps"
+      style={{ flex: 1 }}
+      label={tr(lang, 'home.steps')}
+      value={today === null ? '—' : int(today)}
+      unit={today === null ? undefined : countUnit(lang, today, 'steps')}
+      bar={today === null || !bestSteps ? undefined : today / bestSteps}
+      onPress={onOpen}
+      footer={
+        <Text style={caption}>
+          {steps.hasData ? tr(lang, 'home.daysMeasured', { n: int(steps.measured.length) }) : tr(lang, 'home.noMeasurement')}
+        </Text>
+      }
+    />
   );
 }
 
@@ -344,7 +372,6 @@ function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
   const t = useTokens();
   const lang = useLang();
   const steps = useStepsWeek();
-  const today = steps.slots[steps.slots.length - 1]?.value ?? null;
   const caption = { fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim } as const;
 
   /*
@@ -362,7 +389,7 @@ function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
     return (
       <GlassPanel padding="lg" intensity={50}>
         <View style={{ gap: 8 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.steps')}</Text>
+          <SectionLabel>{tr(lang, 'home.steps')}</SectionLabel>
           <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>{why}</Text>
           <Text style={caption}>
             {steps.status === 'granted' ? tr(lang, 'home.chartSource') : tr(lang, 'home.noSourceNoChart')}
@@ -375,26 +402,13 @@ function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
   return (
     <GlassPanel padding="lg" intensity={50}>
       <View style={{ gap: 10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.steps')}</Text>
-          <Text style={caption}>{tr(lang, 'home.daysMeasured', { n: int(steps.measured.length) })}</Text>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          {today === null ? (
-            <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.textMuted }}>{tr(lang, 'home.todayPending')}</Text>
-          ) : (
-            <>
-              <CountingNum value={today} size={25} />
-              <Text style={caption}>{tr(lang, 'home.stepsToday')}</Text>
-            </>
-          )}
-        </View>
+        <SectionLabel meta={tr(lang, 'home.daysMeasured', { n: int(steps.measured.length) })}>{tr(lang, 'home.steps')}</SectionLabel>
         {/* A day with no record stays an empty slot: it is not a zero-step day. */}
         <View testID="home-steps-bars">
         <BarStrip
           values={steps.slots.map((s) => s.value ?? 0)}
           missing={steps.slots.map((s) => s.value === null)}
-          height={92}
+          height={104}
           printAll
           labels={steps.slots.map((s) => s.label)}
           onPressBar={onOpenDay}
@@ -456,73 +470,54 @@ function WeekCard() {
   );
 }
 
-function WeightCard({ onPress }: { onPress?: () => void }) {
+/** Weight, as one tile: the number, the curve he built, and the door to the field. */
+function WeightTile({ onPress }: { onPress?: () => void }) {
   const t = useTokens();
   const lang = useLang();
   const [profile] = useProfile();
   /*
    * The line is drawn from weights he saved, not from a series in the code. Until
-   * there are two of them there is no line to draw, so the card shows the weight
+   * there are two of them there is no line to draw, so the tile shows the weight
    * he entered and says what starts the curve.
    */
   const series = seriesFromLog(useWeightHistory(), 1);
   const points = series.measured;
-  const caption = { fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim } as const;
-
-  if (points.length < 2) {
-    return (
-      <Pressable testID="home-weight" accessibilityRole="button" onPress={onPress}>
-      <GlassPanel padding="lg" intensity={50}>
-        <View style={{ gap: 6 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-            <Num size={25}>{dec(profile.weightKg, 1)}</Num>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
-          </View>
+  const first = points[0];
+  const last = points[points.length - 1];
+  const caption = { fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim } as const;
+  return (
+    <StatTile
+      testID="home-weight"
+      style={{ flex: 1 }}
+      label={tr(lang, 'home.weight')}
+      value={dec(points.length < 2 ? profile.weightKg : last, 1)}
+      unit={tr(lang, 'unit.kg')}
+      onPress={onPress}
+      barNode={
+        points.length < 2 ? null : <TrendLine values={points} start={first} height={38} showValue={false} caption="" />
+      }
+      footer={
+        <View style={{ gap: 2 }}>
           <Text style={caption}>
             {points.length === 0
               ? tr(lang, 'home.weightFirstRun')
-              : tr(lang, 'home.weightNeedSecond')}
+              : points.length === 1
+                ? tr(lang, 'home.weightNeedSecond')
+                : tr(lang, 'home.readingsLogged', { n: int(points.length), unit: countUnit(lang, points.length, 'readings') })}
           </Text>
-          {/* a weight with no way to add one is a drawing: the card is the door to
-              the measurement field, and the field itself lives in حسابي */}
-          <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.accent }}>
+          {points.length < 2 ? null : (
+            <Text style={caption}>
+              {tr(lang, 'home.sinceFirst')}{' '}
+              <Num size={11} color={t.color.textMuted}>{`${last - first >= 0 ? '+' : ''}${dec(last - first, 1)}`}</Num>
+              {` ${tr(lang, 'unit.kg')}`}
+            </Text>
+          )}
+          <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.micro, color: t.color.accent }}>
             {tr(lang, 'home.weightLogCta')}
           </Text>
         </View>
-      </GlassPanel>
-      </Pressable>
-    );
-  }
-
-  const first = points[0];
-  const last = points[points.length - 1];
-  return (
-    <Pressable testID="home-weight" accessibilityRole="button" onPress={onPress}>
-    <GlassPanel padding="lg" intensity={50}>
-      <View style={{ gap: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
-          <Text style={caption}>{tr(lang, 'home.readingsLogged', { n: int(points.length), unit: countUnit(lang, points.length, 'readings') })}</Text>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <Num size={25}>{dec(last, 1)}</Num>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
-        </View>
-        <View style={{ marginTop: 2 }}>
-          <TrendLine values={points} start={first} height={58} showValue={false} caption="" />
-        </View>
-        <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.accent }}>
-          {tr(lang, 'home.weightLogCta')}
-        </Text>
-        <Text style={caption}>
-          {tr(lang, 'home.sinceFirst')}{' '}
-          <Num size={11} color={t.color.textMuted}>{`${last - first >= 0 ? '+' : ''}${dec(last - first, 1)}`}</Num>
-          {` ${tr(lang, 'unit.kg')}`}
-        </Text>
-      </View>
-    </GlassPanel>
-    </Pressable>
+      }
+    />
   );
 }
 
@@ -783,34 +778,37 @@ export function Home({
 
         <View style={{ paddingHorizontal: 16, marginTop: -26, gap: 12 }}>
           <ActivityCard rest={rest} waterMl={waterMl} />
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Pressable testID="home-calories" accessibilityRole="button" style={{ flex: 1, alignSelf: 'stretch' }} onPress={() => go?.('nutrition')}>
-              <CaloriesCard onAdd={() => go?.('nutrition')} />
-            </Pressable>
-            <Pressable testID="home-water" accessibilityRole="button" style={{ flex: 1, alignSelf: 'stretch' }} onPress={() => go?.('water')}>
-              <WaterCard ml={waterMl} target={waterTargetFor(profile)} onAdd={addWater} added={waterAdded} />
-            </Pressable>
+          {/* One number per tracker, four of them side by side: the day's figures
+              read as a grid instead of four full-width cards stacked. */}
+          <SectionLabel style={{ marginTop: 2 }}>{tr(lang, 'home.today')}</SectionLabel>
+          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'stretch' }}>
+            <CaloriesTile onAdd={() => go?.('nutrition')} />
+            <WaterTile ml={waterMl} target={waterTargetFor(profile)} onAdd={addWater} added={waterAdded} />
           </View>
+          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'stretch' }}>
+            <StepsTile onOpen={() => go?.('steps')} />
+            <WeightTile
+              onPress={() => {
+                /* the field lives in حسابي: park the intent, then navigate */
+                requestFocus('weight');
+                go?.('profile');
+              }}
+            />
+          </View>
+          <View testID="home-week"><WeekCard /></View>
           {/* The steps screen says what is allowed and offers «اسمح» itself, so the
               card no longer detours to the gate even when the permission is granted. */}
-          <Pressable testID="home-steps" accessibilityRole="button" onPress={() => go?.('steps')}>
+          <Pressable testID="home-steps-bars-card" accessibilityRole="button" onPress={() => go?.('steps')}>
             <StepsCard onOpenDay={() => go?.('steps')} />
           </Pressable>
-          <View testID="home-week"><WeekCard /></View>
-          <WeightCard
-            onPress={() => {
-              /* the field lives in حسابي: park the intent, then navigate */
-              requestFocus('weight');
-              go?.('profile');
-            }}
-          />
+          <SectionLabel style={{ marginTop: 4 }}>{tr(lang, 'home.todaysSession')}</SectionLabel>
           <Pressable testID="home-session" accessibilityRole="button" onPress={() => go?.(rest ? 'stack' : 'workout')}>
             <SessionCard rest={rest} onOpenPlan={() => go?.('plan')} />
           </Pressable>
-          {/* The coach card is gone: five of its six lines repeated the session
-              card or a tile that was already on the screen, under the same title. */}
+          {/* the coach card is gone: five of its six lines repeated the session
+              card or a tile that was already on the screen, under the same title */}
           {/* room for the floating workout button, which is not a tab */}
-          <View style={{ height: 196 }} />
+          <View style={{ height: 130 }} />
         </View>
       </View>
       </Scroll>

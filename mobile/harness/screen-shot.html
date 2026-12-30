@@ -48,6 +48,12 @@
       const params = new URLSearchParams(location.search);
       const which = params.get('screen') || 'plan';
       const ids = { plan: ['plan-screen', 'plan-generated'], profile: ['profile-screen'], steps: ['steps-screen'], workout: ['workout-screen'], home: ['home-scroll'] }[which] || [];
+      if (params.get('scroll') === 'bottom') {
+        setTimeout(function () {
+          var sc = document.querySelector('[data-testid$="-screen"], [data-testid="plan-builder"], [data-testid="home-scroll"]');
+          if (sc) sc.scrollTop = 9999;
+        }, 700);
+      }
       setTimeout(function () {
         const found = ids.map(function (id) { return document.querySelector('[data-testid="' + id + '"]'); }).find(Boolean);
         document.title = 'RESULT ' + JSON.stringify([which, !!found,
