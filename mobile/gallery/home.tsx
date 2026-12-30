@@ -158,22 +158,22 @@ function DayHero() {
   const eaten = mealTotals(useMeals()).kcal;
   const percent = Math.round(Math.min(1, eaten / targets.kcal) * 100);
   return (
-    <View style={{ paddingHorizontal: 20, gap: 14 }}>
-      <View style={{ gap: 2 }}>
+    <View style={{ paddingHorizontal: 20, gap: 10 }}>
+      <View style={{ gap: 0 }}>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, letterSpacing: 0.2 }}>
           {tr(lang, 'home.kcalToday')}
         </Text>
         {/* What he has eaten today out of today's target - the tile below owns what
             is left, so the two figures on this screen never repeat - and the same
             share as a small ring, right beside it. */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Num size={t.type.numHero} style={{ fontWeight: '700' }}>{int(eaten)}</Num>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Num size={t.type.numHero} style={{ fontWeight: '700', lineHeight: t.type.numHero * 1.02 }}>{int(eaten)}</Num>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
             {`${tr(lang, 'unit.of')} `}
             <Num size={t.type.caption} color={t.color.textMuted}>{int(targets.kcal)}</Num>
           </Text>
-          <View style={{ width: 40, height: 40 }}>
-            <ProgressRing percent={percent} size={40} stroke={3} showValue={false} />
+          <View style={{ width: 36, height: 36, marginHorizontal: 2 }}>
+            <ProgressRing percent={percent} size={36} stroke={3} showValue={false} />
             <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
               <Num size={t.type.microSm}>{`${percent}%`}</Num>
             </View>
