@@ -1,3 +1,4 @@
+import * as kv from './kv';
 import React from 'react';
 import type { Plan } from './plan-engine';
 import { resetReviewState } from './logs';
@@ -12,31 +13,19 @@ import { resetReviewState } from './logs';
  */
 
 const KEY = 'bulker.plan.v1';
+const STARTED_KEY = 'bulker.plan.started.v1';
 let current: Plan | null = null;
 const listeners = new Set<() => void>();
 
-function device(): { get: (k: string) => Promise<string | null>; set: (k: string, v: string) => Promise<void> } | null {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require
-    const mod = require('@react-native-async-storage/async-storage');
-    const store = mod?.default ?? mod;
-    if (store?.getItem && store?.setItem) return { get: (k) => store.getItem(k), set: (k, v) => store.setItem(k, v) };
-  } catch {
-    // not in this build
-  }
-  try {
-    if (typeof localStorage !== 'undefined') {
-      return {
-        get: async (k) => localStorage.getItem(k),
-        set: async (k, v) => { localStorage.setItem(k, v); },
-      };
+/* one device store for the phone and the browser (kv.ts) */
+const store = kv.canPersist
+  ? {
+      get: async (k: string) => kv.get(k),
+      set: async (k: string, v: string) => {
+        kv.set(k, v);
+      },
     }
-  } catch {
-    // no storage
-  }
-  return null;
-}
-const store = device();
+  : null;
 
 export const getPlan = () => current;
 
@@ -46,12 +35,38 @@ export function savePlan(plan: Plan) {
   current = plan;
   listeners.forEach((l) => l());
   store?.set(KEY, JSON.stringify(plan)).catch(() => undefined);
+  /*
+   * The date the plan started, kept beside it. Without it every session looks like
+   * week one, because there is no other way to know how far into the plan he is.
+   */
+  if (kv.get(STARTED_KEY) === null) kv.set(STARTED_KEY, String(Date.now()));
+}
+
+/** Epoch ms the current plan started, or null when there is none on this phone. */
+export function planStartedAt(): number | null {
+  const raw = kv.get(STARTED_KEY);
+  const n = raw === null ? NaN : Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/**
+ * Which week of the plan this is, counting the first seven days as week one.
+ *
+ * No plan on the phone means week one: that is the calibration week, and the
+ * conservative reading is the one to show rather than a number nobody set.
+ */
+export function planWeek(now: number = Date.now()): number {
+  const started = planStartedAt();
+  if (started === null) return 1;
+  const days = Math.floor((now - started) / 86_400_000);
+  return Math.max(1, Math.floor(days / 7) + 1);
 }
 
 export function clearPlan() {
   current = null;
   listeners.forEach((l) => l());
   store?.set(KEY, '').catch(() => undefined);
+  kv.remove(STARTED_KEY);
 }
 
 export function useGeneratedPlan(): Plan | null {

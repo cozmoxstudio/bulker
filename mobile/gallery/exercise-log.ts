@@ -12,6 +12,7 @@
  */
 
 export type LastSet = { weight: number; reps: number };
+import * as kv from './kv';
 
 const KEY = 'bulker.exlog.v1';
 
@@ -19,8 +20,7 @@ type Table = Record<string, LastSet>;
 
 function readAll(): Table {
   try {
-    if (typeof localStorage === 'undefined') return {};
-    const raw = localStorage.getItem(KEY);
+    const raw = kv.get(KEY);
     return raw ? (JSON.parse(raw) as Table) : {};
   } catch {
     return {};
@@ -34,23 +34,14 @@ export function lastSet(mediaId: string): LastSet | null {
 }
 
 export function saveLastSet(mediaId: string, set: LastSet) {
-  try {
-    const all = readAll();
-    all[mediaId] = set;
-    if (typeof localStorage !== 'undefined') localStorage.setItem(KEY, JSON.stringify(all));
-  } catch {
-    // a session-only value is better than a crash
-  }
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require
-    const mod = require('@react-native-async-storage/async-storage');
-    const store = mod?.default ?? mod;
-    const all = readAll();
-    all[mediaId] = set;
-    store?.setItem?.(KEY, JSON.stringify(all));
-  } catch {
-    // not in this build
-  }
+  /*
+   * One write, one store. This used to write to localStorage *and* AsyncStorage and
+   * read back only from localStorage, so on a phone every set was written somewhere
+   * nothing ever read.
+   */
+  const all = readAll();
+  all[mediaId] = set;
+  kv.set(KEY, JSON.stringify(all));
 }
 
 /**

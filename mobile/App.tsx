@@ -41,6 +41,7 @@ import { WorkoutScreen } from './gallery/workout';
 import { NutritionScreen } from './gallery/nutrition';
 import { clearAccountSkipped, loadAccountSkipped, loadProfile, saveAccountSkipped, saveProfile } from './gallery/persist';
 import { loadLang, useLang } from './gallery/lang';
+import { ready as storageReady } from './gallery/kv';
 import { ErrorBoundary } from './ErrorBoundary';
 
 // The screens are RTL-first; on a device that has never been told, RN lays text out
@@ -151,7 +152,12 @@ function Shell() {
 
   useEffect(() => {
     let alive = true;
-    loadProfile().then((saved) => {
+    /*
+     * The device is read before anything is decided: on a phone that read is async,
+     * and asking "is there a profile, is there a session" before it finishes answers
+     * "no" to both - a returning user would see the first-run form and the door.
+     */
+    storageReady.then(() => loadProfile()).then((saved) => {
       if (!alive) return;
       /*
        * A profile saved before the activity question existed has no answer for it,
@@ -199,6 +205,7 @@ function Shell() {
        * run and asks him to create the account. No network here, so no 2.5s of
        * blank screen while a dead connection times out.
        */
+      await storageReady;
       let account = { signedIn: false, email: null as string | null, signedOut: false };
       try {
         account = await storedAccount();

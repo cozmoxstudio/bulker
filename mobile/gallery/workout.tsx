@@ -6,7 +6,7 @@ import { useTabBarInset } from '../lib/theme/insets';
 import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, ProgressBar, PrimaryButton, SecondaryButton } from '../lib/index';
 import { num, formatInt, countUnit } from '../lib/i18n/format';
 import { Image } from 'react-native';
-import { todaySession, whyExercise } from './data';
+import { documentSessionFor, whyExercise } from './data';
 import { MuscleGlyph } from './muscle-glyph';
 import { exerciseArt } from './exercise-art';
 import { exerciseGifs } from './exercise-gifs';
@@ -36,9 +36,14 @@ import { t as tr, rirLabel } from '../lib/i18n/strings';
 export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
   const t = useTokens();
   const lang = useLang();
-  const session = todaySession;
-  const planChoice = usePlanChoice();
+  /*
+   * The session of the day, from the week he answered - this screen read
+   * `todaySession`, which was the first session of the document plan on every day
+   * of the week.
+   */
   const [profile] = useProfile();
+  const session = documentSessionFor(profile.trainingDays);
+  const planChoice = usePlanChoice();
   const done = useSetsToday();
   const tabBarInset = useTabBarInset();
   /* which exercise of the day is on screen; the buttons below walk this */

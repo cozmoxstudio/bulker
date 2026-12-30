@@ -24,10 +24,12 @@ import { Onboarding } from '../gallery/onboarding';
 import { AuthScreen } from '../gallery/auth';
 import { PlanPicker } from '../gallery/plan-pick';
 import { choosePlan, updateProfile, setExerciseSets } from '../gallery/store';
-import { todaySession } from '../gallery/data';
+import { documentSessionFor } from '../gallery/data';
 
 /* a phone that has answered أول تشغيل, picked a plan and logged a little */
 updateProfile({ name: 'محمد', age: 24, heightCm: 178, weightKg: 64.5, activity: 'moderate', daysAvailable: 4, trainingDays: [6, 0, 1, 2], trainingExperienceMonths: 3, sex: 'male', goalWeightKg: null } as never);
+/* the session the harness's phone trains today, from the same rule the app uses */
+const todaySession = documentSessionFor([6, 0, 1, 2]);
 choosePlan('upperLower');
 /* half of today's session is behind him: nine of the eighteen sets */
 [3, 3, 3].forEach((n, i) => {

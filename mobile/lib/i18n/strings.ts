@@ -174,6 +174,7 @@ export const strings = {
   'ex.sets': { ar: 'المجموعات', en: 'Sets' },
   'ex.setsSubtitle': { ar: 'الوزن وعدد التكرارات وكام تكرار سايب قبل ما تعجز، لكل مجموعة', en: 'Weight, reps and how many reps you had left, for every set' },
   'ex.calibration': { ar: 'تظبيط الأوزان', en: 'Calibration' },
+  'ex.week': { ar: 'الأسبوع {n}', en: 'Week {n}' },
   'ex.logged': { ar: 'المسجّل', en: 'Logged' },
   'ex.volume': { ar: 'إجمالي الوزن المرفوع', en: 'Total weight lifted' },
   'ex.avgRir': { ar: 'متوسط التكرارات اللي سايبها قبل العجز', en: 'Average reps left before you stop' },

@@ -20,6 +20,8 @@
  * eu-west-1 (Ireland). EXPO_PUBLIC_* wins so a build can point somewhere else
  * without editing code.
  */
+import * as kv from '../gallery/kv';
+
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? 'https://prtrgsgqmkhgzarabcne.supabase.co';
 const SUPABASE_ANON_KEY =
   process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? 'sb_publishable_FaLMKXe3et_QccXALq5Mug_A45AeDdq';
@@ -28,57 +30,24 @@ const SUPABASE_ANON_KEY =
 export const configured = () => SUPABASE_URL.length > 0 && SUPABASE_ANON_KEY.length > 0;
 
 /**
- * The same two stores the rest of the app uses.
+ * The same store the rest of the app uses (gallery/kv.ts).
  *
- * AsyncStorage on a phone, localStorage in the browser harness, and nothing at
- * all in a build that does not carry the native module. A missing store must not
- * crash the app; it only means the session cannot be kept.
+ * This file used to carry its own copy of the browser/native choice, which meant the
+ * session could be read here before the app's store had been read off the device -
+ * and a session that looks absent is a brand new anonymous user. One store, one read.
  */
-type Store = {
-  get: (key: string) => Promise<string | null>;
-  set: (key: string, value: string) => Promise<void>;
-  keys: () => Promise<string[]>;
-  remove: (key: string) => Promise<void>;
-};
-
-function nativeStore(): Store | null {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require
-    const mod = require('@react-native-async-storage/async-storage');
-    const s = mod?.default ?? mod;
-    if (s?.getItem && s?.setItem) {
-      return {
-        get: (k) => s.getItem(k),
-        set: (k, v) => s.setItem(k, v),
-        keys: async () => (await s.getAllKeys()) ?? [],
-        remove: (k) => s.removeItem(k),
-      };
+export const store: Store | null = kv.canPersist
+  ? {
+      get: async (key) => kv.get(key),
+      set: async (key, value) => {
+        kv.set(key, value);
+      },
+      keys: async () => kv.keys(),
+      remove: async (key) => {
+        kv.remove(key);
+      },
     }
-  } catch {
-    // not in this build
-  }
-  return null;
-}
-
-function webStore(): Store | null {
-  try {
-    if (typeof localStorage === 'undefined') return null;
-    return {
-      get: async (k) => localStorage.getItem(k),
-      set: async (k, v) => {
-        localStorage.setItem(k, v);
-      },
-      keys: async () => Object.keys(localStorage),
-      remove: async (k) => {
-        localStorage.removeItem(k);
-      },
-    };
-  } catch {
-    return null;
-  }
-}
-
-export const store: Store | null = nativeStore() ?? webStore();
+  : null;
 
 const SESSION_KEY = 'bulker.session.v1';
 
@@ -322,6 +291,12 @@ export async function linkedEmail(): Promise<string | null> {
 /** The signed-in session, signing in anonymously on first run. */
 export async function ensureSession(): Promise<Session | null> {
   if (!configured() || !store) return null;
+  /*
+   * On a phone the store is read once at launch. Reading a session before that read
+   * finishes looks exactly like a phone with no session - which would sign in a new
+   * anonymous user and leave the real rows on the server. Wait for the read.
+   */
+  await kv.ready;
   if (authDead) return null;
   if (current) return current;
   if (loading) return loading;
@@ -354,20 +329,78 @@ export async function ensureSession(): Promise<Session | null> {
   return result;
 }
 
+/**
+ * How long to wait before asking a busy server again.
+ *
+ * A refresh is a background call nobody is watching, so a short wait costs nothing
+ * and a 429 usually clears in under a second.
+ */
+const retryDelayMs = (res: Response): number => {
+  const header = Number(res.headers.get('retry-after'));
+  if (Number.isFinite(header) && header > 0) return Math.min(header * 1000, 2000);
+  return 500;
+};
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * A new access token, or null.
+ *
+ * The rule this function exists for: a failed refresh is not the same as a rejected
+ * refresh token. 400/401 means the session is gone and the device should say so;
+ * 429 and 5xx mean the project is busy or down, and deleting the session then would
+ * sign him out for the server's bad afternoon. Those keep the session, wait, and try
+ * once more; a network failure keeps it too.
+ */
 async function refresh(session: Session): Promise<Session | null> {
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
-    method: 'POST',
-    headers: headers(),
-    body: JSON.stringify({ refresh_token: session.refresh_token }),
-  });
-  if (!res.ok) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    let res: Response;
+    try {
+      res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ refresh_token: session.refresh_token }),
+      });
+    } catch {
+      // offline: not a verdict on the token, so the session stays for the next try
+      if (attempt === 0) {
+        await sleep(500);
+        continue;
+      }
+      return null;
+    }
+    if (res.ok) {
+      const next = toSession((await res.json()) as TokenResponse);
+      /*
+       * A refresh answers with tokens, not with the account. Rebuilding the session
+       * from it alone lost the address and the "permanent" flag - so after the first
+       * hour the app forgot which account it was signed in to and asked again. The
+       * device already knows; the response only replaces what it actually carries.
+       */
+      const merged: Session = {
+        ...next,
+        user_id: next.user_id || session.user_id,
+        permanent: next.permanent || session.permanent,
+        email: next.email ?? session.email,
+      };
+      await writeSession(merged);
+      return merged;
+    }
+    const transient = res.status === 429 || res.status >= 500;
+    if (transient) {
+      if (attempt === 0) {
+        await sleep(retryDelayMs(res));
+        continue;
+      }
+      // the project is still busy: keep the session, report no token this time
+      return null;
+    }
+    // 400/401/403: the refresh token itself is refused. That is the one case to forget it.
     authDead = true;
     await writeSession(null);
     return null;
   }
-  const next = toSession((await res.json()) as TokenResponse);
-  await writeSession(next);
-  return next;
+  return null;
 }
 
 /** A valid access token, refreshed when it is within a minute of expiring. */

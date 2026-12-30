@@ -1,7 +1,7 @@
 import React from 'react';
 import { useGeneratedPlan } from './plan-store';
 import type { Plan as EnginePlan, PlanDay as EngineDay, Exercise as EngineExercise } from './plan-engine';
-import { todaySession, weekDaysFor, todayIndex, type PlanDay, type PlanExercise } from './data';
+import { documentSessionFor, weekDaysFor, todayIndex, type PlanDay, type PlanExercise } from './data';
 import { exerciseNameAr, muscleArabic } from './plan-arabic';
 import { useProfile } from './store';
 
@@ -52,7 +52,7 @@ function toDay(day: EngineDay, i: number): PlanDay {
  */
 export function sessionForToday(plan: EnginePlan | null, trainingDays?: number[]) {
   if (!plan || !Array.isArray(plan.days) || plan.days.length === 0) {
-    return { session: todaySession, fromPlan: false as const };
+    return { session: documentSessionFor(trainingDays), fromPlan: false as const };
   }
   const days = plan.days.map(toDay);
   const week = weekDaysFor(trainingDays);

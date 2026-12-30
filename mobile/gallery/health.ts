@@ -21,8 +21,12 @@ type HealthConnectModule = {
   getGrantedPermissions: () => Promise<{ accessType: string; recordType: string }[]>;
   readRecords: (
     type: string,
-    options: { timeRangeFilter: { operator: 'between'; startTime: string; endTime: string } },
-  ) => Promise<{ records: any[] }>;
+    options: {
+      timeRangeFilter: { operator: 'between'; startTime: string; endTime: string };
+      /** Health Connect hands back at most one page; the token asks for the next. */
+      pageToken?: string;
+    },
+  ) => Promise<{ records: any[]; pageToken?: string }>;
 };
 
 function loadModule(): HealthConnectModule | null {
@@ -197,7 +201,7 @@ export async function readStepsWeek(days: number): Promise<(number | null)[]> {
       start.setHours(0, 0, 0, 0);
       const end = new Date(start);
       end.setHours(23, 59, 59, 999);
-      const { records } = await hc.readRecords('Steps', {
+      const records = await readPages(hc, 'Steps', {
         timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: end.toISOString() },
       });
       if (!Array.isArray(records) || records.length === 0) {
@@ -229,7 +233,7 @@ export async function readTodayStepsBoth(): Promise<StepsReading | null> {
   try {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
-    const { records } = await hc.readRecords('Steps', {
+    const records = await readPages(hc, 'Steps', {
       timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: new Date().toISOString() },
     });
     if (!Array.isArray(records)) return null;
@@ -252,7 +256,7 @@ export async function readTodayBuckets(): Promise<number[] | null> {
   try {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
-    const { records } = await hc.readRecords('Steps', {
+    const records = await readPages(hc, 'Steps', {
       timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: new Date().toISOString() },
     });
     if (!Array.isArray(records)) return null;
@@ -299,25 +303,69 @@ const daysAgo = (days: number) => {
   return d;
 };
 
+/** One read can come back truncated: Health Connect returns a page and a token for the rest. */
+const MAX_PAGES = 50;
+
+/**
+ * Every record for one type, page by page.
+ *
+ * Health Connect answers with one page and a `pageToken` when there is more. Reading
+ * the first page and stopping is why a long day of steps, a month of weigh-ins or a
+ * night of heart-rate samples came back short: the numbers were real, they were just
+ * the first thousand records of a longer list.
+ */
+async function readPages(
+  hc: HealthConnectModule,
+  type: HealthType,
+  options: { timeRangeFilter: { operator: 'between'; startTime: string; endTime: string } },
+): Promise<any[]> {
+  const out: any[] = [];
+  let token: string | undefined;
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const result = await hc.readRecords(type, token ? { ...options, pageToken: token } : options);
+    const records = Array.isArray(result?.records) ? result.records : [];
+    out.push(...records);
+    token = result?.pageToken;
+    if (!token || records.length === 0) break;
+  }
+  return out;
+}
+
 /** Raw records for one type, or null when the read could not happen. */
 async function readRaw(type: HealthType, start: Date, end: Date = new Date()): Promise<any[] | null> {
   const hc = loadModule();
   if (!hc) return null;
   try {
-    const { records } = await hc.readRecords(type, {
+    return await readPages(hc, type, {
       timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: end.toISOString() },
     });
-    return Array.isArray(records) ? records : [];
   } catch {
     return null;
   }
 }
 
-/** Health Connect reports volume in one of three units; the app counts millilitres. */
-function millilitres(volume: { unit?: string; value?: number } | undefined): number {
-  const value = Number(volume?.value);
+/**
+ * Millilitres out of a Health Connect volume.
+ *
+ * A volume record carries every unit of the same amount at once
+ * (`inMilliliters`, `inLiters`, `inFluidOuncesUS`, `inCups`), not one value with a
+ * unit name. Reading `volume.value` off that shape gave NaN, which this returned as
+ * 0 - so today's water was always zero however much was logged. Millilitres first,
+ * then the other units, and a `{unit, value}` shape last for anything that sends one.
+ */
+function millilitres(volume: any): number {
+  if (!volume || typeof volume !== 'object') return 0;
+  const ml = Number(volume.inMilliliters);
+  if (Number.isFinite(ml)) return ml;
+  const liters = Number(volume.inLiters);
+  if (Number.isFinite(liters)) return liters * 1000;
+  const ounces = Number(volume.inFluidOuncesUS ?? volume.inFluidOunces);
+  if (Number.isFinite(ounces)) return ounces * 29.5735;
+  const cups = Number(volume.inCups);
+  if (Number.isFinite(cups)) return cups * 240;
+  const value = Number(volume.value);
   if (!Number.isFinite(value)) return 0;
-  switch (volume?.unit) {
+  switch (volume.unit) {
     case 'liters':
       return value * 1000;
     case 'fluidOunces':
