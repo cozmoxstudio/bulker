@@ -40,10 +40,10 @@ import { useStepsWeek, seriesFromLog } from './measure';
  * the taller band shows him from the head to below the hips; FACE_Y is where the
  * face actually sits in this file (38.6% of the height), not a guess.
  */
-const HERO_H = 240;
+const HERO_H = 176;
 /* 420 is the band on a normal phone; on a short screen it takes 62% of the
    height instead, so the greeting and the first card are still above the bar. */
-const HERO_H_MAX_RATIO = 0.38;
+const HERO_H_MAX_RATIO = 0.30;
 const HERO_SCALE = 1;
 const HERO_W = Math.round(390 * HERO_SCALE);
 const HERO_IMG_H = Math.round(HERO_W * (2080 / 1170));
@@ -752,15 +752,17 @@ export function Home({
               </Defs>
               <Rect x="0" y="0" width="100%" height="100%" fill="url(#homeScrimTop)" />
               <Rect x="0" y="0" width="100%" height="100%" fill="url(#homeScrimBottom)" />
+              {/* the photo is a bed for the greeting and the figures, not the subject */}
+              <Rect x="0" y="0" width="100%" height="100%" fill={t.color.canvas} fillOpacity="0.46" />
             </Svg>
           </View>
-          <View style={{ flex: 1, paddingTop: 52, paddingHorizontal: 18 }}>
+          <View style={{ flex: 1, paddingTop: 46, paddingHorizontal: 18 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Logo />
               <TopControls onOpenProfile={() => go?.('profile')} />
             </View>
             <View style={{ flex: 1 }} />
-            <View style={{ gap: 2, marginBottom: 24 }}>
+            <View style={{ gap: 2, marginBottom: 32 }}>
               {/*
                 The greeting is his, and the day's state is its own line. The name is
                 the one he typed at first run; with no name the greeting stands alone
@@ -776,7 +778,7 @@ export function Home({
           </View>
         </View>
 
-        <View style={{ paddingHorizontal: 16, marginTop: -26, gap: 12 }}>
+        <View style={{ paddingHorizontal: 16, marginTop: -18, gap: 12 }}>
           <ActivityCard rest={rest} waterMl={waterMl} />
           {/* One number per tracker, four of them side by side: the day's figures
               read as a grid instead of four full-width cards stacked. */}

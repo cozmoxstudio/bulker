@@ -20,7 +20,7 @@ export const color = {
   canvas: '#101216',
   surface: '#1E232B',
   surfaceRaised: '#272E37',
-  surfaceSunken: '#0C0E11',
+  surfaceSunken: '#161A21',
   surfaceGlass: 'rgba(30, 35, 43, 0.72)',
 
   line: '#2C333D',

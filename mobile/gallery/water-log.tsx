@@ -97,7 +97,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
       </View>
 
       {/* the day so far */}
-      <GlassPanel padding="lg" intensity={55} style={{ marginTop: 12 }}>
+      <GlassPanel padding="lg" intensity={55} style={{ marginTop: 6 }}>
         <View style={{ gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <SloshGauge
@@ -116,7 +116,7 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
               label={tr(lang, 'water.level')}
               unit="%"
             />
-            <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flex: 1, gap: 6, alignSelf: 'stretch', justifyContent: 'center' }}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
                 <Num size={t.type.num}>{total === 0 ? '0' : dec(total / 1000, Number.isInteger(total / 100) ? 1 : 2)}</Num>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
@@ -134,6 +134,11 @@ export function WaterLog({ onBack }: { onBack?: () => void } = {}) {
                 {lang === 'ar' ? <Num size={11} color={t.color.textMuted}>{int(SEGMENTS)}</Num> : null}
                 {lang === 'ar' ? ' أجزاء' : tr(lang, 'water.glasses')}
               </Text>
+              {/* the same level as the cup, as a line: the figure has a bar under it
+                  instead of a stretch of empty card */}
+              <View style={{ height: 6, borderRadius: 3, backgroundColor: t.color.line, overflow: 'hidden', marginTop: 6 }}>
+                <View style={{ width: `${Math.max(0, Math.min(100, level))}%`, minWidth: total > 0 ? 4 : 0, height: '100%', borderRadius: 3, backgroundColor: t.color.accent }} />
+              </View>
             </View>
           </View>
 
