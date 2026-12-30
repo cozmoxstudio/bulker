@@ -156,16 +156,28 @@ function DayHero() {
   const [profile] = useProfile();
   const targets = computeTargets(profile);
   const eaten = mealTotals(useMeals()).kcal;
-  const left = target(eaten, targets.kcal);
+  const percent = Math.round(Math.min(1, eaten / targets.kcal) * 100);
   return (
     <View style={{ paddingHorizontal: 20, gap: 14 }}>
       <View style={{ gap: 2 }}>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, letterSpacing: 0.2 }}>
-          {countUnit(lang, left, 'kcalLeft')}
+          {tr(lang, 'home.kcalToday')}
         </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-          <Num size={t.type.numHero} style={{ fontWeight: '700' }}>{int(left)}</Num>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'unit.kcal')}</Text>
+        {/* What he has eaten today out of today's target - the tile below owns what
+            is left, so the two figures on this screen never repeat - and the same
+            share as a small ring, right beside it. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Num size={t.type.numHero} style={{ fontWeight: '700' }}>{int(eaten)}</Num>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
+            {`${tr(lang, 'unit.of')} `}
+            <Num size={t.type.caption} color={t.color.textMuted}>{int(targets.kcal)}</Num>
+          </Text>
+          <View style={{ width: 40, height: 40 }}>
+            <ProgressRing percent={percent} size={40} stroke={3} showValue={false} />
+            <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
+              <Num size={t.type.microSm}>{`${percent}%`}</Num>
+            </View>
+          </View>
         </View>
       </View>
       <Track value={eaten / targets.kcal} />
@@ -173,11 +185,6 @@ function DayHero() {
       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'home.targetsNote')}</Text>
     </View>
   );
-}
-
-/** 2,550 - eaten, never below zero. */
-function target(eaten: number, goal: number) {
-  return Math.max(0, goal - eaten);
 }
 
 /** One figure in the day strip: the label above, the reading, the bar under it. */
@@ -203,7 +210,6 @@ function DayStrip({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   const t = useTokens();
   const lang = useLang();
   const [profile] = useProfile();
-  const targets = computeTargets(profile);
   const waterTarget = waterTargetFor(profile);
   const planChoice = usePlanChoice();
   const sets = useSetsToday();
@@ -213,23 +219,11 @@ function DayStrip({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   const steps = useStepsWeek();
   const stepsToday = steps.slots[steps.slots.length - 1]?.value ?? null;
   const bestSteps = steps.slots.reduce<number | null>((best, s2) => (s2.value !== null && (best === null || s2.value > best) ? s2.value : best), null);
-  const eatenKcal = mealTotals(useMeals()).kcal;
-  const percent = Math.round(Math.min(1, eatenKcal / targets.kcal) * 100);
   const dim = { fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim } as const;
   const small = { fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim } as const;
 
   return (
-    <View style={{ flexDirection: 'row', gap: 14, paddingHorizontal: 20, alignItems: 'flex-start' }}>
-      {/* The share of the day's calories eaten: a small indicator, not a gauge. */}
-      <View style={{ gap: 6 }}>
-        <Text numberOfLines={1} style={small}>{tr(lang, 'home.kcalToday')}</Text>
-        <View style={{ width: 34, height: 34 }}>
-          <ProgressRing percent={percent} size={34} stroke={3} showValue={false} />
-          <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
-            <Num size={t.type.microSm}>{`${percent}%`}</Num>
-          </View>
-        </View>
-      </View>
+    <View style={{ flexDirection: 'row', gap: 22, paddingHorizontal: 20, alignItems: 'flex-start' }}>
       <StripCell label={tr(lang, 'home.training')} ratio={rest || planChoice === null ? null : doneSets / totalSets}>
         {rest ? (
           <Text style={dim}>{tr(lang, 'home.rest')}</Text>
