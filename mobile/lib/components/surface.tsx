@@ -581,16 +581,33 @@ export function GlassTabBar({
                 accessibilityState={{ selected: on }}
                 style={{
                   flex: 1,
-                  height: 48,
+                  height: 56,
                   borderRadius: t.radius.lg,
                   alignItems: 'center',
                   justifyContent: 'center',
+                  gap: 3,
                   backgroundColor: on ? t.color.accentSoft : 'transparent',
                   borderWidth: on ? t.border.hair : 0,
                   borderColor: on ? t.color.accentLine : 'transparent',
                 }}
               >
                 {it.icon}
+                {/*
+                  The design names the tabs. The label is the tab's own text, not a
+                  second element: it was already the accessibility label, and now it
+                  is on the bar too, in the accent colour when the tab is active.
+                */}
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    fontFamily: on ? t.fonts.bodySemibold : t.fonts.body,
+                    fontSize: t.type.microSm,
+                    lineHeight: 12,
+                    color: on ? t.color.accent : t.color.textMuted,
+                  }}
+                >
+                  {it.label}
+                </Text>
               </Pressable>
             );
           })}

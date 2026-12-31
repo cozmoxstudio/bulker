@@ -35,6 +35,26 @@ if (new URLSearchParams(location.search).get('empty') === '1') {
   choosePlan(null as never);
 }
 
+/*
+ * ?steps=1 puts a week of step counts on the harness's Health Connect shim so the
+ * ring can be seen at all. It is a fixture of this file and nothing else: the app
+ * never reads this global, and on a phone the numbers come from Health Connect.
+ */
+if (new URLSearchParams(location.search).get('steps') === '1') {
+  const week = [6120, 7430, 5210, 9180, 4380, 10340, 7215];
+  const days: Record<string, number> = {};
+  for (let i = 6; i >= 0; i -= 1) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+    days[key] = week[6 - i];
+  }
+  (globalThis as unknown as { __BULKER_HEALTH__?: unknown }).__BULKER_HEALTH__ = {
+    days,
+    hours: [40, 120, 780, 1420, 1980, 1240, 610, 520, 410, 95, 0, 0],
+  };
+}
+
 const screens: Record<string, React.ReactElement> = {
   plan: <PlanScreen />,
   profile: <ProfileScreen />,

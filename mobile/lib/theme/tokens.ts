@@ -199,7 +199,7 @@ export const size = {
   controlMd: 48,
   controlLg: 48,
   controlXl: 56,
-  tabBar: 64,
+  tabBar: 72,
   navBar: 56,
   avatarSm: 28,
   avatarMd: 40,

@@ -110,7 +110,6 @@ function Shell() {
   /* The shell's bar carries the same fifth action Home's does, so the bar keeps
      one shape and the app's main action does not vanish on three of four tabs. */
   const [shellProfile] = useProfile();
-  const restDay = !trainsToday(shellProfile.trainingDays);
   useEffect(() => {
     loadLang();
   }, []);
@@ -412,23 +411,23 @@ function Shell() {
             ) : null}
             {/* The tab bar belongs to the shell, not to Home: it has to stay on
                 every one of the four tabs, which is exactly what was missing. */}
-            {screen !== 'home' && (screen === 'plan' || screen === 'steps' || screen === 'profile') ? (
+            {screen !== 'home' && (screen === 'plan' || screen === 'nutrition' || screen === 'steps' || screen === 'profile') ? (
               <View style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom }}>
+                {/*
+                  The five tabs the design names. Four of them already have a screen:
+                  تمارين is the plan tab, قائمة is التغذية, تقدم is الخطوات until the
+                  progress screen is built, شخصي is the account. Nothing became
+                  unreachable when the bar changed shape.
+                */}
                 <GlassTabBar
-                  active={screen === 'plan' ? 1 : screen === 'steps' ? 2 : 3}
+                  active={screen === 'plan' ? 1 : screen === 'nutrition' ? 2 : screen === 'steps' ? 3 : 4}
                   items={[
-                    { label: tr(lang, 'tab.home'), icon: <HouseIcon size={22} color={t.color.textMuted} />, onPress: () => go('home') },
-                    { label: tr(lang, 'tab.plan'), icon: <ClipboardIcon size={22} color={screen === 'plan' ? t.color.accent : t.color.textMuted} />, onPress: () => go('plan') },
-                    { label: tr(lang, 'tab.steps'), icon: <TrendIcon size={22} color={screen === 'steps' ? t.color.accent : t.color.textMuted} />, onPress: () => go('steps') },
-                    { label: tr(lang, 'tab.profile'), icon: <PersonIcon size={22} color={screen === 'profile' ? t.color.accent : t.color.textMuted} />, onPress: () => go('profile') },
+                    { label: tr(lang, 'tab.home'), icon: <HouseIcon size={22} strokeWidth={2} color={t.color.textMuted} />, onPress: () => go('home') },
+                    { label: tr(lang, 'tab.plan'), icon: <DumbbellIcon size={22} strokeWidth={2} color={screen === 'plan' ? t.color.accent : t.color.textMuted} />, onPress: () => go('plan') },
+                    { label: tr(lang, 'tab.food'), icon: <ClipboardIcon size={22} strokeWidth={2} color={screen === 'nutrition' ? t.color.accent : t.color.textMuted} />, onPress: () => go('nutrition') },
+                    { label: tr(lang, 'tab.steps'), icon: <TrendIcon size={22} strokeWidth={2} color={screen === 'steps' ? t.color.accent : t.color.textMuted} />, onPress: () => go('steps') },
+                    { label: tr(lang, 'tab.profile'), icon: <PersonIcon size={22} strokeWidth={2} color={screen === 'profile' ? t.color.accent : t.color.textMuted} />, onPress: () => go('profile') },
                   ]}
-                  fab={{
-                    label: restDay ? tr(lang, 'fab.logActivity') : tr(lang, 'fab.start'),
-                    icon: <DumbbellIcon size={22} color={t.color.text} />,
-                    onPress: () => go(restDay ? 'plan' : 'workout'),
-                    tone: 'neutral',
-                  }}
-                  fabInline
                 />
               </View>
             ) : null}
