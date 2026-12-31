@@ -13,7 +13,7 @@
  * later for another reason does not jump to a field nobody asked for.
  */
 
-export type FocusTarget = 'weight';
+export type FocusTarget = 'weight' | 'stepsGoal' | 'weightGoal';
 
 let pending: FocusTarget | null = null;
 

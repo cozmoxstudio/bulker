@@ -25,6 +25,8 @@ export type PersistedProfile = {
   trainingDays?: number[];
   /** Absent or null when he did not set a goal. */
   goalWeightKg?: number | null;
+  /** His weight on the day he set the goal: the bar is measured from here, not from today. */
+  startWeightKg?: number | null;
   onboarded: boolean;
 };
 
@@ -88,6 +90,7 @@ export async function loadProfile(): Promise<PersistedProfile | null> {
       sex: parsed.sex === 'male' || parsed.sex === 'female' ? parsed.sex : undefined,
       trainingDays: Array.isArray(parsed.trainingDays) ? parsed.trainingDays.filter((d: unknown) => typeof d === 'number') : undefined,
       goalWeightKg: typeof parsed.goalWeightKg === 'number' ? parsed.goalWeightKg : null,
+      startWeightKg: typeof parsed.startWeightKg === 'number' ? parsed.startWeightKg : null,
       onboarded: Boolean(parsed.onboarded),
     };
   } catch {

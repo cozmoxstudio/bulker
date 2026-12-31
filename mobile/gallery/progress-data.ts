@@ -99,6 +99,46 @@ const summarise = (
 };
 
 /**
+ * The average of the last `days` days of steps, for the goal suggestion in شخصي.
+ *
+ * Only days that carry a reading count: a day the phone did not measure is not a
+ * zero-steps day, and averaging it in would quietly talk him into a smaller goal.
+ */
+export function useStepsAverage(days: number): { avg: number | null; status: SeriesStatus } {
+  const [state, setState] = React.useState<{ avg: number | null; status: SeriesStatus }>({ avg: null, status: 'loading' });
+  React.useEffect(() => {
+    let alive = true;
+    (async () => {
+      setState({ avg: null, status: 'loading' });
+      const st = await healthStatus();
+      if (!alive) return;
+      if (st !== 'granted') {
+        setState({ avg: null, status: st });
+        return;
+      }
+      const end = endOfDay(new Date());
+      const start = startOfDay(new Date());
+      start.setDate(start.getDate() - (days - 1));
+      const byDay = await readStepsGrouped(start, end, 'day');
+      if (!alive) return;
+      if (byDay === null) {
+        setState({ avg: null, status: 'error' });
+        return;
+      }
+      const values = Object.values(byDay).filter((v): v is number => typeof v === 'number' && v > 0);
+      setState({
+        avg: values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null,
+        status: 'granted',
+      });
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [days]);
+  return state;
+}
+
+/**
  * Steps, bucketed for the range the person picked.
  *
  * week  - seven days, one read each, the same read the steps screen does;

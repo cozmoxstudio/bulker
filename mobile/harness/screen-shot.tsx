@@ -21,7 +21,10 @@ import { Home } from '../gallery/home';
 import { NutritionScreen } from '../gallery/nutrition';
 import { ProgressScreen } from '../gallery/progress';
 import { GlassTabBar, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon } from '../lib/index';
-import { choosePlan, logWater, resetProfile, updateProfile } from '../gallery/store';
+import { choosePlan, getProfile, logWater, reloadFromStorage, resetProfile, updateProfile } from '../gallery/store';
+import { setStepsGoal } from '../gallery/goals';
+import { addWeighIn } from '../gallery/logs';
+import { set as kvSet } from '../gallery/kv';
 
 /* the state a phone is in after أول تشغيل and picking a plan */
 updateProfile({ name: 'محمد', age: 24, heightCm: 178, weightKg: 64.5, activity: 'moderate', daysAvailable: 4, trainingDays: [6, 0, 1, 2], trainingExperienceMonths: 3, sex: 'male', goalWeightKg: null } as never);
@@ -105,6 +108,39 @@ if (hist) {
       kcalEaten: 1980,
     },
   };
+}
+
+/*
+ * ?goal=10800 opens the step goal with that number, the state شخصي produces when he
+ * accepts the suggestion; ?wgoal=72 sets a weight goal, which stores the weight he is
+ * on today as the starting weight. Fixtures of this file only.
+ */
+const goalParam = Number(new URLSearchParams(location.search).get('goal') ?? '0');
+if (goalParam > 0) setStepsGoal({ enabled: true, value: goalParam });
+const wGoalParam = Number(new URLSearchParams(location.search).get('wgoal') ?? '0');
+if (wGoalParam > 0) {
+  const now = getProfile();
+  updateProfile({ goalWeightKg: wGoalParam, startWeightKg: now.weightKg });
+}
+
+/*
+ * ?weigh=1 writes three weigh-ins over the last month on the app's own log, so the
+ * weight card can show the date of the reading and the change. Fixture of this file.
+ */
+if (new URLSearchParams(location.search).get('weigh') === '1') {
+  /*
+   * The weight chart reads the store's own day series, which is hydrated from this key
+   * at launch, so the fixture is written before the launch read rather than after it.
+   */
+  const weight: Record<string, number> = {};
+  const now = new Date();
+  for (const [back, kg] of [[29, 65.8], [14, 65.1], [1, 64.5]] as const) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - back);
+    weight[`${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`] = kg;
+  }
+  kvSet('bulker.history.v1', JSON.stringify({ water: {}, weight, sets: {} }));
+  reloadFromStorage();
 }
 
 const screens: Record<string, React.ReactElement> = {

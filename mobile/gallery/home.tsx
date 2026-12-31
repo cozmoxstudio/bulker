@@ -11,6 +11,7 @@ import { todayIndex, waterCupMl, computeTargets } from './data';
 import { useLang } from './lang';
 import { useTodaySession } from './plan-source';
 import { requestFocus } from './focus';
+import { monthLabel } from './progress-data';
 import { t as tr } from '../lib/i18n/strings';
 import {
   useProfile, waterTargetFor, useMeals, mealTotals, useWater, waterMlTotal, logWater, useSetsToday,
@@ -376,12 +377,14 @@ function SessionCard({ rest, onStart }: { rest: boolean; onStart?: () => void })
 }
 
 /** Steps: today against the stored target, with the week under it. */
-function StepsCard({ steps, onPress }: { steps: Series; onPress?: () => void }) {
+function StepsCard({ steps, onPress, onGoal }: { steps: Series; onPress?: () => void; onGoal?: () => void }) {
   const t = useTokens();
   const lang = useLang();
   const goal = useStepsGoal();
+  /* a closed goal prints no target at all: no «من ١٠٬٠٠٠», no remaining chip */
+  const goalValue = goal.enabled ? goal.value : null;
   const today = steps.slots[steps.slots.length - 1]?.value ?? null;
-  const left = Math.max(0, goal - (today ?? 0));
+  const left = goalValue === null ? 0 : Math.max(0, goalValue - (today ?? 0));
   const caption = { fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim } as const;
   return (
     <Pressable testID="home-steps" accessibilityRole="button" onPress={onPress} style={{ flex: 1 }}>
@@ -410,7 +413,9 @@ function StepsCard({ steps, onPress }: { steps: Series; onPress?: () => void }) 
             <>
               <View style={{ gap: 1 }}>
                 <Num size={t.type.title}>{int(today)}</Num>
-                <Text numberOfLines={1} style={caption}>{tr(lang, 'home.goalFrom', { n: int(goal) })}</Text>
+                {goalValue === null ? null : (
+                  <Text numberOfLines={1} style={caption}>{tr(lang, 'home.goalFrom', { n: int(goalValue) })}</Text>
+                )}
               </View>
               <BarStrip
                 values={steps.slots.map((s) => s.value ?? 0)}
@@ -419,7 +424,13 @@ function StepsCard({ steps, onPress }: { steps: Series; onPress?: () => void }) 
                 printToday={false}
                 labels={steps.slots.map((s) => s.label)}
               />
-              <Chip testID="home-steps-left">{tr(lang, 'home.leftChip', { n: int(left) })}</Chip>
+              {goalValue === null ? (
+                <Pressable testID="home-steps-enable-goal" accessibilityRole="button" onPress={onGoal}>
+                  <Chip testID="home-steps-enable">{tr(lang, 'home.enableGoal')}</Chip>
+                </Pressable>
+              ) : (
+                <Chip testID="home-steps-left">{tr(lang, 'home.leftChip', { n: int(left) })}</Chip>
+              )}
             </>
           )}
         </View>
@@ -518,6 +529,11 @@ function WeightCard({ onPress }: { onPress?: () => void }) {
    */
   const goal = profile.goalWeightKg;
   const start = profile.startWeightKg ?? profile.weightKg;
+  /* the date of the reading the number comes from, so the card is a measurement, not a mood */
+  const lastKey = entries.length ? entries[entries.length - 1][0] : null;
+  const lastLabel = lastKey
+    ? `${Number(lastKey.slice(8, 10))} ${monthLabel(lang, Number(lastKey.slice(5, 7)) - 1)}`
+    : null;
   const progress = goal === null || goal === start ? null : Math.max(0, Math.min(1, (latest - start) / (goal - start)));
   return (
     <Pressable testID="home-weight" accessibilityRole="button" onPress={onPress} style={{ flex: 1 }}>
@@ -530,17 +546,33 @@ function WeightCard({ onPress }: { onPress?: () => void }) {
             <Num size={t.type.title}>{dec(latest, 1)}</Num>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
           </View>
+          {progress === null && lastLabel ? (
+            <Text numberOfLines={1} style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, textAlign: 'right' }}>
+              {tr(lang, 'home.lastWeighed', { d: lastLabel })}
+            </Text>
+          ) : null}
+          {progress === null && monthDelta !== null ? (
+            <Text numberOfLines={1} style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textMuted, textAlign: 'right' }}>
+              {tr(lang, 'home.weightChange', { v: `\u2066${monthDelta < 0 ? '−' : '+'}${dec(Math.abs(monthDelta), 1)}\u2069` })}
+            </Text>
+          ) : null}
           {progress === null ? null : (
-            <View style={{ height: 4, borderRadius: 2, backgroundColor: TRACK, overflow: 'hidden' }}>
-              <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.round(progress * 100)}%`, backgroundColor: t.color.accent }} />
-            </View>
+            <>
+              {/* the bar is the road between the two numbers printed under it, nothing else */}
+              <View style={{ height: 4, borderRadius: 2, backgroundColor: TRACK, overflow: 'hidden' }}>
+                <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.round(progress * 100)}%`, backgroundColor: t.color.accent }} />
+              </View>
+              <Text numberOfLines={1} style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, textAlign: 'right' }}>
+                {tr(lang, 'home.goalLine', { a: dec(start, 1), b: dec(goal as number, 1) })}
+              </Text>
+            </>
           )}
           <Chip testID="home-weight-month">
             {progress === null
               ? tr(lang, 'home.setGoal')
-              : monthDelta === null
-                ? tr(lang, 'home.goalWeight', { n: dec(goal as number, 1) })
-                : tr(lang, 'home.weightMonth', { v: `${monthDelta >= 0 ? '+' : ''}${dec(monthDelta, 1)}` })}
+              : Math.abs((goal as number) - latest) < 0.05
+                ? tr(lang, 'home.goalReached')
+                : tr(lang, 'home.weightLeft', { v: dec(Math.abs((goal as number) - latest), 1) })}
           </Chip>
         </View>
       </Card>
@@ -649,7 +681,15 @@ export function Home({
 
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <CaloriesCard onPress={() => go?.('nutrition')} />
-              <StepsCard steps={steps} onPress={() => go?.('steps')} />
+              <StepsCard
+                steps={steps}
+                onPress={() => go?.('steps')}
+                onGoal={() => {
+                  /* the goal lives in شخصي, closed by default: this only opens the field */
+                  requestFocus('stepsGoal');
+                  go?.('profile');
+                }}
+              />
             </View>
 
             <View style={{ flexDirection: 'row', gap: 10 }}>

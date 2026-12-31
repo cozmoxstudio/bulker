@@ -2,13 +2,15 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
-import { GlassPanel, PrimaryButton, GhostButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow, GlassChip } from '../lib/index';
+import { GlassPanel, PrimaryButton, GhostButton, SecondaryButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow, GlassChip } from '../lib/index';
 import { num, formatInt, countUnit } from '../lib/i18n/format';
 import { computeTargets, computeBmr, computeTdee, computeWater } from './data';
 import { useProfile, waterTargetFor, subscribeWater } from './store';
 import { MeasurePanel } from './measure-panel';
 import { saveProfile } from './persist';
 import { consumeFocus } from './focus';
+import { useStepsGoal, setStepsGoal, suggestStepsGoal } from './goals';
+import { useStepsAverage } from './progress-data';
 import { useLang, setLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
 import { bmiOf, bmiBand } from './onboarding';
@@ -40,18 +42,36 @@ export function ProfileScreen({
   const tabBarInset = useTabBarInset();
   /* The home weight card asked for the weight field before navigating; the request is read once. */
   const [focusWeight, setFocusWeight] = React.useState(false);
+  const [focusStepsGoal, setFocusStepsGoal] = React.useState(false);
   React.useEffect(() => { if (consumeFocus('weight')) setFocusWeight(true); }, []);
   const scrollRef = React.useRef<ScrollView | null>(null);
   /* The panel's y arrives from onLayout, after the first effect would have run, so it is state:
      the scroll re-runs once the layout is known. */
   const [panelY, setPanelY] = React.useState(0);
+  const [goalsY, setGoalsY] = React.useState(0);
   React.useEffect(() => {
     if (!focusWeight || !panelY) return undefined;
     const id = setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, panelY - 24), animated: false }), 80);
     return () => clearTimeout(id);
   }, [focusWeight, panelY]);
+  /* «فعّل هدفك» on Home parks a request for the goals panel, the same way the weight card does */
+  React.useEffect(() => {
+    if (!focusStepsGoal || !goalsY) return undefined;
+    const id = setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, goalsY - 24), animated: false }), 80);
+    return () => clearTimeout(id);
+  }, [focusStepsGoal, goalsY]);
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(profile);
+  /* the two goals: both closed by default, both edited here and nowhere else */
+  const stepsGoal = useStepsGoal();
+  const stepsAverage = useStepsAverage(30);
+  const suggestion = suggestStepsGoal(stepsAverage.avg);
+  const [stepsDraft, setStepsDraft] = React.useState<number | null>(null);
+  const [weightDraft, setWeightDraft] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    if (consumeFocus('stepsGoal')) setFocusStepsGoal(true);
+    if (consumeFocus('weightGoal')) setFocusWeight(true);
+  }, []);
   /* the reminders live on the phone, so the switches read their state from there */
   const [notify, setNotify] = React.useState<NotifySettings>(defaultNotifySettings);
   const [permission, setPermission] = React.useState<PermissionState>('undetermined');
@@ -117,6 +137,7 @@ export function ProfileScreen({
       trainingExperienceMonths: draft.trainingExperienceMonths,
       sex: draft.sex,
       goalWeightKg: draft.goalWeightKg ?? null,
+      startWeightKg: draft.startWeightKg ?? profile.startWeightKg,
       onboarded: true,
     });
     setEditing(false);
@@ -191,6 +212,127 @@ export function ProfileScreen({
           </View>
         </GlassPanel>
       )}
+
+      {/*
+        The two goals. Neither exists until he makes it: the step goal starts closed and
+        the only number offered is his own 30-day average plus a tenth, and the weight bar
+        is measured from the weight he was on the day he set the goal - not from today,
+        which would show a full bar on the first day.
+      */}
+      <View onLayout={(e: any) => setGoalsY(e?.nativeEvent?.layout?.y ?? 0)}>
+      <GlassPanel padding="lg" intensity={45}>
+        <View style={{ gap: 10 }}>
+          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{tr(lang, 'goals.title')}</Text>
+
+          <InfoRow
+            label={tr(lang, 'goals.steps')}
+            value={stepsGoal.enabled && stepsGoal.value !== null ? `${formatInt(stepsGoal.value)} ${tr(lang, 'progress.step')}` : tr(lang, 'goals.closed')}
+          />
+          {stepsGoal.enabled ? (
+            <SecondaryButton testID="goals-steps-close" size="sm" label={tr(lang, 'goals.close')} onPress={() => setStepsGoal(null)} />
+          ) : (
+            <>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
+                {tr(lang, 'goals.stepsNote')}
+              </Text>
+              {suggestion === null ? (
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
+                  {tr(lang, 'goals.noSuggestion')}
+                </Text>
+              ) : (
+                <PrimaryButton
+                  testID="goals-steps-suggest"
+                  label={tr(lang, 'goals.useSuggestion', { n: formatInt(suggestion) })}
+                  onPress={() => setStepsGoal({ enabled: true, value: suggestion })}
+                />
+              )}
+              <View style={{ gap: 6 }}>
+                <FieldLabel>{tr(lang, 'goals.manual')}</FieldLabel>
+                <NumberField value={stepsDraft ?? suggestion ?? 0} onChange={(n) => setStepsDraft(n)} min={500} max={60000} step={500} suffix={tr(lang, 'progress.step')} />
+                <SecondaryButton
+                  testID="goals-steps-enable"
+                  size="sm"
+                  disabled={!((stepsDraft ?? suggestion ?? 0) > 0)}
+                  label={tr(lang, 'goals.enable')}
+                  onPress={() => {
+                    const value = stepsDraft ?? suggestion;
+                    if (value !== null && value > 0) setStepsGoal({ enabled: true, value });
+                  }}
+                />
+              </View>
+            </>
+          )}
+
+          <View style={{ height: 1, backgroundColor: t.color.line, marginVertical: 2 }} />
+
+          <InfoRow
+            label={tr(lang, 'goals.weight')}
+            value={profile.goalWeightKg === null ? tr(lang, 'goals.closed') : `${num(profile.goalWeightKg.toFixed(1))} ${tr(lang, 'unit.kg')}`}
+          />
+          {profile.goalWeightKg === null ? (
+            <>
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
+                {tr(lang, 'goals.noWeight')}
+              </Text>
+              <View style={{ gap: 6 }}>
+                <FieldLabel>{tr(lang, 'goals.weightField')}</FieldLabel>
+                <NumberField value={weightDraft ?? Math.round(profile.weightKg * 2) / 2} onChange={(n) => setWeightDraft(n)} min={30} max={250} step={0.5} suffix={tr(lang, 'unit.kg')} />
+                <PrimaryButton
+                  testID="goals-weight-set"
+                  label={tr(lang, 'goals.saveWeight')}
+                  onPress={() => {
+                    if (weightDraft === null || weightDraft <= 0) return;
+                    /* the bar starts where he stands today, stored with the goal */
+                    const next = { ...profile, goalWeightKg: weightDraft, startWeightKg: profile.weightKg };
+                    setProfile({ goalWeightKg: weightDraft, startWeightKg: profile.weightKg });
+                    void saveProfile({
+                      name: next.name ?? '',
+                      age: next.age,
+                      heightCm: next.heightCm,
+                      weightKg: next.weightKg,
+                      activity: next.activity,
+                      daysAvailable: next.daysAvailable,
+                      trainingDays: next.trainingDays,
+                      trainingExperienceMonths: next.trainingExperienceMonths,
+                      sex: next.sex,
+                      goalWeightKg: weightDraft,
+                      startWeightKg: profile.weightKg,
+                      onboarded: true,
+                    });
+                  }}
+                />
+              </View>
+            </>
+          ) : (
+            <>
+              <InfoRow label={tr(lang, 'goals.startWeight')} value={`${num((profile.startWeightKg ?? profile.weightKg).toFixed(1))} ${tr(lang, 'unit.kg')}`} />
+              <SecondaryButton
+                testID="goals-weight-clear"
+                size="sm"
+                label={tr(lang, 'goals.clearWeight')}
+                onPress={() => {
+                  setProfile({ goalWeightKg: null });
+                  void saveProfile({
+                    name: profile.name ?? '',
+                    age: profile.age,
+                    heightCm: profile.heightCm,
+                    weightKg: profile.weightKg,
+                    activity: profile.activity,
+                    daysAvailable: profile.daysAvailable,
+                    trainingDays: profile.trainingDays,
+                    trainingExperienceMonths: profile.trainingExperienceMonths,
+                    sex: profile.sex,
+                    goalWeightKg: null,
+                    startWeightKg: profile.startWeightKg,
+                    onboarded: true,
+                  });
+                }}
+              />
+            </>
+          )}
+        </View>
+      </GlassPanel>
+      </View>
 
       <GlassPanel padding="lg" intensity={45}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text, marginBottom: 8 }}>{tr(lang, 'account.computed')}</Text>
