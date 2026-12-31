@@ -8,12 +8,13 @@
  * TDEE in `nutrition.energy.tdee_back_calculation` cannot be computed without them.
  *
  * One record per day, keyed by the local calendar date, so two weeks of history is an array and
- * not a single "current value". Persisted the same way the profile is (persist.ts): AsyncStorage
+ * not a single "current value". Persisted the same way the profile is (persist.ts, through kv.ts): AsyncStorage
  * on the phone, localStorage in the preview, and an honest session-only fallback when neither
  * exists — the caller can read `canPersist` to say so on screen.
  *
  * Nothing here decides anything. The rules that read this history are the next round.
  */
+import * as kv from './kv';
 
 export type WeighIn = {
   /** YYYY-MM-DD, local. */
@@ -112,29 +113,16 @@ const KEY = 'bulker.logs.v1';
 
 type Store = { get: (key: string) => Promise<string | null>; set: (key: string, value: string) => Promise<void> };
 
-function nativeStore(): Store | null {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require
-    const mod = require('@react-native-async-storage/async-storage');
-    return { get: (k) => mod.getItem(k), set: (k, v) => mod.setItem(k, v) };
-  } catch {
-    return null;
-  }
-}
-
-function webStore(): Store | null {
-  try {
-    if (typeof localStorage === 'undefined') return null;
-    return {
-      get: async (k) => localStorage.getItem(k),
-      set: async (k, v) => { localStorage.setItem(k, v); },
-    };
-  } catch {
-    return null;
-  }
-}
-
-const store = (): Store | null => nativeStore() ?? webStore();
+/* one device store for the phone and the browser (kv.ts) */
+const store = (): Store | null =>
+  kv.canPersist
+    ? {
+        get: async (k) => kv.get(k),
+        set: async (k, v) => {
+          kv.set(k, v);
+        },
+      }
+    : null;
 export const canPersist = store() !== null;
 
 let cache: TrainingLogs | null = null;

@@ -20,6 +20,7 @@
  * the last reading the app saved on this device (`bulker.health.last.v1`), and when
  * there is none they say something true without figures.
  */
+import * as device from './kv';
 import { getProfile, getWaterLog, getWeightHistory, subscribeWater, trainingMinutesToday, waterMlTotal, waterTargetMl } from './store';
 import { getLang } from './lang';
 import { countUnit } from '../lib/i18n/format';
@@ -50,31 +51,15 @@ export const notifyKinds: NotifyKind[] = ['water', 'workout', 'steps', 'weight',
 
 type KV = { get: (k: string) => Promise<string | null>; set: (k: string, v: string) => Promise<void> };
 
-function kv(): KV | null {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require
-    const mod = require('@react-native-async-storage/async-storage');
-    const store = mod?.default ?? mod;
-    if (store?.getItem && store?.setItem) return { get: (k) => store.getItem(k), set: (k, v) => store.setItem(k, v) };
-  } catch {
-    // not in this build
-  }
-  try {
-    if (typeof localStorage !== 'undefined') {
-      return {
-        get: async (k) => localStorage.getItem(k),
-        set: async (k, v) => {
-          localStorage.setItem(k, v);
-        },
-      };
+/* one device store for the phone and the browser (kv.ts) */
+const store: KV | null = device.canPersist
+  ? {
+      get: async (k) => device.get(k),
+      set: async (k, v) => {
+        device.set(k, v);
+      },
     }
-  } catch {
-    // no storage at all: the switches last the session
-  }
-  return null;
-}
-
-const store = kv();
+  : null;
 
 /** The handler is set once per process, not once per call. */
 let handlerSet = false;

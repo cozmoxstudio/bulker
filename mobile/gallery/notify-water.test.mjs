@@ -52,6 +52,9 @@ execFileSync(
     `--alias:react=${reactStub}`,
     '--external:expo-notifications',
     '--external:@react-native-async-storage/async-storage',
+    /* external so the runner's stub answers it: bundling the real package would
+       make this test pass or fail on what happens to be installed */
+    '--external:react-native-health-connect',
   ],
   { stdio: 'inherit' },
 );
@@ -83,6 +86,12 @@ const asyncStorage = {
   removeItem: async (k) => {
     memory.delete(k);
   },
+  /*
+   * getAllKeys is not decoration: kv.ts hydrates the app's whole store from the
+   * device at launch, so a backend without it is treated as no backend at all and
+   * every switch silently fails to save. The real AsyncStorage has it.
+   */
+  getAllKeys: async () => [...memory.keys()],
 };
 
 globalThis.require = (id) => {

@@ -3,6 +3,7 @@ import { Profile, Logs, demoProfile, computeWater, waterCupMl, waterBottleMl, tr
 import {
   addWeighIn, setIntakeDay, getLogs, loadLogs, subscribe as subscribeLogs, dateKey, type TrainingLogs,
 } from './logs';
+import * as kv from './kv';
 
 /**
  * The one profile the app is running on.
@@ -86,7 +87,7 @@ export const logs: Logs = { weightLog: [], meals: [], waterMl: 0, sleepHours: nu
  * the screens show as eaten is the sum of whatever is actually here, so the
  * rails, the ring and the coach read his day, not the sample one.
  *
- * Kept in localStorage so an edit survives a reload.
+ * Kept on the device (see kv.ts) so an edit survives a reload.
  * ──────────────────────────────────────────────────────────────────────────── */
 
 export type Meal = {
@@ -115,7 +116,7 @@ const dayKey = () => `bulker.meals.v2.${dayStamp()}`;
 
 const readMeals = (): Meal[] => {
   try {
-    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(dayKey());
+    const raw = kv.get(dayKey());
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Meal[];
     return Array.isArray(parsed) ? parsed : [];
@@ -128,11 +129,7 @@ let mealList: Meal[] = readMeals();
 const mealListeners = new Set<() => void>();
 
 const commitMeals = () => {
-  try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(dayKey(), JSON.stringify(mealList));
-  } catch {
-    /* private mode: the edit still holds for this session */
-  }
+  kv.set(dayKey(), JSON.stringify(mealList));
   syncIntakeDay();
   mealListeners.forEach((l) => l());
 };
@@ -181,7 +178,7 @@ export function useMeals(): Meal[] {
 /* ────────────────────────────────────────────────────────────────────────────
  * Today's water.
  *
- * The same shape as the meals store: one list per day, kept in localStorage,
+ * The same shape as the meals store: one list per day, kept on the device,
  * starting empty. Before this, water was a module-level sample array of four
  * entries, so every screen opened on 1.44 L of water he never drank, التغذية
  * read a frozen copy of that number, and the two screens could not agree.
@@ -197,7 +194,7 @@ const waterKey = () => `bulker.water.v1.${dayStamp()}`;
 
 const readWater = (): WaterEntry[] => {
   try {
-    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(waterKey());
+    const raw = kv.get(waterKey());
     if (!raw) return [];
     const parsed = JSON.parse(raw) as WaterEntry[];
     return Array.isArray(parsed) ? parsed : [];
@@ -237,11 +234,7 @@ export function subscribeWater(listener: () => void): () => void {
 }
 
 const commitWater = () => {
-  try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(waterKey(), JSON.stringify(waterList));
-  } catch {
-    /* private mode: the entry still holds for this session */
-  }
+  kv.set(waterKey(), JSON.stringify(waterList));
   recordWaterTotal(waterMlTotal());
   waterListeners.forEach((l) => l());
 };
@@ -310,7 +303,7 @@ export function undoWater() {
  * The quick-add buttons on the water screen.
  *
  * His cup is not the app's cup: the two buttons are a name and an amount he sets,
- * kept in localStorage beside the day's water rather than in Profile, because
+ * kept beside the day's water rather than in Profile, because
  * Profile is the coaching engine's input (see data.ts) and this is UI state.
  * ──────────────────────────────────────────────────────────────────────────── */
 
@@ -324,7 +317,7 @@ const defaultPresets = (): WaterPreset[] => [
 
 const readPresets = (): WaterPreset[] => {
   try {
-    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(presetKey);
+    const raw = kv.get(presetKey);
     if (!raw) return defaultPresets();
     const parsed = JSON.parse(raw) as WaterPreset[];
     if (!Array.isArray(parsed) || parsed.length === 0) return defaultPresets();
@@ -341,7 +334,7 @@ let presetList: WaterPreset[] = readPresets();
 const presetListeners = new Set<() => void>();
 
 const commitPresets = () => {
-  if (typeof localStorage !== 'undefined') localStorage.setItem(presetKey, JSON.stringify(presetList));
+  kv.set(presetKey, JSON.stringify(presetList));
   presetListeners.forEach((l) => l());
 };
 
@@ -396,7 +389,7 @@ const historyKey = 'bulker.history.v1';
 
 const readHistory = (): History => {
   try {
-    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(historyKey);
+    const raw = kv.get(historyKey);
     const parsed = raw ? (JSON.parse(raw) as Partial<History>) : {};
     return { water: parsed.water ?? {}, weight: parsed.weight ?? {}, sets: parsed.sets ?? {} };
   } catch {
@@ -408,11 +401,7 @@ let history: History = readHistory();
 const historyListeners = new Set<() => void>();
 
 const commitHistory = () => {
-  try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(historyKey, JSON.stringify(history));
-  } catch {
-    /* private mode: the series still holds for this session */
-  }
+  kv.set(historyKey, JSON.stringify(history));
   historyListeners.forEach((l) => l());
 };
 
@@ -457,10 +446,9 @@ function syncIntakeDay() {
  */
 function finalizePreviousDay() {
   try {
-    if (typeof localStorage === 'undefined') return;
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
-    const raw = localStorage.getItem(`bulker.meals.v2.${dateKey(yesterday)}`);
+    const raw = kv.get(`bulker.meals.v2.${dateKey(yesterday)}`);
     if (!raw) return;
     const parsed = JSON.parse(raw) as Meal[];
     if (!Array.isArray(parsed) || !parsed.length) return;
@@ -532,7 +520,7 @@ const setsKey = () => `bulker.sets.v1.${dayStamp()}`;
 
 const readSets = (): Record<string, number> => {
   try {
-    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(setsKey());
+    const raw = kv.get(setsKey());
     const parsed = raw ? (JSON.parse(raw) as Record<string, number>) : {};
     return parsed && typeof parsed === 'object' ? parsed : {};
   } catch {
@@ -544,11 +532,7 @@ let setsToday: Record<string, number> = readSets();
 const setsListeners = new Set<() => void>();
 
 const commitSets = () => {
-  try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(setsKey(), JSON.stringify(setsToday));
-  } catch {
-    /* private mode: the count still holds for this session */
-  }
+  kv.set(setsKey(), JSON.stringify(setsToday));
   recordSets(Object.values(setsToday).reduce((a, b) => a + b, 0));
   setsListeners.forEach((l) => l());
 };
@@ -586,7 +570,7 @@ const planKey = 'bulker.plan.choice.v1';
 
 const readPlanChoice = (): PlanChoice => {
   try {
-    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(planKey);
+    const raw = kv.get(planKey);
     return raw === 'upperLower' || raw === 'fullBody' || raw === 'ppl' ? raw : null;
   } catch {
     return null;
@@ -602,14 +586,8 @@ export function getPlanChoice(): PlanChoice {
 
 export function choosePlan(choice: PlanChoice) {
   planChoice = choice;
-  try {
-    if (typeof localStorage !== 'undefined') {
-      if (choice) localStorage.setItem(planKey, choice);
-      else localStorage.removeItem(planKey);
-    }
-  } catch {
-    /* private mode: the choice still holds for this session */
-  }
+  if (choice) kv.set(planKey, choice);
+  else kv.remove(planKey);
   planListeners.forEach((l) => l());
 }
 
@@ -644,6 +622,30 @@ export function useTrainingLogs(): TrainingLogs {
   }, []);
   return snapshot;
 }
+
+/**
+ * Refill every copy in this module from the device.
+ *
+ * Called once, when the phone's store has been read (see kv.ts). On the web the
+ * read already happened at import, so this only costs a re-read.
+ */
+export function reloadFromStorage(): void {
+  mealList = readMeals();
+  waterDay = dayStamp();
+  waterList = readWater();
+  presetList = readPresets();
+  history = readHistory();
+  setsToday = readSets();
+  planChoice = readPlanChoice();
+  mealListeners.forEach((l) => l());
+  waterListeners.forEach((l) => l());
+  presetListeners.forEach((l) => l());
+  historyListeners.forEach((l) => l());
+  setsListeners.forEach((l) => l());
+  planListeners.forEach((l) => l());
+}
+
+kv.afterHydrate(reloadFromStorage);
 
 /* the day before this one is closed, so its intake counts in the measured TDEE */
 finalizePreviousDay();

@@ -7,9 +7,10 @@
  * same idea. If neither exists the value lives for the session and the screen
  * says so, rather than pretending it was saved.
  *
- * The native module is imported lazily and inside a try: a build that does not
- * carry it (an older APK, Expo Go) still runs, it just cannot persist.
+ * The device itself is kv.ts: AsyncStorage on a phone, localStorage in the browser,
+ * and a session-only map in a build that carries neither.
  */
+import * as kv from './kv';
 
 export type PersistedProfile = {
   name: string;
@@ -42,37 +43,27 @@ const ACCOUNT_KEY = 'bulker.account.v1';
 type Store = {
   get: (key: string) => Promise<string | null>;
   set: (key: string, value: string) => Promise<void>;
+  remove: (key: string) => Promise<void>;
 };
 
-function nativeStore(): Store | null {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require
-    const mod = require('@react-native-async-storage/async-storage');
-    const store = mod?.default ?? mod;
-    if (store?.getItem && store?.setItem) {
-      return { get: (k) => store.getItem(k), set: (k, v) => store.setItem(k, v) };
-    }
-  } catch {
-    // not in this build
-  }
-  return null;
-}
-
-function webStore(): Store | null {
-  try {
-    if (typeof localStorage === 'undefined') return null;
-    return {
-      get: async (k) => localStorage.getItem(k),
-      set: async (k, v) => {
-        localStorage.setItem(k, v);
+/**
+ * The device store, one implementation for the phone and the browser (kv.ts).
+ *
+ * This file used to pick AsyncStorage itself and had no way to remove a key, which
+ * is how `clearAccountSkipped` ended up calling a function the store did not have.
+ * One store, one shape.
+ */
+const store: Store | null = kv.canPersist
+  ? {
+      get: async (key) => kv.get(key),
+      set: async (key, value) => {
+        kv.set(key, value);
       },
-    };
-  } catch {
-    return null;
-  }
-}
-
-const store: Store | null = nativeStore() ?? webStore();
+      remove: async (key) => {
+        kv.remove(key);
+      },
+    }
+  : null;
 
 /** True when a restart will still find the profile. */
 export const canPersist = store !== null;
@@ -119,6 +110,16 @@ export async function loadAccountSkipped(): Promise<boolean> {
     return (await store.get(ACCOUNT_KEY)) === 'skipped';
   } catch {
     return false;
+  }
+}
+
+/** Undo the "continue without an account" answer: signing in or out both clear it. */
+export async function clearAccountSkipped(): Promise<void> {
+  if (!store) return;
+  try {
+    await store.remove(ACCOUNT_KEY);
+  } catch {
+    // the flag only has to survive a restart; a full disk is not worth a crash
   }
 }
 
