@@ -127,8 +127,15 @@ export function BarStrip({
   const c = usePlotColors();
   const n = values.length;
   const max = Math.max(...values, target ?? 0, 1) * 1.12;
-  // RTL: the first child sits at the right, so today (last in the data) goes first.
+  /*
+   * The axis follows the page: in Arabic the oldest day sits at the right edge and
+   * time runs leftwards, so the newest measurement ends up on the left, exactly
+   * like the reference dashboard. Geometry is pinned to LTR here and the series is
+   * drawn last-first, so the picture never depends on which direction the screen
+   * happens to inherit: the array's last slot is always the left edge.
+   */
   const order = values.map((_, i) => n - 1 - i);
+  const AXIS_LTR = { direction: 'ltr' as const };
   const pad = printAll ? 18 : 14;
   return (
     <View style={fill ? { flex: 1 } : undefined}>
@@ -142,7 +149,12 @@ export function BarStrip({
         <View style={fill ? { position: 'absolute', left: 0, right: 0, bottom: 0, top: pad } : { position: 'absolute', left: 0, right: 0, bottom: 0, height }}>
           {target ? <Rule at={Math.min(1, target / max)} label={targetLabel} labelSide={targetLabelSide} color={c.steelStrong} /> : null}
           {average ? <Rule at={Math.min(1, average / max)} label={averageLabel} labelSide="end" color={c.track} /> : null}
-          <View style={fill ? { flexDirection: 'row', alignItems: 'stretch', gap: 5, flex: 1 } : { flexDirection: 'row', alignItems: 'flex-end', gap: 5, height }}>
+          <View
+            style={[
+              fill ? { flexDirection: 'row', alignItems: 'stretch', gap: 5, flex: 1 } : { flexDirection: 'row', alignItems: 'flex-end', gap: 5, height },
+              AXIS_LTR,
+            ]}
+          >
             {order.map((i) => {
               const today = accentIndex === null ? false : i === (accentIndex ?? n - 1);
               const v = values[i];
@@ -210,7 +222,7 @@ export function BarStrip({
         </View>
       </View>
       {labels ? (
-        <View style={{ flexDirection: 'row', gap: 5, marginTop: 5 }}>
+        <View style={[{ flexDirection: 'row', gap: 5, marginTop: 5 }, AXIS_LTR]}>
           {order.map((i) => (
             <Text
               key={i}
