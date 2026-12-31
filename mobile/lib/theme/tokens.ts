@@ -12,44 +12,44 @@
  */
 
 export const color = {
-  canvas: '#1C1F22',
-  surface: '#23272B',
-  surfaceRaised: '#2B3035',
-  surfaceSunken: '#171A1C',
+  canvas: '#101214',
+  surface: '#1A1D20',
+  surfaceRaised: '#23272B',
+  surfaceSunken: '#0C0E10',
   surfaceGlass: 'rgba(35, 39, 43, 0.72)',
 
-  line: '#33393F',
-  lineSoft: '#282D31',
-  lineStrong: '#3B4954',
+  line: '#262A2E',
+  lineSoft: '#1F2327',
+  lineStrong: '#333A40',
 
-  text: '#F4F5F6',
-  textMuted: '#B8BEC4',
+  text: '#F4F2EF',
+  textMuted: '#A7ADB3',
   /** Secondary text. Raised from #7C858C: it read 3.55:1 on surfaceRaised
    *  and 4.0:1 on surface, under the 4.5:1 floor for small text. */
-  textDim: '#929BA3',
-  textInverse: '#1C1F22',
+  textDim: '#7F868D',
+  textInverse: '#101214',
 
-  accent: '#E06D1F',
-  accentPressed: '#C85E17',
-  accentSoft: 'rgba(224, 109, 31, 0.14)',
-  accentLine: 'rgba(224, 109, 31, 0.38)',
+  accent: '#E06D22',
+  accentPressed: '#C85E1A',
+  accentSoft: 'rgba(224, 109, 34, 0.14)',
+  accentLine: 'rgba(224, 109, 34, 0.38)',
 
   // Surface depth. The gradient every screen sits on, and the glass used by
   // panels, chips and the tab bar. The gradient steps are Steel Slate #3B4954
   // darkened toward black - a darker step of the brand slate, not a new hue.
-  canvasDeep: '#14171A',
-  gradientTop: '#252B30',
-  gradientMid: '#191D21',
+  canvasDeep: '#0C0E10',
+  gradientTop: '#171A1D',
+  gradientMid: '#121417',
   /** Gradient colour at 40% down the screen: the seam a full-bleed hero fades into. */
-  gradientSeam: '#1C1F22',
-  gradientBottom: '#15181B',
+  gradientSeam: '#101214',
+  gradientBottom: '#0C0E10',
   /** Light glass: chips, small overlays, tab-bar buttons. Steel Slate, high alpha. */
   glassFill: 'rgba(59, 73, 84, 0.86)',
   /** Content panels: the same Steel Slate, low alpha, so they sit darker than chips. */
   glassFillPanel: 'rgba(59, 73, 84, 0.46)',
   glassBorder: 'rgba(184, 190, 196, 0.16)',
   /** Glass over the page field rather than over photography, e.g. the tab bar. */
-  glassFillDark: 'rgba(28, 31, 34, 0.97)',
+  glassFillDark: 'rgba(16, 18, 20, 0.97)',
   glassHighlight: 'rgba(244, 245, 246, 0.14)',
 
   success: '#4F8A6B',
@@ -63,7 +63,7 @@ export const color = {
   info: '#5B7FA6',
   infoSoft: 'rgba(91, 127, 166, 0.16)',
 
-  chart1: '#E06D1F',
+  chart1: '#E06D22',
   chart2: '#9AA3AB',
   chart3: '#6B757D',
   chart4: '#C9CFD4',
@@ -76,9 +76,9 @@ export const color = {
 } as const;
 
 export const space = {
-  xxs: 2,
+  xxs: 4,
   xs: 4,
-  sm: 6,
+  sm: 8,
   md: 8,
   lg: 12,
   xl: 16,
@@ -89,11 +89,12 @@ export const space = {
 } as const;
 
 export const radius = {
-  xs: 6,
-  sm: 10,
-  md: 14,
-  lg: 18,
-  xl: 24,
+  /** Chips stay pills; cards are 20 and controls 12, per the brief. */
+  xs: 8,
+  sm: 12,
+  md: 12,
+  lg: 20,
+  xl: 20,
   pill: 999,
 } as const;
 
@@ -194,8 +195,8 @@ export const elevation = {
 } as const;
 
 export const size = {
-  controlSm: 44,
-  controlMd: 44,
+  controlSm: 48,
+  controlMd: 48,
   controlLg: 48,
   controlXl: 56,
   tabBar: 64,

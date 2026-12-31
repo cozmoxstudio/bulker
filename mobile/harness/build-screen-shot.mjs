@@ -6,12 +6,19 @@
  * page is self-contained and a missing asset shows up as a build error, not a blank.
  */
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { cpSync, mkdirSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const esbuild = require('/usr/lib/node_modules/tsx/node_modules/esbuild');
 
 mkdirSync('dist', { recursive: true });
+/*
+ * The fonts the app ships, so a screenshot shows Alan Sans and JetBrains Mono and
+ * not the browser's fallbacks. Without this every Latin word renders in a serif and
+ * a review of the type is a review of the wrong thing.
+ */
+mkdirSync('../../gallery/fonts', { recursive: true });
+cpSync('../../assets/fonts', '../../gallery/fonts', { recursive: true });
 
 await esbuild.build({
   entryPoints: ['screen-shot.tsx'],

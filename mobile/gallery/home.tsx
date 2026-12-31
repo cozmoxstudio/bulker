@@ -5,7 +5,7 @@ import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
 import { num, formatInt, countUnit } from '../lib/i18n/format';
 import {
-  GlassPanel, GlassTabBar, GlowRing, WeekStrip,
+  GlassTabBar, GlowRing, WeekStrip,
   PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num, CountingNum,
 } from '../lib/index';
 import { weekDaysFor, todayIndex, waterCupMl, waterSegmentsFor, computeTargets, computeWater } from './data';
@@ -40,6 +40,46 @@ import { useStepsWeek, seriesFromLog } from './measure';
  * the taller band shows him from the head to below the hips; FACE_Y is where the
  * face actually sits in this file (38.6% of the height), not a guess.
  */
+/**
+ * A card, solid.
+ *
+ * The brief keeps glass for the bottom bar only: every card is #1A1D20 with a 1px
+ * top highlight and nothing behind it. This is a local component rather than a
+ * change to GlassPanel, so the other screens keep what they have until their turn.
+ */
+function Card({
+  children,
+  style,
+  padding = 'xl',
+  testID,
+}: {
+  children?: React.ReactNode;
+  style?: any;
+  padding?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl' | 'huge' | 'giant';
+  /** accepted and ignored: the cards are solid now, the prop stays for the call sites */
+  intensity?: number;
+  testID?: string;
+}) {
+  const t = useTokens();
+  return (
+    <View
+      testID={testID}
+      style={[
+        {
+          backgroundColor: t.color.surface,
+          borderRadius: t.radius.lg,
+          padding: t.space[padding],
+          borderTopWidth: 1,
+          borderTopColor: 'rgba(244, 242, 239, 0.08)',
+        },
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
 const HERO_H = 420;
 /* 420 is the band on a normal phone; on a short screen it takes 62% of the
    height instead, so the greeting and the first card are still above the bar. */
@@ -252,7 +292,7 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   const percent = Math.round(Math.min(1, eatenKcal / targets.kcal) * 100);
 
   return (
-    <GlassPanel padding="lg" intensity={55}>
+    <Card padding="lg" intensity={55}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View style={{ alignItems: 'center' }}>
           <HalfGauge percent={percent} size={122} stroke={9}>
@@ -270,7 +310,7 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
       <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, marginTop: 10 }}>
         {tr(lang, 'home.targetsNote')}
       </Text>
-    </GlassPanel>
+    </Card>
   );
 }
 
@@ -282,7 +322,7 @@ function CaloriesCard({ onAdd }: { onAdd?: () => void }) {
   const eaten = mealTotals(useMeals()).kcal;
   const left = Math.max(0, target - eaten);
   return (
-    <GlassPanel padding="lg" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
+    <Card padding="lg" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
       <View style={{ gap: 6 }}>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{countUnit(lang, left, 'kcalLeft')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
@@ -294,7 +334,7 @@ function CaloriesCard({ onAdd }: { onAdd?: () => void }) {
           <QuickAdd testID="home-kcal-add" label={tr(lang, 'unit.kcal')} onPress={onAdd} />
         </View>
       </View>
-    </GlassPanel>
+    </Card>
   );
 }
 
@@ -308,7 +348,7 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
   const left = Math.max(0, target - ml);
   const litres = dec(ml / 1000, 1);
   return (
-    <GlassPanel padding="lg" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
+    <Card padding="lg" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
       <View style={{ gap: 6 }}>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.waterLeft')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
@@ -336,7 +376,7 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
           <QuickAdd testID="water-add" label={added ? tr(lang, 'home.added') : `${int(waterCupMl)}`} done={added} onPress={onAdd} />
         </View>
       </View>
-    </GlassPanel>
+    </Card>
   );
 }
 
@@ -360,7 +400,7 @@ function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
           ? tr(lang, 'steps.noWeek')
           : tr(lang, 'steps.unsupported');
     return (
-      <GlassPanel padding="lg" intensity={50}>
+      <Card padding="lg" intensity={50}>
         <View style={{ gap: 8 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.steps')}</Text>
           <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>{why}</Text>
@@ -368,12 +408,12 @@ function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
             {steps.status === 'granted' ? tr(lang, 'home.chartSource') : tr(lang, 'home.noSourceNoChart')}
           </Text>
         </View>
-      </GlassPanel>
+      </Card>
     );
   }
 
   return (
-    <GlassPanel padding="lg" intensity={50}>
+    <Card padding="lg" intensity={50}>
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.steps')}</Text>
@@ -402,7 +442,7 @@ function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
         </View>
         <Text style={caption}>{tr(lang, 'home.weekNote')}</Text>
       </View>
-    </GlassPanel>
+    </Card>
   );
 }
 
@@ -431,7 +471,7 @@ function WeekCard() {
   });
 
   return (
-    <GlassPanel padding="lg" intensity={50}>
+    <Card padding="lg" intensity={50}>
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
@@ -452,7 +492,7 @@ function WeekCard() {
         </View>
         <WeekStrip days={days} />
       </View>
-    </GlassPanel>
+    </Card>
   );
 }
 
@@ -472,7 +512,7 @@ function WeightCard({ onPress }: { onPress?: () => void }) {
   if (points.length < 2) {
     return (
       <Pressable testID="home-weight" accessibilityRole="button" onPress={onPress}>
-      <GlassPanel padding="lg" intensity={50}>
+      <Card padding="lg" intensity={50}>
         <View style={{ gap: 6 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
@@ -490,7 +530,7 @@ function WeightCard({ onPress }: { onPress?: () => void }) {
             {tr(lang, 'home.weightLogCta')}
           </Text>
         </View>
-      </GlassPanel>
+      </Card>
       </Pressable>
     );
   }
@@ -499,7 +539,7 @@ function WeightCard({ onPress }: { onPress?: () => void }) {
   const last = points[points.length - 1];
   return (
     <Pressable testID="home-weight" accessibilityRole="button" onPress={onPress}>
-    <GlassPanel padding="lg" intensity={50}>
+    <Card padding="lg" intensity={50}>
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
@@ -521,7 +561,7 @@ function WeightCard({ onPress }: { onPress?: () => void }) {
           {` ${tr(lang, 'unit.kg')}`}
         </Text>
       </View>
-    </GlassPanel>
+    </Card>
     </Pressable>
   );
 }
@@ -545,18 +585,18 @@ function SessionCard({ rest, onOpenPlan }: { rest: boolean; onOpenPlan?: () => v
    */
   if (!rest && planChoice === null) {
     return (
-      <GlassPanel padding="lg" intensity={50}>
+      <Card padding="lg" intensity={50}>
         <View style={{ gap: 10 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.todaysSession')}</Text>
           <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'home.noPlan')}</Text>
           <Text style={caption}>{tr(lang, 'home.planOpensWhenChosen')}</Text>
         </View>
-      </GlassPanel>
+      </Card>
     );
   }
 
   return (
-    <GlassPanel padding="lg" intensity={50}>
+    <Card padding="lg" intensity={50}>
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
@@ -630,7 +670,7 @@ function SessionCard({ rest, onOpenPlan }: { rest: boolean; onOpenPlan?: () => v
           </View>
         )}
       </View>
-    </GlassPanel>
+    </Card>
   );
 }
 
