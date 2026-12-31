@@ -135,6 +135,9 @@ export function BarStrip({
    * happens to inherit: the array's last slot is always the left edge.
    */
   const order = values.map((_, i) => n - 1 - i);
+  /* a number needs about a fifth of the plot to sit inside its bar without the bar
+     clipping it; below that it goes back above the bar */
+  const insideLabel = (v: number) => !fill && v / max >= 0.2;
   const AXIS_LTR = { direction: 'ltr' as const };
   const pad = printAll ? 18 : 14;
   return (
@@ -169,7 +172,14 @@ export function BarStrip({
                   accessibilityLabel={labels?.[i]}
                   style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}
                 >
-                  {printAll && !miss && v > 0 ? (
+                  {/*
+                    * With every bar named, the number sits INSIDE its own bar, at the
+                    * top: a mean rule drawn across the plot can then only cross the
+                    * bar, never the figure, and the figure reads on one flat colour
+                    * instead of on whatever happens to be behind it. A bar too short
+                    * to hold the number keeps it above, where there is room.
+                    */}
+                  {printAll && !miss && v > 0 && !(insideLabel(v)) ? (
                     <Text
                       style={{
                         fontFamily: c.tokens.fonts.numerals,
@@ -180,7 +190,7 @@ export function BarStrip({
                     >
                       {format(v)}
                     </Text>
-                  ) : today && !miss && printToday && v > 0 ? (
+                  ) : !printAll && today && !miss && printToday && v > 0 ? (
                     <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.chalk, marginBottom: 3 }}>{format(v)}</Text>
                   ) : null}
                   {miss ? (
@@ -210,8 +220,22 @@ export function BarStrip({
                          * instead of grey boxes that look disabled.
                          */
                         backgroundColor: today ? c.accent : v > 0 ? c.accent : c.track,
+                        alignItems: 'center',
                       }}
-                    />
+                    >
+                      {printAll && !miss && v > 0 && insideLabel(v) ? (
+                        <Text
+                          style={{
+                            fontFamily: c.tokens.fonts.numerals,
+                            fontSize: c.tokens.type.microSm,
+                            color: c.tokens.color.textInverse,
+                            marginTop: 3,
+                          }}
+                        >
+                          {format(v)}
+                        </Text>
+                      ) : null}
+                    </GrowBar>
                   )}
                 </Pressable>
               );
