@@ -40,13 +40,10 @@ function Header({ onBack }: { onBack?: () => void }) {
   const t = useTokens();
   const lang = useLang();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
-      <IconButton testID="back" label={tr(lang, 'action.back')} size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
-      <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
-        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'steps.title')}</Text>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'steps.fromHealth')}</Text>
-      </View>
-      <View style={{ width: 32 }} />
+    /* the steps screen is a tab too, so it carries no back arrow */
+    <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 40, gap: 1 }}>
+      <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'steps.title')}</Text>
+      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'steps.fromHealth')}</Text>
     </View>
   );
 }

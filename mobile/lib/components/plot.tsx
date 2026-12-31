@@ -228,7 +228,9 @@ export function BarStrip({
                           style={{
                             fontFamily: c.tokens.fonts.numerals,
                             fontSize: c.tokens.type.microSm,
-                            color: c.tokens.color.textInverse,
+                            /* chalk white on the amber bar: textInverse is
+                               near-black, and read as a smudge on the accent */
+                            color: c.chalk,
                             marginTop: 3,
                           }}
                         >

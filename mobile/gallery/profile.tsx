@@ -182,15 +182,12 @@ export function ProfileScreen({
       contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset + 16, gap: 12 }}
       showsVerticalScrollIndicator={false}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
-        <IconButton testID="back" label={tr(lang, 'action.back')} size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
-        <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'account.title')}</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
-            {profile.name ? profile.name : tr(lang, 'account.noName')}
-          </Text>
-        </View>
-        <View style={{ width: 32 }} />
+      {/* شخصي is a tab: the tab bar is the way back, so no back arrow */}
+      <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 40, gap: 1 }}>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'account.title')}</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
+          {profile.name ? profile.name : tr(lang, 'account.noName')}
+        </Text>
       </View>
 
       <Panel>
