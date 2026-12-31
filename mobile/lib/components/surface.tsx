@@ -506,7 +506,12 @@ export function GlassTabBar({
   const fabSide = startSide(direction);
   const fabSize = 56;
   return (
-    <View testID="tabbar-wrap" style={[{ paddingHorizontal: t.space.xl, paddingBottom: t.space.md }, style]}>
+    <View
+      testID="tabbar-wrap"
+      /* the bar floats over the page, so the strip under it is painted the canvas colour:
+         without it a card scrolling past shows in the gap between the pill and the edge */
+      style={[{ paddingHorizontal: t.space.xl, paddingBottom: t.space.md, backgroundColor: t.color.canvas }, style]}
+    >
       <View style={{ paddingTop: fab && !fabInline ? fabSize + 8 : 0 }}>
         {fab && !fabInline ? (
           <ActionCircle

@@ -296,10 +296,7 @@ function Tile({
             /* a measurement with no reading is a small line with a mark, not the
                figure's own size: it used to shout «مفيش قياس» at 20 pt over 129 px of
                empty card, louder than the numbers that do exist */
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: t.color.lineStrong }} />
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'progress.none')}</Text>
-            </View>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'progress.none')}</Text>
           ) : (
             <>
               <Num size={t.type.title}>{value}</Num>

@@ -455,6 +455,8 @@ export const strings = {
   'progress.noData': { ar: 'مفيش داتا في الفترة دي', en: 'Nothing recorded in this range' },
   'progress.loading': { ar: 'بيقرا من Health Connect…', en: 'Reading Health Connect…' },
   'progress.coveredDays': { ar: '{a} من {b} يوم فيها قياس', en: '{a} of {b} days measured' },
+  /* a month is four weeks, so its bars are named by the week, not by a bare number */
+  'progress.weekOf': { ar: 'أسبوع {n}', en: 'Week {n}' },
   'progress.coveredMonths': { ar: '{a} من {b} شهر فيها قياس', en: '{a} of {b} months measured' },
   'progress.daySource': { ar: 'الخطوات والنوم من Health Connect، والباقي من سجلك.', en: 'Steps and sleep come from Health Connect; the rest is your own log.' },
   'progress.fromLog': { ar: 'من سجلك', en: 'from your log' },

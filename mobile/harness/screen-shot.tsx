@@ -77,7 +77,9 @@ const seedHealth = (dayCount: number) => {
   const todayTotal = days[todayKey] ?? 0;
   const hours = shape.map((v) => Math.round((v / shapeSum) * todayTotal));
   const drift = todayTotal - hours.reduce((a, b) => a + b, 0);
-  if (drift !== 0) hours[hours.length - 1] += drift;
+  /* the rounding lands on the busiest bucket: a -1 on an empty one made a record
+     the app drops as a non-measurement, and the day read one step high */
+  if (drift !== 0) hours[hours.indexOf(Math.max(...hours))] += drift;
   (globalThis as unknown as { __BULKER_HEALTH__?: unknown }).__BULKER_HEALTH__ = {
     days,
     hours,

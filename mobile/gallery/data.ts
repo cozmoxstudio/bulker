@@ -203,7 +203,11 @@ export function computeTargets(p: Profile): Targets {
     bmr: Math.round(n.ree * 10) / 10,
     tdee: Math.round(n.tdee),
     surplus: Math.round(n.kcal - n.tdee),
-    kcal: n.kcal,
+    /* The target is the tdee plus the surplus the engine chose, not its own rounded
+       total: it rounds maintenance to 2,550 while tdee is 2,554, and one target cannot
+       be two numbers on two screens. A delta under 10 kcal is that rounding, not a
+       surplus, so it counts as none. */
+    kcal: Math.round(n.tdee) + (Math.abs(n.kcal - n.tdee) < 10 ? 0 : Math.round(n.kcal - n.tdee)),
     proteinG: Math.round(n.protein_g),
     fatG: Math.round(n.fat_g),
     carbsG: Math.round(n.carbs_g),

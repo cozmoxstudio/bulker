@@ -1,12 +1,14 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
-import { GlassPanel, GlassChip, NumberField, GhostButton } from '../lib/index';
+import { GlassChip, NumberField, OutlineButton } from '../lib/index';
 import { useTrainingLogs } from './store';
 import { useLang } from './lang';
 import { num, formatDate, countUnit } from './format-num';
 import { addWeighIn, addWaist, setPain, setSleep, latestWaist, latestPain, sleepAverage, dateKey } from './logs';
 import { INJURY_AR } from './plan-engine';
+import { useTodayNumbers, monthTitle } from './progress-data';
+import { useWeightHistory } from './store';
 
 /**
  * The two measurements nothing else in the app records, and the adjustment rules read.
@@ -43,6 +45,18 @@ export function MeasurePanel({ focus, onWeightLayout }: { focus?: string | null;
   const lastSleep = logs.sleep.length ? logs.sleep[logs.sleep.length - 1] : null;
   const [sleep, setSleepDraft] = React.useState<number>(lastSleep?.hours ?? 7);
   const sleepWeek = sleepAverage(logs);
+  /*
+   * The screens read Health Connect, so this card reads it too: the same weigh-in and
+   * the same night the weight card and «تقدم» print, with the manual entry underneath
+   * only when the phone has no reading. Two numbers for one measurement is the one
+   * thing a person cannot forgive a health app for.
+   */
+  const hcWeights = useWeightHistory();
+  const hcKeys = Object.keys(hcWeights).sort();
+  const hcLastKey = hcKeys.length ? hcKeys[hcKeys.length - 1] : null;
+  const hcLastKg = hcLastKey ? hcWeights[hcLastKey] : null;
+  const hcDate = (key: string) => `${Number(key.slice(8, 10))} ${monthTitle(lang, Number(key.slice(5, 7)) - 1)}`;
+  const hcToday = useTodayNumbers();
 
   /* The log loads a moment after the first render, so the fields start on a default and then follow
      what was actually recorded. Without this the panel shows 80 cm beside "آخر تسجيل: 84" and a save
@@ -53,7 +67,15 @@ export function MeasurePanel({ focus, onWeightLayout }: { focus?: string | null;
   React.useEffect(() => { if (lastPain) setScore(lastPain.score); }, [lastPain?.date, lastPain?.score, joint]);
 
   return (
-    <GlassPanel padding="lg" intensity={45}>
+    <View
+      style={{
+        backgroundColor: t.color.surface,
+        borderRadius: t.radius.lg,
+        padding: t.space.xl,
+        borderTopWidth: 1,
+        borderTopColor: 'rgba(244, 242, 239, 0.14)',
+      }}
+    >
       <View testID="measure-panel" style={{ gap: 10 }}>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>
           قياسات الأسبوع
@@ -71,23 +93,27 @@ export function MeasurePanel({ focus, onWeightLayout }: { focus?: string | null;
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, flex: 1 }}>
             الوزن
           </Text>
-          <View testID="weight-field" style={{ width: 110 }}>
+          <View testID="weight-field" style={{ flex: 1, minWidth: 168 }}>
             <NumberField value={weight} onChange={(n) => setWeightDraft(Math.round(n * 10) / 10)} min={30} max={250} step={0.1} suffix="كجم" />
           </View>
-          <GhostButton testID="weight-save" label="سجّل" onPress={() => addWeighIn({ date: dateKey(), kg: Math.round(weight * 10) / 10, source: 'manual' })} />
+          <OutlineButton testID="weight-save" label="سجّل" onPress={() => addWeighIn({ date: dateKey(), kg: Math.round(weight * 10) / 10, source: 'manual' })} />
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
-          {lastWeighIn ? `آخر تسجيل: ${num(lastWeighIn.kg)} كجم · ${formatDate(lastWeighIn.date)}` : 'لسه مفيش تسجيل'}
+          {hcLastKg !== null && hcLastKey
+            ? `آخر قياس: ${num(hcLastKg)} كجم · ${hcDate(hcLastKey)} · Health Connect`
+            : lastWeighIn
+              ? `آخر تسجيل: ${num(lastWeighIn.kg)} كجم · ${formatDate(lastWeighIn.date)}`
+              : 'لسه مفيش تسجيل'}
         </Text>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, flex: 1 }}>
             محيط الخصر
           </Text>
-          <View testID="waist-field" style={{ width: 110 }}>
+          <View testID="waist-field" style={{ flex: 1, minWidth: 168 }}>
             <NumberField value={waist} onChange={setWaistDraft} min={50} max={180} step={0.5} suffix="سم" />
           </View>
-          <GhostButton testID="waist-save" label="سجّل" onPress={() => addWaist({ date: dateKey(), cm: waist })} />
+          <OutlineButton testID="waist-save" label="سجّل" onPress={() => addWaist({ date: dateKey(), cm: waist })} />
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
           {lastWaist ? `آخر تسجيل: ${num(lastWaist.cm)} سم · ${formatDate(lastWaist.date)}` : 'لسه مفيش تسجيل'}
@@ -106,33 +132,39 @@ export function MeasurePanel({ focus, onWeightLayout }: { focus?: string | null;
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, flex: 1 }}>
-            وجع في المفصل (0–10)
+            وجع المفصل
           </Text>
-          <View testID="pain-field" style={{ width: 90 }}>
-            <NumberField value={score} onChange={setScore} min={0} max={10} />
+          <View testID="pain-field" style={{ flex: 1, minWidth: 168 }}>
+            <NumberField value={score} onChange={setScore} min={0} max={10} suffix="/10" />
           </View>
-          <GhostButton testID="pain-save" label="سجّل" onPress={() => setPain({ date: dateKey(), joint, score })} />
+          <OutlineButton testID="pain-save" label="سجّل" onPress={() => setPain({ date: dateKey(), joint, score })} />
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
-          {lastPain ? `آخر تسجيل للـ${INJURY_AR[joint]}: ${num(`${lastPain.score}/10`)} · ${formatDate(lastPain.date)}` : `لسه مفيش تسجيل للـ${INJURY_AR[joint]}`}
+          {lastPain ? `آخر تسجيل للـ${INJURY_AR[joint]}: ${num(`\u2066${lastPain.score}/10\u2069`)} · ${formatDate(lastPain.date)}` : `لسه مفيش تسجيل للـ${INJURY_AR[joint]}`}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, flex: 1 }}>
             نوم آخر ليلة (ساعات)
           </Text>
-          <View testID="sleep-field" style={{ width: 110 }}>
+          <View testID="sleep-field" style={{ flex: 1, minWidth: 168 }}>
             <NumberField value={sleep} onChange={setSleepDraft} min={0} max={14} step={0.5} />
           </View>
-          <GhostButton testID="sleep-save" label="سجّل" onPress={() => setSleep({ date: dateKey(), hours: sleep })} />
+          <OutlineButton testID="sleep-save" label="سجّل" onPress={() => setSleep({ date: dateKey(), hours: sleep })} />
         </View>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
-          {lastSleep ? `آخر تسجيل: ${num(lastSleep.hours)} ${countUnit(lang, lastSleep.hours, 'hours')} · ${formatDate(lastSleep.date)}` : 'لسه مفيش تسجيل'}
-          {sleepWeek ? ` · متوسط آخر 7 ليالي: ${num(sleepWeek.avg)} ${countUnit(lang, sleepWeek.avg, 'hours')} (${num(sleepWeek.nights)} ${countUnit(lang, sleepWeek.nights, 'nights')})` : ''}
+          {hcToday.sleep !== null
+            ? `آخر ليلة: ${num(hcToday.sleep)} ${countUnit(lang, hcToday.sleep, 'hours')} · Health Connect`
+            : lastSleep
+              ? `آخر تسجيل: ${num(lastSleep.hours)} ${countUnit(lang, lastSleep.hours, 'hours')} · ${formatDate(lastSleep.date)}`
+              : 'لسه مفيش تسجيل'}
+          {/* the manual average only when Health Connect has no night: otherwise it is a
+              second answer to the same question, and the lower one wins in the reader's head */}
+          {hcToday.sleep === null && sleepWeek ? ` · متوسط آخر 7 ليالي: ${num(sleepWeek.avg)} ${countUnit(lang, sleepWeek.avg, 'hours')} (${num(sleepWeek.nights)} ${countUnit(lang, sleepWeek.nights, 'nights')})` : ''}
         </Text>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
-          بنراجع الوجع لو زاد عن 3/10، ومقاس الخصر مرة في الأسبوع، والنوم 7 ساعات أو أكتر قبل ما نزوّد مجموعات.
+          {'بنراجع الوجع لو زاد عن \u20663/10\u2069، ومقاس الخصر مرة في الأسبوع، والنوم 7 ساعات أو أكتر قبل ما نزوّد مجموعات.'}
         </Text>
       </View>
-    </GlassPanel>
+    </View>
   );
 }

@@ -24,6 +24,7 @@ import {
   type HealthStatus,
 } from './health';
 import { lastSevenDays } from './measure';
+import { t as tr } from '../lib/i18n/strings';
 
 export type Range = 'day' | 'week' | 'month' | 'year';
 
@@ -205,7 +206,9 @@ export function useStepsSeries(range: Range, lang: 'ar' | 'en'): Series {
           for (let i = 0; i < 7; i += 1) {
             const d = new Date(start);
             d.setDate(start.getDate() + w * 7 + i);
-            if (i === 0) label = `${d.getDate()}`;
+            /* «أسبوع 25» and not a bare «25»: a number alone under a bar reads as a
+               day of the month, and these bars are weeks */
+            if (i === 0) label = tr(lang, 'progress.weekOf', { n: `${d.getDate()}` });
             const v = byDay[ymd(d)];
             if (typeof v === 'number') {
               sum += v;

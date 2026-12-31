@@ -447,16 +447,17 @@ export function SleepLine({
   const known = values.filter((v): v is number => v !== null);
   const W = 240;
   const DOT = 4;
-  /* the axis runs from the lowest to the highest reading, but never over less than
-     an hour: half an hour of noise drawn at full height is a lie of a different kind */
-  let lo = known.length ? Math.min(...known) : 0;
-  let hi = known.length ? Math.max(...known) : 1;
-  if (hi - lo < 1) {
-    const mid = (hi + lo) / 2;
-    lo = Math.floor(mid * 2) / 2 - 0.5;
-    hi = lo + 1;
-  }
-  const span = Math.max(0.2, hi - lo);
+  /*
+   * A line does not need a zero baseline: the bar's length is what lies when the
+   * axis is cut, not the distance between two points. So the axis runs a fifth of
+   * an hour past the lowest night and a fifth past the highest, and both ends are
+   * printed, which keeps the shape readable and the scale honest.
+   */
+  const rawLo = known.length ? Math.min(...known) : 0;
+  const rawHi = known.length ? Math.max(...known) : 1;
+  const lo = Math.round((rawLo - 0.2) * 10) / 10;
+  const hi = Math.round((rawHi + 0.2) * 10) / 10;
+  const span = Math.max(0.1, hi - lo);
   const mean = known.length ? known.reduce((a, b) => a + b, 0) / known.length : 0;
   const n = values.length;
   /* oldest at the right: index 0 is the far right, the newest is the far left */
@@ -495,7 +496,7 @@ export function SleepLine({
             style={{
               position: 'absolute',
               left: 2,
-              bottom: 0,
+              top: Math.min(height - 14, Math.max(0, y(mean) - 13)),
               fontFamily: c.tokens.fonts.body,
               fontSize: c.tokens.type.microSm,
               color: c.dim,
