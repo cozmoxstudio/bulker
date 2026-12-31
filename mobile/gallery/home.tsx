@@ -855,14 +855,20 @@ export function Home({
       </View>
       </Scroll>
 
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 176 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 208 }}>
         <Svg width="100%" height="100%">
           <Defs>
             <LinearGradient id="homeBottomFade" x1="0" y1="0" x2="0" y2="1">
+              {/*
+                Opaque where the bar sits. At 0.95 a card's last line still read
+                through the gap under the bar, which is the "content collides with the
+                bottom bar" the brief names: the scroll now passes behind a solid
+                footer instead of under a nearly-solid one.
+              */}
               <Stop offset="0" stopColor={t.color.gradientBottom} stopOpacity="0" />
-              <Stop offset="0.34" stopColor={t.color.gradientBottom} stopOpacity="0.34" />
-              <Stop offset="0.70" stopColor={t.color.gradientBottom} stopOpacity="0.74" />
-              <Stop offset="1" stopColor={t.color.gradientBottom} stopOpacity="0.95" />
+              <Stop offset="0.30" stopColor={t.color.canvas} stopOpacity="0.35" />
+              <Stop offset="0.58" stopColor={t.color.canvas} stopOpacity="0.96" />
+              <Stop offset="1" stopColor={t.color.canvas} stopOpacity="1" />
             </LinearGradient>
           </Defs>
           <Rect x="0" y="0" width="100%" height="100%" fill="url(#homeBottomFade)" />
