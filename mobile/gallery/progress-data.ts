@@ -35,6 +35,8 @@ export type SeriesStatus = 'loading' | HealthStatus | 'history-needed' | 'thin' 
 export type Series = {
   status: SeriesStatus;
   buckets: Bucket[];
+  /** The calendar days behind each bucket, `YYYY-MM-DD`, oldest first inside it. */
+  bucketDays: string[][];
   /** Buckets that carry a number. */
   measured: number;
   /** The smaller units behind the buckets that carry a number: days, or months. */
@@ -152,6 +154,7 @@ export function useStepsAverage(days: number): { avg: number | null; status: Ser
 export function useStepsSeries(range: Range, lang: 'ar' | 'en'): Series {
   const [status, setStatus] = React.useState<SeriesStatus>('loading');
   const [buckets, setBuckets] = React.useState<Bucket[]>([]);
+  const [bucketDays, setBucketDays] = React.useState<string[][]>([]);
   const [units, setUnits] = React.useState({ measured: 0, total: 0 });
   const [first, setFirst] = React.useState<string | null>(null);
   const [nonce, setNonce] = React.useState(0);
@@ -180,6 +183,7 @@ export function useStepsSeries(range: Range, lang: 'ar' | 'en'): Series {
           value: typeof week[i] === 'number' ? (week[i] as number) : null,
         }));
         setBuckets(out);
+        setBucketDays(days.map((d) => [ymd(d)]));
         setUnits({ measured: out.filter((b) => b.value !== null).length, total: 7 });
         setFirst(null);
         setStatus('granted');
@@ -187,9 +191,14 @@ export function useStepsSeries(range: Range, lang: 'ar' | 'en'): Series {
       }
 
       if (scope === 'month') {
-        const end = endOfDay(new Date());
-        const start = startOfDay(new Date());
-        start.setDate(start.getDate() - 27);
+        /* the calendar month, not a rolling 28 days: «شهر» means the month he is in,
+           so the first bar is the 1st, the last bar is the week he is standing in,
+           and the counter counts the days of this month that have passed */
+        const now = new Date();
+        const end = endOfDay(now);
+        const start = startOfDay(now);
+        start.setDate(1);
+        const elapsed = now.getDate();
         const byDay = await readStepsGrouped(start, end, 'day');
         if (!alive) return;
         if (byDay === null) {
@@ -198,31 +207,38 @@ export function useStepsSeries(range: Range, lang: 'ar' | 'en'): Series {
           return;
         }
         const out: Bucket[] = [];
+        const days: string[][] = [];
         let daysMeasured = 0;
-        for (let w = 0; w < 4; w += 1) {
+        for (let offset = 0; offset < elapsed; offset += 7) {
           let sum = 0;
           let n = 0;
           let label = '';
-          for (let i = 0; i < 7; i += 1) {
+          const keys: string[] = [];
+          const stop = Math.min(offset + 7, elapsed);
+          for (let i = offset; i < stop; i += 1) {
             const d = new Date(start);
-            d.setDate(start.getDate() + w * 7 + i);
+            d.setDate(1 + i);
             /* «أسبوع 25» and not a bare «25»: a number alone under a bar reads as a
                day of the month, and these bars are weeks */
-            if (i === 0) label = tr(lang, 'progress.weekOf', { n: `${d.getDate()}` });
-            const v = byDay[ymd(d)];
+            if (i === offset) label = tr(lang, 'progress.weekOf', { n: `${d.getDate()}` });
+            const key = ymd(d);
+            keys.push(key);
+            const v = byDay[key];
             if (typeof v === 'number') {
               sum += v;
               n += 1;
             }
           }
           daysMeasured += n;
+          days.push(keys);
           /* the mean day of that week, not the week's total: the week range draws
              one day per bar, so a month of weekly totals would be a different unit
              in the same chart slot and the two screens could never be compared */
           out.push({ label, value: n ? Math.round(sum / n) : null });
         }
         setBuckets(out);
-        setUnits({ measured: daysMeasured, total: 28 });
+        setBucketDays(days);
+        setUnits({ measured: daysMeasured, total: elapsed });
         setFirst(null);
         setStatus('granted');
         return;
@@ -258,6 +274,7 @@ export function useStepsSeries(range: Range, lang: 'ar' | 'en'): Series {
         out.push({ label: monthLabel(lang, d.getMonth()), value: typeof v === 'number' ? v : null });
       }
       setBuckets(out);
+      setBucketDays([]);
       setUnits({ measured: out.filter((b) => b.value !== null).length, total: 12 });
       setFirst(firstKey);
       /* three months is the least that covers a year enough to be worth drawing */
@@ -271,6 +288,7 @@ export function useStepsSeries(range: Range, lang: 'ar' | 'en'): Series {
   return {
     status,
     buckets,
+    bucketDays,
     ...summarise(buckets, range === 'year' ? 'month' : 'day', units),
     first,
     reload: () => setNonce((n) => n + 1),
@@ -408,6 +426,8 @@ export function useSleepSeries(days: number, lang: 'ar' | 'en'): {
   status: SeriesStatus;
   values: (number | null)[];
   labels: string[];
+  /** The calendar day behind each night, `YYYY-MM-DD`, so a week bucket can find its own. */
+  keys: string[];
   avg: number | null;
   measured: number;
 } {
@@ -415,9 +435,10 @@ export function useSleepSeries(days: number, lang: 'ar' | 'en'): {
     status: SeriesStatus;
     values: (number | null)[];
     labels: string[];
+    keys: string[];
     avg: number | null;
     measured: number;
-  }>({ status: 'loading', values: [], labels: [], avg: null, measured: 0 });
+  }>({ status: 'loading', values: [], labels: [], keys: [], avg: null, measured: 0 });
 
   React.useEffect(() => {
     let alive = true;
@@ -431,8 +452,9 @@ export function useSleepSeries(days: number, lang: 'ar' | 'en'): {
         list.push(d);
       }
       const labels = list.map((d) => weekdayLabel(lang, d.getDay()));
+      const keys = list.map((d) => ymd(d));
       if (st !== 'granted') {
-        setState({ status: st, values: list.map(() => null), labels, avg: null, measured: 0 });
+        setState({ status: st, values: list.map(() => null), labels, keys, avg: null, measured: 0 });
         return;
       }
       const start = startOfDay(list[0]);
@@ -447,6 +469,7 @@ export function useSleepSeries(days: number, lang: 'ar' | 'en'): {
         status: 'granted',
         values,
         labels,
+        keys,
         avg: measured.length ? measured.reduce((a, b) => a + b, 0) / measured.length : null,
         measured: measured.length,
       });

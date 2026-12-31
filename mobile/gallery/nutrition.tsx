@@ -62,9 +62,12 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
     <ScrollView
       testID="nutrition-screen"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset + 16, gap: 12 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset + 16, gap: 12, flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
     >
+      {/* the column takes the whole screen and the cards are what grow into it: the
+          day's meals are the content, so no half screen of dead space under them */}
+      <View style={{ flexGrow: 1, gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
         <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
         <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
@@ -105,20 +108,23 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
 
       {/* an empty day says so: no sample meals, no zero rows pretending to be his */}
       {meals.length === 0 ? (
-        <GlassPanel padding="lg" intensity={35}>
+        <GlassPanel padding="lg" intensity={35} style={{ flexGrow: 1, justifyContent: 'center' }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted, lineHeight: t.type.caption * t.leading.normal }}>
             {tr(lang, 'nutrition.noMeals')}
           </Text>
         </GlassPanel>
       ) : null}
 
+      {meals.length > 0 ? (
+      <View style={{ flexGrow: 1, gap: 12 }}>
       {meals.map((m) => (
         <Pressable
           key={m.id}
           testID={`meal-edit-${m.id}`}
+          style={{ flexGrow: 1 }}
           onPress={() => setEdit({ id: m.id, name: m.name, kcal: String(m.kcal), protein: m.protein === null ? '' : String(m.protein) })}
         >
-        <GlassPanel padding="lg" intensity={40}>
+        <GlassPanel padding="lg" intensity={40} style={{ flexGrow: 1, justifyContent: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.text }}>{m.name}</Text>
@@ -135,6 +141,8 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
         </GlassPanel>
         </Pressable>
       ))}
+      </View>
+      ) : null}
 
       <Pressable testID="meal-add" onPress={() => setEdit({ name: '', kcal: '', protein: '' })}>
         <GlassPanel padding="lg" intensity={35}>
@@ -154,6 +162,8 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
           {`الهدف محسوب من بياناتك: ${num(profile.weightKg.toFixed(1))} كجم، ${formatInt(profile.heightCm)} سم، ${formatInt(profile.age)} سنة. غيّرها من حسابي والأرقام هنا بتتغير معاها.`}
         </Text>
       </GlassPanel>
+
+      </View>
 
       {/* the editor: the same sheet for a new meal and for one he tapped */}
       {edit ? (

@@ -2,7 +2,6 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useTokens } from '../lib/theme/ThemeProvider';
-import { useTabBarInset } from '../lib/theme/insets';
 import { GlassPanel, GlassChip, IconButton, BackGlyph, Num, ProgressBar, PrimaryButton, SecondaryButton } from '../lib/index';
 import { num, formatInt, countUnit } from '../lib/i18n/format';
 import { Image } from 'react-native';
@@ -45,7 +44,8 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
   const session = documentSessionFor(profile.trainingDays);
   const planChoice = usePlanChoice();
   const done = useSetsToday();
-  const tabBarInset = useTabBarInset();
+  /* this page is pushed over the tabs, so the tab bar is not under it: the old
+     reserve left a band of dead space below the finish button */
   /* which exercise of the day is on screen; the buttons below walk this */
   const [active, setActive] = React.useState(0);
 
@@ -71,7 +71,7 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
      never chose. */
   if (planChoice === null) {
     return (
-      <ScrollView testID="workout-screen" style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset + 16, gap: 12 }}>
+      <ScrollView testID="workout-screen" style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, gap: 12 }}>
         <GlassPanel padding="lg" intensity={50}>
           <View style={{ gap: 8 }}>
             <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'workout.noPlan')}</Text>
@@ -92,7 +92,7 @@ export function WorkoutScreen({ onBack }: { onBack?: () => void } = {}) {
     <ScrollView
       testID="workout-screen"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset + 16, gap: 12 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, gap: 12 }}
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>

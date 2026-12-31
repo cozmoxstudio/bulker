@@ -21,7 +21,7 @@ import { Home } from '../gallery/home';
 import { NutritionScreen } from '../gallery/nutrition';
 import { ProgressScreen } from '../gallery/progress';
 import { GlassTabBar, HouseIcon, UtensilsIcon, ChartColumnIcon, PersonIcon, DumbbellIcon } from '../lib/index';
-import { choosePlan, getProfile, logWater, reloadFromStorage, resetProfile, updateProfile } from '../gallery/store';
+import { addMeal, choosePlan, getProfile, logWater, reloadFromStorage, resetProfile, updateProfile } from '../gallery/store';
 import { setStepsGoal } from '../gallery/goals';
 import { addWeighIn } from '../gallery/logs';
 import { set as kvSet } from '../gallery/kv';
@@ -152,6 +152,16 @@ if (new URLSearchParams(location.search).get('weigh') === '1') {
   reloadFromStorage();
 }
 
+/*
+ * ?meals=1 writes three meals on the app's own log so التغذية can be seen with a
+ * day's food in it. Fixture of this file only: the app never reads this param.
+ */
+if (new URLSearchParams(location.search).get('meals') === '1') {
+  addMeal({ name: 'فطار', detail: 'بيض وجبنة وعيش بلدي', kcal: 620, protein: 34 });
+  addMeal({ name: 'غدا', detail: 'فراخ مشوية ورز وسلطة', kcal: 880, protein: 62 });
+  addMeal({ name: 'سناك', detail: 'زبادي ومكسرات', kcal: 310, protein: 18 });
+}
+
 const screens: Record<string, React.ReactElement> = {
   plan: <PlanScreen />,
   profile: <ProfileScreen />,
@@ -190,6 +200,10 @@ createRoot(document.getElementById('root')!).render(
       {screens[which] ?? screens.plan}
       {which === 'progress' ? <HarnessTabBar active={3} /> : null}
       {which === 'profile' ? <HarnessTabBar active={4} /> : null}
+      {/* تمارين and قائمة are tabs in the app, so the bar belongs in their shots too:
+          a shot without it showed a screen nobody sees on the phone */}
+      {which === 'plan' ? <HarnessTabBar active={1} /> : null}
+      {which === 'nutrition' ? <HarnessTabBar active={2} /> : null}
     </View>
   </ThemeProvider>,
 );

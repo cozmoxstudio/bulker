@@ -201,6 +201,7 @@ function StepsCard({
   avgKey,
   accentIndex,
   printToday,
+  printAll,
   chartHeight = 112,
 }: {
   buckets: number[];
@@ -214,6 +215,7 @@ function StepsCard({
   avgKey: 'progress.avgDay' | 'progress.avgWeek' | 'progress.avgMonth';
   accentIndex?: number | null;
   printToday?: boolean;
+  printAll?: boolean;
   chartHeight?: number;
 }) {
   const t = useTokens();
@@ -235,6 +237,7 @@ function StepsCard({
               height={chartHeight}
               accentIndex={accentIndex}
               printToday={printToday}
+              printAll={printAll}
             />
             <Coverage measured={unitsMeasured} total={unitsTotal} unit={unit} avg={avg} avgKey={avgKey} />
           </>
@@ -436,7 +439,10 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
   const t = useTokens();
   const lang = useLang();
   const series = useStepsSeries(range, lang);
-  const sleep = useSleepSeries(range === 'week' ? 7 : 28, lang);
+  /* «شهر» is the calendar month, so the nights behind it are the days of this month
+     that have passed - not a rolling 28 that would spill into the month before */
+  const monthDays = new Date().getDate();
+  const sleep = useSleepSeries(range === 'week' ? 7 : monthDays, lang);
   const waterHistory = useWaterHistory();
   const weightHistory = useWeightHistory();
 
@@ -452,11 +458,10 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
   for (let i = 0; i < buckets.length; i += 1) {
     let sum = 0;
     let n = 0;
-    const span = range === 'week' ? 1 : 7;
-    for (let k = 0; k < span; k += 1) {
-      const d = new Date();
-      d.setDate(d.getDate() - (buckets.length - 1 - i) * span - k);
-      const key = `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+    /* the bucket's own days, so a week that starts on the 1st and a week that is
+       three days long both add up the days that are really inside them */
+    const keys = series.bucketDays[i] ?? [];
+    for (const key of keys) {
       const v = waterHistory[key];
       if (typeof v === 'number' && v > 0) {
         sum += v;
@@ -469,19 +474,22 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
     waterMissing.push(n === 0);
   }
 
-  /* the nights behind each bar: one night in «أسبوع», the mean night of the week in «شهر» */
-  const nightSpan = range === 'week' ? 1 : 7;
+  /* the nights behind each bar: one night in «أسبوع», the mean night of the week in
+     «شهر», found by date so a short last week averages only its own nights */
+  const sleepByDay = new Map<string, number | null>();
+  sleep.keys.forEach((k, i) => sleepByDay.set(k, sleep.values[i] ?? null));
   const sleepBuckets: (number | null)[] = buckets.map((_, i) => {
-    const slice = sleep.values.slice(i * nightSpan, i * nightSpan + nightSpan);
-    const measured = slice.filter((v): v is number => v !== null);
+    const keys = series.bucketDays[i] ?? [];
+    const measured = keys.map((k) => sleepByDay.get(k)).filter((v): v is number => typeof v === 'number');
     return measured.length ? measured.reduce((a, b) => a + b, 0) / measured.length : null;
   });
   const sleepLabels = range === 'week' ? inOrder(sleep.labels) : labels;
 
   const weightKeys = Object.keys(weightHistory).sort();
-  const from = range === 'week' ? 7 : 28;
+  /* the same window the chart covers: seven days back, or the 1st of this month */
   const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - from);
+  if (range === 'week') cutoff.setDate(cutoff.getDate() - 7);
+  else cutoff.setDate(1);
   const cutoffKey = `${cutoff.getFullYear()}-${`${cutoff.getMonth() + 1}`.padStart(2, '0')}-${`${cutoff.getDate()}`.padStart(2, '0')}`;
   const inRange = weightKeys.filter((k) => k >= cutoffKey);
   const delta = inRange.length >= 2 ? weightHistory[inRange[inRange.length - 1]] - weightHistory[inRange[0]] : null;
@@ -564,6 +572,7 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
         avgKey="progress.avgDay"
         accentIndex={range === 'week' ? undefined : null}
         printToday={range === 'week'}
+        printAll
         chartHeight={range === 'week' ? 230 : 210}
       />
 
@@ -593,6 +602,7 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
                   height={70}
                   accentIndex={null}
                   printToday={false}
+                  printAll
                   format={(v) => `${dec(v, 1)}`}
                 />
               ) : (
