@@ -87,14 +87,17 @@ function ButtonBase({
           height: heights[size],
           paddingHorizontal: padX[size],
           borderRadius: tokens.radius.pill,
-          backgroundColor: skin.bg,
-          borderWidth: skin.borderWidth,
-          borderColor: skin.borderColor,
+          /* disabled keeps the button's shape and loses its fill: a hollow outline
+             with a dim label still reads as a control that is not ready yet */
+          backgroundColor: inert ? 'transparent' : skin.bg,
+          borderWidth: inert ? 1 : skin.borderWidth,
+          borderColor: inert ? tokens.color.line : skin.borderColor,
+          minWidth: size === 'sm' ? 84 : undefined,
           flexDirection: dirRow(direction),
           alignItems: 'center',
           justifyContent: 'center',
           gap: tokens.space.md,
-          opacity: inert ? 0.45 : 1,
+          opacity: inert ? 0.6 : 1,
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
           transform: [{ scale: pressed && !inert ? 0.975 : 1 }],
         },
@@ -107,7 +110,7 @@ function ButtonBase({
         style={{
           fontFamily: tokens.fonts.bodySemibold,
           fontSize: fontSizes[size],
-          color: skin.fg,
+          color: inert ? tokens.color.textDim : skin.fg,
           writingDirection: direction,
         }}
       >

@@ -53,13 +53,15 @@ const MONTH_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep',
 
 export const weekdayLabel = (lang: 'ar' | 'en', day: number) => (lang === 'ar' ? WEEKDAY_AR[day] : WEEKDAY_EN[day]);
 export const monthLabel = (lang: 'ar' | 'en', month: number) => (lang === 'ar' ? MONTH_AR[month] : MONTH_EN[month]);
-
 const FULL_MONTHS_AR = [
   'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
 ];
 const FULL_MONTHS_EN = [
   'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December',
 ];
+
+/* axis labels are 3 letters to fit; a sentence says the month's name */
+export const monthTitle = (lang: 'ar' | 'en', month: number) => (lang === 'ar' ? FULL_MONTHS_AR[month] : FULL_MONTHS_EN[month]);
 
 /** «2026-05» -> «مايو 2026», for the line that says when the data starts. */
 export const monthName = (lang: 'ar' | 'en', key: string): string => {
@@ -211,7 +213,10 @@ export function useStepsSeries(range: Range, lang: 'ar' | 'en'): Series {
             }
           }
           daysMeasured += n;
-          out.push({ label, value: n ? sum : null });
+          /* the mean day of that week, not the week's total: the week range draws
+             one day per bar, so a month of weekly totals would be a different unit
+             in the same chart slot and the two screens could never be compared */
+          out.push({ label, value: n ? Math.round(sum / n) : null });
         }
         setBuckets(out);
         setUnits({ measured: daysMeasured, total: 28 });
@@ -273,6 +278,9 @@ export type YearExtras = {
   /** Mean hours per night, over the nights that have a session. */
   sleepAvg: number | null;
   sleepNights: number;
+  /** Mean night per month, oldest first, and each bucket's month index. */
+  sleepSeries: (number | null)[];
+  sleepMonths: number[];
   weightFrom: number | null;
   weightTo: number | null;
   weightFromMonth: string | null;
@@ -290,6 +298,8 @@ export function useYearExtras(enabled: boolean): YearExtras {
   const [extras, setExtras] = React.useState<YearExtras>({
     sleepAvg: null,
     sleepNights: 0,
+    sleepSeries: [],
+    sleepMonths: [],
     weightFrom: null,
     weightTo: null,
     weightFromMonth: null,
@@ -313,9 +323,23 @@ export function useYearExtras(enabled: boolean): YearExtras {
       if (!alive) return;
       const sleepValues = sleep ? Object.values(sleep) : [];
       const weightKeys = weight ? Object.keys(weight).sort() : [];
+      /* the chart is the same 12 months as the steps card: each month's mean night */
+      const months: number[] = [];
+      const sleepSeries: (number | null)[] = [];
+      const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+      for (let i = 0; i < 12; i += 1) {
+        const key = `${cursor.getFullYear()}-${`${cursor.getMonth() + 1}`.padStart(2, '0')}`;
+        const nights = Object.keys(sleep ?? {}).filter((d) => d.startsWith(key));
+        const values = nights.map((d) => (sleep as Record<string, number>)[d]);
+        months.push(cursor.getMonth());
+        sleepSeries.push(values.length ? values.reduce((a, b) => a + b, 0) / values.length : null);
+        cursor.setMonth(cursor.getMonth() + 1);
+      }
       setExtras({
         sleepAvg: sleepValues.length ? sleepValues.reduce((a, b) => a + b, 0) / sleepValues.length : null,
         sleepNights: sleepValues.length,
+        sleepSeries,
+        sleepMonths: months,
         weightFrom: weight && weightKeys.length ? weight[weightKeys[0]] : null,
         weightTo: weight && weightKeys.length ? weight[weightKeys[weightKeys.length - 1]] : null,
         weightFromMonth: weightKeys.length ? weightKeys[0] : null,

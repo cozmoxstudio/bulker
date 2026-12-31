@@ -20,14 +20,14 @@ import { WorkoutScreen } from '../gallery/workout';
 import { Home } from '../gallery/home';
 import { NutritionScreen } from '../gallery/nutrition';
 import { ProgressScreen } from '../gallery/progress';
-import { GlassTabBar, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon } from '../lib/index';
+import { GlassTabBar, HouseIcon, UtensilsIcon, ChartColumnIcon, PersonIcon, DumbbellIcon } from '../lib/index';
 import { choosePlan, getProfile, logWater, reloadFromStorage, resetProfile, updateProfile } from '../gallery/store';
 import { setStepsGoal } from '../gallery/goals';
 import { addWeighIn } from '../gallery/logs';
 import { set as kvSet } from '../gallery/kv';
 
 /* the state a phone is in after أول تشغيل and picking a plan */
-updateProfile({ name: 'محمد', age: 24, heightCm: 178, weightKg: 64.5, activity: 'moderate', daysAvailable: 4, trainingDays: [6, 0, 1, 2], trainingExperienceMonths: 3, sex: 'male', goalWeightKg: null } as never);
+updateProfile({ name: 'محمد', age: 23, heightCm: 178, weightKg: 64.5, activity: 'moderate', daysAvailable: 4, trainingDays: [6, 0, 1, 2], trainingExperienceMonths: 3, sex: 'male', goalWeightKg: null } as never);
 choosePlan('upperLower');
 
 const which = new URLSearchParams(location.search).get('screen') ?? 'plan';
@@ -42,41 +42,16 @@ if (new URLSearchParams(location.search).get('empty') === '1') {
 }
 
 /*
- * ?steps=1 puts a week of step counts on the harness's Health Connect shim so the
- * ring can be seen at all. It is a fixture of this file and nothing else: the app
- * never reads this global, and on a phone the numbers come from Health Connect.
+ * One Health Connect shim, one generator, so every screen reads the same days.
+ *
+ * Two fixtures used to seed the same day with different numbers (?steps=1 held its
+ * own week array while ?hist=1 generated its own), and a screenshot of «يوم» said
+ * 7,215 while the same day said 4,200 in «أسبوع» and on the home screen. A harness
+ * that disagrees with itself cannot show whether the app agrees with itself.
+ *
+ * ?steps=1 seeds 30 days, ?hist=1 seeds 400, ?hist=short seeds 60.
  */
-if (new URLSearchParams(location.search).get('steps') === '1') {
-  const week = [6120, 7430, 5210, 9180, 4380, 10340, 7215];
-  const days: Record<string, number> = {};
-  for (let i = 6; i >= 0; i -= 1) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    const key = `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
-    days[key] = week[6 - i];
-  }
-  (globalThis as unknown as { __BULKER_HEALTH__?: unknown }).__BULKER_HEALTH__ = {
-    days,
-    hours: [40, 120, 780, 1420, 1980, 1240, 610, 520, 410, 95, 0, 0],
-  };
-}
-
-/*
- * ?water=800 logs that many millilitres on the harness's own store so the glass can
- * be seen at a level. Fixture of this file only; the app never reads this param.
- */
-const waterSeed = Number(new URLSearchParams(location.search).get('water') ?? '0');
-if (waterSeed > 0) logWater(waterSeed, 'water');
-
-/*
- * ?hist=1 seeds a long Health Connect history so the month and year ranges can be
- * seen; ?hist=0 leaves the history permission out, which is the year's gate; and
- * ?hist=short seeds two months, which is the year's "not enough data" state.
- * Fixtures of this file and nothing else: the app never reads this global.
- */
-const hist = new URLSearchParams(location.search).get('hist');
-if (hist) {
-  const dayCount = hist === 'short' ? 60 : 400;
+const seedHealth = (dayCount: number) => {
   const days: Record<string, number> = {};
   const sleep: Record<string, number> = {};
   const weights: Record<string, number> = {};
@@ -96,7 +71,7 @@ if (hist) {
     hours: [40, 120, 780, 1420, 1980, 1240, 610, 520, 410, 95, 0, 0],
     sleep,
     weights,
-    history: hist !== '0',
+    history: dayCount >= 400,
     summary: {
       sleepHours: 7.2,
       heartBpm: 66,
@@ -108,6 +83,26 @@ if (hist) {
       kcalEaten: 1980,
     },
   };
+};
+
+/*
+ * ?water=800 logs that many millilitres on the harness's own store so the glass can
+ * be seen at a level. Fixture of this file only; the app never reads this param.
+ */
+const waterSeed = Number(new URLSearchParams(location.search).get('water') ?? '0');
+if (waterSeed > 0) logWater(waterSeed, 'water');
+
+/*
+ * ?hist=1 seeds a long Health Connect history so the month and year ranges can be
+ * seen; ?hist=0 leaves the history permission out, which is the year's gate; and
+ * ?hist=short seeds two months, which is the year's "not enough data" state.
+ * Fixtures of this file and nothing else: the app never reads this global.
+ */
+const hist = new URLSearchParams(location.search).get('hist');
+if (hist) {
+  seedHealth(hist === 'short' ? 60 : 400);
+} else if (new URLSearchParams(location.search).get('steps') === '1') {
+  seedHealth(30);
 }
 
 /*
@@ -158,19 +153,19 @@ const screens: Record<string, React.ReactElement> = {
  * on its own, so for تقدم it draws the same bar with تقدم selected - otherwise the
  * screenshot shows a screen nobody will ever see on the phone.
  */
-function HarnessTabBar() {
+function HarnessTabBar({ active }: { active: number }) {
+  const muted = '#A7ADB3';
+  const accent = '#E06D22';
+  const items = [
+    { label: 'الرئيسية', icon: <HouseIcon size={22} strokeWidth={2} color={active === 0 ? accent : muted} /> },
+    { label: 'تمارين', icon: <DumbbellIcon size={22} strokeWidth={2} color={active === 1 ? accent : muted} /> },
+    { label: 'قائمة', icon: <UtensilsIcon size={22} strokeWidth={2} color={active === 2 ? accent : muted} /> },
+    { label: 'تقدم', icon: <ChartColumnIcon size={22} strokeWidth={2} color={active === 3 ? accent : muted} /> },
+    { label: 'شخصي', icon: <PersonIcon size={22} strokeWidth={2} color={active === 4 ? accent : muted} /> },
+  ];
   return (
     <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-      <GlassTabBar
-        active={3}
-        items={[
-          { label: 'الرئيسية', icon: <HouseIcon size={22} strokeWidth={2} color="#A7ADB3" />, onPress: () => {} },
-          { label: 'تمارين', icon: <DumbbellIcon size={22} strokeWidth={2} color="#A7ADB3" />, onPress: () => {} },
-          { label: 'قائمة', icon: <ClipboardIcon size={22} strokeWidth={2} color="#A7ADB3" />, onPress: () => {} },
-          { label: 'تقدم', icon: <TrendIcon size={22} strokeWidth={2} color="#E06D22" />, onPress: () => {} },
-          { label: 'شخصي', icon: <PersonIcon size={22} strokeWidth={2} color="#A7ADB3" />, onPress: () => {} },
-        ]}
-      />
+      <GlassTabBar active={active} items={items.map((i) => ({ ...i, onPress: () => {} }))} />
     </View>
   );
 }
@@ -179,7 +174,8 @@ createRoot(document.getElementById('root')!).render(
   <ThemeProvider direction="rtl">
     <View style={{ width: 390, height: 844, backgroundColor: '#070910', overflow: 'hidden' }}>
       {screens[which] ?? screens.plan}
-      {which === 'progress' ? <HarnessTabBar /> : null}
+      {which === 'progress' ? <HarnessTabBar active={3} /> : null}
+      {which === 'profile' ? <HarnessTabBar active={4} /> : null}
     </View>
   </ThemeProvider>,
 );

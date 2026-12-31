@@ -248,7 +248,7 @@ export function SelectRow({ title, meta, selected }: { title: string; meta?: str
 export function InfoRow({ label, value }: { label: string; value: string }) {
   const { tokens, direction } = useTheme();
   return (
-    <View style={{ flexDirection: dirRow(direction), justifyContent: 'space-between', paddingVertical: tokens.space.md, paddingHorizontal: tokens.space.xl }}>
+    <View style={{ flexDirection: dirRow(direction), justifyContent: 'space-between', paddingVertical: tokens.space.md }}>
       <Text style={{ fontFamily: tokens.fonts.body, fontSize: tokens.type.caption, color: tokens.color.textDim }}>{label}</Text>
       <Text style={{ fontFamily: tokens.fonts.bodyMedium, fontSize: tokens.type.caption, color: tokens.color.text }}>{value}</Text>
     </View>

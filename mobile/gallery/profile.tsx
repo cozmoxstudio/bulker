@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
-import { GlassPanel, PrimaryButton, GhostButton, SecondaryButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow, GlassChip } from '../lib/index';
+import { PrimaryButton, DangerButton, GhostButton, SecondaryButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow, GlassChip } from '../lib/index';
 import { num, formatInt, countUnit } from '../lib/i18n/format';
 import { computeTargets, computeBmr, computeTdee, computeWater } from './data';
 import { useProfile, waterTargetFor, subscribeWater } from './store';
@@ -28,6 +28,33 @@ import { windowClock } from './water-reminders';
  * the calorie and water targets on the other screens move with it.
  */
 
+/**
+ * One card surface for this screen.
+ *
+ * حسابي used to draw its cards as glass: a translucent Steel Slate over a gradient,
+ * which came out a blue-grey #232B35 while Home and تقدم draw a flat #1A1D20. Two
+ * screens of the same app looked like two apps. This is the same card Home draws -
+ * solid surface, one hairline of light along the top edge, 20 radius - and the
+ * horizontal padding lives here, once, so no row inside can indent itself further.
+ */
+function Panel({ children, testID }: { children?: React.ReactNode; testID?: string }) {
+  const t = useTokens();
+  return (
+    <View
+      testID={testID}
+      style={{
+        backgroundColor: t.color.surface,
+        borderRadius: t.radius.lg,
+        padding: t.space.xl,
+        borderTopWidth: 1,
+        borderTopColor: 'rgba(244, 242, 239, 0.14)',
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+
 export function ProfileScreen({
   onBack,
   syncCard,
@@ -49,6 +76,8 @@ export function ProfileScreen({
      the scroll re-runs once the layout is known. */
   const [panelY, setPanelY] = React.useState(0);
   const [goalsY, setGoalsY] = React.useState(0);
+  /* «امسح الهدف» asks once before it clears: a destructive tap is not one tap */
+  const [confirmClear, setConfirmClear] = React.useState(false);
   React.useEffect(() => {
     if (!focusWeight || !panelY) return undefined;
     const id = setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, panelY - 24), animated: false }), 80);
@@ -150,7 +179,7 @@ export function ProfileScreen({
       ref={scrollRef}
       testID="profile-screen"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset, gap: 12 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset + 16, gap: 12 }}
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
@@ -164,16 +193,16 @@ export function ProfileScreen({
         <View style={{ width: 32 }} />
       </View>
 
-      <GlassPanel padding="lg" intensity={55}>
+      <Panel>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'account.bmi')}</Text>
           <View style={{ flex: 1 }} />
           <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.textMuted }}>{bmiBand(bmi, lang)}</Text>
         </View>
-      </GlassPanel>
+      </Panel>
 
       {editing ? (
-        <GlassPanel padding="lg" intensity={50}>
+        <Panel>
           <View style={{ gap: 14 }}>
             <View style={{ gap: 6 }}>
               <FieldLabel>{tr(lang, 'account.name')}</FieldLabel>
@@ -200,9 +229,9 @@ export function ProfileScreen({
               </View>
             </View>
           </View>
-        </GlassPanel>
+        </Panel>
       ) : (
-        <GlassPanel padding="lg" intensity={50}>
+        <Panel>
           <InfoRow label={tr(lang, 'account.name')} value={profile.name || '—'} />
           <InfoRow label={tr(lang, 'account.age')} value={`${formatInt(profile.age)} ${tr(lang, 'unit.year')}`} />
           <InfoRow label={tr(lang, 'account.height')} value={`${formatInt(profile.heightCm)} ${tr(lang, 'unit.cm')}`} />
@@ -210,7 +239,7 @@ export function ProfileScreen({
           <View style={{ marginTop: 12 }}>
             <PrimaryButton label={tr(lang, 'account.edit')} onPress={() => { setDraft(profile); setEditing(true); }} />
           </View>
-        </GlassPanel>
+        </Panel>
       )}
 
       {/*
@@ -220,10 +249,15 @@ export function ProfileScreen({
         which would show a full bar on the first day.
       */}
       <View onLayout={(e: any) => setGoalsY(e?.nativeEvent?.layout?.y ?? 0)}>
-      <GlassPanel padding="lg" intensity={45}>
+      <Panel>
         <View style={{ gap: 10 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text }}>{tr(lang, 'goals.title')}</Text>
 
+          {/*
+            One line per goal. The card used to carry four grey paragraphs before the
+            first control and read like an article about settings; the explanation
+            that survives is the one that changes what he does next.
+          */}
           <InfoRow
             label={tr(lang, 'goals.steps')}
             value={stepsGoal.enabled && stepsGoal.value !== null ? `${formatInt(stepsGoal.value)} ${tr(lang, 'progress.step')}` : tr(lang, 'goals.closed')}
@@ -232,11 +266,8 @@ export function ProfileScreen({
             <SecondaryButton testID="goals-steps-close" size="sm" label={tr(lang, 'goals.close')} onPress={() => setStepsGoal(null)} />
           ) : (
             <>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
-                {tr(lang, 'goals.stepsNote')}
-              </Text>
               {suggestion === null ? (
-                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
                   {tr(lang, 'goals.noSuggestion')}
                 </Text>
               ) : (
@@ -246,9 +277,10 @@ export function ProfileScreen({
                   onPress={() => setStepsGoal({ enabled: true, value: suggestion })}
                 />
               )}
-              <View style={{ gap: 6 }}>
-                <FieldLabel>{tr(lang, 'goals.manual')}</FieldLabel>
-                <NumberField value={stepsDraft ?? suggestion ?? 0} onChange={(n) => setStepsDraft(n)} min={500} max={60000} step={500} suffix={tr(lang, 'progress.step')} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={{ flex: 1 }}>
+                  <NumberField value={stepsDraft ?? suggestion ?? 0} onChange={(n) => setStepsDraft(n)} min={500} max={60000} step={500} suffix={tr(lang, 'progress.step')} />
+                </View>
                 <SecondaryButton
                   testID="goals-steps-enable"
                   size="sm"
@@ -270,71 +302,85 @@ export function ProfileScreen({
             value={profile.goalWeightKg === null ? tr(lang, 'goals.closed') : `${num(profile.goalWeightKg.toFixed(1))} ${tr(lang, 'unit.kg')}`}
           />
           {profile.goalWeightKg === null ? (
-            <>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, lineHeight: t.type.microSm * t.leading.normal }}>
-                {tr(lang, 'goals.noWeight')}
-              </Text>
-              <View style={{ gap: 6 }}>
-                <FieldLabel>{tr(lang, 'goals.weightField')}</FieldLabel>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={{ flex: 1 }}>
                 <NumberField value={weightDraft ?? Math.round(profile.weightKg * 2) / 2} onChange={(n) => setWeightDraft(n)} min={30} max={250} step={0.5} suffix={tr(lang, 'unit.kg')} />
-                <PrimaryButton
-                  testID="goals-weight-set"
-                  label={tr(lang, 'goals.saveWeight')}
-                  onPress={() => {
-                    if (weightDraft === null || weightDraft <= 0) return;
-                    /* the bar starts where he stands today, stored with the goal */
-                    const next = { ...profile, goalWeightKg: weightDraft, startWeightKg: profile.weightKg };
-                    setProfile({ goalWeightKg: weightDraft, startWeightKg: profile.weightKg });
-                    void saveProfile({
-                      name: next.name ?? '',
-                      age: next.age,
-                      heightCm: next.heightCm,
-                      weightKg: next.weightKg,
-                      activity: next.activity,
-                      daysAvailable: next.daysAvailable,
-                      trainingDays: next.trainingDays,
-                      trainingExperienceMonths: next.trainingExperienceMonths,
-                      sex: next.sex,
-                      goalWeightKg: weightDraft,
-                      startWeightKg: profile.weightKg,
-                      onboarded: true,
-                    });
-                  }}
-                />
               </View>
-            </>
-          ) : (
-            <>
-              <InfoRow label={tr(lang, 'goals.startWeight')} value={`${num((profile.startWeightKg ?? profile.weightKg).toFixed(1))} ${tr(lang, 'unit.kg')}`} />
-              <SecondaryButton
-                testID="goals-weight-clear"
-                size="sm"
-                label={tr(lang, 'goals.clearWeight')}
+              <PrimaryButton
+                testID="goals-weight-set"
+                label={tr(lang, 'goals.saveWeight')}
                 onPress={() => {
-                  setProfile({ goalWeightKg: null });
+                  if (weightDraft === null || weightDraft <= 0) return;
+                  /* the bar starts where he stands today, stored with the goal */
+                  const next = { ...profile, goalWeightKg: weightDraft, startWeightKg: profile.weightKg };
+                  setProfile({ goalWeightKg: weightDraft, startWeightKg: profile.weightKg });
                   void saveProfile({
-                    name: profile.name ?? '',
-                    age: profile.age,
-                    heightCm: profile.heightCm,
-                    weightKg: profile.weightKg,
-                    activity: profile.activity,
-                    daysAvailable: profile.daysAvailable,
-                    trainingDays: profile.trainingDays,
-                    trainingExperienceMonths: profile.trainingExperienceMonths,
-                    sex: profile.sex,
-                    goalWeightKg: null,
-                    startWeightKg: profile.startWeightKg,
+                    name: next.name ?? '',
+                    age: next.age,
+                    heightCm: next.heightCm,
+                    weightKg: next.weightKg,
+                    activity: next.activity,
+                    daysAvailable: next.daysAvailable,
+                    trainingDays: next.trainingDays,
+                    trainingExperienceMonths: next.trainingExperienceMonths,
+                    sex: next.sex,
+                    goalWeightKg: weightDraft,
+                    startWeightKg: profile.weightKg,
                     onboarded: true,
                   });
                 }}
               />
+            </View>
+          ) : (
+            <>
+              <InfoRow label={tr(lang, 'goals.startWeight')} value={`${num((profile.startWeightKg ?? profile.weightKg).toFixed(1))} ${tr(lang, 'unit.kg')}`} />
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
+                {tr(lang, 'goals.clearNote')}
+              </Text>
+              {/* clearing a goal cannot be undone by tapping again: it asks first, and
+                  it does not look like the button that turns a goal off */}
+              {confirmClear ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <DangerButton
+                    testID="goals-weight-clear-yes"
+                    size="sm"
+                    label={tr(lang, 'goals.confirmClear')}
+                    onPress={() => {
+                      setConfirmClear(false);
+                      setProfile({ goalWeightKg: null });
+                      void saveProfile({
+                        name: profile.name ?? '',
+                        age: profile.age,
+                        heightCm: profile.heightCm,
+                        weightKg: profile.weightKg,
+                        activity: profile.activity,
+                        daysAvailable: profile.daysAvailable,
+                        trainingDays: profile.trainingDays,
+                        trainingExperienceMonths: profile.trainingExperienceMonths,
+                        sex: profile.sex,
+                        goalWeightKg: null,
+                        startWeightKg: profile.startWeightKg,
+                        onboarded: true,
+                      });
+                    }}
+                  />
+                  <SecondaryButton testID="goals-weight-clear-no" size="sm" label={tr(lang, 'action.cancel')} onPress={() => setConfirmClear(false)} />
+                </View>
+              ) : (
+                <DangerButton
+                  testID="goals-weight-clear"
+                  size="sm"
+                  label={tr(lang, 'goals.clearWeight')}
+                  onPress={() => setConfirmClear(true)}
+                />
+              )}
             </>
           )}
         </View>
-      </GlassPanel>
+      </Panel>
       </View>
 
-      <GlassPanel padding="lg" intensity={45}>
+      <Panel>
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.label, color: t.color.text, marginBottom: 8 }}>{tr(lang, 'account.computed')}</Text>
         <InfoRow label={tr(lang, 'account.dailyKcal')} value={`${formatInt(Math.round(targets.kcal))} ${tr(lang, 'unit.kcal')}`} />
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, paddingHorizontal: t.space.xl, paddingBottom: t.space.md, lineHeight: t.type.microSm * t.leading.normal }}>
@@ -344,11 +390,11 @@ export function ProfileScreen({
         <InfoRow label={tr(lang, 'account.water')} value={`${num((waterTargetFor(profile) / 1000).toFixed(1))} ${tr(lang, 'unit.liter')}`} />
         <InfoRow label={tr(lang, 'account.bmr')} value={`${formatInt(Math.round(computeBmr(profile)))} ${tr(lang, 'unit.kcal')}`} />
         <InfoRow label={tr(lang, 'account.tdee')} value={`${formatInt(Math.round(computeTdee(profile)))} ${tr(lang, 'unit.kcal')}`} />
-      </GlassPanel>
+      </Panel>
 
       {/* the language is a setting like any other: it changes the app now, and it
           survives a restart */}
-      <GlassPanel testID="lang-panel" padding="lg" intensity={45}>
+      <Panel testID="lang-panel">
         <View style={{ gap: 10 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'profile.language')}</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -357,10 +403,10 @@ export function ProfileScreen({
           </View>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'profile.languageHint')}</Text>
         </View>
-      </GlassPanel>
+      </Panel>
 
       {/* four reminders, each one a switch; nothing here is pushed from a server */}
-      <GlassPanel testID="notify-panel" padding="lg" intensity={45}>
+      <Panel testID="notify-panel">
         <View style={{ gap: 10 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'notify.title')}</Text>
           {notifyKinds.map((kind) => (
@@ -395,7 +441,7 @@ export function ProfileScreen({
             </Text>
           ) : null}
         </View>
-      </GlassPanel>
+      </Panel>
 
       <View onLayout={(e) => setPanelY(e.nativeEvent.layout.y)}>
         <MeasurePanel focus={focusWeight ? 'weight' : null} />

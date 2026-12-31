@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
+import { useTabBarInset } from '../lib/theme/insets';
 import {
   GlassPanel, GlassChip, IconButton, BackGlyph, Num, ProgressBar, LabeledProgressBar,
   BottomSheet, TextField, FieldLabel, PrimaryButton, GhostButton,
@@ -22,6 +23,7 @@ import { t as tr } from '../lib/i18n/strings';
  */
 
 export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
+  const tabBarInset = useTabBarInset();
   const t = useTokens();
   const lang = useLang();
   const [profile] = useProfile();
@@ -60,7 +62,7 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
     <ScrollView
       testID="nutrition-screen"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, gap: 12 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset + 16, gap: 12 }}
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>

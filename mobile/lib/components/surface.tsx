@@ -506,7 +506,7 @@ export function GlassTabBar({
   const fabSide = startSide(direction);
   const fabSize = 56;
   return (
-    <View testID="tabbar-wrap" style={[{ paddingHorizontal: t.space.lg, paddingBottom: t.space.md }, style]}>
+    <View testID="tabbar-wrap" style={[{ paddingHorizontal: t.space.xl, paddingBottom: t.space.md }, style]}>
       <View style={{ paddingTop: fab && !fabInline ? fabSize + 8 : 0 }}>
         {fab && !fabInline ? (
           <ActionCircle

@@ -153,3 +153,26 @@ export function DropletsIcon(props: NavIconProps) {
     </Frame>
   );
 }
+
+/** قائمة — a fork and a knife. Food, not a clipboard. */
+export function UtensilsIcon(props: NavIconProps) {
+  return (
+    <Frame {...props}>
+      <Path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+      <Path d="M7 2v20" />
+      <Path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Z" />
+      <Path d="M21 15v7" />
+    </Frame>
+  );
+}
+
+/** تقدم — three columns. The tab that draws charts. */
+export function ChartColumnIcon(props: NavIconProps) {
+  return (
+    <Frame {...props}>
+      <Path d="M6 20v-6" />
+      <Path d="M12 20V4" />
+      <Path d="M18 20v-9" />
+    </Frame>
+  );
+}

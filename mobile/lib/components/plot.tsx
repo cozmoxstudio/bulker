@@ -183,7 +183,6 @@ export function BarStrip({
                   ) : today && !miss && printToday && v > 0 ? (
                     <Text style={{ fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.chalk, marginBottom: 3 }}>{format(v)}</Text>
                   ) : null}
-                  {today && !miss && v > 0 ? <View style={{ width: 10, height: 2, backgroundColor: c.chalk, marginBottom: 2 }} /> : null}
                   {miss ? (
                     /*
                      * No record is not zero. The day keeps its column, marked with a

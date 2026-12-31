@@ -19,7 +19,7 @@ import { ThemeProvider, useTokens } from './lib/theme/ThemeProvider';
 import { updateProfile, useProfile } from './gallery/store';
 import { fontAssets } from './lib/theme/fonts';
 import { GradientBackground, GlassTabBar } from './lib/index';
-import { HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon } from './lib/index';
+import { HouseIcon, UtensilsIcon, ChartColumnIcon, PersonIcon, DumbbellIcon } from './lib/index';
 import { t as tr } from './lib/i18n/strings';
 import { Home, ScreenName } from './gallery/home';
 import { WaterLog } from './gallery/water-log';
@@ -427,8 +427,8 @@ function Shell() {
                   items={[
                     { label: tr(lang, 'tab.home'), icon: <HouseIcon size={22} strokeWidth={2} color={t.color.textMuted} />, onPress: () => go('home') },
                     { label: tr(lang, 'tab.plan'), icon: <DumbbellIcon size={22} strokeWidth={2} color={screen === 'plan' ? t.color.accent : t.color.textMuted} />, onPress: () => go('plan') },
-                    { label: tr(lang, 'tab.food'), icon: <ClipboardIcon size={22} strokeWidth={2} color={screen === 'nutrition' ? t.color.accent : t.color.textMuted} />, onPress: () => go('nutrition') },
-                    { label: tr(lang, 'tab.steps'), icon: <TrendIcon size={22} strokeWidth={2} color={screen === 'steps' || screen === 'progress' ? t.color.accent : t.color.textMuted} />, onPress: () => go('progress') },
+                    { label: tr(lang, 'tab.food'), icon: <UtensilsIcon size={22} strokeWidth={2} color={screen === 'nutrition' ? t.color.accent : t.color.textMuted} />, onPress: () => go('nutrition') },
+                    { label: tr(lang, 'tab.steps'), icon: <ChartColumnIcon size={22} strokeWidth={2} color={screen === 'steps' || screen === 'progress' ? t.color.accent : t.color.textMuted} />, onPress: () => go('progress') },
                     { label: tr(lang, 'tab.profile'), icon: <PersonIcon size={22} strokeWidth={2} color={screen === 'profile' ? t.color.accent : t.color.textMuted} />, onPress: () => go('profile') },
                   ]}
                 />

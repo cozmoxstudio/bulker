@@ -175,6 +175,27 @@ export function NumberField({
   const { tokens, direction } = useTheme();
   const empty = value === null;
   const clamp = (n: number) => Math.max(min, Math.min(max, n));
+  /* the pair is built once and placed by direction: in Arabic the plus sits on the
+     right, where the eye starts, and the minus ends the row */
+    const minus = (
+      <Pressable
+        accessibilityLabel="ناقص"
+        disabled={empty || (value ?? min) <= min}
+        onPress={() => onChange(clamp((value ?? min) - step))}
+        style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center', opacity: empty || (value ?? min) <= min ? 0.35 : 1 }}
+      >
+        <MinusGlyph size={12} color={tokens.color.textMuted} />
+      </Pressable>
+    );
+    const plus = (
+      <Pressable
+        accessibilityLabel="زائد"
+        onPress={() => onChange(empty ? min : clamp(value + step))}
+        style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <PlusGlyph size={12} color={tokens.color.textMuted} />
+      </Pressable>
+    );
   return (
     <View
       style={{
@@ -182,20 +203,13 @@ export function NumberField({
         borderRadius: tokens.radius.md,
         borderWidth: 1,
         borderColor: error ? tokens.color.danger : tokens.color.line,
-        backgroundColor: tokens.color.surfaceSunken,
+        backgroundColor: 'transparent',
         flexDirection: dirRow(direction),
         alignItems: 'center',
         paddingHorizontal: tokens.space.xs,
       }}
     >
-      <Pressable
-        accessibilityLabel="ناقص"
-        disabled={empty}
-        onPress={() => onChange(clamp((value ?? min) - step))}
-        style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}
-      >
-        <MinusGlyph size={12} color={tokens.color.textMuted} />
-      </Pressable>
+      {minus}
       {/*
         * Number and unit are one group, and the group sits at the start of the row -
         * the right in RTL, next to the minus button - with the empty space left
@@ -203,7 +217,7 @@ export function NumberField({
         * enough for 999.9 at bodyLg in the numerals face) and the unit a fixed 34,
         * so the unit's x position is the same whether the value is 9 or 64.5.
         */}
-      <View style={{ flex: 1, flexDirection: dirRow(direction), alignItems: 'baseline', justifyContent: 'flex-start', gap: 4 }}>
+      <View style={{ flex: 1, flexDirection: dirRow(direction), alignItems: 'baseline', justifyContent: 'center', gap: 4 }}>
         <Text
           style={{
             width: 62,
@@ -230,13 +244,7 @@ export function NumberField({
           </Text>
         ) : null}
       </View>
-      <Pressable
-        accessibilityLabel="زائد"
-        onPress={() => onChange(empty ? min : clamp(value + step))}
-        style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}
-      >
-        <PlusGlyph size={12} color={tokens.color.textMuted} />
-      </Pressable>
+      {plus}
     </View>
   );
 }

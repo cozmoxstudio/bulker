@@ -28,7 +28,7 @@ import {
   useMeals, mealTotals, useWater, waterMlTotal, useWeightHistory, useSetsToday, setsDoneTotal,
   useProfile, useWaterHistory, useSetsHistory, useTrainingLogs, waterTargetFor,
 } from './store';
-import { useSleepSeries, useSleepWeek, useStepsSeries, useTodayNumbers, useYearExtras, monthName, type Range } from './progress-data';
+import { useSleepSeries, useSleepWeek, useStepsSeries, useTodayNumbers, useYearExtras, monthLabel, monthName, type Range } from './progress-data';
 import { lastSevenDays } from './measure';
 import type { ScreenName } from './home';
 
@@ -65,6 +65,23 @@ function CardTitle({ children, aside }: { children: React.ReactNode; aside?: Rea
       <View style={{ flex: 1 }} />
       {aside}
     </View>
+  );
+}
+
+/**
+ * Where the numbers on this screen came from.
+ *
+ * One line at the bottom, the same on all four ranges. It used to be a caption
+ * inside some cards and a line under the cards in «يوم», and the year's own note
+ * sat at the card's edge instead of under the card's text, so the same sentence had
+ * three shapes on one screen.
+ */
+function SourceLine({ children }: { children: React.ReactNode }) {
+  const t = useTokens();
+  return (
+    <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, textAlign: 'right', paddingHorizontal: t.space.xl, lineHeight: t.type.micro * t.leading.normal, marginTop: t.space.lg }}>
+      {children}
+    </Text>
   );
 }
 
@@ -204,7 +221,7 @@ function StepsCard({
   return (
     <Card testID="progress-steps">
       <View style={{ gap: 10 }}>
-        <CardTitle aside={<Caption>{tr(lang, 'steps.fromHealth')}</Caption>}>{tr(lang, 'progress.steps')}</CardTitle>
+        <CardTitle>{tr(lang, 'progress.steps')}</CardTitle>
         {measured === 0 ? (
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, textAlign: 'right' }}>
             {tr(lang, 'progress.noData')}
@@ -272,11 +289,17 @@ function Tile({
   const missing = series.map((v) => v === null);
   return (
     <Pressable testID={testID} accessibilityRole="button" onPress={onPress} style={{ flexBasis: '47%', flexGrow: 1 }}>
-      <Card style={{ padding: 12, minHeight: 158, justifyContent: 'space-between' }}>
+      <Card style={{ flexGrow: 1, padding: 12, minHeight: empty ? 0 : 158, justifyContent: empty ? 'flex-start' : 'space-between', gap: empty ? 8 : 0 }}>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted, textAlign: 'right' }}>{label}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
           {value === null ? (
-            <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.textDim }}>{tr(lang, 'progress.none')}</Text>
+            /* a measurement with no reading is a small line with a mark, not the
+               figure's own size: it used to shout «مفيش قياس» at 20 pt over 129 px of
+               empty card, louder than the numbers that do exist */
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: t.color.lineStrong }} />
+              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'progress.none')}</Text>
+            </View>
           ) : (
             <>
               <Num size={t.type.title}>{value}</Num>
@@ -285,7 +308,7 @@ function Tile({
           )}
         </View>
         {/* a week with nothing measured is not a chart of dashes: it is one quiet line */}
-        {empty ? <View style={{ height: 30 }} /> : <BarStrip values={values} missing={missing} height={30} accentIndex={null} printToday={false} />}
+        {empty ? null : <BarStrip values={values} missing={missing} height={30} accentIndex={null} printToday={false} />}
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, textAlign: 'right' }}>
           {empty
             ? value === null
@@ -335,7 +358,7 @@ function DayView({ onOpen }: { onOpen?: (screen: ScreenName) => void }) {
   const latestWeight = weightKeys.length ? weightHistory[weightKeys[weightKeys.length - 1]] : profile.weightKg ?? null;
 
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 10, flexGrow: 1 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         <Tile
           testID="progress-day-steps"
@@ -398,7 +421,7 @@ function DayView({ onOpen }: { onOpen?: (screen: ScreenName) => void }) {
           onPress={() => onOpen?.('profile')}
         />
       </View>
-      <Caption>{tr(lang, 'progress.daySource')}</Caption>
+      <SourceLine>{tr(lang, 'progress.daySource')}</SourceLine>
     </View>
   );
 }
@@ -435,9 +458,20 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
         n += 1;
       }
     }
-    waterValues.push(Math.round(sum / 1000));
+    /* litres per day: «أسبوع» draws one day per bar, so «شهر» draws the mean day of
+       each week rather than a weekly total in the same slot */
+    waterValues.push(n ? Math.round((sum / n) / 100) / 10 : 0);
     waterMissing.push(n === 0);
   }
+
+  /* the nights behind each bar: one night in «أسبوع», the mean night of the week in «شهر» */
+  const nightSpan = range === 'week' ? 1 : 7;
+  const sleepBuckets: (number | null)[] = buckets.map((_, i) => {
+    const slice = sleep.values.slice(i * nightSpan, i * nightSpan + nightSpan);
+    const measured = slice.filter((v): v is number => v !== null);
+    return measured.length ? measured.reduce((a, b) => a + b, 0) / measured.length : null;
+  });
+  const sleepLabels = range === 'week' ? inOrder(sleep.labels) : labels;
 
   const weightKeys = Object.keys(weightHistory).sort();
   const from = range === 'week' ? 7 : 28;
@@ -463,14 +497,14 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
         {waterMissing.every((m) => m) ? null : (
           <Card testID="progress-water">
             <View style={{ gap: 10 }}>
-              <CardTitle aside={<Caption>{tr(lang, 'progress.fromLog')}</Caption>}>{tr(lang, 'progress.water')}</CardTitle>
+              <CardTitle>{tr(lang, 'progress.water')}</CardTitle>
               <BarStrip
                 values={waterValues}
                 labels={labels}
                 missing={waterMissing}
                 height={72}
                 accentIndex={null}
-                format={(v) => `${int(v)} ${tr(lang, 'unit.liter')}`}
+                format={(v) => `${dec(v, 1)} ${tr(lang, 'unit.liter')}`}
               />
               <Caption>
                 {tr(lang, 'progress.coveredDays', {
@@ -485,7 +519,7 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
         {latest === null ? null : (
           <Card testID="progress-weight">
             <View style={{ gap: 6 }}>
-              <CardTitle aside={<Caption>{tr(lang, 'progress.fromLog')}</Caption>}>{tr(lang, 'progress.weight')}</CardTitle>
+              <CardTitle>{tr(lang, 'progress.weight')}</CardTitle>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
                 <Num size={t.type.title}>{dec(latest, 1)}</Num>
                 <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
@@ -504,7 +538,7 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
 
   if (series.status === 'needs-permission' || series.status === 'unsupported' || series.status === 'error') {
     return (
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 10, flexGrow: 1 }}>
         <PermissionCard status={series.status} onRetry={series.reload} />
         {logCards}
       </View>
@@ -512,7 +546,7 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
   }
 
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 10, flexGrow: 1 }}>
       <StepsCard
         buckets={values}
         labels={labels}
@@ -522,7 +556,7 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
         unitsTotal={series.unitsTotal}
         unit={series.unit}
         avg={series.avg}
-        avgKey={range === 'week' ? 'progress.avgDay' : 'progress.avgWeek'}
+        avgKey="progress.avgDay"
         accentIndex={range === 'week' ? undefined : null}
         printToday={range === 'week'}
         chartHeight={range === 'week' ? 230 : 210}
@@ -530,7 +564,7 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
 
       <Card testID="progress-sleep">
         <View style={{ gap: 8 }}>
-          <CardTitle aside={<Caption>{tr(lang, 'steps.fromHealth')}</Caption>}>{tr(lang, 'progress.sleepNight')}</CardTitle>
+          <CardTitle>{tr(lang, 'progress.sleepNight')}</CardTitle>
           {sleep.avg === null ? (
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, textAlign: 'right' }}>
               {tr(lang, 'progress.noData')}
@@ -543,22 +577,24 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
                 <View style={{ flex: 1 }} />
                 <Caption>{tr(lang, 'progress.nights', { a: int(sleep.measured) })}</Caption>
               </View>
-              {range === 'week' && sleep.values.length === 7 ? (
-                <BarStrip
-                  values={inOrder(sleep.values).map((v) => v ?? 0)}
-                  labels={inOrder(sleep.labels)}
-                  missing={inOrder(sleep.values).map((v) => v === null)}
-                  height={70}
-                  accentIndex={null}
-                  printToday={false}
-                />
-              ) : null}
+              {/* the same card in both ranges: the week draws a night per bar, the
+                  month draws the mean night of each week, and neither is left bare */}
+              <BarStrip
+                values={sleepBuckets.map((v) => v ?? 0)}
+                labels={sleepLabels}
+                missing={sleepBuckets.map((v) => v === null)}
+                height={range === 'week' ? 70 : 62}
+                accentIndex={null}
+                printToday={false}
+                format={(v) => `${dec(v, 1)}`}
+              />
             </>
           )}
         </View>
       </Card>
 
       {logCards}
+      <SourceLine>{tr(lang, 'progress.daySource')}</SourceLine>
     </View>
   );
 }
@@ -683,7 +719,7 @@ function YearView() {
   const weightDelta = extras.weightFrom !== null && extras.weightTo !== null ? extras.weightTo - extras.weightFrom : null;
 
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 10, flexGrow: 1 }}>
       <StepsCard
         buckets={buckets.map((b) => b.value ?? 0)}
         labels={buckets.map((b) => b.label)}
@@ -698,13 +734,13 @@ function YearView() {
         printToday={false}
         chartHeight={190}
       />
-      <Caption>
+      <SourceLine>
         {series.first ? tr(lang, 'progress.fromStartWith', { m: monthName(lang, series.first) }) : tr(lang, 'progress.fromStart')}
-      </Caption>
+      </SourceLine>
 
       <Card testID="progress-year-sleep">
         <View style={{ gap: 6 }}>
-          <CardTitle aside={<Caption>{tr(lang, 'steps.fromHealth')}</Caption>}>{tr(lang, 'progress.sleepNight')}</CardTitle>
+          <CardTitle>{tr(lang, 'progress.sleepNight')}</CardTitle>
           {extras.sleepAvg === null ? (
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, textAlign: 'right' }}>
               {tr(lang, 'progress.noData')}
@@ -717,12 +753,22 @@ function YearView() {
               <Caption>{tr(lang, 'progress.nights', { a: int(extras.sleepNights) })}</Caption>
             </View>
           )}
+          {extras.sleepSeries.some((v) => v !== null) ? (
+            <BarStrip
+              values={extras.sleepSeries.map((v) => v ?? 0)}
+              missing={extras.sleepSeries.map((v) => v === null)}
+              labels={extras.sleepMonths.map((m) => monthLabel(lang, m))}
+              height={90}
+              accentIndex={null}
+              printToday={false}
+            />
+          ) : null}
         </View>
       </Card>
 
       <Card testID="progress-year-weight">
         <View style={{ gap: 6 }}>
-          <CardTitle aside={<Caption>{tr(lang, 'steps.fromHealth')}</Caption>}>{tr(lang, 'progress.weight')}</CardTitle>
+          <CardTitle>{tr(lang, 'progress.weight')}</CardTitle>
           {extras.weightFrom === null || extras.weightTo === null ? (
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, textAlign: 'right' }}>
               {tr(lang, 'progress.noData')}
@@ -741,6 +787,7 @@ function YearView() {
           )}
         </View>
       </Card>
+      <SourceLine>{tr(lang, 'progress.daySource')}</SourceLine>
     </View>
   );
 }
@@ -755,10 +802,10 @@ export function ProgressScreen({ onOpen }: { onOpen?: (screen: ScreenName) => vo
     <ScrollView
       testID="progress-screen"
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: inset + 16 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: inset + 16, flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
     >
-      <View style={{ gap: 12 }}>
+      <View style={{ gap: 12, flexGrow: 1 }}>
         <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.title, color: t.color.text, textAlign: 'right' }}>
           {tr(lang, 'progress.title')}
         </Text>
