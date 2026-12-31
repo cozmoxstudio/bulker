@@ -329,3 +329,68 @@ export function useTodayNumbers(): TodayNumbers {
 
   return state;
 }
+
+/**
+ * The last N nights, one read.
+ *
+ * Sleep is the second Health Connect series here: the night just gone is a figure,
+ * the week behind it is a small chart, and the mean is over the nights that have a
+ * session - a night nobody wore a watch does not pull it down.
+ */
+export function useSleepSeries(days: number, lang: 'ar' | 'en'): {
+  status: SeriesStatus;
+  values: (number | null)[];
+  labels: string[];
+  avg: number | null;
+  measured: number;
+} {
+  const [state, setState] = React.useState<{
+    status: SeriesStatus;
+    values: (number | null)[];
+    labels: string[];
+    avg: number | null;
+    measured: number;
+  }>({ status: 'loading', values: [], labels: [], avg: null, measured: 0 });
+
+  React.useEffect(() => {
+    let alive = true;
+    (async () => {
+      const st = await healthStatus();
+      if (!alive) return;
+      const list: Date[] = [];
+      for (let i = days - 1; i >= 0; i -= 1) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        list.push(d);
+      }
+      const labels = list.map((d) => weekdayLabel(lang, d.getDay()));
+      if (st !== 'granted') {
+        setState({ status: st, values: list.map(() => null), labels, avg: null, measured: 0 });
+        return;
+      }
+      const start = startOfDay(list[0]);
+      const byDay = await readSleepGrouped(start, new Date(), 'day');
+      if (!alive) return;
+      const values = list.map((d) => {
+        const v = byDay?.[ymd(d)];
+        return typeof v === 'number' ? v : null;
+      });
+      const measured = values.filter((v): v is number => v !== null);
+      setState({
+        status: 'granted',
+        values,
+        labels,
+        avg: measured.length ? measured.reduce((a, b) => a + b, 0) / measured.length : null,
+        measured: measured.length,
+      });
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [days, lang]);
+
+  return state;
+}
+
+/** The last seven nights: the day cards' series. */
+export const useSleepWeek = (lang: 'ar' | 'en') => useSleepSeries(7, lang);

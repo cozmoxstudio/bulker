@@ -20,15 +20,17 @@ import { Linking, ScrollView, View, Text, Pressable } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
 import { num, formatInt } from '../lib/i18n/format';
-import { BarStrip, GhostButton, PrimaryButton, Num } from '../lib/index';
+import { BarStrip, OutlineButton, PrimaryButton, Num } from '../lib/index';
 import { askForHistory, askForSteps } from './health';
 import { useLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
 import {
   useMeals, mealTotals, useWater, waterMlTotal, useWeightHistory, useSetsToday, setsDoneTotal,
-  useProfile, useWaterHistory, waterTargetFor,
+  useProfile, useWaterHistory, useSetsHistory, useTrainingLogs, waterTargetFor,
 } from './store';
-import { useStepsSeries, useTodayNumbers, useYearExtras, monthName, type Range } from './progress-data';
+import { useSleepSeries, useSleepWeek, useStepsSeries, useTodayNumbers, useYearExtras, monthName, type Range } from './progress-data';
+import { lastSevenDays } from './measure';
+import type { ScreenName } from './home';
 
 const int = (v: number) => formatInt(v);
 const dec = (v: number, d = 1) => num(v.toFixed(d));
@@ -182,6 +184,7 @@ function StepsCard({
   avgKey,
   accentIndex,
   printToday,
+  chartHeight = 112,
 }: {
   buckets: number[];
   labels: string[];
@@ -194,6 +197,7 @@ function StepsCard({
   avgKey: 'progress.avgDay' | 'progress.avgWeek' | 'progress.avgMonth';
   accentIndex?: number | null;
   printToday?: boolean;
+  chartHeight?: number;
 }) {
   const t = useTokens();
   const lang = useLang();
@@ -211,7 +215,7 @@ function StepsCard({
               values={buckets}
               labels={labels}
               missing={missing}
-              height={112}
+              height={chartHeight}
               accentIndex={accentIndex}
               printToday={printToday}
             />
@@ -223,18 +227,107 @@ function StepsCard({
   );
 }
 
-/** يوم: today's six numbers, each either measured or plainly absent. */
-function DayView() {
+const ymd = (d: Date) => `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+
+/**
+ * The plot draws the array's last slot at the left edge, so an Arabic chart gets
+ * its series oldest-first: the oldest day sits at the right and today ends at the
+ * left, the same way the reference dashboard reads. Kept as a named step so no
+ * call site is tempted to reverse it back.
+ */
+const inOrder = <T,>(list: T[]): T[] => list;
+
+const measuredNote = (values: (number | null)[], total: number) => {
+  const n = values.filter((v) => v !== null).length;
+  return { n, total };
+};
+
+/**
+ * One measurement as its own card: the figure, the week behind it, and what the
+ * week is missing. Tapping it goes to where that number is logged.
+ */
+function Tile({
+  label,
+  value,
+  unit,
+  series,
+  total,
+  onPress,
+  testID,
+  lang,
+}: {
+  label: string;
+  value: string | null;
+  unit?: string;
+  series: (number | null)[];
+  total: number;
+  onPress?: () => void;
+  testID?: string;
+  lang: 'ar' | 'en';
+}) {
+  const t = useTokens();
+  const measured = measuredNote(series, total);
+  const empty = measured.n === 0;
+  const values = series.map((v) => v ?? 0);
+  const missing = series.map((v) => v === null);
+  return (
+    <Pressable testID={testID} accessibilityRole="button" onPress={onPress} style={{ flexBasis: '47%', flexGrow: 1 }}>
+      <Card style={{ padding: 12, minHeight: 158, justifyContent: 'space-between' }}>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted, textAlign: 'right' }}>{label}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+          {value === null ? (
+            <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.textDim }}>{tr(lang, 'progress.none')}</Text>
+          ) : (
+            <>
+              <Num size={t.type.title}>{value}</Num>
+              {unit ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{unit}</Text> : null}
+            </>
+          )}
+        </View>
+        {/* a week with nothing measured is not a chart of dashes: it is one quiet line */}
+        {empty ? <View style={{ height: 30 }} /> : <BarStrip values={values} missing={missing} height={30} accentIndex={null} printToday={false} />}
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, textAlign: 'right' }}>
+          {empty
+            ? value === null
+              ? tr(lang, 'progress.tapToLog')
+              : tr(lang, 'progress.fromProfile')
+            : tr(lang, 'progress.coveredDays', { a: int(measured.n), b: int(total) })}
+        </Text>
+      </Card>
+    </Pressable>
+  );
+}
+
+/** يوم: six measurements, each its own card with the week behind it. */
+function DayView({ onOpen }: { onOpen?: (screen: ScreenName) => void }) {
   const t = useTokens();
   const lang = useLang();
   const today = useTodayNumbers();
+  const steps = useStepsSeries('week', lang);
+  const sleep = useSleepWeek(lang);
   const [profile] = useProfile();
   const meals = useMeals();
   const water = useWater();
-  const weightHistory = useWeightHistory();
+  const waterHistory = useWaterHistory();
+  const setsHistory = useSetsHistory();
   const sets = useSetsToday();
+  const weightHistory = useWeightHistory();
+  const logs = useTrainingLogs();
 
   const target = waterTargetFor(profile);
+  const days = lastSevenDays().map(ymd);
+  const intake = new Map(logs.intake.map((d) => [d.date, d.kcal]));
+  /* a stored zero is today's empty log, not a measured zero: it stays a gap */
+  const pick = (map: Record<string, number>, key: string): number | null =>
+    typeof map[key] === 'number' && map[key] > 0 ? map[key] : null;
+
+  const stepsWeek = steps.buckets.length === 7 ? steps.buckets.map((b) => b.value) : days.map(() => null);
+  const sleepWeek = sleep.values.length === 7 ? sleep.values : days.map(() => null);
+  const waterWeek = days.map((k) => pick(waterHistory, k));
+  const setsWeek = days.map((k) => pick(setsHistory, k));
+  const kcalWeek = days.map((k) => (intake.has(k) ? (intake.get(k) as number) : null));
+  const weightWeek = days.map((k) => pick(weightHistory, k));
+
   const ml = waterMlTotal(water);
   const kcal = mealTotals(meals).kcal;
   const setsToday = setsDoneTotal(sets);
@@ -243,22 +336,68 @@ function DayView() {
 
   return (
     <View style={{ gap: 10 }}>
-      <Card testID="progress-day">
-        <View style={{ gap: 8 }}>
-          <CardTitle>{tr(lang, 'progress.today')}</CardTitle>
-          <Row testID="progress-day-steps" label={tr(lang, 'progress.steps')} value={today.steps === null ? null : int(today.steps)} unit={tr(lang, 'progress.step')} />
-          <Row testID="progress-day-sleep" label={tr(lang, 'progress.sleep')} value={today.sleep === null ? null : dec(today.sleep, 1)} unit={tr(lang, 'progress.hour')} />
-          <Row
-            testID="progress-day-water"
-            label={tr(lang, 'progress.water')}
-            value={water.length === 0 ? null : dec(ml / 1000, 1)}
-            unit={`${tr(lang, 'unit.of')} ${dec(target / 1000, 0)} ${tr(lang, 'unit.liter')}`}
-          />
-          <Row testID="progress-day-kcal" label={tr(lang, 'progress.kcal')} value={meals.length === 0 ? null : int(kcal)} unit={tr(lang, 'unit.kcal')} />
-          <Row testID="progress-day-sets" label={tr(lang, 'progress.sets')} value={setsToday === 0 ? null : int(setsToday)} unit={tr(lang, 'unit.sets')} />
-          <Row testID="progress-day-weight" label={tr(lang, 'progress.weight')} value={latestWeight === null ? null : dec(latestWeight, 1)} unit={tr(lang, 'unit.kg')} />
-        </View>
-      </Card>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <Tile
+          testID="progress-day-steps"
+          lang={lang}
+          label={tr(lang, 'progress.steps')}
+          value={today.steps === null ? null : int(today.steps)}
+          unit={tr(lang, 'progress.step')}
+          series={inOrder(stepsWeek)}
+          total={7}
+          onPress={() => onOpen?.('steps')}
+        />
+        <Tile
+          testID="progress-day-sleep"
+          lang={lang}
+          label={tr(lang, 'progress.sleep')}
+          value={today.sleep === null ? null : dec(today.sleep, 1)}
+          unit={tr(lang, 'progress.hour')}
+          series={inOrder(sleepWeek)}
+          total={7}
+          onPress={() => onOpen?.('steps')}
+        />
+        <Tile
+          testID="progress-day-water"
+          lang={lang}
+          label={tr(lang, 'progress.water')}
+          value={water.length === 0 ? null : dec(ml / 1000, 1)}
+          unit={`${tr(lang, 'unit.of')} ${dec(target / 1000, 0)} ${tr(lang, 'unit.liter')}`}
+          series={inOrder(waterWeek)}
+          total={7}
+          onPress={() => onOpen?.('water')}
+        />
+        <Tile
+          testID="progress-day-kcal"
+          lang={lang}
+          label={tr(lang, 'progress.kcal')}
+          value={meals.length === 0 ? null : int(kcal)}
+          unit={tr(lang, 'unit.kcal')}
+          series={inOrder(kcalWeek)}
+          total={7}
+          onPress={() => onOpen?.('nutrition')}
+        />
+        <Tile
+          testID="progress-day-sets"
+          lang={lang}
+          label={tr(lang, 'progress.sets')}
+          value={setsToday === 0 ? null : int(setsToday)}
+          unit={tr(lang, 'unit.sets')}
+          series={inOrder(setsWeek)}
+          total={7}
+          onPress={() => onOpen?.('workout')}
+        />
+        <Tile
+          testID="progress-day-weight"
+          lang={lang}
+          label={tr(lang, 'progress.weight')}
+          value={latestWeight === null ? null : dec(latestWeight, 1)}
+          unit={tr(lang, 'unit.kg')}
+          series={inOrder(weightWeek)}
+          total={7}
+          onPress={() => onOpen?.('profile')}
+        />
+      </View>
       <Caption>{tr(lang, 'progress.daySource')}</Caption>
     </View>
   );
@@ -269,10 +408,12 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
   const t = useTokens();
   const lang = useLang();
   const series = useStepsSeries(range, lang);
+  const sleep = useSleepSeries(range === 'week' ? 7 : 28, lang);
   const waterHistory = useWaterHistory();
   const weightHistory = useWeightHistory();
 
-  const buckets = series.buckets;
+  /* oldest first: in Arabic the chart reads right to left, oldest at the right */
+  const buckets = inOrder(series.buckets);
   const values = buckets.map((b) => b.value ?? 0);
   const missing = buckets.map((b) => b.value === null);
   const labels = buckets.map((b) => b.label);
@@ -307,8 +448,67 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
   const delta = inRange.length >= 2 ? weightHistory[inRange[inRange.length - 1]] - weightHistory[inRange[0]] : null;
   const latest = weightKeys.length ? weightHistory[weightKeys[weightKeys.length - 1]] : null;
 
+  /* Water and weight come from his own log, not from Health Connect: they stay on
+     screen even when the phone is blocking the step history, so a blocked screen
+     is still a screen and not one card over a blank page. */
+  const logCards = (
+    <>
+        {waterMissing.every((m) => m) && latest === null ? (
+          /* nothing logged in the range at all: one quiet line, not two empty cards */
+          <Card testID="progress-log-empty">
+            <Caption>{tr(lang, 'progress.logNone')}</Caption>
+          </Card>
+        ) : null}
+
+        {waterMissing.every((m) => m) ? null : (
+          <Card testID="progress-water">
+            <View style={{ gap: 10 }}>
+              <CardTitle aside={<Caption>{tr(lang, 'progress.fromLog')}</Caption>}>{tr(lang, 'progress.water')}</CardTitle>
+              <BarStrip
+                values={waterValues}
+                labels={labels}
+                missing={waterMissing}
+                height={72}
+                accentIndex={null}
+                format={(v) => `${int(v)} ${tr(lang, 'unit.liter')}`}
+              />
+              <Caption>
+                {tr(lang, 'progress.coveredDays', {
+                  a: int(waterMissing.filter((m) => !m).length),
+                  b: int(waterMissing.length),
+                })}
+              </Caption>
+            </View>
+          </Card>
+        )}
+
+        {latest === null ? null : (
+          <Card testID="progress-weight">
+            <View style={{ gap: 6 }}>
+              <CardTitle aside={<Caption>{tr(lang, 'progress.fromLog')}</Caption>}>{tr(lang, 'progress.weight')}</CardTitle>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+                <Num size={t.type.title}>{dec(latest, 1)}</Num>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
+                <View style={{ flex: 1 }} />
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
+                  {delta === null
+                    ? tr(lang, 'progress.none')
+                    : `${delta > 0 ? '+' : delta < 0 ? '−' : ''}${dec(Math.abs(delta), 1)} ${tr(lang, 'unit.kg')}`}
+                </Text>
+              </View>
+            </View>
+          </Card>
+        )}
+    </>
+  );
+
   if (series.status === 'needs-permission' || series.status === 'unsupported' || series.status === 'error') {
-    return <PermissionCard status={series.status} onRetry={series.reload} />;
+    return (
+      <View style={{ gap: 10 }}>
+        <PermissionCard status={series.status} onRetry={series.reload} />
+        {logCards}
+      </View>
+    );
   }
 
   return (
@@ -325,54 +525,40 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
         avgKey={range === 'week' ? 'progress.avgDay' : 'progress.avgWeek'}
         accentIndex={range === 'week' ? undefined : null}
         printToday={range === 'week'}
+        chartHeight={range === 'week' ? 230 : 210}
       />
 
-      {waterMissing.every((m) => m) && latest === null ? (
-        /* nothing logged in the range at all: one quiet line, not two empty cards */
-        <Card testID="progress-log-empty">
-          <Caption>{tr(lang, 'progress.logNone')}</Caption>
-        </Card>
-      ) : null}
+      <Card testID="progress-sleep">
+        <View style={{ gap: 8 }}>
+          <CardTitle aside={<Caption>{tr(lang, 'steps.fromHealth')}</Caption>}>{tr(lang, 'progress.sleepNight')}</CardTitle>
+          {sleep.avg === null ? (
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim, textAlign: 'right' }}>
+              {tr(lang, 'progress.noData')}
+            </Text>
+          ) : (
+            <>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+                <Num size={t.type.title}>{dec(sleep.avg, 1)}</Num>
+                <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'progress.hour')}</Text>
+                <View style={{ flex: 1 }} />
+                <Caption>{tr(lang, 'progress.nights', { a: int(sleep.measured) })}</Caption>
+              </View>
+              {range === 'week' && sleep.values.length === 7 ? (
+                <BarStrip
+                  values={inOrder(sleep.values).map((v) => v ?? 0)}
+                  labels={inOrder(sleep.labels)}
+                  missing={inOrder(sleep.values).map((v) => v === null)}
+                  height={70}
+                  accentIndex={null}
+                  printToday={false}
+                />
+              ) : null}
+            </>
+          )}
+        </View>
+      </Card>
 
-      {waterMissing.every((m) => m) ? null : (
-        <Card testID="progress-water">
-          <View style={{ gap: 10 }}>
-            <CardTitle aside={<Caption>{tr(lang, 'progress.fromLog')}</Caption>}>{tr(lang, 'progress.water')}</CardTitle>
-            <BarStrip
-              values={waterValues}
-              labels={labels}
-              missing={waterMissing}
-              height={72}
-              accentIndex={null}
-              format={(v) => `${int(v)} ${tr(lang, 'unit.liter')}`}
-            />
-            <Caption>
-              {tr(lang, 'progress.coveredDays', {
-                a: int(waterMissing.filter((m) => !m).length),
-                b: int(waterMissing.length),
-              })}
-            </Caption>
-          </View>
-        </Card>
-      )}
-
-      {latest === null ? null : (
-        <Card testID="progress-weight">
-          <View style={{ gap: 6 }}>
-            <CardTitle aside={<Caption>{tr(lang, 'progress.fromLog')}</Caption>}>{tr(lang, 'progress.weight')}</CardTitle>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-              <Num size={t.type.title}>{dec(latest, 1)}</Num>
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
-              <View style={{ flex: 1 }} />
-              <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-                {delta === null
-                  ? tr(lang, 'progress.none')
-                  : `${delta > 0 ? '+' : delta < 0 ? '−' : ''}${dec(Math.abs(delta), 1)} ${tr(lang, 'unit.kg')}`}
-              </Text>
-            </View>
-          </View>
-        </Card>
-      )}
+      {logCards}
     </View>
   );
 }
@@ -445,7 +631,7 @@ function YearView() {
             {tr(lang, 'progress.yearGateBody')}
           </Text>
           {asked ? (
-            <GhostButton
+            <OutlineButton
               testID="progress-year-settings"
               label={tr(lang, 'progress.openSettings')}
               onPress={() => {
@@ -493,7 +679,7 @@ function YearView() {
     );
   }
 
-  const buckets = series.buckets;
+  const buckets = inOrder(series.buckets);
   const weightDelta = extras.weightFrom !== null && extras.weightTo !== null ? extras.weightTo - extras.weightFrom : null;
 
   return (
@@ -510,6 +696,7 @@ function YearView() {
         avgKey="progress.avgMonth"
         accentIndex={null}
         printToday={false}
+        chartHeight={190}
       />
       <Caption>
         {series.first ? tr(lang, 'progress.fromStartWith', { m: monthName(lang, series.first) }) : tr(lang, 'progress.fromStart')}
@@ -558,7 +745,7 @@ function YearView() {
   );
 }
 
-export function ProgressScreen() {
+export function ProgressScreen({ onOpen }: { onOpen?: (screen: ScreenName) => void } = {}) {
   const t = useTokens();
   const lang = useLang();
   const inset = useTabBarInset();
@@ -576,7 +763,7 @@ export function ProgressScreen() {
           {tr(lang, 'progress.title')}
         </Text>
         <RangeSwitch value={range} onChange={setRange} />
-        {range === 'day' ? <DayView /> : null}
+        {range === 'day' ? <DayView onOpen={onOpen} /> : null}
         {range === 'week' || range === 'month' ? <BucketsView range={range} /> : null}
         {range === 'year' ? <YearView /> : null}
       </View>

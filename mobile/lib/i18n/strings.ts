@@ -418,6 +418,8 @@ export const strings = {
   'progress.nights': { ar: '{a} ليلة فيها قياس', en: '{a} nights measured' },
   'progress.logNone': { ar: 'مفيش داتا للمياه أو الوزن في الفترة دي', en: 'No water or weight logged in this range' },
   'progress.none': { ar: 'مفيش قياس', en: 'No reading' },
+  'progress.tapToLog': { ar: 'دوس عشان تسجله', en: 'Tap to log it' },
+  'progress.fromProfile': { ar: 'من ملفك', en: 'from your profile' },
   'progress.noData': { ar: 'مفيش داتا في الفترة دي', en: 'Nothing recorded in this range' },
   'progress.loading': { ar: 'بيقرا من Health Connect…', en: 'Reading Health Connect…' },
   'progress.coveredDays': { ar: '{a} من {b} يوم فيها قياس', en: '{a} of {b} days measured' },

@@ -20,6 +20,7 @@ import { WorkoutScreen } from '../gallery/workout';
 import { Home } from '../gallery/home';
 import { NutritionScreen } from '../gallery/nutrition';
 import { ProgressScreen } from '../gallery/progress';
+import { GlassTabBar, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon } from '../lib/index';
 import { choosePlan, logWater, resetProfile, updateProfile } from '../gallery/store';
 
 /* the state a phone is in after أول تشغيل and picking a plan */
@@ -116,10 +117,33 @@ const screens: Record<string, React.ReactElement> = {
   progress: <ProgressScreen />,
 };
 
+/**
+ * The tab bar the app shell draws on every tab. The screen harness mounts one screen
+ * on its own, so for تقدم it draws the same bar with تقدم selected - otherwise the
+ * screenshot shows a screen nobody will ever see on the phone.
+ */
+function HarnessTabBar() {
+  return (
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+      <GlassTabBar
+        active={3}
+        items={[
+          { label: 'الرئيسية', icon: <HouseIcon size={22} strokeWidth={2} color="#A7ADB3" />, onPress: () => {} },
+          { label: 'تمارين', icon: <DumbbellIcon size={22} strokeWidth={2} color="#A7ADB3" />, onPress: () => {} },
+          { label: 'قائمة', icon: <ClipboardIcon size={22} strokeWidth={2} color="#A7ADB3" />, onPress: () => {} },
+          { label: 'تقدم', icon: <TrendIcon size={22} strokeWidth={2} color="#E06D22" />, onPress: () => {} },
+          { label: 'شخصي', icon: <PersonIcon size={22} strokeWidth={2} color="#A7ADB3" />, onPress: () => {} },
+        ]}
+      />
+    </View>
+  );
+}
+
 createRoot(document.getElementById('root')!).render(
   <ThemeProvider direction="rtl">
     <View style={{ width: 390, height: 844, backgroundColor: '#070910', overflow: 'hidden' }}>
       {screens[which] ?? screens.plan}
+      {which === 'progress' ? <HarnessTabBar /> : null}
     </View>
   </ThemeProvider>,
 );

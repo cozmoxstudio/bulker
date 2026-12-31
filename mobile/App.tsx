@@ -345,7 +345,7 @@ function Shell() {
               {screen === 'water' ? <WaterLog onBack={() => go('home')} /> : null}
               {screen === 'steps-gate' ? <StepsGate onBack={() => go('home')} onAllow={() => go('steps')} /> : null}
               {screen === 'steps' ? <StepsScreen onBack={() => go('home')} /> : null}
-              {screen === 'progress' ? <ProgressScreen /> : null}
+              {screen === 'progress' ? <ProgressScreen onOpen={(next) => go(next)} /> : null}
               {screen === 'profile' ? (
                 <ProfileScreen
                   onBack={() => go('home')}
