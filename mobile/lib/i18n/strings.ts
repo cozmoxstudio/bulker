@@ -475,7 +475,7 @@ export const strings = {
   'home.minutesLine': { ar: '{ex} تمارين · {sets} مجموعة · {min} دقيقة', en: '{ex} exercises · {sets} sets · {min} min' },
   'home.logBtn': { ar: '+ سجّل', en: '+ Log' },
   'home.addWaterBtn': { ar: '+ أضف مياه', en: '+ Add water' },
-  'home.dataBtn': { ar: 'بيانات', en: 'Data' },
+  'home.dataBtn': { ar: 'عرض البيانات', en: 'View data' },
   'home.weightMonth': { ar: '{v} الشهر ده', en: '{v} this month' },
   'home.goalFrom': { ar: 'من {n}', en: 'of {n}' },
   'home.stepsGoalSetting': { ar: 'هدف الخطوات اليومي', en: 'Daily step goal' },

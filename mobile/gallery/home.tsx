@@ -457,7 +457,10 @@ function StepsCard({ steps, onPress, onGoal }: { steps: Series; onPress?: () => 
                 missing={steps.slots.map((s) => s.value === null)}
                 height={34}
                 printToday={false}
-                labels={steps.slots.map((s) => s.label)}
+                /* four labels, not seven: at 300pt the seven weekday names collide and
+                   the last one runs off the edge, so every other day is named and today
+                   is always one of them */
+                labels={steps.slots.map((s, i) => ((steps.slots.length - 1 - i) % 2 === 0 ? s.label : ''))}
               />
               {goalValue === null ? (
                 <Pressable testID="home-steps-enable-goal" accessibilityRole="button" onPress={onGoal}>
@@ -492,7 +495,8 @@ function CaloriesCard({ onPress }: { onPress?: () => void }) {
   const key = (d: Date) => `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
   const values = days.map((d) => byDate.get(key(d)) ?? 0);
   const missing = days.map((d) => !byDate.has(key(d)));
-  const labels = days.map((d) => WEEKDAY_AR[d.getDay()]);
+  /* seven labels do not fit under a 300pt chart: every other day, and always today */
+  const labels = days.map((d, i) => (i % 2 === 1 || i === days.length - 1 ? WEEKDAY_AR[d.getDay()] : ''));
   return (
     <Pressable testID="home-calories" accessibilityRole="button" onPress={onPress} style={{ flex: 1 }}>
       <Card style={{ flexGrow: 1, padding: 10 }}>
@@ -530,13 +534,20 @@ function WaterCard({ ml, target, onAdd, onPress }: { ml: number; target: number;
           ) : (
             <NoReading>{tr(lang, 'progress.none')}</NoReading>
           )}
-          {/* the glass and its tap, the way the reference draws the card */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-            <WaterGlass fill={target > 0 ? ml / target : 0} height={64} />
-            <Pressable testID="water-add" accessibilityRole="button" onPress={onAdd} hitSlop={8}>
-              <PlusCircle size={34} color={t.color.textInverse} background={t.color.accent} />
-            </Pressable>
-          </View>
+          {/* no reading is one quiet line, the same in every screen: the glass and its
+              plus only make sense once there is a level to draw */}
+          {drank ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+              <WaterGlass fill={target > 0 ? ml / target : 0} height={64} />
+              <Pressable testID="water-add" accessibilityRole="button" onPress={onAdd} hitSlop={8}>
+                <PlusCircle size={34} color={t.color.textInverse} background={t.color.accent} />
+              </Pressable>
+            </View>
+          ) : (
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim, textAlign: 'right' }}>
+              {tr(lang, 'progress.tapToLog')}
+            </Text>
+          )}
         </View>
       </Card>
     </Pressable>
