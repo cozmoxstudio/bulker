@@ -24,6 +24,7 @@ import { t as tr } from './lib/i18n/strings';
 import { Home, ScreenName } from './gallery/home';
 import { WaterLog } from './gallery/water-log';
 import { StepsScreen, StepsGate } from './gallery/steps';
+import { ProgressScreen } from './gallery/progress';
 import { Onboarding, OnboardingValues } from './gallery/onboarding';
 import { trainsToday } from './gallery/data';
 import type { ActivityLevel } from './gallery/data';
@@ -50,7 +51,7 @@ I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
 
 /** What this build can actually draw. Everything else keeps you where you are. */
-const BUILT: ScreenName[] = ['home', 'water', 'steps', 'steps-gate', 'profile', 'plan', 'workout', 'nutrition', 'plan-builder'];
+const BUILT: ScreenName[] = ['home', 'water', 'steps', 'steps-gate', 'progress', 'profile', 'plan', 'workout', 'nutrition', 'plan-builder'];
 
 /**
  * A tap that does nothing reads as a broken app. Four of the eight destinations are
@@ -61,6 +62,7 @@ const BUILT: ScreenName[] = ['home', 'water', 'steps', 'steps-gate', 'profile', 
 const SCREEN_LABEL: Partial<Record<ScreenName, string>> = {
   water: 'المياه',
   steps: 'الخطوات',
+  progress: 'تقدم',
   'steps-gate': 'الخطوات',
   workout: 'التمرين',
   plan: 'الخطة',
@@ -343,6 +345,7 @@ function Shell() {
               {screen === 'water' ? <WaterLog onBack={() => go('home')} /> : null}
               {screen === 'steps-gate' ? <StepsGate onBack={() => go('home')} onAllow={() => go('steps')} /> : null}
               {screen === 'steps' ? <StepsScreen onBack={() => go('home')} /> : null}
+              {screen === 'progress' ? <ProgressScreen /> : null}
               {screen === 'profile' ? (
                 <ProfileScreen
                   onBack={() => go('home')}
@@ -411,7 +414,7 @@ function Shell() {
             ) : null}
             {/* The tab bar belongs to the shell, not to Home: it has to stay on
                 every one of the four tabs, which is exactly what was missing. */}
-            {screen !== 'home' && (screen === 'plan' || screen === 'nutrition' || screen === 'steps' || screen === 'profile') ? (
+            {screen !== 'home' && (screen === 'plan' || screen === 'nutrition' || screen === 'steps' || screen === 'progress' || screen === 'profile') ? (
               <View style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom }}>
                 {/*
                   The five tabs the design names. Four of them already have a screen:
@@ -420,12 +423,12 @@ function Shell() {
                   unreachable when the bar changed shape.
                 */}
                 <GlassTabBar
-                  active={screen === 'plan' ? 1 : screen === 'nutrition' ? 2 : screen === 'steps' ? 3 : 4}
+                  active={screen === 'plan' ? 1 : screen === 'nutrition' ? 2 : screen === 'steps' || screen === 'progress' ? 3 : 4}
                   items={[
                     { label: tr(lang, 'tab.home'), icon: <HouseIcon size={22} strokeWidth={2} color={t.color.textMuted} />, onPress: () => go('home') },
                     { label: tr(lang, 'tab.plan'), icon: <DumbbellIcon size={22} strokeWidth={2} color={screen === 'plan' ? t.color.accent : t.color.textMuted} />, onPress: () => go('plan') },
                     { label: tr(lang, 'tab.food'), icon: <ClipboardIcon size={22} strokeWidth={2} color={screen === 'nutrition' ? t.color.accent : t.color.textMuted} />, onPress: () => go('nutrition') },
-                    { label: tr(lang, 'tab.steps'), icon: <TrendIcon size={22} strokeWidth={2} color={screen === 'steps' ? t.color.accent : t.color.textMuted} />, onPress: () => go('steps') },
+                    { label: tr(lang, 'tab.steps'), icon: <TrendIcon size={22} strokeWidth={2} color={screen === 'steps' || screen === 'progress' ? t.color.accent : t.color.textMuted} />, onPress: () => go('progress') },
                     { label: tr(lang, 'tab.profile'), icon: <PersonIcon size={22} strokeWidth={2} color={screen === 'profile' ? t.color.accent : t.color.textMuted} />, onPress: () => go('profile') },
                   ]}
                 />

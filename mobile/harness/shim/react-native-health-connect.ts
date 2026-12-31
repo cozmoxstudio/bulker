@@ -11,14 +11,18 @@
  *   {
  *     days: { '2026-12-22': 5120, ... },   // per-day step totals
  *     hours: [0, 120, 780, ...],           // the twelve two-hour buckets
+ *     sleep: { '2026-12-22': 7.4, ... },   // hours asleep per day
+ *     weights: { '2026-12-22': 64.6, ... },// one weigh-in per day
+ *     history: true,                       // the ReadHealthDataHistory permission
  *     summary: { sleepHours: 7.4, heartBpm: 68, heartSamples: 42,
  *                weightKg: 64.5, workouts: { sessions: 3, minutes: 145 },
  *                waterMl: 1200, kcalBurned: 2340, kcalEaten: 1980 },
  *   }
  *
- * `days` answers per-day reads, `hours` answers the twelve two-hour buckets, and
- * `summary` answers the other record types. Nothing in the app reads this global;
- * only this shim does, and it is not part of a build.
+ * `days` answers per-day and multi-day step reads, `hours` the twelve two-hour
+ * buckets, `sleep` and `weights` their record types, and `summary` the rest.
+ * Nothing in the app reads this global; only this shim does, and it is not part
+ * of a build.
  */
 
 type Summary = {
@@ -32,7 +36,14 @@ type Summary = {
   kcalEaten?: number;
 };
 
-type Dataset = { days?: Record<string, number>; hours?: number[]; summary?: Summary };
+type Dataset = {
+  days?: Record<string, number>;
+  hours?: number[];
+  sleep?: Record<string, number>;
+  weights?: Record<string, number>;
+  history?: boolean;
+  summary?: Summary;
+};
 
 const dataset = (): Dataset | null => (globalThis as unknown as { __BULKER_HEALTH__?: Dataset }).__BULKER_HEALTH__ ?? null;
 
@@ -53,10 +64,34 @@ const ALL = [
   'ExerciseSession',
 ];
 
+const permissions = () => {
+  const data = dataset();
+  if (!data) return [];
+  const list: { accessType: string; recordType: string }[] = ALL.map((recordType) => ({ accessType: 'read', recordType }));
+  /* a year needs history access, and the harness can leave it out to show the gate */
+  if (data.history !== false) list.push({ accessType: 'read', recordType: 'ReadHealthDataHistory' });
+  return list;
+};
+
+/** Every day key in the dataset that falls inside the window, oldest first. */
+const daysIn = (map: Record<string, number> | undefined, start: Date, end: Date): string[] => {
+  if (!map) return [];
+  const from = ymd(start);
+  const to = ymd(end);
+  return Object.keys(map)
+    .filter((k) => k >= from && k <= to)
+    .sort();
+};
+
+const at = (key: string, hour: number) => {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d, hour, 0, 0, 0);
+};
+
 export default {
   initialize: async () => dataset() !== null,
-  requestPermission: async () => (dataset() ? ALL.map((recordType) => ({ accessType: 'read', recordType })) : []),
-  getGrantedPermissions: async () => (dataset() ? ALL.map((recordType) => ({ accessType: 'read', recordType })) : []),
+  requestPermission: async () => permissions(),
+  getGrantedPermissions: async () => permissions(),
   readRecords: async (_type: string, options: { timeRangeFilter: { startTime: string; endTime: string } }) => {
     const data = dataset();
     if (!data) return { records: [] };
@@ -65,6 +100,25 @@ export default {
     const s = data.summary;
 
     if (_type !== 'Steps') {
+      if (_type === 'SleepSession' && data.sleep) {
+        return {
+          records: daysIn(data.sleep, start, end).map((key) => {
+            const begin = at(key, 23);
+            const hours = data.sleep?.[key] ?? 0;
+            return { startTime: begin.toISOString(), endTime: new Date(begin.getTime() + hours * 3600000).toISOString() };
+          }),
+        };
+      }
+      if (_type === 'Weight' && data.weights) {
+        return {
+          records: daysIn(data.weights, start, end).map((key) => ({
+            time: at(key, 9).toISOString(),
+            startTime: at(key, 9).toISOString(),
+            endTime: at(key, 9).toISOString(),
+            weight: { inGrams: (data.weights?.[key] ?? 0) * 1000 },
+          })),
+        };
+      }
       if (!s) return { records: [] };
       switch (_type) {
         case 'SleepSession':
@@ -137,8 +191,15 @@ export default {
       return { records };
     }
 
-    const count = data.days?.[ymd(start)];
-    if (typeof count !== 'number') return { records: [] };
-    return { records: [{ count, startTime: start.toISOString(), endTime: end.toISOString() }] };
+    /* one record per day inside the window: a single-day read gets one record, a
+       month gets one per measured day, and the app groups them itself */
+    const keys = daysIn(data.days, start, end);
+    return {
+      records: keys.map((key) => ({
+        count: data.days?.[key] ?? 0,
+        startTime: at(key, 0).toISOString(),
+        endTime: at(key, 23).toISOString(),
+      })),
+    };
   },
 };

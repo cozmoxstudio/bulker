@@ -588,3 +588,192 @@ export async function readHealthSummary(): Promise<HealthSummary> {
 
   return out;
 }
+
+/* ---------------------------------------------------------------- progress */
+
+/**
+ * Reading further back than 30 days is its own permission.
+ *
+ * Health Connect keeps 30 days of history by default and asks the person before an
+ * app may read anything older. Without it a year view would draw the 30 days it can
+ * see and call the rest empty, so the year range asks for it and, when it is
+ * refused, says so instead of drawing a chart it cannot fill.
+ */
+export type HistoryStatus = 'granted' | 'needs-permission' | 'unsupported';
+
+const HISTORY_PERMISSION = { accessType: 'read', recordType: 'ReadHealthDataHistory' };
+
+export async function historyStatus(): Promise<HistoryStatus> {
+  const hc = loadModule();
+  if (!hc) return 'unsupported';
+  try {
+    if (!(await hc.initialize())) return 'unsupported';
+    const granted = await hc.getGrantedPermissions();
+    const has = (granted ?? []).some((p: any) => String(p?.recordType) === 'ReadHealthDataHistory');
+    return has ? 'granted' : 'needs-permission';
+  } catch {
+    return 'unsupported';
+  }
+}
+
+/** The history sheet. Only ever called from a tap. */
+export async function askForHistory(): Promise<HistoryStatus> {
+  const hc = loadModule();
+  if (!hc) return 'unsupported';
+  try {
+    await hc.initialize();
+    await hc.requestPermission([HISTORY_PERMISSION as any]);
+  } catch {
+    return 'unsupported';
+  }
+  return historyStatus();
+}
+
+const ymd = (d: Date) => `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+const ym = (d: Date) => `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}`;
+
+export type Group = 'day' | 'month';
+
+const groupKey = (d: Date, group: Group) => (group === 'month' ? ym(d) : ymd(d));
+
+/**
+ * Steps for a whole window, grouped into days or months, in one read.
+ *
+ * Each group keeps the same overlap merge as the day screen, so a month's number is
+ * the number its days add up to rather than three apps' records of one walk. A group
+ * with no record at all is absent from the result: the caller turns that into a null
+ * slot, and never into a zero.
+ */
+export async function readStepsGrouped(start: Date, end: Date, group: Group): Promise<Record<string, number> | null> {
+  const hc = loadModule();
+  if (!hc) return null;
+  try {
+    const records = await readPages(hc, 'Steps', {
+      timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: end.toISOString() },
+    });
+    if (!Array.isArray(records)) return null;
+    const byGroup = new Map<string, any[]>();
+    for (const r of records) {
+      const at = new Date(r?.startTime ?? r?.endTime ?? start);
+      if (!Number.isFinite(at.getTime())) continue;
+      const key = groupKey(at, group);
+      const list = byGroup.get(key) ?? [];
+      list.push(r);
+      byGroup.set(key, list);
+    }
+    const out: Record<string, number> = {};
+    byGroup.forEach((list, key) => {
+      out[key] = dedupeSteps(list).deduped;
+    });
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Hours asleep inside a window, overlapping sessions merged.
+ *
+ * A watch writes a night in sessions - and sometimes one per stage - so adding the
+ * sessions counts one night twice. This keeps the union of the intervals instead.
+ */
+function hoursIn(records: any[], from: number, to: number): number {
+  const spans = records
+    .map((r) => [Date.parse(r?.startTime), Date.parse(r?.endTime)] as [number, number])
+    .filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b) && b > a)
+    .sort((x, y) => x[0] - y[0]);
+  let total = 0;
+  let curStart = NaN;
+  let curEnd = NaN;
+  for (const [a0, b0] of spans) {
+    const a = Math.max(a0, from);
+    const b = Math.min(b0, to);
+    if (!(b > a)) continue;
+    if (Number.isNaN(curStart)) {
+      curStart = a;
+      curEnd = b;
+    } else if (a <= curEnd) {
+      curEnd = Math.max(curEnd, b);
+    } else {
+      total += curEnd - curStart;
+      curStart = a;
+      curEnd = b;
+    }
+  }
+  if (!Number.isNaN(curStart)) total += curEnd - curStart;
+  return total / 3600000;
+}
+
+/** Sleep hours per day or month. A group with no session is absent, not zero. */
+export async function readSleepGrouped(start: Date, end: Date, group: Group): Promise<Record<string, number> | null> {
+  const hc = loadModule();
+  if (!hc) return null;
+  try {
+    const records = await readPages(hc, 'SleepSession', {
+      timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: end.toISOString() },
+    });
+    if (!Array.isArray(records)) return null;
+    const byGroup = new Map<string, any[]>();
+    for (const r of records) {
+      const at = new Date(r?.startTime ?? r?.endTime ?? start);
+      if (!Number.isFinite(at.getTime())) continue;
+      const key = groupKey(at, group);
+      const list = byGroup.get(key) ?? [];
+      list.push(r);
+      byGroup.set(key, list);
+    }
+    const out: Record<string, number> = {};
+    byGroup.forEach((list, key) => {
+      const hours = hoursIn(list, 0, Number.MAX_SAFE_INTEGER);
+      if (hours > 0) out[key] = hours;
+    });
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/** Hours asleep between two instants; null when nothing was recorded in the window. */
+export async function readSleepBetween(start: Date, end: Date): Promise<number | null> {
+  const hc = loadModule();
+  if (!hc) return null;
+  try {
+    const records = await readPages(hc, 'SleepSession', {
+      timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: end.toISOString() },
+    });
+    if (!Array.isArray(records) || records.length === 0) return null;
+    const hours = hoursIn(records, start.getTime(), end.getTime());
+    return hours > 0 ? hours : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The last weight on record in each day or month. */
+export async function readWeightGrouped(start: Date, end: Date, group: Group): Promise<Record<string, number> | null> {
+  const hc = loadModule();
+  if (!hc) return null;
+  try {
+    const records = await readPages(hc, 'Weight', {
+      timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: end.toISOString() },
+    });
+    if (!Array.isArray(records)) return null;
+    const latest = new Map<string, { at: number; kg: number }>();
+    for (const r of records) {
+      const at = Date.parse(r?.time ?? r?.startTime ?? '');
+      const grams = Number(r?.weight?.inGrams ?? r?.weight?.inKilograms);
+      const kg = Number.isFinite(grams) ? (r?.weight?.inGrams !== undefined ? grams / 1000 : grams) : NaN;
+      if (!Number.isFinite(at) || !Number.isFinite(kg) || kg <= 0) continue;
+      const key = groupKey(new Date(at), group);
+      const seen = latest.get(key);
+      if (!seen || at > seen.at) latest.set(key, { at, kg });
+    }
+    const out: Record<string, number> = {};
+    latest.forEach((v, key) => {
+      out[key] = v.kg;
+    });
+    return out;
+  } catch {
+    return null;
+  }
+}

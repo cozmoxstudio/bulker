@@ -1,0 +1,331 @@
+/**
+ * The series behind شاشة «تقدم», one per range.
+ *
+ * Every series carries the same three states as the rest of the app's charts:
+ * loading, a source that is not there (no Health Connect, no permission, no
+ * history permission), and measured slots where a missing slot is `null` and
+ * never a zero. A range with too little data to cover it says so instead of
+ * drawing a chart of gaps.
+ *
+ * Nothing here invents a value: the steps and sleep come from Health Connect, the
+ * water and the weight come from the app's own logs, and a day nobody measured is
+ * left empty in both.
+ */
+
+import React from 'react';
+import {
+  healthStatus,
+  historyStatus,
+  readSleepBetween,
+  readSleepGrouped,
+  readStepsGrouped,
+  readStepsWeek,
+  readWeightGrouped,
+  type HealthStatus,
+} from './health';
+import { lastSevenDays } from './measure';
+
+export type Range = 'day' | 'week' | 'month' | 'year';
+
+export type Bucket = { label: string; value: number | null };
+
+export type SeriesStatus = 'loading' | HealthStatus | 'history-needed' | 'thin' | 'error';
+
+export type Series = {
+  status: SeriesStatus;
+  buckets: Bucket[];
+  /** Buckets that carry a number. */
+  measured: number;
+  /** The smaller units behind the buckets that carry a number: days, or months. */
+  unitsMeasured: number;
+  unitsTotal: number;
+  unit: 'day' | 'month';
+  avg: number | null;
+  /** The earliest month with data, `YYYY-MM`, for the «من أول استخدام» line. */
+  first: string | null;
+  reload: () => void;
+};
+
+const WEEKDAY_AR = ['حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'];
+const WEEKDAY_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTH_AR = ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس'];
+const MONTH_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export const weekdayLabel = (lang: 'ar' | 'en', day: number) => (lang === 'ar' ? WEEKDAY_AR[day] : WEEKDAY_EN[day]);
+export const monthLabel = (lang: 'ar' | 'en', month: number) => (lang === 'ar' ? MONTH_AR[month] : MONTH_EN[month]);
+
+const FULL_MONTHS_AR = [
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+];
+const FULL_MONTHS_EN = [
+  'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/** «2026-05» -> «مايو 2026», for the line that says when the data starts. */
+export const monthName = (lang: 'ar' | 'en', key: string): string => {
+  const [y, m] = key.split('-');
+  const index = Number(m) - 1;
+  if (!Number.isFinite(index) || index < 0 || index > 11) return key;
+  const name = lang === 'ar' ? FULL_MONTHS_AR[index] : FULL_MONTHS_EN[index];
+  return `${name} ${y}`;
+};
+
+const startOfDay = (d: Date) => {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x;
+};
+const endOfDay = (d: Date) => {
+  const x = new Date(d);
+  x.setHours(23, 59, 59, 999);
+  return x;
+};
+const ymd = (d: Date) => `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+const ym = (d: Date) => `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}`;
+
+const summarise = (
+  buckets: Bucket[],
+  unit: 'day' | 'month',
+  units: { measured: number; total: number },
+): Pick<Series, 'measured' | 'unitsMeasured' | 'unitsTotal' | 'unit' | 'avg'> => {
+  const values = buckets.map((b) => b.value).filter((v): v is number => v !== null);
+  return {
+    measured: values.length,
+    unitsMeasured: units.measured,
+    unitsTotal: units.total,
+    unit,
+    avg: values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null,
+  };
+};
+
+/**
+ * Steps, bucketed for the range the person picked.
+ *
+ * week  - seven days, one read each, the same read the steps screen does;
+ * month - 28 days in one read, folded into four weeks, so a week nobody measured
+ *         stays a gap instead of becoming a short bar;
+ * year  - twelve months in one read, behind the history permission.
+ */
+export function useStepsSeries(range: Range, lang: 'ar' | 'en'): Series {
+  const [status, setStatus] = React.useState<SeriesStatus>('loading');
+  const [buckets, setBuckets] = React.useState<Bucket[]>([]);
+  const [units, setUnits] = React.useState({ measured: 0, total: 0 });
+  const [first, setFirst] = React.useState<string | null>(null);
+  const [nonce, setNonce] = React.useState(0);
+
+  React.useEffect(() => {
+    let alive = true;
+    (async () => {
+      setStatus('loading');
+      /* the day range reads the same week; its numbers come from useTodayNumbers */
+      const scope: Range = range === 'day' ? 'week' : range;
+      const st = await healthStatus();
+      if (!alive) return;
+      if (st !== 'granted') {
+        setBuckets([]);
+        setUnits({ measured: 0, total: 0 });
+        setStatus(st);
+        return;
+      }
+
+      if (scope === 'week') {
+        const week = await readStepsWeek(7);
+        if (!alive) return;
+        const days = lastSevenDays();
+        const out = days.map((d, i) => ({
+          label: weekdayLabel(lang, d.getDay()),
+          value: typeof week[i] === 'number' ? (week[i] as number) : null,
+        }));
+        setBuckets(out);
+        setUnits({ measured: out.filter((b) => b.value !== null).length, total: 7 });
+        setFirst(null);
+        setStatus('granted');
+        return;
+      }
+
+      if (scope === 'month') {
+        const end = endOfDay(new Date());
+        const start = startOfDay(new Date());
+        start.setDate(start.getDate() - 27);
+        const byDay = await readStepsGrouped(start, end, 'day');
+        if (!alive) return;
+        if (byDay === null) {
+          setBuckets([]);
+          setStatus('error');
+          return;
+        }
+        const out: Bucket[] = [];
+        let daysMeasured = 0;
+        for (let w = 0; w < 4; w += 1) {
+          let sum = 0;
+          let n = 0;
+          let label = '';
+          for (let i = 0; i < 7; i += 1) {
+            const d = new Date(start);
+            d.setDate(start.getDate() + w * 7 + i);
+            if (i === 0) label = `${d.getDate()}`;
+            const v = byDay[ymd(d)];
+            if (typeof v === 'number') {
+              sum += v;
+              n += 1;
+            }
+          }
+          daysMeasured += n;
+          out.push({ label, value: n ? sum : null });
+        }
+        setBuckets(out);
+        setUnits({ measured: daysMeasured, total: 28 });
+        setFirst(null);
+        setStatus('granted');
+        return;
+      }
+
+      /* year: steps older than 30 days need the history permission */
+      const hs = await historyStatus();
+      if (!alive) return;
+      if (hs !== 'granted') {
+        setBuckets([]);
+        setStatus(hs === 'unsupported' ? 'unsupported' : 'history-needed');
+        return;
+      }
+      const end = endOfDay(new Date());
+      const start = startOfDay(new Date());
+      start.setDate(1);
+      start.setMonth(start.getMonth() - 11);
+      const byMonth = await readStepsGrouped(start, end, 'month');
+      if (!alive) return;
+      if (byMonth === null) {
+        setBuckets([]);
+        setStatus('error');
+        return;
+      }
+      const out: Bucket[] = [];
+      let firstKey: string | null = null;
+      for (let i = 0; i < 12; i += 1) {
+        const d = new Date(start);
+        d.setMonth(start.getMonth() + i);
+        const key = ym(d);
+        const v = byMonth[key];
+        if (typeof v === 'number' && !firstKey) firstKey = key;
+        out.push({ label: monthLabel(lang, d.getMonth()), value: typeof v === 'number' ? v : null });
+      }
+      setBuckets(out);
+      setUnits({ measured: out.filter((b) => b.value !== null).length, total: 12 });
+      setFirst(firstKey);
+      /* three months is the least that covers a year enough to be worth drawing */
+      setStatus(out.filter((b) => b.value !== null).length >= 3 ? 'granted' : 'thin');
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [range, lang, nonce]);
+
+  return {
+    status,
+    buckets,
+    ...summarise(buckets, range === 'year' ? 'month' : 'day', units),
+    first,
+    reload: () => setNonce((n) => n + 1),
+  };
+}
+
+export type YearExtras = {
+  /** Mean hours per night, over the nights that have a session. */
+  sleepAvg: number | null;
+  sleepNights: number;
+  weightFrom: number | null;
+  weightTo: number | null;
+  weightFromMonth: string | null;
+  weightToMonth: string | null;
+};
+
+/**
+ * The other two things Health Connect knows over a year: sleep and weight.
+ *
+ * One read each, grouped by month. Sleep is the mean of the months that have a
+ * night on record, and weight is the first and last month that has a reading, so
+ * a year of no weigh-ins shows nothing rather than a flat line at a guess.
+ */
+export function useYearExtras(enabled: boolean): YearExtras {
+  const [extras, setExtras] = React.useState<YearExtras>({
+    sleepAvg: null,
+    sleepNights: 0,
+    weightFrom: null,
+    weightTo: null,
+    weightFromMonth: null,
+    weightToMonth: null,
+  });
+
+  React.useEffect(() => {
+    if (!enabled) return;
+    let alive = true;
+    (async () => {
+      const end = endOfDay(new Date());
+      const start = startOfDay(new Date());
+      start.setDate(1);
+      start.setMonth(start.getMonth() - 11);
+      /* sleep is averaged per night, so it is grouped by night and not by month:
+         the mean of monthly totals would read as one impossible night */
+      const [sleep, weight] = await Promise.all([
+        readSleepGrouped(start, end, 'day'),
+        readWeightGrouped(start, end, 'month'),
+      ]);
+      if (!alive) return;
+      const sleepValues = sleep ? Object.values(sleep) : [];
+      const weightKeys = weight ? Object.keys(weight).sort() : [];
+      setExtras({
+        sleepAvg: sleepValues.length ? sleepValues.reduce((a, b) => a + b, 0) / sleepValues.length : null,
+        sleepNights: sleepValues.length,
+        weightFrom: weight && weightKeys.length ? weight[weightKeys[0]] : null,
+        weightTo: weight && weightKeys.length ? weight[weightKeys[weightKeys.length - 1]] : null,
+        weightFromMonth: weightKeys.length ? weightKeys[0] : null,
+        weightToMonth: weightKeys.length ? weightKeys[weightKeys.length - 1] : null,
+      });
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [enabled]);
+
+  return extras;
+}
+
+export type TodayNumbers = {
+  status: SeriesStatus;
+  /** Today's steps, or null when the phone has no record for today. */
+  steps: number | null;
+  /** Last night, in hours, or null when no sleep session overlaps it. */
+  sleep: number | null;
+};
+
+/** Today's two measured numbers: the day range's only Health Connect reads. */
+export function useTodayNumbers(): TodayNumbers {
+  const [state, setState] = React.useState<TodayNumbers>({ status: 'loading', steps: null, sleep: null });
+
+  React.useEffect(() => {
+    let alive = true;
+    (async () => {
+      const st = await healthStatus();
+      if (!alive) return;
+      if (st !== 'granted') {
+        setState({ status: st, steps: null, sleep: null });
+        return;
+      }
+      const today = startOfDay(new Date());
+      const yesterdayEvening = new Date(today);
+      yesterdayEvening.setHours(yesterdayEvening.getHours() - 18);
+      const [byDay, sleep] = await Promise.all([
+        readStepsGrouped(today, new Date(), 'day'),
+        readSleepBetween(yesterdayEvening, new Date()),
+      ]);
+      if (!alive) return;
+      const steps = byDay && typeof byDay[ymd(today)] === 'number' ? byDay[ymd(today)] : null;
+      setState({ status: 'granted', steps, sleep });
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  return state;
+}

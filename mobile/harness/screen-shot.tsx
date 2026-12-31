@@ -19,6 +19,7 @@ import { StepsScreen } from '../gallery/steps';
 import { WorkoutScreen } from '../gallery/workout';
 import { Home } from '../gallery/home';
 import { NutritionScreen } from '../gallery/nutrition';
+import { ProgressScreen } from '../gallery/progress';
 import { choosePlan, logWater, resetProfile, updateProfile } from '../gallery/store';
 
 /* the state a phone is in after أول تشغيل and picking a plan */
@@ -63,6 +64,48 @@ if (new URLSearchParams(location.search).get('steps') === '1') {
 const waterSeed = Number(new URLSearchParams(location.search).get('water') ?? '0');
 if (waterSeed > 0) logWater(waterSeed, 'water');
 
+/*
+ * ?hist=1 seeds a long Health Connect history so the month and year ranges can be
+ * seen; ?hist=0 leaves the history permission out, which is the year's gate; and
+ * ?hist=short seeds two months, which is the year's "not enough data" state.
+ * Fixtures of this file and nothing else: the app never reads this global.
+ */
+const hist = new URLSearchParams(location.search).get('hist');
+if (hist) {
+  const dayCount = hist === 'short' ? 60 : 400;
+  const days: Record<string, number> = {};
+  const sleep: Record<string, number> = {};
+  const weights: Record<string, number> = {};
+  const now = new Date();
+  for (let i = dayCount - 1; i >= 0; i -= 1) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const key = `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+    /* one day in nine has no record at all: the gap has to be visible, not a zero */
+    if (i % 9 === 4) continue;
+    days[key] = 4200 + ((i * 977) % 5600);
+    sleep[key] = Number((5.9 + ((i * 31) % 22) / 10).toFixed(1));
+    if (i % 3 === 0) weights[key] = Number((64.5 + (i / dayCount) * 4).toFixed(1));
+  }
+  (globalThis as unknown as { __BULKER_HEALTH__?: unknown }).__BULKER_HEALTH__ = {
+    days,
+    hours: [40, 120, 780, 1420, 1980, 1240, 610, 520, 410, 95, 0, 0],
+    sleep,
+    weights,
+    history: hist !== '0',
+    summary: {
+      sleepHours: 7.2,
+      heartBpm: 66,
+      heartSamples: 40,
+      weightKg: 64.5,
+      workouts: { sessions: 3, minutes: 145 },
+      waterMl: 1200,
+      kcalBurned: 2340,
+      kcalEaten: 1980,
+    },
+  };
+}
+
 const screens: Record<string, React.ReactElement> = {
   plan: <PlanScreen />,
   profile: <ProfileScreen />,
@@ -70,6 +113,7 @@ const screens: Record<string, React.ReactElement> = {
   workout: <WorkoutScreen />,
   home: <Home mode="training" live />,
   nutrition: <NutritionScreen />,
+  progress: <ProgressScreen />,
 };
 
 createRoot(document.getElementById('root')!).render(

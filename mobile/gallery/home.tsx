@@ -587,7 +587,7 @@ function ActionRow({
   );
 }
 
-export type ScreenName = 'home' | 'workout' | 'plan' | 'nutrition' | 'profile' | 'picker' | 'stack' | 'water' | 'steps' | 'steps-gate' | 'plan-builder';
+export type ScreenName = 'home' | 'workout' | 'plan' | 'nutrition' | 'profile' | 'picker' | 'stack' | 'water' | 'steps' | 'steps-gate' | 'progress' | 'plan-builder';
 
 export function Home({
   mode = 'training',

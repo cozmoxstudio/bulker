@@ -36,7 +36,13 @@ await esbuild.build({
     '@shopify/react-native-skia': '../../gallery/shim/react-native-skia.tsx',
     'react-native-reanimated': '../../gallery/shim/react-native-reanimated.tsx',
   },
-  define: { 'process.env.NODE_ENV': '"development"', __DEV__: 'true' },
+  define: {
+    'process.env.NODE_ENV': '"development"',
+    /* the app reads its Supabase config off process.env; the browser has no process,
+       so the harness defines them empty and the app takes its built-in fallbacks */
+    'process.env': '{}',
+    __DEV__: 'true',
+  },
 });
 
 await esbuild.build({
@@ -63,7 +69,13 @@ await esbuild.build({
     '@shopify/react-native-skia': '../../gallery/shim/react-native-skia.tsx',
     'react-native-reanimated': '../../gallery/shim/react-native-reanimated.tsx',
   },
-  define: { 'process.env.NODE_ENV': '"development"', __DEV__: 'true' },
+  define: {
+    'process.env.NODE_ENV': '"development"',
+    /* the app reads its Supabase config off process.env; the browser has no process,
+       so the harness defines them empty and the app takes its built-in fallbacks */
+    'process.env': '{}',
+    __DEV__: 'true',
+  },
 });
 
 console.log('harness built');
