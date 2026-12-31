@@ -18,6 +18,8 @@ const FILES = [
   'exercise-why.ts',
   'logs.ts',
   'store.ts',
+  /* the device store every one of the above reads and writes through */
+  'kv.ts',
 ];
 
 const check = process.argv.includes('--check');
