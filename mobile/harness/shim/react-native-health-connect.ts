@@ -181,7 +181,23 @@ export default {
     const fullDay = end.getHours() === 23 && end.getMinutes() === 59;
     const sameDay = ymd(start) === ymd(end);
     if (sameDay && !fullDay && data.hours && data.hours.length === 12) {
-      const records = data.hours
+      /*
+       * A partial read of today and the day's own total have to agree: they are the
+       * same steps. The buckets keep their shape but are scaled onto `days[today]`,
+       * so «يوم» and «أسبوع» cannot print two numbers for one day.
+       */
+      const target = data.days?.[ymd(start)];
+      let counts = data.hours.slice();
+      if (typeof target === 'number' && target > 0) {
+        const sum = counts.reduce((a, b) => a + b, 0);
+        if (sum !== target) {
+          counts = sum === 0 ? counts.map(() => 0) : counts.map((c) => Math.round((c / sum) * target));
+          const drift = target - counts.reduce((a, b) => a + b, 0);
+          const biggest = counts.indexOf(Math.max(...counts));
+          counts[biggest] += drift;
+        }
+      }
+      const records = counts
         .map((count, i) => ({
           count,
           startTime: new Date(start.getFullYear(), start.getMonth(), start.getDate(), i * 2).toISOString(),

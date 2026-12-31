@@ -20,7 +20,7 @@ import { Linking, ScrollView, View, Text, Pressable } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
 import { num, formatInt } from '../lib/i18n/format';
-import { BarStrip, OutlineButton, PrimaryButton, Num } from '../lib/index';
+import { BarStrip, SleepLine, OutlineButton, PrimaryButton, Num } from '../lib/index';
 import { askForHistory, askForSteps } from './health';
 import { useLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
@@ -577,17 +577,22 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
                 <View style={{ flex: 1 }} />
                 <Caption>{tr(lang, 'progress.nights', { a: int(sleep.measured) })}</Caption>
               </View>
-              {/* the same card in both ranges: the week draws a night per bar, the
-                  month draws the mean night of each week, and neither is left bare */}
-              <BarStrip
-                values={sleepBuckets.map((v) => v ?? 0)}
-                labels={sleepLabels}
-                missing={sleepBuckets.map((v) => v === null)}
-                height={range === 'week' ? 70 : 62}
-                accentIndex={null}
-                printToday={false}
-                format={(v) => `${dec(v, 1)}`}
-              />
+              {/* a week of nights is bars: seven slots side by side read at a glance.
+                  A month of weekly means is a line, because the nights differ by
+                  half an hour and bars from zero would all look the same height */}
+              {range === 'week' ? (
+                <BarStrip
+                  values={sleepBuckets.map((v) => v ?? 0)}
+                  labels={sleepLabels}
+                  missing={sleepBuckets.map((v) => v === null)}
+                  height={70}
+                  accentIndex={null}
+                  printToday={false}
+                  format={(v) => `${dec(v, 1)}`}
+                />
+              ) : (
+                <SleepLine values={sleepBuckets} labels={sleepLabels} height={78} format={(v) => dec(v, 1)} />
+              )}
             </>
           )}
         </View>
@@ -753,14 +758,14 @@ function YearView() {
               <Caption>{tr(lang, 'progress.nights', { a: int(extras.sleepNights) })}</Caption>
             </View>
           )}
+          {/* twelve monthly means: a line from the lowest night to the highest, so a
+              quarter of an hour between two months is visible instead of flattened */}
           {extras.sleepSeries.some((v) => v !== null) ? (
-            <BarStrip
-              values={extras.sleepSeries.map((v) => v ?? 0)}
-              missing={extras.sleepSeries.map((v) => v === null)}
+            <SleepLine
+              values={extras.sleepSeries}
               labels={extras.sleepMonths.map((m) => monthLabel(lang, m))}
-              height={90}
-              accentIndex={null}
-              printToday={false}
+              height={92}
+              format={(v) => dec(v, 1)}
             />
           ) : null}
         </View>

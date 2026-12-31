@@ -424,6 +424,98 @@ export function TrendLine({
   );
 }
 
+/**
+ * A line for a measure whose differences are small: hours of sleep over a month or
+ * a year. Bars share a baseline at zero, which is right for steps and wrong here:
+ * 6.4 and 7.1 draw as the same bar. A line needs no baseline, so the axis runs from
+ * the lowest to the highest night, the two ends are printed on the axis, and the
+ * mean is a dashed rule across it. Oldest at the right, the newest at the left,
+ * like every other plot in the app.
+ */
+export function SleepLine({
+  values,
+  labels,
+  height = 78,
+  format = (v: number) => num(v.toFixed(1)),
+}: {
+  values: (number | null)[];
+  labels: string[];
+  height?: number;
+  format?: (v: number) => string;
+}) {
+  const c = usePlotColors();
+  const known = values.filter((v): v is number => v !== null);
+  const W = 240;
+  const DOT = 4;
+  /* the axis runs from the lowest to the highest reading, but never over less than
+     an hour: half an hour of noise drawn at full height is a lie of a different kind */
+  let lo = known.length ? Math.min(...known) : 0;
+  let hi = known.length ? Math.max(...known) : 1;
+  if (hi - lo < 1) {
+    const mid = (hi + lo) / 2;
+    lo = Math.floor(mid * 2) / 2 - 0.5;
+    hi = lo + 1;
+  }
+  const span = Math.max(0.2, hi - lo);
+  const mean = known.length ? known.reduce((a, b) => a + b, 0) / known.length : 0;
+  const n = values.length;
+  /* oldest at the right: index 0 is the far right, the newest is the far left */
+  const x = (i: number) => (n <= 1 ? W / 2 : DOT + ((n - 1 - i) / (n - 1)) * (W - DOT * 2));
+  const y = (v: number) => height - DOT - ((v - lo) / span) * (height - DOT * 2);
+  /* one path per run of measured points: a missing week is a gap, not a fall to zero */
+  const runs: { i: number; v: number }[][] = [];
+  values.forEach((v, i) => {
+    if (v === null) return;
+    const run = runs[runs.length - 1];
+    if (run && run[run.length - 1].i === i - 1) run.push({ i, v });
+    else runs.push([{ i, v }]);
+  });
+  const d = runs
+    .map((run) => run.map((p, k) => `${k === 0 ? 'M' : 'L'}${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' '))
+    .join(' ');
+  const axis = { fontFamily: c.tokens.fonts.numerals, fontSize: c.tokens.type.microSm, color: c.dim } as const;
+  return (
+    <View>
+      <View style={{ flexDirection: 'row', alignItems: 'stretch', height }}>
+        <View style={{ width: 28, justifyContent: 'space-between' }}>
+          <Text style={axis}>{format(hi)}</Text>
+          <Text style={axis}>{format(lo)}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Svg width="100%" height={height} viewBox={`0 0 ${W} ${height}`}>
+            <Line x1={0} y1={y(mean)} x2={W} y2={y(mean)} stroke={c.steelStrong} strokeWidth={1} strokeDasharray="4 4" />
+            <Path d={d} stroke={c.accent} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+            {values.map((v, i) =>
+              v === null ? null : <Circle key={i} cx={x(i)} cy={y(v)} r={2.5} fill={c.accent} />,
+            )}
+          </Svg>
+          {/* the dashed rule is the mean, named where it starts so it is not guessed */}
+          <Text
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              left: 2,
+              bottom: 0,
+              fontFamily: c.tokens.fonts.body,
+              fontSize: c.tokens.type.microSm,
+              color: c.dim,
+            }}
+          >
+            {`المتوسط ${format(mean)}`}
+          </Text>
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+        {labels.map((label, i) => (
+          <Text key={`${label}-${i}`} style={{ fontFamily: c.tokens.fonts.body, fontSize: c.tokens.type.microSm, color: c.dim }}>
+            {label}
+          </Text>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 /** One column per set: height is the load, the reps are printed inside the base. */
 export function SetColumns({
   sets,

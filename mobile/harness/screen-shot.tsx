@@ -66,9 +66,21 @@ const seedHealth = (dayCount: number) => {
     sleep[key] = Number((5.9 + ((i * 31) % 22) / 10).toFixed(1));
     if (i % 3 === 0) weights[key] = Number((64.5 + (i / dayCount) * 4).toFixed(1));
   }
+  /*
+   * Today's two-hour buckets must add up to today's own total. They used to be a
+   * fixed array that summed to 7,215 while `days[today]` said 4,200, so «يوم» read
+   * one number and «أسبوع» and the home card read another for the same day.
+   */
+  const shape = [40, 120, 780, 1420, 1980, 1240, 610, 520, 410, 95, 0, 0];
+  const shapeSum = shape.reduce((a, b) => a + b, 0);
+  const todayKey = `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
+  const todayTotal = days[todayKey] ?? 0;
+  const hours = shape.map((v) => Math.round((v / shapeSum) * todayTotal));
+  const drift = todayTotal - hours.reduce((a, b) => a + b, 0);
+  if (drift !== 0) hours[hours.length - 1] += drift;
   (globalThis as unknown as { __BULKER_HEALTH__?: unknown }).__BULKER_HEALTH__ = {
     days,
-    hours: [40, 120, 780, 1420, 1980, 1240, 610, 520, 410, 95, 0, 0],
+    hours,
     sleep,
     weights,
     history: dayCount >= 400,
