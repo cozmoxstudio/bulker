@@ -7,6 +7,7 @@ import { num, formatInt, countUnit } from '../lib/i18n/format';
 import { computeTargets, computeBmr, computeTdee, computeWater } from './data';
 import { useProfile, waterTargetFor, subscribeWater } from './store';
 import { MeasurePanel } from './measure-panel';
+import { saveProfile } from './persist';
 import { consumeFocus } from './focus';
 import { useLang, setLang } from './lang';
 import { t as tr } from '../lib/i18n/strings';
@@ -100,6 +101,24 @@ export function ProfileScreen({
 
   const save = () => {
     setProfile(draft);
+    /*
+     * ...and to the device. This screen only ever updated the in-memory profile, so
+     * an edited weight or age was gone at the next launch while the old numbers came
+     * back - the one edit حسابي exists for.
+     */
+    void saveProfile({
+      name: draft.name,
+      age: draft.age,
+      heightCm: draft.heightCm,
+      weightKg: draft.weightKg,
+      activity: draft.activity,
+      daysAvailable: draft.daysAvailable,
+      trainingDays: draft.trainingDays,
+      trainingExperienceMonths: draft.trainingExperienceMonths,
+      sex: draft.sex,
+      goalWeightKg: draft.goalWeightKg ?? null,
+      onboarded: true,
+    });
     setEditing(false);
     /* the workout reminder follows the training days, so a change here rewrites it */
     void reschedule(notify);

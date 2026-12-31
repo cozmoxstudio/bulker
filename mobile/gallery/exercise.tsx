@@ -7,7 +7,8 @@ import {
   CheckGlyph, CloseGlyph,
   Num,
 } from '../lib/index';
-import { PlanExercise, progression, exerciseName, exerciseMuscle } from './data';
+import { PlanExercise, progression, targetRir, exerciseName, exerciseMuscle } from './data';
+import { planWeek } from './plan-store';
 import { MuscleGlyph } from './muscle-glyph';
 import { muscleArabic, equipmentArabic } from './plan-arabic';
 import { exerciseArt } from './exercise-art';
@@ -63,6 +64,13 @@ export function ExerciseTracker({
 }) {
   const t = useTokens();
   const lang = useLang();
+  /*
+   * Which week of the plan this is: week one is the calibration week at 3 RIR, and
+   * from week two the exercise's own target applies. The screen asked for the
+   * calibration number in every week until this existed.
+   */
+  const week = planWeek();
+  const rirTarget = targetRir(exercise, week);
   const [entries, setEntries] = useState<SetEntry[]>(() =>
     Array.from({ length: exercise.sets }, (_, i) => ({
       // his own last set for this exercise if he has one, otherwise nothing: a
@@ -70,7 +78,7 @@ export function ExerciseTracker({
       // the row starts unset (a dash) and the weight is what he enters
       weight: lastSet(exercise.mediaId)?.weight ?? 0,
       reps: lastSet(exercise.mediaId)?.reps ?? planReps(exercise.reps),
-      rir: progression.weekOneRir,
+      rir: targetRir(exercise, planWeek()),
       done: false,
       ...(recorded?.[i] ?? {}),
     })),
@@ -221,10 +229,10 @@ export function ExerciseTracker({
               */}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 1 }}>
               <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: t.radius.sm, backgroundColor: t.color.accentSoft, borderWidth: 1, borderColor: t.color.accentLine }}>
-                <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: 10, color: t.color.accent }}>{tr(lang, 'ex.calibration')}</Text>
+                <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: 10, color: t.color.accent }}>{week <= 1 ? tr(lang, 'ex.calibration') : tr(lang, 'ex.week', { n: formatInt(week) })}</Text>
               </View>
               <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>
-                {rirLabel(lang, progression.weekOneRir)}
+                {rirLabel(lang, rirTarget)}
               </Text>
             </View>
           </View>

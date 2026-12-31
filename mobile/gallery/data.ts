@@ -594,9 +594,23 @@ export const planDays: PlanDay[] = [
   },
 ];
 
-/** Which session is today is the user's schedule, not a sourced rule.
- *  The demo starts on session 1. */
-export const todaySession = planDays[0];
+/**
+ * Which of the document plan's sessions is today.
+ *
+ * The plan has one session per training day he answered, in order, so today is the
+ * n-th training day of his week, counting from Sunday; a rest day shows the session
+ * he is working towards. This used to be `planDays[0]` - session one, every day,
+ * for everyone - so a man training four days a week was handed «علوي (أ)» forever
+ * and never saw the other three sessions of his own plan.
+ */
+export function documentSessionFor(trainingDays?: number[], now: Date = new Date()): PlanDay {
+  const week = weekDaysFor(trainingDays);
+  const index = WEEK.indexOf(now.getDay());
+  const today = index === -1 ? 0 : index;
+  const before = week.slice(0, today + 1).filter((d) => d.kind === 'training').length;
+  const n = week[today]?.kind === 'training' ? before - 1 : before;
+  return planDays[Math.max(0, n) % planDays.length];
+}
 
 /** Sets per muscle per week in this plan (S1 §4, the paragraph above the table). */
 export const weeklyVolumeSets = {
@@ -645,6 +659,21 @@ export const progression = {
   regressSessions: 2,
   deloadAction: 'أسبوع تخفيف بنصف إلى 60% من المجموعات عند 4 RIR',
 };
+
+/**
+ * The RIR target for a session in a given week of the plan.
+ *
+ * Week one is the calibration week at 3 RIR (progression.weekOneRir); from week two
+ * the table's own target for that exercise applies. The screen used to ask for the
+ * calibration number in every week, so a set in week eight was logged against a
+ * week-one target.
+ */
+export function targetRir(exercise: Pick<PlanExercise, 'rir'>, week: number): number {
+  if (!Number.isFinite(week) || week <= 1) return progression.weekOneRir;
+  const first = String(exercise.rir ?? '').match(/\d+(?:[.,]\d+)?/);
+  const value = first ? Number(first[0].replace(',', '.')) : NaN;
+  return Number.isFinite(value) ? value : progression.weekOneRir;
+}
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Food. The five meals are S1 §6's own sample day, at its own 70 kg basis;
