@@ -2,6 +2,7 @@ import React from 'react';
 import { useWindowDimensions, View, Text, Image, StyleSheet, Pressable, ScrollView } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop, Path, Polyline, Polygon } from 'react-native-svg';
 import { useTokens } from '../lib/theme/ThemeProvider';
+import { TopoTexture } from '../lib/components/surface';
 import { useTabBarInset } from '../lib/theme/insets';
 import { num, formatInt, countUnit } from '../lib/i18n/format';
 import {
@@ -70,7 +71,7 @@ function Card({
           borderRadius: t.radius.lg,
           padding: t.space[padding],
           borderTopWidth: 1,
-          borderTopColor: 'rgba(244, 242, 239, 0.08)',
+          borderTopColor: 'rgba(244, 242, 239, 0.14)',
         },
         style,
       ]}
@@ -176,8 +177,8 @@ function QuickAdd({ label, onPress, done, testID }: { label: string; onPress?: (
         alignItems: 'center',
         gap: 3,
         paddingHorizontal: 12,
-        height: 44,
-        borderRadius: 14,
+        height: 48,
+        borderRadius: t.radius.md,
         backgroundColor: done ? t.color.accent : t.color.accentSoft,
         borderWidth: 1,
         borderColor: t.color.accentLine,
@@ -217,7 +218,7 @@ function ActivityRow({
   return (
     <View style={{ gap: 5 }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{label}</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{label}</Text>
         {value}
       </View>
       {ratio === null ? null : <Track value={ratio} />}
@@ -292,11 +293,11 @@ function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
   const percent = Math.round(Math.min(1, eatenKcal / targets.kcal) * 100);
 
   return (
-    <Card padding="lg" intensity={55}>
+    <Card padding="xxl" intensity={55}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View style={{ alignItems: 'center' }}>
-          <HalfGauge percent={percent} size={122} stroke={9}>
-            <CountingNum value={percent} size={24} format={(n) => `${int(Math.round(n))}%`} />
+          <HalfGauge percent={percent} size={132} stroke={10}>
+            <CountingNum value={percent} size={t.type.display} format={(n) => `${int(Math.round(n))}%`} />
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'home.kcalToday')}</Text>
           </HalfGauge>
         </View>
@@ -322,11 +323,11 @@ function CaloriesCard({ onAdd }: { onAdd?: () => void }) {
   const eaten = mealTotals(useMeals()).kcal;
   const left = Math.max(0, target - eaten);
   return (
-    <Card padding="lg" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
+    <Card padding="xxl" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
       <View style={{ gap: 6 }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{countUnit(lang, left, 'kcalLeft')}</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{countUnit(lang, left, 'kcalLeft')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-          <CountingNum value={left} size={25} />
+          <CountingNum value={left} size={t.type.display} />
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kcal')}</Text>
         </View>
         <Track value={eaten / target} />
@@ -348,11 +349,11 @@ function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; o
   const left = Math.max(0, target - ml);
   const litres = dec(ml / 1000, 1);
   return (
-    <Card padding="lg" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
+    <Card padding="xxl" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
       <View style={{ gap: 6 }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.waterLeft')}</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{tr(lang, 'home.waterLeft')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-          <CountingNum value={left / 1000} size={25} format={(n) => dec(n, 1)} />
+          <CountingNum value={left / 1000} size={t.type.display} format={(n) => dec(n, 1)} />
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.liter')}</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 3 }}>
@@ -400,7 +401,7 @@ function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
           ? tr(lang, 'steps.noWeek')
           : tr(lang, 'steps.unsupported');
     return (
-      <Card padding="lg" intensity={50}>
+      <Card padding="xxl" intensity={50}>
         <View style={{ gap: 8 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.steps')}</Text>
           <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>{why}</Text>
@@ -413,10 +414,10 @@ function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
   }
 
   return (
-    <Card padding="lg" intensity={50}>
+    <Card padding="xxl" intensity={50}>
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.steps')}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{tr(lang, 'home.steps')}</Text>
           <Text style={caption}>{tr(lang, 'home.daysMeasured', { n: int(steps.measured.length) })}</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
@@ -424,7 +425,7 @@ function StepsCard({ onOpenDay }: { onOpenDay?: () => void }) {
             <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.textMuted }}>{tr(lang, 'home.todayPending')}</Text>
           ) : (
             <>
-              <CountingNum value={today} size={25} />
+              <CountingNum value={today} size={t.type.display} />
               <Text style={caption}>{tr(lang, 'home.stepsToday')}</Text>
             </>
           )}
@@ -471,7 +472,7 @@ function WeekCard() {
   });
 
   return (
-    <Card padding="lg" intensity={50}>
+    <Card padding="xxl" intensity={50}>
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
@@ -512,11 +513,11 @@ function WeightCard({ onPress }: { onPress?: () => void }) {
   if (points.length < 2) {
     return (
       <Pressable testID="home-weight" accessibilityRole="button" onPress={onPress}>
-      <Card padding="lg" intensity={50}>
+      <Card padding="xxl" intensity={50}>
         <View style={{ gap: 6 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-            <Num size={25}>{dec(profile.weightKg, 1)}</Num>
+            <Num size={t.type.display}>{dec(profile.weightKg, 1)}</Num>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
           </View>
           <Text style={caption}>
@@ -539,14 +540,14 @@ function WeightCard({ onPress }: { onPress?: () => void }) {
   const last = points[points.length - 1];
   return (
     <Pressable testID="home-weight" accessibilityRole="button" onPress={onPress}>
-    <Card padding="lg" intensity={50}>
+    <Card padding="xxl" intensity={50}>
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
           <Text style={caption}>{tr(lang, 'home.readingsLogged', { n: int(points.length), unit: countUnit(lang, points.length, 'readings') })}</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <Num size={25}>{dec(last, 1)}</Num>
+          <Num size={t.type.display}>{dec(last, 1)}</Num>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
         </View>
         <View style={{ marginTop: 2 }}>
@@ -585,7 +586,7 @@ function SessionCard({ rest, onOpenPlan }: { rest: boolean; onOpenPlan?: () => v
    */
   if (!rest && planChoice === null) {
     return (
-      <Card padding="lg" intensity={50}>
+      <Card padding="xxl" intensity={50}>
         <View style={{ gap: 10 }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.todaysSession')}</Text>
           <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'home.noPlan')}</Text>
@@ -596,7 +597,7 @@ function SessionCard({ rest, onOpenPlan }: { rest: boolean; onOpenPlan?: () => v
   }
 
   return (
-    <Card padding="lg" intensity={50}>
+    <Card padding="xxl" intensity={50}>
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
@@ -658,7 +659,7 @@ function SessionCard({ rest, onOpenPlan }: { rest: boolean; onOpenPlan?: () => v
         ) : (
           <View
             style={{
-              height: 44, borderRadius: t.radius.md,
+              height: 48, borderRadius: t.radius.md,
               backgroundColor: t.color.accent,
               alignItems: 'center', justifyContent: 'center',
               flexDirection: 'row', gap: 6,
@@ -799,7 +800,13 @@ export function Home({
               <Rect x="0" y="0" width="100%" height="100%" fill="url(#homeScrimBottom)" />
             </Svg>
           </View>
-          <View style={{ flex: 1, paddingTop: 52, paddingHorizontal: 18 }}>
+          <View style={{ flex: 1, paddingTop: 52, paddingHorizontal: 20 }}>
+            {/*
+              The brief's topographic pattern, very faint, behind the page header only:
+              the greeting and the day line are Home's header, so the contours sit in
+              that band and fade upward into the photograph.
+            */}
+            <TopoTexture opacity={0.06} color={t.color.text} fade style={{ top: undefined, bottom: 0, height: 220 }} />
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Logo />
               <TopControls onOpenProfile={() => go?.('profile')} />
@@ -821,7 +828,7 @@ export function Home({
           </View>
         </View>
 
-        <View style={{ paddingHorizontal: 16, marginTop: -26, gap: 12 }}>
+        <View style={{ paddingHorizontal: 20, marginTop: -26, gap: 16 }}>
           <ActivityCard rest={rest} waterMl={waterMl} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <Pressable testID="home-calories" accessibilityRole="button" style={{ flex: 1, alignSelf: 'stretch' }} onPress={() => go?.('nutrition')}>
@@ -855,7 +862,7 @@ export function Home({
       </View>
       </Scroll>
 
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 208 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 150 }}>
         <Svg width="100%" height="100%">
           <Defs>
             <LinearGradient id="homeBottomFade" x1="0" y1="0" x2="0" y2="1">
@@ -865,9 +872,9 @@ export function Home({
                 bottom bar" the brief names: the scroll now passes behind a solid
                 footer instead of under a nearly-solid one.
               */}
-              <Stop offset="0" stopColor={t.color.gradientBottom} stopOpacity="0" />
-              <Stop offset="0.30" stopColor={t.color.canvas} stopOpacity="0.35" />
-              <Stop offset="0.58" stopColor={t.color.canvas} stopOpacity="0.96" />
+              <Stop offset="0" stopColor={t.color.canvas} stopOpacity="0" />
+              <Stop offset="0.34" stopColor={t.color.canvas} stopOpacity="0.18" />
+              <Stop offset="0.62" stopColor={t.color.canvas} stopOpacity="0.92" />
               <Stop offset="1" stopColor={t.color.canvas} stopOpacity="1" />
             </LinearGradient>
           </Defs>
@@ -878,12 +885,12 @@ export function Home({
       <GlassTabBar
         active={0}
         items={[
-          { label: tr(lang, 'tab.home'), icon: <HouseIcon size={22} color={t.color.accent} />, onPress: () => go?.('home') },
-          { label: tr(lang, 'tab.plan'), icon: <ClipboardIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('plan') },
-          { label: tr(lang, 'tab.steps'), icon: <TrendIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('steps') },
-          { label: tr(lang, 'tab.profile'), icon: <PersonIcon size={22} color={t.color.textMuted} />, onPress: () => go?.('profile') },
+          { label: tr(lang, 'tab.home'), icon: <HouseIcon size={22} strokeWidth={2} color={t.color.accent} />, onPress: () => go?.('home') },
+          { label: tr(lang, 'tab.plan'), icon: <ClipboardIcon size={22} strokeWidth={2} color={t.color.textMuted} />, onPress: () => go?.('plan') },
+          { label: tr(lang, 'tab.steps'), icon: <TrendIcon size={22} strokeWidth={2} color={t.color.textMuted} />, onPress: () => go?.('steps') },
+          { label: tr(lang, 'tab.profile'), icon: <PersonIcon size={22} strokeWidth={2} color={t.color.textMuted} />, onPress: () => go?.('profile') },
         ]}
-        fab={{ label: rest ? tr(lang, 'fab.logActivity') : tr(lang, 'fab.start'), icon: <DumbbellIcon size={22} color={t.color.text} />, onPress: () => go?.(rest ? 'plan' : 'workout'), tone: 'neutral' }}
+        fab={{ label: rest ? tr(lang, 'fab.logActivity') : tr(lang, 'fab.start'), icon: <DumbbellIcon size={22} strokeWidth={2} color={t.color.text} />, onPress: () => go?.(rest ? 'plan' : 'workout'), tone: 'neutral' }}
         fabInline
         style={{ position: 'absolute', left: 0, right: 0, bottom: bottomInset }}
       />
