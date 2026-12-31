@@ -1,37 +1,85 @@
 import React from 'react';
 import { useWindowDimensions, View, Text, Pressable, ScrollView } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop, ClipPath } from 'react-native-svg';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
 import { num, formatInt, countUnit } from '../lib/i18n/format';
 import {
-  GlassTabBar, WeekStrip,
-  PlusGlyph, CheckGlyph, DumbbellGlyph, HalfGauge, BarStrip, TrendLine, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num, CountingNum,
+  GlassTabBar, BarStrip, HouseIcon, ClipboardIcon, TrendIcon, PersonIcon, DumbbellIcon, Num, CountingNum,
 } from '../lib/index';
-import { weekDaysFor, todayIndex, waterCupMl, waterSegmentsFor, computeTargets, computeWater } from './data';
-import { useLang, setLang } from './lang';
-import { useTodaySession, useNextSession } from './plan-source';
+import { todayIndex, waterCupMl, computeTargets } from './data';
+import { useLang } from './lang';
+import { useTodaySession } from './plan-source';
 import { requestFocus } from './focus';
 import { t as tr } from '../lib/i18n/strings';
-import { useProfile, waterTargetFor, useMeals, mealTotals, waterTargetMl, useWater, waterMlTotal, logWater, useSetsToday, setsDoneTotal, usePlanChoice, useWeightHistory, useSetsHistory } from './store';
-import { useStepsWeek, seriesFromLog } from './measure';
+import {
+  useProfile, waterTargetFor, useMeals, mealTotals, useWater, waterMlTotal, logWater, useSetsToday,
+  setsDoneTotal, usePlanChoice, useWeightHistory, useTrainingLogs,
+} from './store';
+import { useStepsWeek, lastSevenDays } from './measure';
 import type { Series } from './measure';
+import { useStepsGoal } from './goals';
 
 /**
- * Home.
+ * Home: the day.
  *
- * Order follows the Bulker build prompt: today's activity arc first (it is the
- * screen's most important element), then the three trackers that feed it -
- * calories, water, steps - then the week, the weight curve, today's session and
- * the coach. A rest day is a real state of this screen, not a variant drawn
- * afterwards: `mode="rest"` swaps the session card and the arc's workout row.
+ * The reference is محمد's own screenshot of the day screen: a title and an edit
+ * control, a range switch, the session he is working towards, then one card each for
+ * steps, calories, water and weight, then the three things he does from here. No
+ * hero photograph, no greeting, no steps ring - the ring belongs to the steps screen.
  *
- * Colour comes from the Brand Style Guide (Cast Iron #1C1F22, Steel Slate
- * #3B4954, Calibration Amber #E06D1F, Chalk White #F4F5F6). The glass, the
- * topographic texture and the depth layers come from the reference image.
+ * Every number here comes from the store or from Health Connect. The step target is a
+ * setting (goals.ts) because Health Connect has no goals API; the calorie and water
+ * targets are the app's own calculation from his profile, not readings.
  */
 
+/** 7420 -> "7,420"; 82.4 -> "82.4". One place for every number on the screen. */
+const int = (v: number) => formatInt(v);
+const dec = (v: number, d = 1) => num(v.toFixed(d));
 
+/** The week's day names, the same ones the steps screen draws. */
+const WEEKDAY_AR = ['حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'];
+
+/**
+ * A 4px progress track.
+ *
+ * Exported because the gallery's bar lab draws it on its own to compare widths.
+ */
+export function Track({ value, color }: { value: number; color?: string }) {
+  const t = useTokens();
+  return (
+    <View style={{ height: 4, borderRadius: 2, backgroundColor: TRACK, overflow: 'hidden' }}>
+      <View
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: `${Math.max(0, Math.min(1, value)) * 100}%`,
+          backgroundColor: color ?? t.color.accent,
+        }}
+      />
+    </View>
+  );
+}
+
+/** YYYY-MM-DD for one day of the Saturday-first week, so a day can be looked up in the logs. */
+function dayStampFor(weekIndex: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - (todayIndex - weekIndex));
+  const m = `${d.getMonth() + 1}`.padStart(2, '0');
+  const day = `${d.getDate()}`.padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+/**
+ * A card, solid.
+ *
+ * The brief keeps glass for the bottom bar only: every card is the surface colour
+ * with a 1px top highlight and nothing behind it. This is a local component rather
+ * than a change to GlassPanel, so the other screens keep what they have until their
+ * turn.
+ */
 function Card({
   children,
   style,
@@ -41,8 +89,6 @@ function Card({
   children?: React.ReactNode;
   style?: any;
   padding?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl' | 'huge' | 'giant';
-  /** accepted and ignored: the cards are solid now, the prop stays for the call sites */
-  intensity?: number;
   testID?: string;
 }) {
   const t = useTokens();
@@ -67,59 +113,6 @@ function Card({
 
 const TRACK = 'rgba(244, 245, 246, 0.10)';
 
-/** 7420 -> "7,420"; 82.4 -> "82.4". One place for every number on the screen. */
-const int = (v: number) => formatInt(v);
-
-/**
- * «صباح الخير يا محمد» / «مساء الخير يا محمد», from the device clock and the name
- * he gave at first run. No name, no invented one: the greeting stands alone.
- */
-function greetingFor(name: string | undefined, lang: 'ar' | 'en'): string {
-  const hour = new Date().getHours();
-  const part = hour >= 5 && hour < 17 ? tr(lang, 'home.goodMorning') : tr(lang, 'home.goodEvening');
-  const who = (name ?? '').trim();
-  if (!who) return part;
-  return lang === 'ar' ? `${part} يا ${who}` : `${part}, ${who}`;
-}
-
-/** YYYY-MM-DD for one day of the Saturday-first week, so a day can be looked up in the logs. */
-function dayStampFor(weekIndex: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - (todayIndex - weekIndex));
-  const m = `${d.getMonth() + 1}`.padStart(2, '0');
-  const day = `${d.getDate()}`.padStart(2, '0');
-  return `${d.getFullYear()}-${m}-${day}`;
-}
-const dec = (v: number, d = 1) => num(v.toFixed(d));
-
-/** A 4px progress track. */
-export function Track({ value, color }: { value: number; color?: string }) {
-  const t = useTokens();
-  return (
-    <View style={{ height: 4, borderRadius: 2, backgroundColor: TRACK, overflow: 'hidden' }}>
-      {/*
-        Anchored to the logical start, not laid out as a row: the row version filled
-        from the left while every other bar in the app filled from the right, so the
-        same day read as two different things on one screen.
-      */}
-      <View
-        style={{
-          position: 'absolute',
-          right: 0,
-          top: 0,
-          bottom: 0,
-          width: `${Math.max(0, Math.min(100, Math.round(value * 100)))}%`,
-          // same rule as the library bar: a non-zero day is never invisible
-          minWidth: value > 0 ? 3 : 0,
-          borderRadius: 2,
-          backgroundColor: color ?? t.color.accent,
-        }}
-      />
-    </View>
-  );
-}
-
-/** Bell and droplet, drawn here because the library has no glyph for them. */
 function BellGlyph({ size = 18, color }: { size?: number; color: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -135,452 +128,87 @@ function BellGlyph({ size = 18, color }: { size?: number; color: string }) {
   );
 }
 
-/** Accent quick-add control: one tap logs a fixed amount. */
-function QuickAdd({ label, onPress, done, testID }: { label: string; onPress?: () => void; done?: boolean; testID?: string }) {
-  const t = useTokens();
+function PencilGlyph({ size = 15, color }: { size?: number; color: string }) {
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      onPress={onPress}
-      hitSlop={8}
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M4 20h4l10-10-4-4L4 16v4Z" stroke={color} strokeWidth={1.7} fill="none" strokeLinejoin="round" />
+      <Path d="M13.5 6.5l4 4" stroke={color} strokeWidth={1.7} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+function BarsGlyph({ size = 15, color }: { size?: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M4 19v-6M9.3 19V8M14.7 19v-9M20 19V5" stroke={color} strokeWidth={1.9} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+function PlusCircle({ size = 44, color, background }: { size?: number; color: string; background: string }) {
+  return (
+    <View
       style={{
-        flexDirection: 'row',
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: background,
         alignItems: 'center',
-        gap: 3,
-        paddingHorizontal: 12,
-        height: 48,
-        borderRadius: t.radius.md,
-        backgroundColor: done ? t.color.accent : t.color.accentSoft,
-        borderWidth: 1,
-        borderColor: t.color.accentLine,
+        justifyContent: 'center',
       }}
     >
-      {done ? <CheckGlyph size={12} color={t.color.textInverse} /> : <PlusGlyph size={12} color={t.color.accent} />}
-      <Num size={11} color={done ? t.color.textInverse : t.color.accent}>{label}</Num>
-    </Pressable>
-  );
-}
-
-/** "2,180 من 2,600": digits in JetBrains Mono, the word in the Arabic face. */
-function Ratio({ a, b, unit }: { a: string; b: string; unit?: string }) {
-  const t = useTokens();
-  const lang = useLang();
-  return (
-    <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-      <Num size={12} color={t.color.text}>{a}</Num>
-      {` ${tr(lang, 'unit.of')} `}
-      <Num size={11} color={t.color.textDim}>{b}</Num>
-      {unit ? <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{` ${unit}`}</Text> : null}
-    </Text>
-  );
-}
-
-function ActivityRow({
-  label,
-  value,
-  ratio,
-}: {
-  label: string;
-  value: React.ReactNode;
-  /** null means this row has no target to measure against, so it draws no bar. */
-  ratio: number | null;
-}) {
-  const t = useTokens();
-  return (
-    <View style={{ gap: 5 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{label}</Text>
-        {value}
-      </View>
-      {ratio === null ? null : <Track value={ratio} />}
+      <Svg width={size * 0.45} height={size * 0.45} viewBox="0 0 24 24">
+        <Path d="M12 5v14M5 12h14" stroke={color} strokeWidth={2.4} strokeLinecap="round" />
+      </Svg>
     </View>
   );
 }
 
-/** The screen's headline element: the share of today's tasks that are done. */
-function ActivityCard({ rest, waterMl }: { rest: boolean; waterMl: number }) {
+/** The glass on the water card: the fill is the day's share of the target. */
+function WaterGlass({ fill, height = 74 }: { fill: number; height?: number }) {
   const t = useTokens();
-  const lang = useLang();
-  const [profile] = useProfile();
-  const targets = computeTargets(profile);
-  const waterTarget = waterTargetFor(profile);
-  /*
-   * Every row here is a measurement or an input of his, never a number the code
-   * made up. Training reads the sets he actually tapped today and the session's
-   * own size; with no plan chosen there is no session to count, so the row says
-   * so instead of showing a ratio against a plan he never picked.
-   */
-  const planChoice = usePlanChoice();
-  const sets = useSetsToday();
-  const doneSets = setsDoneTotal(sets);
-  /* The built plan when there is one, so «تمرين النهارده» is the session he was
-     actually given and not the document's first day. */
-  const { session } = useTodaySession();
-  const totalSets = session.exercises.reduce((sum, e) => sum + e.sets, 0);
-  const steps = useStepsWeek();
-  const stepsToday = steps.slots[steps.slots.length - 1]?.value ?? null;
-  const eatenKcal = mealTotals(useMeals()).kcal;
-  /* The best day he has measured this week: the only honest reference for a step
-     count, since the app has no step goal of its own. */
-  const bestSteps = steps.slots.reduce<number | null>((best, s2) => (s2.value !== null && (best === null || s2.value > best) ? s2.value : best), null);
-  const dim = { fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim } as const;
-  const rows = [
-    {
-      label: tr(lang, 'home.training'),
-      value: rest ? (
-        <Text style={dim}>{tr(lang, 'home.rest')}</Text>
-      ) : planChoice === null ? (
-        <Text style={dim}>{tr(lang, 'home.noPlanShort')}</Text>
-      ) : (
-        <Ratio a={int(doneSets)} b={int(totalSets)} />
-      ),
-      ratio: rest || planChoice === null ? null : doneSets / totalSets,
-    },
-    {
-      label: tr(lang, 'home.kcalToday'),
-      value: <Ratio a={int(eatenKcal)} b={int(targets.kcal)} />,
-      ratio: eatenKcal / targets.kcal,
-    },
-    {
-      /* The number here is what he drank of the target, so the label says today,
-         not "left" - the water card below already owns "left" with the remainder. */
-      label: tr(lang, 'home.waterToday'),
-      value: <Ratio a={dec(waterMl / 1000, 1)} b={dec(waterTarget / 1000, 1)} unit={tr(lang, 'unit.liter')} />,
-      ratio: waterMl / waterTarget,
-    },
-    {
-      label: tr(lang, 'home.steps'),
-      value:
-        stepsToday === null ? (
-          <Text style={dim}>{steps.status === 'granted' ? tr(lang, 'home.noMeasurement') : tr(lang, 'steps.unsupported')}</Text>
-        ) : (
-          <Num size={12} color={t.color.text}>{int(stepsToday)}</Num>
-        ),
-      // against his own best day, never against a goal we invented
-      ratio: stepsToday === null || !bestSteps ? null : stepsToday / bestSteps,
-    },
-  ];
-  // One named measure, not an average of four: calories against today's target.
-  const percent = Math.round(Math.min(1, eatenKcal / targets.kcal) * 100);
-
+  const w = Math.round(height * 0.74);
+  const pct = Math.max(0, Math.min(1, fill));
+  const top = 6;
+  const bottom = height - 6;
+  const waterTop = bottom - (bottom - top) * pct;
   return (
-    <Card padding="xxl" intensity={55}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <View style={{ alignItems: 'center' }}>
-          <HalfGauge percent={percent} size={132} stroke={10}>
-            <CountingNum value={percent} size={t.type.display} format={(n) => `${int(Math.round(n))}%`} />
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'home.kcalToday')}</Text>
-          </HalfGauge>
-        </View>
-        <View style={{ flex: 1, gap: 10 }}>
-          {rows.map((r) => (
-            <ActivityRow key={r.label} label={r.label} value={r.value} ratio={r.ratio} />
-          ))}
-        </View>
-      </View>
-      {/* Where the two targets come from: his own inputs, not a number the app picked. */}
-      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim, marginTop: 10 }}>
-        {tr(lang, 'home.targetsNote')}
-      </Text>
-    </Card>
+    <Svg width={w} height={height}>
+      <Defs>
+        <ClipPath id="glassClip">
+          <Path d={`M6 ${top} H${w - 6} L${w - 12} ${bottom - 4} Q${w - 13} ${bottom} ${w - 18} ${bottom} H18 Q13 ${bottom} 12 ${bottom - 4} Z`} />
+        </ClipPath>
+      </Defs>
+      <Rect x="0" y={waterTop} width={w} height={height - waterTop} fill={t.color.info} clipPath="url(#glassClip)" />
+      <Path
+        d={`M6 ${top} H${w - 6} L${w - 12} ${bottom - 4} Q${w - 13} ${bottom} ${w - 18} ${bottom} H18 Q13 ${bottom} 12 ${bottom - 4} Z`}
+        stroke="rgba(244, 242, 239, 0.55)"
+        strokeWidth={2}
+        fill="none"
+        strokeLinejoin="round"
+      />
+    </Svg>
   );
 }
 
-function CaloriesCard({ onAdd }: { onAdd?: () => void }) {
+/** A small grey chip: the "باقي" figures and the weight's month change. */
+function Chip({ children, testID }: { children: React.ReactNode; testID?: string }) {
   const t = useTokens();
-  const lang = useLang();
-  const [profile] = useProfile();
-  const target = computeTargets(profile).kcal;
-  const eaten = mealTotals(useMeals()).kcal;
-  const left = Math.max(0, target - eaten);
   return (
-    <Card padding="xxl" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
-      <View style={{ gap: 6 }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{countUnit(lang, left, 'kcalLeft')}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-          <CountingNum value={left} size={t.type.display} />
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kcal')}</Text>
-        </View>
-        <Track value={eaten / target} />
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-start', marginTop: 2 }}>
-          <QuickAdd testID="home-kcal-add" label={tr(lang, 'unit.kcal')} onPress={onAdd} />
-        </View>
-      </View>
-    </Card>
+    <View
+      testID={testID}
+      style={{
+        alignSelf: 'center',
+        paddingHorizontal: t.space.lg,
+        paddingVertical: 4,
+        borderRadius: t.radius.pill,
+        backgroundColor: t.color.surfaceRaised,
+      }}
+    >
+      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{children}</Text>
+    </View>
   );
 }
-
-function WaterCard({ ml, target, onAdd, added }: { ml: number; target: number; onAdd?: () => void; added?: boolean }) {
-  const t = useTokens();
-  const lang = useLang();
-  // One segment per 240 ml glass, and the count follows the target: a rest day
-  // is 2,400 ml (ten glasses), a training day 3,150 ml (thirteen and a part).
-  const SEGMENTS = waterSegmentsFor(target);
-  const filled = Math.floor(ml / waterCupMl);
-  const left = Math.max(0, target - ml);
-  const litres = dec(ml / 1000, 1);
-  return (
-    <Card padding="xxl" intensity={50} style={{ flexGrow: 1, minHeight: 152 }}>
-      <View style={{ gap: 6 }}>
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{tr(lang, 'home.waterLeft')}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-          <CountingNum value={left / 1000} size={t.type.display} format={(n) => dec(n, 1)} />
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.liter')}</Text>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 3 }}>
-          {Array.from({ length: SEGMENTS }).map((_, i) => {
-            const isFilled = i < filled;
-            const edge = i === filled - 1; // the last finished segment: the one accent datum
-            return (
-              <View
-                key={i}
-                style={{
-                  flex: 1,
-                  height: 6,
-                  borderRadius: 2,
-                  backgroundColor: edge ? t.color.accent : isFilled ? 'rgba(224, 109, 31, 0.42)' : TRACK,
-                }}
-              />
-            );
-          })}
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', marginTop: 2 }}>
-          <QuickAdd testID="water-add" label={added ? tr(lang, 'home.added') : `${int(waterCupMl)}`} done={added} onPress={onAdd} />
-        </View>
-      </View>
-    </Card>
-  );
-}
-
-function WeekCard() {
-  const t = useTokens();
-  const lang = useLang();
-  const [profile] = useProfile();
-  const planChoice = usePlanChoice();
-  const setsHistory = useSetsHistory();
-
-  /*
-   * The strip used to call every past training day "done" because it was in the
-   * past. Now a day is done only if sets were logged on it, and with no plan
-   * chosen there is no schedule to mark at all: today is the only state the app
-   * can honestly show.
-   */
-  const days = weekDaysFor(profile.trainingDays).map((d, i) => {
-    if (planChoice === null) {
-      return { label: d.label, state: i === todayIndex ? ('today' as const) : ('upcoming' as const) };
-    }
-    if (i === todayIndex) return { label: d.label, state: 'today' as const };
-    if (i > todayIndex) return { label: d.label, state: 'upcoming' as const };
-    if (d.kind === 'rest') return { label: d.label, state: 'rest' as const };
-    const stamp = dayStampFor(i);
-    return { label: d.label, state: (setsHistory[stamp] ?? 0) > 0 ? ('done' as const) : ('missed' as const) };
-  });
-
-  return (
-    <Card padding="xxl" intensity={50}>
-      <View style={{ gap: 10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-            {tr(lang, 'home.weekStartsSaturday')}
-          </Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>
-            {planChoice === null ? (
-              tr(lang, 'home.noPlan')
-            ) : (
-              <>
-                <Num size={11} color={t.color.textDim}>{int(weekDaysFor(profile.trainingDays).filter((d) => d.kind === 'training').length)}</Num>
-                {` ${tr(lang, 'home.exercisesWord')} · `}
-                <Num size={11} color={t.color.textDim}>{int(weekDaysFor(profile.trainingDays).filter((d) => d.kind === 'rest').length)}</Num>
-                {` ${tr(lang, 'home.restSuffix')}`}
-              </>
-            )}
-          </Text>
-        </View>
-        <WeekStrip days={days} />
-      </View>
-    </Card>
-  );
-}
-
-function WeightCard({ onPress }: { onPress?: () => void }) {
-  const t = useTokens();
-  const lang = useLang();
-  const [profile] = useProfile();
-  /*
-   * The line is drawn from weights he saved, not from a series in the code. Until
-   * there are two of them there is no line to draw, so the card shows the weight
-   * he entered and says what starts the curve.
-   */
-  const series = seriesFromLog(useWeightHistory(), 1);
-  const points = series.measured;
-  const caption = { fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim } as const;
-
-  if (points.length < 2) {
-    return (
-      <Pressable testID="home-weight" accessibilityRole="button" onPress={onPress}>
-      <Card padding="xxl" intensity={50}>
-        <View style={{ gap: 6 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-            <Num size={t.type.display}>{dec(profile.weightKg, 1)}</Num>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
-          </View>
-          <Text style={caption}>
-            {points.length === 0
-              ? tr(lang, 'home.weightFirstRun')
-              : tr(lang, 'home.weightNeedSecond')}
-          </Text>
-          {/* a weight with no way to add one is a drawing: the card is the door to
-              the measurement field, and the field itself lives in حسابي */}
-          <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.accent }}>
-            {tr(lang, 'home.weightLogCta')}
-          </Text>
-        </View>
-      </Card>
-      </Pressable>
-    );
-  }
-
-  const first = points[0];
-  const last = points[points.length - 1];
-  return (
-    <Pressable testID="home-weight" accessibilityRole="button" onPress={onPress}>
-    <Card padding="xxl" intensity={50}>
-      <View style={{ gap: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{tr(lang, 'home.weight')}</Text>
-          <Text style={caption}>{tr(lang, 'home.readingsLogged', { n: int(points.length), unit: countUnit(lang, points.length, 'readings') })}</Text>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <Num size={t.type.display}>{dec(last, 1)}</Num>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
-        </View>
-        <View style={{ marginTop: 2 }}>
-          <TrendLine values={points} start={first} height={58} showValue={false} caption="" />
-        </View>
-        <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.accent }}>
-          {tr(lang, 'home.weightLogCta')}
-        </Text>
-        <Text style={caption}>
-          {tr(lang, 'home.sinceFirst')}{' '}
-          <Num size={11} color={t.color.textMuted}>{`${last - first >= 0 ? '+' : ''}${dec(last - first, 1)}`}</Num>
-          {` ${tr(lang, 'unit.kg')}`}
-        </Text>
-      </View>
-    </Card>
-    </Pressable>
-  );
-}
-
-function SessionCard({ rest, onOpenPlan }: { rest: boolean; onOpenPlan?: () => void }) {
-  const t = useTokens();
-  const lang = useLang();
-  const planChoice = usePlanChoice();
-  const sets = useSetsToday();
-  const doneSets = setsDoneTotal(sets);
-  /* The built plan when there is one: «تمرين النهارده» is the session he was given. */
-  const { session } = useTodaySession();
-  const next = useNextSession();
-  const totalSets = session.exercises.reduce((sum, e) => sum + e.sets, 0);
-  const caption = { fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim } as const;
-
-  /*
-   * No plan chosen means no session to name. The card used to print «قوة الجزء
-   * العلوي» and a 45-minute length whether or not he had a plan, which is the
-   * app inventing the thing he came to it for.
-   */
-  if (!rest && planChoice === null) {
-    return (
-      <Card padding="xxl" intensity={50}>
-        <View style={{ gap: 10 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.todaysSession')}</Text>
-          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'home.noPlan')}</Text>
-          <Text style={caption}>{tr(lang, 'home.planOpensWhenChosen')}</Text>
-        </View>
-      </Card>
-    );
-  }
-
-  return (
-    <Card padding="xxl" intensity={50}>
-      <View style={{ gap: 10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-            {rest ? tr(lang, 'home.today') : tr(lang, 'home.todaysSession')}
-          </Text>
-          {rest ? null : (
-            <Text style={caption}>
-              <Num size={11} color={t.color.textDim}>{int(doneSets)}</Num>
-              {` ${tr(lang, 'unit.of')} `}
-              <Num size={11} color={t.color.textDim}>{int(totalSets)}</Num>
-              {` ${countUnit(lang, totalSets, 'sets')}`}
-            </Text>
-          )}
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <View
-            style={{
-              width: 38, height: 38, borderRadius: 19,
-              backgroundColor: t.color.accentSoft,
-              borderWidth: 1, borderColor: t.color.accentLine,
-              alignItems: 'center', justifyContent: 'center',
-            }}
-          >
-            <DumbbellGlyph size={17} color={t.color.accent} />
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>
-              {rest ? tr(lang, 'home.restDay') : lang === 'ar' ? session.name : session.nameEn ?? session.name}
-            </Text>
-            <Text style={caption}>
-              {rest
-                ? next
-                  ? tr(lang, 'home.nextSession', {
-                      name: lang === 'ar' ? next.session.name : next.session.nameEn ?? next.session.name,
-                      when: next.daysAway === 1 ? tr(lang, 'home.tomorrow') : tr(lang, 'home.inDays', { n: num(next.daysAway), unit: countUnit(lang, next.daysAway, 'days') }),
-                    })
-                  : tr(lang, 'home.dayOffPlan')
-                : (
-                  <Text>
-                    <Num size={11} color={t.color.textMuted}>{int(session.exercises.length)}</Num>
-                    {` ${tr(lang, 'home.exercisesWord')}`}
-                  </Text>
-                )}
-            </Text>
-          </View>
-        </View>
-        {rest ? (
-          /* A rest day offers no start button: it names the session it is resting
-             towards, and a plain link to the plan. Nothing here promises a screen. */
-          <View style={{ gap: 6 }}>
-            {onOpenPlan ? (
-              <Pressable testID="home-open-plan" accessibilityRole="button" onPress={onOpenPlan} style={{ paddingVertical: 4 }}>
-                <Text style={{ fontFamily: t.fonts.bodyMedium, fontSize: t.type.caption, color: t.color.accent }}>
-                  {tr(lang, 'home.seePlan')}
-                </Text>
-              </Pressable>
-            ) : null}
-          </View>
-        ) : (
-          <View
-            style={{
-              height: 48, borderRadius: t.radius.md,
-              backgroundColor: t.color.accent,
-              alignItems: 'center', justifyContent: 'center',
-              flexDirection: 'row', gap: 6,
-            }}
-          >
-            <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: t.color.textInverse }}>
-              {doneSets > 0 ? tr(lang, 'home.continueWorkout') : tr(lang, 'fab.start')}
-            </Text>
-          </View>
-        )}
-      </View>
-    </Card>
-  );
-}
-
 
 /**
  * The fixed header: the bell and the language on one side, his name and the avatar
@@ -588,12 +216,18 @@ function SessionCard({ rest, onOpenPlan }: { rest: boolean; onOpenPlan?: () => v
  * scroll away. The row is laid out left to right on purpose so the two sides land
  * where the design puts them on an RTL device.
  */
-function Header({ onOpenProfile, onOpenNotifications }: { onOpenProfile?: () => void; onOpenNotifications?: () => void }) {
+function Header({
+  onOpenProfile,
+  onOpenNotifications,
+  onToggleLang,
+}: {
+  onOpenProfile?: () => void;
+  onOpenNotifications?: () => void;
+  onToggleLang?: () => void;
+}) {
   const t = useTokens();
   const lang = useLang();
   const [profile] = useProfile();
-  /* The initials of the name he typed. The avatar slot takes his photo the day the
-     app has one; initials until then, and the circle opens شخصي. */
   const initials = (profile.name ?? '')
     .trim()
     .split(/\s+/)
@@ -614,7 +248,7 @@ function Header({ onOpenProfile, onOpenNotifications }: { onOpenProfile?: () => 
   return (
     <View
       testID="home-header"
-      style={{ flexDirection: 'row', direction: 'ltr', alignItems: 'center', paddingHorizontal: 20, paddingTop: 52, paddingBottom: 14 }}
+      style={{ flexDirection: 'row', direction: 'ltr', alignItems: 'center', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 4 }}
     >
       <Pressable testID="home-bell" accessibilityRole="button" accessibilityLabel={tr(lang, 'home.bell')} onPress={onOpenNotifications} style={round}>
         <BellGlyph size={19} color={t.color.text} />
@@ -623,7 +257,7 @@ function Header({ onOpenProfile, onOpenNotifications }: { onOpenProfile?: () => 
         testID="home-lang"
         accessibilityRole="button"
         accessibilityLabel={tr(lang, 'home.lang')}
-        onPress={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+        onPress={onToggleLang}
         style={[round, { width: undefined, paddingHorizontal: 14, marginLeft: 8, borderRadius: t.radius.pill }]}
       >
         <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>
@@ -641,127 +275,379 @@ function Header({ onOpenProfile, onOpenNotifications }: { onOpenProfile?: () => 
   );
 }
 
-const RING = 168;
-const RING_STROKE = 12;
-
-/**
- * The screen's hero: today's steps in a ring.
- *
- * The app has no step goal - nothing in it or in Health Connect says «10,000» - so
- * the ring is not drawn against an invented number. It is drawn against his own best
- * day this week, which is real data, and the line under it says so. With no reading
- * the card says which of the three reasons it is instead of drawing a ring.
- */
-function StepsHero({ steps, onOpenDay }: { steps: Series; onOpenDay?: () => void }) {
+/** The page's title and the way into the answers behind it. */
+function TitleRow({ onEdit }: { onEdit?: () => void }) {
   const t = useTokens();
   const lang = useLang();
-  const today = steps.slots[steps.slots.length - 1]?.value ?? null;
-  const best = steps.slots.reduce((m, s) => Math.max(m, s.value ?? 0), 0);
-  const caption = { fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim } as const;
-  const r = (RING - RING_STROKE) / 2;
-  const circumference = 2 * Math.PI * r;
-  const progress = today !== null && best > 0 ? Math.min(1, today / best) : 0;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 8 }}>
+      <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.title, color: t.color.text }}>{tr(lang, 'home.todayTitle')}</Text>
+      <Pressable
+        testID="home-edit"
+        accessibilityRole="button"
+        onPress={onEdit}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 6,
+          paddingHorizontal: t.space.lg,
+          height: 32,
+          borderRadius: t.radius.pill,
+          backgroundColor: t.color.surfaceRaised,
+        }}
+      >
+        <PencilGlyph size={14} color={t.color.textMuted} />
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.edit')}</Text>
+      </Pressable>
+    </View>
+  );
+}
 
-  if (!steps.hasData) {
-    /*
-     * No number, no hero figure. A day the phone has no measurement for is not a
-     * zero, so the card is a quiet line: a small mark, the reason at body size, and
-     * nothing that reads like a figure that failed to load.
-     */
-    const why =
-      steps.status === 'loading'
-        ? tr(lang, 'steps.reading')
-        : steps.status === 'granted'
-          ? tr(lang, 'steps.noWeek')
-          : tr(lang, 'steps.unsupported');
+/**
+ * Day, week, month, year.
+ *
+ * Only the day is a range this screen can answer from what it holds: Health Connect
+ * is read a week at a time and the logs are per day. The other three are drawn, and
+ * disabled, rather than wired to the day's numbers and pretending - a switch that
+ * changes nothing is a lie about what the screen knows.
+ */
+function RangeSwitch() {
+  const t = useTokens();
+  const lang = useLang();
+  const items = [tr(lang, 'range.day'), tr(lang, 'range.week'), tr(lang, 'range.month'), tr(lang, 'range.year')];
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginHorizontal: 20,
+        marginBottom: 8,
+        borderRadius: t.radius.pill,
+        backgroundColor: t.color.surface,
+        padding: 4,
+      }}
+    >
+      {items.map((label, i) => {
+        const active = i === 0;
+        return (
+          <React.Fragment key={label}>
+            {i > 0 ? <View style={{ width: 1, height: 18, backgroundColor: t.color.line }} /> : null}
+            <Pressable
+              testID={`home-range-${i}`}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active, disabled: !active }}
+              disabled={!active}
+              style={{
+                flex: 1,
+                height: 34,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: t.radius.pill,
+                backgroundColor: active ? t.color.accent : 'transparent',
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: active ? t.fonts.bodySemibold : t.fonts.body,
+                  fontSize: t.type.caption,
+                  color: active ? t.color.textInverse : t.color.textDim,
+                  opacity: active ? 1 : 0.55,
+                }}
+              >
+                {label}
+              </Text>
+            </Pressable>
+          </React.Fragment>
+        );
+      })}
+    </View>
+  );
+}
+
+/**
+ * Today's session.
+ *
+ * The name and the counts are the plan's own; the length is an estimate from the
+ * plan's rest times, which is the only duration the app can stand behind without
+ * inventing one.
+ */
+function SessionCard({ rest, onStart }: { rest: boolean; onStart?: () => void }) {
+  const t = useTokens();
+  const lang = useLang();
+  const planChoice = usePlanChoice();
+  const sets = useSetsToday();
+  const doneSets = setsDoneTotal(sets);
+  const { session } = useTodaySession();
+  const totalSets = session.exercises.reduce((sum, e) => sum + e.sets, 0);
+  const restSeconds = session.exercises.reduce((sum, e) => sum + e.sets * (e.restS ?? 0), 0);
+  const minutes = Math.max(1, Math.round((restSeconds + totalSets * 45) / 60));
+  const cells = Math.max(totalSets, 1);
+  const filled = Math.min(cells, Math.round((doneSets / Math.max(1, totalSets)) * cells));
+  const caption = { fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textDim } as const;
+
+  if (!rest && planChoice === null) {
     return (
-      <Card testID="home-steps-empty" padding="xl">
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <TrendIcon size={18} strokeWidth={2} color={t.color.textDim} />
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{why}</Text>
+      <Card testID="home-session" style={{ padding: 12 }}>
+        <View style={{ gap: 10 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.todaysSession')}</Text>
+          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'home.noPlan')}</Text>
+          <Text style={caption}>{tr(lang, 'home.planOpensWhenChosen')}</Text>
         </View>
       </Card>
     );
   }
 
   return (
-    <Card testID="home-steps-hero">
-      <View style={{ alignItems: 'center', gap: 12 }}>
-        <View style={{ width: RING, height: RING, alignItems: 'center', justifyContent: 'center' }}>
-          <Svg width={RING} height={RING} style={{ position: 'absolute' }}>
-            <Circle cx={RING / 2} cy={RING / 2} r={r} stroke={TRACK} strokeWidth={RING_STROKE} fill="none" />
-            <Circle
-              cx={RING / 2}
-              cy={RING / 2}
-              r={r}
-              stroke={t.color.accent}
-              strokeWidth={RING_STROKE}
-              fill="none"
-              strokeLinecap="round"
-              strokeDasharray={`${circumference}`}
-              strokeDashoffset={circumference * (1 - progress)}
-              transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
+    <Card testID="home-session" style={{ padding: 12 }}>
+      <View style={{ gap: 4 }}>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.accent }}>
+          {rest ? tr(lang, 'home.restDay') : tr(lang, 'home.todaysSession')}
+        </Text>
+        <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.title, color: t.color.text }}>
+          {rest ? tr(lang, 'home.nextSession', { name: lang === 'ar' ? session.name : session.nameEn ?? session.name, when: '' }).trim() : lang === 'ar' ? session.name : session.nameEn ?? session.name}
+        </Text>
+        <Text style={caption}>
+          {tr(lang, 'home.minutesLine', {
+            ex: int(session.exercises.length),
+            sets: int(totalSets),
+            min: int(minutes),
+          })}
+        </Text>
+        {/* one cell per set: the bar is the session's progress, not a decoration */}
+        <View style={{ flexDirection: 'row', gap: 3 }}>
+          {Array.from({ length: cells }).map((_, i) => (
+            <View
+              key={i}
+              style={{
+                flex: 1,
+                height: 12,
+                borderRadius: 2,
+                backgroundColor: i < filled ? t.color.accent : TRACK,
+              }}
             />
-          </Svg>
-          <View style={{ alignItems: 'center', gap: 2 }}>
-            {today === null ? (
-              <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.textMuted }}>{tr(lang, 'home.todayPending')}</Text>
-            ) : (
-              <CountingNum value={today} size={t.type.display} />
-            )}
-            <Text style={caption}>{tr(lang, 'home.stepsToday')}</Text>
-          </View>
+          ))}
         </View>
-        <Text style={caption}>{`${tr(lang, 'home.stepsBest')}: ${int(best)}`}</Text>
-        {/* A day with no record stays an empty slot: it is not a zero-step day. */}
-        <View testID="home-steps-bars" style={{ alignSelf: 'stretch' }}>
-          <BarStrip
-            values={steps.slots.map((s) => s.value ?? 0)}
-            missing={steps.slots.map((s) => s.value === null)}
-            height={92}
-            labels={steps.slots.map((s) => s.label)}
-            onPressBar={onOpenDay}
-          />
-        </View>
-        <Text style={caption}>{tr(lang, 'home.weekNote')}</Text>
+        <Text style={[caption, { textAlign: 'left' }]}>
+          {tr(lang, 'home.setsProgress', { a: int(doneSets), b: int(totalSets) })}
+        </Text>
+        <Pressable
+          testID="home-start"
+          accessibilityRole="button"
+          onPress={onStart}
+          style={{
+            height: 38,
+            borderRadius: t.radius.md,
+            backgroundColor: t.color.accent,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: t.color.textInverse }}>
+            {tr(lang, 'fab.start')}
+          </Text>
+        </Pressable>
       </View>
     </Card>
   );
 }
 
-/** Where Health Connect stands, in one line: the dot is the state, the row opens it. */
-function HealthLine({ status, onPress }: { status: Series['status']; onPress?: () => void }) {
+/** Steps: today against the stored target, with the week under it. */
+function StepsCard({ steps, onPress }: { steps: Series; onPress?: () => void }) {
   const t = useTokens();
   const lang = useLang();
-  const on = status === 'granted';
-  const label = status === 'loading' ? tr(lang, 'steps.reading') : on ? tr(lang, 'home.hcOn') : tr(lang, 'home.hcOff');
+  const goal = useStepsGoal();
+  const today = steps.slots[steps.slots.length - 1]?.value ?? null;
+  const left = Math.max(0, goal - (today ?? 0));
+  const caption = { fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim } as const;
   return (
-    <Pressable
-      testID="home-health"
-      accessibilityRole="button"
-      onPress={onPress}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        backgroundColor: t.color.surface,
-        borderRadius: t.radius.lg,
-        paddingHorizontal: t.space.xxl,
-        paddingVertical: t.space.xl,
-        borderTopWidth: 1,
-        borderTopColor: 'rgba(244, 242, 239, 0.14)',
-      }}
-    >
-      <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: on ? t.color.text : t.color.textMuted }}>{label}</Text>
-      <View
-        style={{
-          width: 10,
-          height: 10,
-          borderRadius: 5,
-          backgroundColor: on ? t.color.success : t.color.textDim,
-        }}
-      />
+    <Pressable testID="home-steps" accessibilityRole="button" onPress={onPress} style={{ flex: 1 }}>
+      <Card style={{ flexGrow: 1, padding: 10 }}>
+        <View style={{ gap: 3 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'flex-end' }}>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted }}>{tr(lang, 'home.steps')}</Text>
+            {/* Health Connect's state, as a dot on the card it feeds rather than a row of its own */}
+            <View
+              style={{
+                width: 7,
+                height: 7,
+                borderRadius: 4,
+                backgroundColor: steps.status === 'granted' ? t.color.success : t.color.textDim,
+              }}
+            />
+          </View>
+          {today === null ? (
+            <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: t.color.textMuted }}>
+              {steps.status === 'loading' ? tr(lang, 'steps.reading') : steps.status === 'granted' ? tr(lang, 'steps.noWeek') : tr(lang, 'steps.unsupported')}
+            </Text>
+          ) : (
+            <>
+              <View style={{ gap: 1 }}>
+                <Num size={t.type.title}>{int(today)}</Num>
+                <Text numberOfLines={1} style={caption}>{tr(lang, 'home.goalFrom', { n: int(goal) })}</Text>
+              </View>
+              <BarStrip
+                values={steps.slots.map((s) => s.value ?? 0)}
+                missing={steps.slots.map((s) => s.value === null)}
+                height={34}
+                printToday={false}
+                labels={steps.slots.map((s) => s.label)}
+              />
+              <Chip testID="home-steps-left">{tr(lang, 'home.leftChip', { n: int(left) })}</Chip>
+            </>
+          )}
+        </View>
+      </Card>
     </Pressable>
+  );
+}
+
+/** Calories: what he ate today against the target the app computed for him. */
+function CaloriesCard({ onPress }: { onPress?: () => void }) {
+  const t = useTokens();
+  const lang = useLang();
+  const [profile] = useProfile();
+  const logs = useTrainingLogs();
+  const target = computeTargets(profile).kcal;
+  const eaten = mealTotals(useMeals()).kcal;
+  const left = Math.max(0, target - eaten);
+  const caption = { fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim } as const;
+  /* the week's bars are the days he logged: a day with no entry is a gap, not a zero */
+  const days = lastSevenDays();
+  const byDate = new Map(logs.intake.map((d) => [d.date, d.kcal]));
+  const values = days.map((d) => {
+    const key = `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+    return byDate.get(key) ?? 0;
+  });
+  const missing = days.map((d) => {
+    const key = `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+    return !byDate.has(key);
+  });
+  const labels = days.map((d) => WEEKDAY_AR[d.getDay()]);
+  return (
+    <Pressable testID="home-calories" accessibilityRole="button" onPress={onPress} style={{ flex: 1 }}>
+      <Card style={{ flexGrow: 1, padding: 10 }}>
+        <View style={{ gap: 3 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted, textAlign: 'right' }}>
+            {tr(lang, 'home.calories')}
+          </Text>
+          <View style={{ gap: 1 }}>
+            <Num size={t.type.title}>{int(eaten)}</Num>
+            <Text numberOfLines={1} style={caption}>{tr(lang, 'home.goalFrom', { n: int(target) })}</Text>
+          </View>
+          <BarStrip values={values} missing={missing} height={26} printToday={false} labels={labels} />
+          <Chip testID="home-calories-left">{tr(lang, 'home.leftChip', { n: int(left) })}</Chip>
+        </View>
+      </Card>
+    </Pressable>
+  );
+}
+
+/** Water: the glass, the day's litres and one tap to add a cup. */
+function WaterCard({ ml, target, onAdd, onPress }: { ml: number; target: number; onAdd?: () => void; onPress?: () => void }) {
+  const t = useTokens();
+  const lang = useLang();
+  return (
+    <Pressable testID="home-water" accessibilityRole="button" onPress={onPress} style={{ flex: 1 }}>
+      <Card style={{ flexGrow: 1, padding: 10 }}>
+        <View style={{ gap: 4 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted, textAlign: 'right' }}>
+            {tr(lang, 'screen.water')}
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
+            <Num size={t.type.title}>{dec(ml / 1000, 1)}</Num>
+            <Text numberOfLines={1} style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
+              {`${tr(lang, 'unit.of')} ${dec(target / 1000, 0)} ${tr(lang, 'unit.liter')}`}
+            </Text>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+            <Pressable testID="water-add" accessibilityRole="button" onPress={onAdd} hitSlop={8}>
+              <PlusCircle size={44} color={t.color.textInverse} background={t.color.accent} />
+            </Pressable>
+            <WaterGlass fill={target > 0 ? ml / target : 0} height={62} />
+          </View>
+        </View>
+      </Card>
+    </Pressable>
+  );
+}
+
+/** Weight: the latest reading, how far along the goal he is, and the month's change. */
+function WeightCard({ onPress }: { onPress?: () => void }) {
+  const t = useTokens();
+  const lang = useLang();
+  const [profile] = useProfile();
+  const history = useWeightHistory();
+  const entries = Object.entries(history).sort((a, b) => a[0].localeCompare(b[0]));
+  const latest = entries.length ? entries[entries.length - 1][1] : profile.weightKg;
+  const monthAgo = new Date();
+  monthAgo.setDate(monthAgo.getDate() - 30);
+  const monthKey = `${monthAgo.getFullYear()}-${`${monthAgo.getMonth() + 1}`.padStart(2, '0')}-${`${monthAgo.getDate()}`.padStart(2, '0')}`;
+  const inMonth = entries.filter(([date]) => date >= monthKey);
+  const monthDelta = inMonth.length >= 2 ? inMonth[inMonth.length - 1][1] - inMonth[0][1] : null;
+  const goal = profile.goalWeightKg;
+  const start = profile.startWeightKg ?? profile.weightKg;
+  const progress = goal === null || goal === start ? null : Math.max(0, Math.min(1, (latest - start) / (goal - start)));
+  return (
+    <Pressable testID="home-weight" accessibilityRole="button" onPress={onPress} style={{ flex: 1 }}>
+      <Card style={{ flexGrow: 1, padding: 10 }}>
+        <View style={{ gap: 4 }}>
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted, textAlign: 'right' }}>
+            {tr(lang, 'home.weight')}
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
+            <Num size={t.type.title}>{dec(latest, 1)}</Num>
+            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
+          </View>
+          <View style={{ height: 4, borderRadius: 2, backgroundColor: TRACK, overflow: 'hidden' }}>
+            {progress === null ? null : (
+              <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.round(progress * 100)}%`, backgroundColor: t.color.accent }} />
+            )}
+          </View>
+          <Chip testID="home-weight-month">
+            {monthDelta === null ? tr(lang, 'home.noMeasurement') : tr(lang, 'home.weightMonth', { v: `${monthDelta >= 0 ? '+' : ''}${dec(monthDelta, 1)}` })}
+          </Chip>
+        </View>
+      </Card>
+    </Pressable>
+  );
+}
+
+/** The three things he does from this screen. */
+function ActionRow({
+  onLog,
+  onWater,
+  onData,
+}: {
+  onLog?: () => void;
+  onWater?: () => void;
+  onData?: () => void;
+}) {
+  const t = useTokens();
+  const lang = useLang();
+  const chip = {
+    flex: 1,
+    height: 40,
+    borderRadius: t.radius.md,
+    backgroundColor: t.color.surfaceRaised,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    gap: 6,
+  };
+  const label = { fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.text } as const;
+  return (
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      <Pressable testID="home-log" accessibilityRole="button" onPress={onLog} style={chip}>
+        <Text style={label}>{tr(lang, 'home.logBtn')}</Text>
+      </Pressable>
+      <Pressable testID="home-add-water" accessibilityRole="button" onPress={onWater} style={chip}>
+        <Text style={label}>{tr(lang, 'home.addWaterBtn')}</Text>
+      </Pressable>
+      <Pressable testID="home-data" accessibilityRole="button" onPress={onData} style={chip}>
+        <BarsGlyph size={14} color={t.color.textMuted} />
+        <Text style={label}>{tr(lang, 'home.dataBtn')}</Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -788,13 +674,8 @@ export function Home({
   const lang = useLang();
   const tabBarInset = useTabBarInset();
   const [profile] = useProfile();
-  // The greeting names a session only when he has chosen a plan.
-  const planChoice = usePlanChoice();
-  const { session } = useTodaySession();
-  // The day's water is the store's, the same one التغذية and سجل المياه write to.
   const water = useWater();
   const waterMl = waterMlTotal(water);
-  // one Health Connect read for the ring and the status line under it
   const steps = useStepsWeek();
   const [waterAdded, setWaterAdded] = React.useState(false);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -813,68 +694,68 @@ export function Home({
       <Scroll
         testID="home-scroll"
         style={{ flex: 1, overflow: 'hidden' }}
-        {...(live ? { showsVerticalScrollIndicator: false, contentContainerStyle: { paddingBottom: tabBarInset + 36 } } : {})}
+        {...(live ? { showsVerticalScrollIndicator: false, contentContainerStyle: { paddingBottom: tabBarInset + 16 } } : {})}
       >
-      <View testID="home-content" style={live ? { position: 'relative' } : { position: 'absolute', top: -scroll, left: 0, right: 0 }}>
-        <Header onOpenProfile={() => go?.('profile')} onOpenNotifications={() => go?.('profile')} />
+        <View testID="home-content" style={live ? { position: 'relative' } : { position: 'absolute', top: -scroll, left: 0, right: 0 }}>
+          <Header
+            onOpenProfile={() => go?.('profile')}
+            onOpenNotifications={() => go?.('profile')}
+            onToggleLang={() => {
+              // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require
+              const { setLang } = require('./lang') as typeof import('./lang');
+              setLang(lang === 'ar' ? 'en' : 'ar');
+            }}
+          />
+          <TitleRow onEdit={() => go?.('profile')} />
+          <RangeSwitch />
 
-        <View style={{ paddingHorizontal: 20, gap: 16 }}>
-          <View style={{ gap: 2 }}>
-            {/*
-              The greeting is his, and the day's state is its own line. The name is
-              the one he typed at first run; with no name the greeting stands alone
-              rather than inventing «مستخدم» or moving the plan into its place.
-            */}
-            <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.title, color: t.color.text }}>
-              {greetingFor(profile.name, lang)}
-            </Text>
-            <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>
-              {rest ? tr(lang, 'home.restDay') : planChoice === null ? tr(lang, 'home.noPlan') : tr(lang, 'home.sessionNamed', { name: lang === 'ar' ? session.name : session.nameEn ?? session.name })}
-            </Text>
+          <View style={{ paddingHorizontal: 20, gap: 8 }}>
+            <SessionCard rest={rest} onStart={() => go?.(rest ? 'stack' : 'workout')} />
+
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <CaloriesCard onPress={() => go?.('nutrition')} />
+              <StepsCard steps={steps} onPress={() => go?.('steps')} />
+            </View>
+
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <WeightCard
+                onPress={() => {
+                  /* the field lives in شخصي: park the intent, then navigate */
+                  requestFocus('weight');
+                  go?.('profile');
+                }}
+              />
+              <WaterCard
+                ml={waterMl}
+                target={waterTargetFor(profile)}
+                onAdd={addWater}
+                onPress={() => go?.('water')}
+              />
+            </View>
+
+            <ActionRow
+              onLog={() => go?.('nutrition')}
+              onWater={addWater}
+              onData={() => go?.('steps')}
+            />
+
+            <View style={{ height: 8 }} />
           </View>
-
-          <Pressable testID="home-steps" accessibilityRole="button" onPress={() => go?.('steps')}>
-            <StepsHero steps={steps} onOpenDay={() => go?.('steps')} />
-          </Pressable>
-
-          {/* The steps screen says what is allowed and offers «اسمح» itself, so the
-              row opens the gate only while there is nothing to read. */}
-          <HealthLine status={steps.status} onPress={() => go?.(steps.status === 'granted' ? 'steps' : 'steps-gate')} />
-
-          <Pressable testID="home-session" accessibilityRole="button" onPress={() => go?.(rest ? 'stack' : 'workout')}>
-            <SessionCard rest={rest} onOpenPlan={() => go?.('plan')} />
-          </Pressable>
-
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Pressable testID="home-calories" accessibilityRole="button" style={{ flex: 1, alignSelf: 'stretch' }} onPress={() => go?.('nutrition')}>
-              <CaloriesCard onAdd={() => go?.('nutrition')} />
-            </Pressable>
-            <Pressable testID="home-water" accessibilityRole="button" style={{ flex: 1, alignSelf: 'stretch' }} onPress={() => go?.('water')}>
-              <WaterCard ml={waterMl} target={waterTargetFor(profile)} onAdd={addWater} added={waterAdded} />
-            </Pressable>
-          </View>
-
-          <View testID="home-week"><WeekCard /></View>
-
-          {/* The weight card and the hour-by-hour chart left this screen for تقدم. */}
-          <View style={{ height: 96 }} />
         </View>
-      </View>
       </Scroll>
 
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 190 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 96 }}>
         <Svg width="100%" height="100%">
           <Defs>
             <LinearGradient id="homeBottomFade" x1="0" y1="0" x2="0" y2="1">
               {/*
-                Opaque where the bar sits and only there: at 0.95 a card's last line
-                still read through the gap under the bar, and a longer fade dimmed the
-                cards' buttons above it.
+                Opaque where the bar sits and only there: the field is the bar's own
+                colour before its top edge, so the last card dissolves into it instead
+                of being sliced by it.
               */}
               <Stop offset="0" stopColor={t.color.canvas} stopOpacity="0" />
-              <Stop offset="0.26" stopColor={t.color.canvas} stopOpacity="0.5" />
-              <Stop offset="0.48" stopColor={t.color.canvas} stopOpacity="0.95" />
-              <Stop offset="0.62" stopColor={t.color.canvas} stopOpacity="1" />
+              <Stop offset="0.35" stopColor={t.color.canvas} stopOpacity="0.35" />
+              <Stop offset="0.7" stopColor={t.color.canvas} stopOpacity="0.95" />
               <Stop offset="1" stopColor={t.color.canvas} stopOpacity="1" />
             </LinearGradient>
           </Defs>
