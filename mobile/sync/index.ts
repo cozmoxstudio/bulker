@@ -12,7 +12,8 @@ import { ensureSession, userId, isPermanent, configured } from './supabase';
 
 export { syncNow, lastSync, pullAll, pushAll, previewRemote, backupLocal } from './mirror';
 export { userId, isPermanent, ensureSession, signOut, configured } from './supabase';
-export { upgradeToEmailPassword, signInWithPassword, linkedEmail } from './supabase';
+export { upgradeToEmailPassword, signInWithPassword, signUpWithPassword, linkedEmail, storedAccount, wasSignedOut } from './supabase';
+export { signInWithGoogle, signInWithGoogleIdToken, googleConfigured, googleClientId } from './supabase';
 
 let started = false;
 

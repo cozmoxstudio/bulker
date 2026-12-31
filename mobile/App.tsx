@@ -30,7 +30,7 @@ import type { ActivityLevel } from './gallery/data';
 import { ProfileScreen } from './gallery/profile';
 import { AccountCard, AuthScreen } from './gallery/auth';
 import type { AuthMode } from './gallery/auth';
-import { upgradeToEmailPassword, signInWithPassword, linkedEmail, syncNow, pullAll, previewRemote, backupLocal } from './sync';
+import { signUpWithPassword, signInWithPassword, signInWithGoogle, storedAccount, signOut, syncNow, pullAll, previewRemote, backupLocal } from './sync';
 import { PlanScreen } from './gallery/plan';
 import { PlanBuilder } from './gallery/plan-builder';
 import { GeneratedPlan } from './gallery/plan-generated';
@@ -39,9 +39,9 @@ import { ExerciseTracker } from './gallery/exercise';
 import type { PlanExercise } from './gallery/data';
 import { WorkoutScreen } from './gallery/workout';
 import { NutritionScreen } from './gallery/nutrition';
-import { loadAccountSkipped, loadProfile, saveAccountSkipped, saveProfile } from './gallery/persist';
-import { ready as storageReady } from './gallery/kv';
+import { clearAccountSkipped, loadAccountSkipped, loadProfile, saveAccountSkipped, saveProfile } from './gallery/persist';
 import { loadLang, useLang } from './gallery/lang';
+import { ready as storageReady } from './gallery/kv';
 import { ErrorBoundary } from './ErrorBoundary';
 
 // The screens are RTL-first; on a device that has never been told, RN lays text out
@@ -80,14 +80,24 @@ const SCREEN_LABEL: Partial<Record<ScreenName, string>> = {
  */
 async function restoreFromServer(): Promise<{ ok: boolean; error?: string }> {
   const preview = await previewRemote();
+  /*
+   * The password grant already proved the address, so a sign-in is a success even
+   * when the account has nothing to hand back yet: a brand-new account is empty,
+   * and so is a phone that signed in before its first sync. Only a real pull
+   * failure is an error. The "do not overwrite" guard stays where it matters -
+   * nothing is replaced unless the account actually has rows.
+   */
   if (!preview.ok) return { ok: false, error: 'offline' };
-  if (preview.count === 0) return { ok: false, error: 'empty' };
+  if (preview.count === 0) return { ok: true };
   await backupLocal();
   const pulled = await pullAll({ overwrite: true });
   if (!pulled.ok) return { ok: false, error: 'offline' };
   void syncNow();
   return { ok: true };
 }
+
+/** The address this phone is signed in with, for the row in حسابي. */
+const storedAccountEmail = async (): Promise<string | null> => (await storedAccount()).email;
 
 function Shell() {
   const [screen, setScreen] = useState<ScreenName>('home');
@@ -144,8 +154,8 @@ function Shell() {
     let alive = true;
     /*
      * The device is read before anything is decided: on a phone that read is async,
-     * and asking "is there a profile" before it finishes answers "no" - a returning
-     * user would see the first-run form.
+     * and asking "is there a profile, is there a session" before it finishes answers
+     * "no" to both - a returning user would see the first-run form and the door.
      */
     storageReady.then(() => loadProfile()).then((saved) => {
       if (!alive) return;
@@ -183,37 +193,41 @@ function Shell() {
   }, []);
 
   /*
-   * Where the account question stands on this phone.
-   *
-   * A linked address means it was answered already. Otherwise the device flag says
-   * whether he chose to continue without one. The timeout matters: if the server
-   * cannot be reached, `linkedEmail` can hang, and a blank screen is not an answer -
-   * after 2.5s the question is simply asked, and skipping is one tap.
+   * Where the account question stands on this phone: answered from the device, in
+   * one read, with no network call to wait on.
    */
   useEffect(() => {
     let alive = true;
     (async () => {
-      let email: string | null = null;
+      /*
+       * Read from the device only: a stored account opens the app, a deliberate
+       * sign-out opens the door on the sign-in side, and anything else is a first
+       * run and asks him to create the account. No network here, so no 2.5s of
+       * blank screen while a dead connection times out.
+       */
+      await storageReady;
+      let account = { signedIn: false, email: null as string | null, signedOut: false };
       try {
-        email = await linkedEmail();
+        account = await storedAccount();
       } catch {
-        email = null;
+        account = { signedIn: false, email: null, signedOut: false };
       }
       if (!alive) return;
-      if (email) {
+      if (account.signedIn) {
         setAccountGate('done');
+        return;
+      }
+      if (account.signedOut) {
+        setAuthMode('signin');
+        setAccountGate('ask');
         return;
       }
       const skipped = await loadAccountSkipped();
       if (!alive) return;
       setAccountGate(skipped ? 'done' : 'ask');
     })();
-    const timer = setTimeout(() => {
-      if (alive) setAccountGate((gate) => (gate === 'checking' ? 'ask' : gate));
-    }, 2500);
     return () => {
       alive = false;
-      clearTimeout(timer);
     };
   }, []);
 
@@ -283,16 +297,20 @@ function Shell() {
           ) : accountGate === 'ask' ? (
             <View style={{ flex: 1, paddingTop: insets.top }}>
               <AuthScreen
-                mode="signup"
+                mode={authMode ?? 'signup'}
                 onMode={setAuthMode}
-                onDone={() => setAccountGate('done')}
+                onDone={() => {
+                  void clearAccountSkipped();
+                  setAccountGate('done');
+                }}
                 onSkip={() => {
                   void saveAccountSkipped();
                   setAccountGate('done');
                 }}
                 api={{
                   signup: async (email, password) => {
-                    const result = await upgradeToEmailPassword(email, password);
+                    const result = await signUpWithPassword(email, password);
+                    // the account owns what is already on the phone: push it now
                     if (result.ok) void syncNow();
                     return result;
                   },
@@ -302,7 +320,7 @@ function Shell() {
                     const restored = await restoreFromServer();
                     return restored.ok ? result : { ok: false, error: restored.error };
                   },
-                  google: async () => ({ ok: false, error: 'unavailable' }),
+                  google: signInWithGoogle,
                 }}
               />
             </View>
@@ -339,9 +357,22 @@ function Shell() {
                           const restored = await restoreFromServer();
                           return restored.ok ? result : { ok: false, error: restored.error };
                         },
-                        savedTo: linkedEmail,
+                        savedTo: storedAccountEmail,
                       }}
                       onOpen={setAuthMode}
+                      onSignOut={async () => {
+                        /*
+                         * Sign out is a door, not a setting: the session goes, the
+                         * "continue without an account" answer goes with it, and the
+                         * app lands back on the sign-in screen instead of a shell that
+                         * would sync under nobody.
+                         */
+                        await signOut();
+                        await clearAccountSkipped();
+                        setScreen('home');
+                        setAuthMode('signin');
+                        setAccountGate('ask');
+                      }}
                     />
                   }
                 />
@@ -425,11 +456,14 @@ function Shell() {
                   mode={authMode}
                   onMode={setAuthMode}
                   onBack={() => setAuthMode(null)}
-                  onDone={() => setAuthMode(null)}
+                  onDone={() => {
+                    void clearAccountSkipped();
+                    setAuthMode(null);
+                  }}
                   api={{
                     signup: async (email, password) => {
-                      const result = await upgradeToEmailPassword(email, password);
-                      // the account is the same id: push again so the server copy is current
+                      const result = await signUpWithPassword(email, password);
+                      // the account owns what is already on the phone: push it now
                       if (result.ok) void syncNow();
                       return result;
                     },
@@ -439,9 +473,9 @@ function Shell() {
                       const restored = await restoreFromServer();
                       return restored.ok ? result : { ok: false, error: restored.error };
                     },
-                    // Google needs an OAuth client on the project; until that exists the
-                    // screen says so instead of opening a dead flow
-                    google: async () => ({ ok: false, error: 'unavailable' }),
+                    // Google needs an OAuth client on the project and the native
+                    // sign-in module; until both exist the screen says so
+                    google: signInWithGoogle,
                   }}
                 />
               </View>
