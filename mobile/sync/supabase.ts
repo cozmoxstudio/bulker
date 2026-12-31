@@ -29,6 +29,14 @@ const SUPABASE_ANON_KEY =
 /** True once both values are present; every sync path no-ops until then. */
 export const configured = () => SUPABASE_URL.length > 0 && SUPABASE_ANON_KEY.length > 0;
 
+/** The four calls this client makes on the device store. */
+type Store = {
+  get: (key: string) => Promise<string | null>;
+  set: (key: string, value: string) => Promise<void>;
+  keys: () => Promise<string[]>;
+  remove: (key: string) => Promise<void>;
+};
+
 /**
  * The same store the rest of the app uses (gallery/kv.ts).
  *
