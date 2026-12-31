@@ -476,9 +476,12 @@ function StepsCard({ steps, onPress }: { steps: Series; onPress?: () => void }) 
             />
           </View>
           {today === null ? (
-            <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.body, color: t.color.textMuted }}>
-              {steps.status === 'loading' ? tr(lang, 'steps.reading') : steps.status === 'granted' ? tr(lang, 'steps.noWeek') : tr(lang, 'steps.unsupported')}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
+              <TrendIcon size={14} strokeWidth={2} color={t.color.textDim} />
+              <Text numberOfLines={2} style={{ flex: 1, fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>
+                {steps.status === 'loading' ? tr(lang, 'steps.reading') : steps.status === 'granted' ? tr(lang, 'steps.noWeek') : tr(lang, 'steps.unsupported')}
+              </Text>
+            </View>
           ) : (
             <>
               <View style={{ gap: 1 }}>
@@ -559,11 +562,11 @@ function WaterCard({ ml, target, onAdd, onPress }: { ml: number; target: number;
               {`${tr(lang, 'unit.of')} ${dec(target / 1000, 0)} ${tr(lang, 'unit.liter')}`}
             </Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+          <View style={{ direction: 'ltr', alignItems: 'flex-start', gap: 0 }}>
+            <WaterGlass fill={target > 0 ? ml / target : 0} height={40} />
             <Pressable testID="water-add" accessibilityRole="button" onPress={onAdd} hitSlop={8}>
-              <PlusCircle size={44} color={t.color.textInverse} background={t.color.accent} />
+              <PlusCircle size={32} color={t.color.textInverse} background={t.color.accent} />
             </Pressable>
-            <WaterGlass fill={target > 0 ? ml / target : 0} height={62} />
           </View>
         </View>
       </Card>
@@ -584,6 +587,11 @@ function WeightCard({ onPress }: { onPress?: () => void }) {
   const monthKey = `${monthAgo.getFullYear()}-${`${monthAgo.getMonth() + 1}`.padStart(2, '0')}-${`${monthAgo.getDate()}`.padStart(2, '0')}`;
   const inMonth = entries.filter(([date]) => date >= monthKey);
   const monthDelta = inMonth.length >= 2 ? inMonth[inMonth.length - 1][1] - inMonth[0][1] : null;
+  /*
+   * The bar is the distance from where he started to the goal he set. With no goal
+   * there is nothing for it to measure, so it is not drawn at all rather than drawn
+   * against a number that does not exist.
+   */
   const goal = profile.goalWeightKg;
   const start = profile.startWeightKg ?? profile.weightKg;
   const progress = goal === null || goal === start ? null : Math.max(0, Math.min(1, (latest - start) / (goal - start)));
@@ -598,13 +606,17 @@ function WeightCard({ onPress }: { onPress?: () => void }) {
             <Num size={t.type.title}>{dec(latest, 1)}</Num>
             <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{tr(lang, 'unit.kg')}</Text>
           </View>
-          <View style={{ height: 4, borderRadius: 2, backgroundColor: TRACK, overflow: 'hidden' }}>
-            {progress === null ? null : (
+          {progress === null ? null : (
+            <View style={{ height: 4, borderRadius: 2, backgroundColor: TRACK, overflow: 'hidden' }}>
               <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.round(progress * 100)}%`, backgroundColor: t.color.accent }} />
-            )}
-          </View>
+            </View>
+          )}
           <Chip testID="home-weight-month">
-            {monthDelta === null ? tr(lang, 'home.noMeasurement') : tr(lang, 'home.weightMonth', { v: `${monthDelta >= 0 ? '+' : ''}${dec(monthDelta, 1)}` })}
+            {progress === null
+              ? tr(lang, 'home.setGoal')
+              : monthDelta === null
+                ? tr(lang, 'home.goalWeight', { n: dec(goal as number, 1) })
+                : tr(lang, 'home.weightMonth', { v: `${monthDelta >= 0 ? '+' : ''}${dec(monthDelta, 1)}` })}
           </Chip>
         </View>
       </Card>

@@ -389,6 +389,8 @@ export const strings = {
   'home.waterLeft': { ar: 'مياه فاضلة', en: 'water left' },
   'home.weight': { ar: 'الوزن', en: 'Weight' },
   'home.steps': { ar: 'الخطوات', en: 'Steps' },
+  'home.setGoal': { ar: 'حدد هدفك', en: 'Set your goal' },
+  'home.goalWeight': { ar: 'الهدف {n} كجم', en: 'Goal {n} kg' },
   'home.calories': { ar: 'السعرات', en: 'Calories' },
   'home.todayTitle': { ar: 'النهاردة', en: 'Today' },
   'home.edit': { ar: 'تعديل', en: 'Edit' },
