@@ -34,7 +34,10 @@ try {
   execFileSync(
     'npx',
     ['--yes', 'esbuild@0.24.0', entryFile, '--bundle', '--format=esm', '--log-level=error',
-      `--outfile=${bundlePath}`, `--alias:react-native=${rnStub}`],
+      `--outfile=${bundlePath}`, `--alias:react-native=${rnStub}`,
+      /* external, so the require stays a call this runner answers with its own
+         store: bundling the real package makes the result depend on the machine */
+      '--external:@react-native-async-storage/async-storage'],
     { stdio: 'inherit' },
   );
 } finally {
