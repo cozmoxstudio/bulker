@@ -1,6 +1,6 @@
 import React from 'react';
 import { useWindowDimensions, View, Text, Pressable, ScrollView } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop, ClipPath } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop, ClipPath } from 'react-native-svg';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
 import { num, formatInt, countUnit } from '../lib/i18n/format';
@@ -156,28 +156,39 @@ function PlusCircle({ size = 44, color, background }: { size?: number; color: st
 }
 
 /** The glass on the water card: the fill is the day's share of the target. */
-function WaterGlass({ fill, height = 74 }: { fill: number; height?: number }) {
+function WaterGlass({ fill, height = 62 }: { fill: number; height?: number }) {
   const t = useTokens();
-  const w = Math.round(height * 0.74);
+  const w = Math.round(height * 0.72);
   const pct = Math.max(0, Math.min(1, fill));
-  const top = 6;
-  const bottom = height - 6;
-  const waterTop = bottom - (bottom - top) * pct;
+  const rimY = 4;
+  const floorY = height - 3;
+  const innerTop = rimY + 6;
+  const innerBottom = floorY - 4;
+  const level = innerBottom - (innerBottom - innerTop) * pct;
+  /* a tumbler: a lip at the top, a slight taper down, a rounded base */
+  const body = `M2 ${rimY} H${w - 2} L${w - 7} ${floorY - 4} Q${w - 8} ${floorY} ${w - 12} ${floorY} H12 Q8 ${floorY} 7 ${floorY - 4} Z`;
+  /* the surface is a shallow wave, not a ruler-straight line: water reads by its top */
+  const surface = `M0 ${level} q${w * 0.125} -2.4 ${w * 0.25} 0 t${w * 0.25} 0 t${w * 0.25} 0 t${w * 0.25} 0`;
   return (
     <Svg width={w} height={height}>
       <Defs>
-        <ClipPath id="glassClip">
-          <Path d={`M6 ${top} H${w - 6} L${w - 12} ${bottom - 4} Q${w - 13} ${bottom} ${w - 18} ${bottom} H18 Q13 ${bottom} 12 ${bottom - 4} Z`} />
+        <ClipPath id="wg-body">
+          <Path d={body} />
         </ClipPath>
+        <LinearGradient id="wg-water" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#8CB2D6" />
+          <Stop offset="1" stopColor={t.color.info} />
+        </LinearGradient>
       </Defs>
-      <Rect x="0" y={waterTop} width={w} height={height - waterTop} fill={t.color.info} clipPath="url(#glassClip)" />
-      <Path
-        d={`M6 ${top} H${w - 6} L${w - 12} ${bottom - 4} Q${w - 13} ${bottom} ${w - 18} ${bottom} H18 Q13 ${bottom} 12 ${bottom - 4} Z`}
-        stroke="rgba(244, 242, 239, 0.55)"
-        strokeWidth={2}
-        fill="none"
-        strokeLinejoin="round"
-      />
+      {pct > 0 ? (
+        <>
+          <Path d={`${surface} V${height} H0 Z`} fill="url(#wg-water)" clipPath="url(#wg-body)" />
+          <Path d={surface} stroke="rgba(255, 255, 255, 0.38)" strokeWidth={1.2} fill="none" clipPath="url(#wg-body)" />
+        </>
+      ) : null}
+      <Path d={body} stroke="rgba(244, 242, 239, 0.66)" strokeWidth={2} fill="none" strokeLinejoin="round" />
+      <Ellipse cx={w / 2} cy={rimY} rx={(w - 10) / 2} ry={1.9} fill="none" stroke="rgba(244, 242, 239, 0.34)" strokeWidth={1.1} />
+      <Path d={`M2 ${rimY} H${w - 2}`} stroke="rgba(244, 242, 239, 0.92)" strokeWidth={2.2} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -476,9 +487,9 @@ function WaterCard({ ml, target, onAdd, onPress }: { ml: number; target: number;
             </Text>
           </View>
           <View style={{ direction: 'ltr', alignItems: 'flex-start', gap: 0 }}>
-            <WaterGlass fill={target > 0 ? ml / target : 0} height={40} />
+            <WaterGlass fill={target > 0 ? ml / target : 0} height={72} />
             <Pressable testID="water-add" accessibilityRole="button" onPress={onAdd} hitSlop={8}>
-              <PlusCircle size={32} color={t.color.textInverse} background={t.color.accent} />
+              <PlusCircle size={36} color={t.color.textInverse} background={t.color.accent} />
             </Pressable>
           </View>
         </View>

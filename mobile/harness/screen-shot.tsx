@@ -19,7 +19,7 @@ import { StepsScreen } from '../gallery/steps';
 import { WorkoutScreen } from '../gallery/workout';
 import { Home } from '../gallery/home';
 import { NutritionScreen } from '../gallery/nutrition';
-import { choosePlan, resetProfile, updateProfile } from '../gallery/store';
+import { choosePlan, logWater, resetProfile, updateProfile } from '../gallery/store';
 
 /* the state a phone is in after أول تشغيل and picking a plan */
 updateProfile({ name: 'محمد', age: 24, heightCm: 178, weightKg: 64.5, activity: 'moderate', daysAvailable: 4, trainingDays: [6, 0, 1, 2], trainingExperienceMonths: 3, sex: 'male', goalWeightKg: null } as never);
@@ -55,6 +55,13 @@ if (new URLSearchParams(location.search).get('steps') === '1') {
     hours: [40, 120, 780, 1420, 1980, 1240, 610, 520, 410, 95, 0, 0],
   };
 }
+
+/*
+ * ?water=800 logs that many millilitres on the harness's own store so the glass can
+ * be seen at a level. Fixture of this file only; the app never reads this param.
+ */
+const waterSeed = Number(new URLSearchParams(location.search).get('water') ?? '0');
+if (waterSeed > 0) logWater(waterSeed, 'water');
 
 const screens: Record<string, React.ReactElement> = {
   plan: <PlanScreen />,
