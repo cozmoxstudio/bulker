@@ -18,6 +18,7 @@ import { ProfileScreen } from '../gallery/profile';
 import { StepsScreen } from '../gallery/steps';
 import { WorkoutScreen } from '../gallery/workout';
 import { Home } from '../gallery/home';
+import { NutritionScreen } from '../gallery/nutrition';
 import { choosePlan, resetProfile, updateProfile } from '../gallery/store';
 
 /* the state a phone is in after أول تشغيل and picking a plan */
@@ -61,6 +62,7 @@ const screens: Record<string, React.ReactElement> = {
   steps: <StepsScreen />,
   workout: <WorkoutScreen />,
   home: <Home mode="training" live />,
+  nutrition: <NutritionScreen />,
 };
 
 createRoot(document.getElementById('root')!).render(
