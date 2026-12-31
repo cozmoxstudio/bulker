@@ -87,6 +87,9 @@ export function BarStrip({
   averageLabel,
   printToday = true,
   printAll = false,
+  aboveAll = false,
+  aboveRotate = false,
+  aboveSize,
   plate = false,
   accentIndex,
   format = (v: number) => formatInt(v),
@@ -118,6 +121,16 @@ export function BarStrip({
   printToday?: boolean;
   /** Print the value over every bar, not only today's. */
   printAll?: boolean;
+  /**
+   * Print every value ABOVE its bar even when the bar is tall enough to hold it.
+   * For a strip too narrow to carry a number inside (twelve months), where the
+   * figure has to sit outside the column and can be turned on its side.
+   */
+  aboveAll?: boolean;
+  /** Turn the above-bar figures 90° so twelve of them fit twelve narrow columns. */
+  aboveRotate?: boolean;
+  /** Type size for the above-bar figures. Defaults to the small micro step. */
+  aboveSize?: number;
   /** Sit the plot on its own dark plate instead of straight on the app texture. */
   plate?: boolean;
   /** Which bar carries the accent. Default: the last (today). null: none. */
@@ -137,9 +150,11 @@ export function BarStrip({
   const order = values.map((_, i) => n - 1 - i);
   /* a number needs about a fifth of the plot to sit inside its bar without the bar
      clipping it; below that it goes back above the bar */
-  const insideLabel = (v: number) => !fill && v / max >= 0.2;
+  const insideLabel = (v: number) => !fill && !aboveAll && v / max >= 0.2;
   const AXIS_LTR = { direction: 'ltr' as const };
-  const pad = printAll ? 18 : 14;
+  /* a turned figure needs a strip of its own above the plot: its length becomes
+     height once it rotates, so the pad has to hold the whole number */
+  const pad = aboveRotate ? 58 : aboveAll ? 24 : printAll ? 18 : 14;
   return (
     <View style={fill ? { flex: 1 } : undefined}>
       <View style={fill ? { position: 'relative', flex: 1, paddingTop: pad } : { position: 'relative', height: height + pad, paddingTop: pad }}>
@@ -179,7 +194,42 @@ export function BarStrip({
                     * instead of on whatever happens to be behind it. A bar too short
                     * to hold the number keeps it above, where there is room.
                     */}
-                  {printAll && !miss && v > 0 && !(insideLabel(v)) ? (
+                  {aboveAll && !miss && v > 0 ? (
+                    aboveRotate ? (
+                      <View
+                        style={{
+                          height: 52,
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          zIndex: 2,
+                        }}
+                      >
+                        <Text
+                          style={{
+                            width: 52,
+                            textAlign: 'center',
+                            fontFamily: c.tokens.fonts.numerals,
+                            fontSize: aboveSize ?? c.tokens.type.microSm,
+                            color: today ? c.chalk : c.muted,
+                            transform: [{ rotate: '-90deg' }],
+                          }}
+                        >
+                          {format(v)}
+                        </Text>
+                      </View>
+                    ) : (
+                      <Text
+                        style={{
+                          fontFamily: c.tokens.fonts.numerals,
+                          fontSize: aboveSize ?? c.tokens.type.microSm,
+                          color: today ? c.chalk : c.muted,
+                          marginBottom: 3,
+                        }}
+                      >
+                        {format(v)}
+                      </Text>
+                    )
+                  ) : printAll && !miss && v > 0 && !(insideLabel(v)) ? (
                     <Text
                       style={{
                         fontFamily: c.tokens.fonts.numerals,

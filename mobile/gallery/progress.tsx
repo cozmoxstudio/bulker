@@ -202,6 +202,9 @@ function StepsCard({
   accentIndex,
   printToday,
   printAll,
+  aboveAll,
+  aboveRotate,
+  aboveSize,
   chartHeight = 112,
 }: {
   buckets: number[];
@@ -216,6 +219,9 @@ function StepsCard({
   accentIndex?: number | null;
   printToday?: boolean;
   printAll?: boolean;
+  aboveAll?: boolean;
+  aboveRotate?: boolean;
+  aboveSize?: number;
   chartHeight?: number;
 }) {
   const t = useTokens();
@@ -238,6 +244,9 @@ function StepsCard({
               accentIndex={accentIndex}
               printToday={printToday}
               printAll={printAll}
+              aboveAll={aboveAll}
+              aboveRotate={aboveRotate}
+              aboveSize={aboveSize}
             />
             <Coverage measured={unitsMeasured} total={unitsTotal} unit={unit} avg={avg} avgKey={avgKey} />
           </>
@@ -763,6 +772,15 @@ function YearView() {
         avgKey="progress.avgMonth"
         accentIndex={null}
         printToday={false}
+        /*
+         * Twelve columns are ~46pt wide: a six-figure month total cannot sit inside
+         * one, and horizontal it would collide with its neighbour. Above the column
+         * and turned on its side, every month gets its figure and the columns keep
+         * their own width.
+         */
+        aboveAll
+        aboveRotate
+        aboveSize={9}
         chartHeight={190}
       />
       <SourceLine>
