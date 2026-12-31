@@ -697,14 +697,21 @@ export function Home({
   // one tree, two wrappers: a real ScrollView in the app, a plain View when the
   // gallery drives the offset frame by frame
   const Scroll: React.ComponentType<any> = live ? ScrollView : View;
+  /*
+   * The page is one screen tall and the cards share the slack: flexGrow alone does
+   * nothing inside a ScrollView, whose content container is as tall as its content,
+   * so the height is stated once and the rows divide it.
+   */
+  const { height: windowHeight } = useWindowDimensions();
+  const fillHeight = Math.max(0, windowHeight - tabBarInset - 16);
   return (
     <View style={{ flex: 1, overflow: 'hidden' }}>
       <Scroll
         testID="home-scroll"
         style={{ flex: 1, overflow: 'hidden' }}
-        {...(live ? { showsVerticalScrollIndicator: false, contentContainerStyle: { paddingBottom: tabBarInset + 16 } } : {})}
+        {...(live ? { showsVerticalScrollIndicator: false, contentContainerStyle: { paddingBottom: tabBarInset + 16, flexGrow: 1 } } : {})}
       >
-        <View testID="home-content" style={live ? { position: 'relative' } : { position: 'absolute', top: -scroll, left: 0, right: 0 }}>
+        <View testID="home-content" style={live ? { position: 'relative', minHeight: fillHeight } : { position: 'absolute', top: -scroll, left: 0, right: 0 }}>
           <Header
             onOpenProfile={() => go?.('profile')}
             onOpenNotifications={() => go?.('profile')}
@@ -716,10 +723,10 @@ export function Home({
           />
           <TitleRow />
 
-          <View style={{ paddingHorizontal: 16, gap: 8 }}>
+          <View style={{ paddingHorizontal: 16, gap: 8, flexGrow: 1 }}>
             <SessionCard rest={rest} onStart={() => go?.(rest ? 'stack' : 'workout')} />
 
-            <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flexDirection: 'row', gap: 10, flexGrow: 1 }}>
               <CaloriesCard onPress={() => go?.('nutrition')} />
               <StepsCard
                 steps={steps}
@@ -732,7 +739,7 @@ export function Home({
               />
             </View>
 
-            <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flexDirection: 'row', gap: 10, flexGrow: 1 }}>
               <WeightCard
                 onPress={() => {
                   /* the field lives in شخصي: park the intent, then navigate */

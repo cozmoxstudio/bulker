@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
 import { PrimaryButton, DangerButton, GhostButton, SecondaryButton, TextField, NumberField, Num, FieldLabel, IconButton, BackGlyph, InfoRow, GlassChip } from '../lib/index';
@@ -397,9 +397,39 @@ export function ProfileScreen({
       <Panel testID="lang-panel">
         <View style={{ gap: 10 }}>
           <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.caption, color: t.color.text }}>{tr(lang, 'profile.language')}</Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <GlassChip testID="lang-ar" label={tr(lang, 'profile.arabic')} active={lang === 'ar'} onPress={() => setLang('ar')} />
-            <GlassChip testID="lang-en" label={tr(lang, 'profile.english')} active={lang === 'en'} onPress={() => setLang('en')} />
+          {/* two halves of one control: a chip that sizes itself to its label gave «عربي»
+              a circle and «English» a wide rectangle, which reads as two different things */}
+          <View style={{ flexDirection: 'row', gap: 6, backgroundColor: t.color.surfaceSunken, borderRadius: t.radius.pill, padding: 4 }}>
+            {([['ar', 'profile.arabic'], ['en', 'profile.english']] as const).map(([code, key]) => {
+              const active = lang === code;
+              return (
+                <Pressable
+                  key={code}
+                  testID={`lang-${code}`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => setLang(code)}
+                  style={{
+                    flex: 1,
+                    height: 36,
+                    borderRadius: t.radius.pill,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: active ? t.color.accent : 'transparent',
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: active ? t.fonts.bodySemibold : t.fonts.body,
+                      fontSize: t.type.caption,
+                      color: active ? t.color.textInverse : t.color.textMuted,
+                    }}
+                  >
+                    {tr(lang, key)}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
           <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.microSm, color: t.color.textDim }}>{tr(lang, 'profile.languageHint')}</Text>
         </View>

@@ -16,7 +16,7 @@
  */
 
 import React from 'react';
-import { Linking, ScrollView, View, Text, Pressable } from 'react-native';
+import { Linking, ScrollView, View, Text, Pressable, useWindowDimensions } from 'react-native';
 import { useTokens } from '../lib/theme/ThemeProvider';
 import { useTabBarInset } from '../lib/theme/insets';
 import { num, formatInt } from '../lib/i18n/format';
@@ -289,7 +289,7 @@ function Tile({
   const missing = series.map((v) => v === null);
   return (
     <Pressable testID={testID} accessibilityRole="button" onPress={onPress} style={{ flexBasis: '47%', flexGrow: 1 }}>
-      <Card style={{ flexGrow: 1, padding: 12, minHeight: empty ? 0 : 158, justifyContent: empty ? 'flex-start' : 'space-between', gap: empty ? 8 : 0 }}>
+      <Card style={{ flexGrow: 1, padding: 12, justifyContent: 'space-between' }}>
         <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textMuted, textAlign: 'right' }}>{label}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
           {value === null ? (
@@ -322,6 +322,8 @@ function Tile({
 function DayView({ onOpen }: { onOpen?: (screen: ScreenName) => void }) {
   const t = useTokens();
   const lang = useLang();
+  const inset = useTabBarInset();
+  const { height: windowHeight } = useWindowDimensions();
   const today = useTodayNumbers();
   const steps = useStepsSeries('week', lang);
   const sleep = useSleepWeek(lang);
@@ -355,8 +357,10 @@ function DayView({ onOpen }: { onOpen?: (screen: ScreenName) => void }) {
   const latestWeight = weightKeys.length ? weightHistory[weightKeys[weightKeys.length - 1]] : profile.weightKg ?? null;
 
   return (
-    <View style={{ gap: 10, flexGrow: 1 }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+    <View style={{ gap: 10, flexGrow: 1, minHeight: Math.max(0, windowHeight - inset - 16 - 148) }}>
+      {/* three rows that share the screen: a row of empty cards takes less than a row
+          with a reading in it, and the content inside each card spreads over its height */}
+      <View style={{ flexGrow: 1.15, flexDirection: 'row', gap: 10 }}>
         <Tile
           testID="progress-day-steps"
           lang={lang}
@@ -377,6 +381,8 @@ function DayView({ onOpen }: { onOpen?: (screen: ScreenName) => void }) {
           total={7}
           onPress={() => onOpen?.('steps')}
         />
+      </View>
+      <View style={{ flexGrow: 0.85, flexDirection: 'row', gap: 10 }}>
         <Tile
           testID="progress-day-water"
           lang={lang}
@@ -397,6 +403,8 @@ function DayView({ onOpen }: { onOpen?: (screen: ScreenName) => void }) {
           total={7}
           onPress={() => onOpen?.('nutrition')}
         />
+      </View>
+      <View style={{ flexGrow: 1, flexDirection: 'row', gap: 10 }}>
         <Tile
           testID="progress-day-sets"
           lang={lang}
