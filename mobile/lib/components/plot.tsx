@@ -496,9 +496,9 @@ export function SleepLine({
             style={{
               position: 'absolute',
               left: 2,
-              /* the name sits clear of its own rule: 20px of air above the dashes,
+              /* the name sits clear of its own rule: 26px of air above the dashes,
                  and under them when the mean is too close to the top to fit above */
-              top: y(mean) < 22 ? Math.min(height - 14, y(mean) + 5) : y(mean) - 20,
+              top: y(mean) < 30 ? Math.min(height - 14, y(mean) + 6) : y(mean) - 26,
               fontFamily: c.tokens.fonts.body,
               fontSize: c.tokens.type.microSm,
               color: c.dim,

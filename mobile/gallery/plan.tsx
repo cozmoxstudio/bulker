@@ -63,13 +63,11 @@ export function PlanScreen({ onBack, onOpenExercise, onBuild }: { onBack?: () =>
       contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarInset + 16, gap: 12 }}
       showsVerticalScrollIndicator={false}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
-        <IconButton testID="back" label={tr(lang, 'action.back')} size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
-        <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'plan.title')}</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`${planArabic[planChoice]} · ${tr(lang, 'pick.level.mid')}`}</Text>
-        </View>
-        <View style={{ width: 32 }} />
+      {/* this is a tab, not a page pushed over one: the tab bar is the way back, so
+          there is no back arrow here */}
+      <View style={{ alignItems: 'center', gap: 1, minHeight: 40, justifyContent: 'center' }}>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'plan.title')}</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`${planArabic[planChoice]} · ${tr(lang, 'pick.level.mid')}`}</Text>
       </View>
 
       {/* The engine is wired in this build: the plan below is the programme

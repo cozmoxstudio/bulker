@@ -68,13 +68,10 @@ export function NutritionScreen({ onBack }: { onBack?: () => void } = {}) {
       {/* the column takes the whole screen and the cards are what grow into it: the
           day's meals are the content, so no half screen of dead space under them */}
       <View style={{ flexGrow: 1, gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
-        <IconButton testID="back" label="رجوع" size="sm" tone="ghost" icon={<BackGlyph size={14} color={t.color.textMuted} />} onPress={() => onBack?.()} />
-        <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
-          <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'nutrition.title')}</Text>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`${tr(lang, 'nutrition.target')} ${formatInt(targets.kcal)} ${tr(lang, 'unit.kcal')}`}</Text>
-        </View>
-        <View style={{ width: 32 }} />
+      {/* قائمة is a tab: the tab bar is the way back, so no back arrow */}
+      <View style={{ alignItems: 'center', gap: 1, minHeight: 40, justifyContent: 'center' }}>
+        <Text style={{ fontFamily: t.fonts.bodySemibold, fontSize: t.type.bodyLg, color: t.color.text }}>{tr(lang, 'nutrition.title')}</Text>
+        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.micro, color: t.color.textDim }}>{`${tr(lang, 'nutrition.target')} ${formatInt(targets.kcal)} ${tr(lang, 'unit.kcal')}`}</Text>
       </View>
 
       <GlassPanel padding="lg" intensity={55}>

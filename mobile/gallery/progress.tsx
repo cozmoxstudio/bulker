@@ -595,6 +595,7 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
                   A month of weekly means is a line, because the nights differ by
                   half an hour and bars from zero would all look the same height */}
               {range === 'week' ? (
+                <>
                 <BarStrip
                   values={sleepBuckets.map((v) => v ?? 0)}
                   labels={sleepLabels}
@@ -603,8 +604,18 @@ function BucketsView({ range }: { range: 'week' | 'month' }) {
                   accentIndex={null}
                   printToday={false}
                   printAll
+                  /* the same dashed mean «شهر» و«سنة» carry. Its name goes on the
+                     caption line here, not on the rule: on seven narrow bars the
+                     on-chart label landed on a bar's own value */
+                  average={sleep.avg ?? undefined}
                   format={(v) => `${dec(v, 1)}`}
                 />
+                {sleep.avg === null ? null : (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Caption>{`${tr(lang, 'progress.avg')} ${dec(sleep.avg, 1)} ${tr(lang, 'progress.hour')}`}</Caption>
+                  </View>
+                )}
+                </>
               ) : (
                 <SleepLine values={sleepBuckets} labels={sleepLabels} height={78} format={(v) => dec(v, 1)} />
               )}
