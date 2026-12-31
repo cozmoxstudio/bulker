@@ -199,7 +199,6 @@ export function BarStrip({
                          * instead of grey boxes that look disabled.
                          */
                         backgroundColor: today ? c.accent : v > 0 ? c.accent : c.track,
-                        opacity: today ? 1 : v > 0 ? 0.82 : 1,
                       }}
                     />
                   )}

@@ -663,6 +663,11 @@ function StepsHero({ steps, onOpenDay }: { steps: Series; onOpenDay?: () => void
   const progress = today !== null && best > 0 ? Math.min(1, today / best) : 0;
 
   if (!steps.hasData) {
+    /*
+     * No number, no hero figure. A day the phone has no measurement for is not a
+     * zero, so the card is a quiet line: a small mark, the reason at body size, and
+     * nothing that reads like a figure that failed to load.
+     */
     const why =
       steps.status === 'loading'
         ? tr(lang, 'steps.reading')
@@ -670,11 +675,10 @@ function StepsHero({ steps, onOpenDay }: { steps: Series; onOpenDay?: () => void
           ? tr(lang, 'steps.noWeek')
           : tr(lang, 'steps.unsupported');
     return (
-      <Card testID="home-steps-empty">
-        <View style={{ gap: 8 }}>
-          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.stepsToday')}</Text>
-          <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.bodyLg, color: t.color.text }}>{why}</Text>
-          <Text style={caption}>{steps.status === 'granted' ? tr(lang, 'home.chartSource') : tr(lang, 'home.noSourceNoChart')}</Text>
+      <Card testID="home-steps-empty" padding="xl">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <TrendIcon size={18} strokeWidth={2} color={t.color.textDim} />
+          <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{why}</Text>
         </View>
       </Card>
     );
@@ -858,7 +862,7 @@ export function Home({
       </View>
       </Scroll>
 
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 120 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 190 }}>
         <Svg width="100%" height="100%">
           <Defs>
             <LinearGradient id="homeBottomFade" x1="0" y1="0" x2="0" y2="1">
@@ -868,8 +872,9 @@ export function Home({
                 cards' buttons above it.
               */}
               <Stop offset="0" stopColor={t.color.canvas} stopOpacity="0" />
-              <Stop offset="0.34" stopColor={t.color.canvas} stopOpacity="0.18" />
-              <Stop offset="0.62" stopColor={t.color.canvas} stopOpacity="0.92" />
+              <Stop offset="0.26" stopColor={t.color.canvas} stopOpacity="0.5" />
+              <Stop offset="0.48" stopColor={t.color.canvas} stopOpacity="0.95" />
+              <Stop offset="0.62" stopColor={t.color.canvas} stopOpacity="1" />
               <Stop offset="1" stopColor={t.color.canvas} stopOpacity="1" />
             </LinearGradient>
           </Defs>
