@@ -7,6 +7,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { Lang } from '../lib/i18n/strings';
+import * as kv from './kv';
 
 const KEY = 'bulker.lang.v1';
 
@@ -15,8 +16,7 @@ const listeners = new Set<(l: Lang) => void>();
 
 function readSync(): Lang | null {
   try {
-    if (typeof localStorage === 'undefined') return null;
-    const v = localStorage.getItem(KEY);
+    const v = kv.get(KEY);
     return v === 'en' || v === 'ar' ? v : null;
   } catch {
     return null;
@@ -28,45 +28,20 @@ export const getLang = (): Lang => current;
 export function setLang(next: Lang) {
   current = next;
   listeners.forEach((l) => l(next));
-  try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(KEY, next);
-  } catch {
-    // session only
-  }
-  // the phone's own store, when this build carries it
-  (async () => {
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require
-      const mod = require('@react-native-async-storage/async-storage');
-      const store = mod?.default ?? mod;
-      await store?.setItem?.(KEY, next);
-    } catch {
-      // not in this build
-    }
-  })();
+  // one store, written the same way on the phone and in the browser
+  kv.set(KEY, next);
 }
 
 export function loadLang() {
   const v = readSync();
-  if (v) {
+  if (v && v !== current) {
     current = v;
     listeners.forEach((l) => l(v));
   }
-  (async () => {
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require
-      const mod = require('@react-native-async-storage/async-storage');
-      const store = mod?.default ?? mod;
-      const v2 = await store?.getItem?.(KEY);
-      if ((v2 === 'ar' || v2 === 'en') && v2 !== current) {
-        current = v2;
-        listeners.forEach((l) => l(v2));
-      }
-    } catch {
-      // not in this build
-    }
-  })();
 }
+
+/* the phone's store is read once at launch: pick the language up when it lands */
+kv.afterHydrate(loadLang);
 
 export function useLang(): Lang {
   const [lang, set] = useState<Lang>(current);

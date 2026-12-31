@@ -40,6 +40,7 @@ import type { PlanExercise } from './gallery/data';
 import { WorkoutScreen } from './gallery/workout';
 import { NutritionScreen } from './gallery/nutrition';
 import { loadAccountSkipped, loadProfile, saveAccountSkipped, saveProfile } from './gallery/persist';
+import { ready as storageReady } from './gallery/kv';
 import { loadLang, useLang } from './gallery/lang';
 import { ErrorBoundary } from './ErrorBoundary';
 
@@ -141,7 +142,12 @@ function Shell() {
 
   useEffect(() => {
     let alive = true;
-    loadProfile().then((saved) => {
+    /*
+     * The device is read before anything is decided: on a phone that read is async,
+     * and asking "is there a profile" before it finishes answers "no" - a returning
+     * user would see the first-run form.
+     */
+    storageReady.then(() => loadProfile()).then((saved) => {
       if (!alive) return;
       /*
        * A profile saved before the activity question existed has no answer for it,
