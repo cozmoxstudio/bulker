@@ -2,7 +2,6 @@ import React from 'react';
 import { useWindowDimensions, View, Text, Image, StyleSheet, Pressable, ScrollView } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop, Path, Polyline, Polygon } from 'react-native-svg';
 import { useTokens } from '../lib/theme/ThemeProvider';
-import { TopoTexture } from '../lib/components/surface';
 import { useTabBarInset } from '../lib/theme/insets';
 import { num, formatInt, countUnit } from '../lib/i18n/format';
 import {
@@ -81,7 +80,13 @@ function Card({
   );
 }
 
-const HERO_H = 420;
+/*
+ * The hero's height is what decides whether the first two cards and their buttons
+ * are above the bar at rest. It was 420 while the cards were tight; with the brief's
+ * padding and the bigger figures the buttons fell under the bar, so the photograph
+ * gives back the difference.
+ */
+const HERO_H = 352;
 /* 420 is the band on a normal phone; on a short screen it takes 62% of the
    height instead, so the greeting and the first card are still above the bar. */
 const HERO_H_MAX_RATIO = 0.62;
@@ -801,12 +806,6 @@ export function Home({
             </Svg>
           </View>
           <View style={{ flex: 1, paddingTop: 52, paddingHorizontal: 20 }}>
-            {/*
-              The brief's topographic pattern, very faint, behind the page header only:
-              the greeting and the day line are Home's header, so the contours sit in
-              that band and fade upward into the photograph.
-            */}
-            <TopoTexture opacity={0.06} color={t.color.text} fade style={{ top: undefined, bottom: 0, height: 220 }} />
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Logo />
               <TopControls onOpenProfile={() => go?.('profile')} />
@@ -862,7 +861,7 @@ export function Home({
       </View>
       </Scroll>
 
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 150 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 120 }}>
         <Svg width="100%" height="100%">
           <Defs>
             <LinearGradient id="homeBottomFade" x1="0" y1="0" x2="0" y2="1">
