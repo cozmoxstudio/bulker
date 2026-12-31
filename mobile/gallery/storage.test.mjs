@@ -66,7 +66,10 @@ try {
   execFileSync(
     'npx',
     ['--yes', 'esbuild@0.24.0', entry, '--bundle', '--format=esm', '--log-level=error',
-      `--outfile=${bundlePath}`, `--alias:react-native=${rnStub}`, '--loader:.json=json'],
+      `--outfile=${bundlePath}`, `--alias:react-native=${rnStub}`, '--loader:.json=json',
+      /* external, so the require stays a call the runner answers with its own disk:
+         bundling the real package makes the result depend on what is installed */
+      '--external:@react-native-async-storage/async-storage'],
     { stdio: 'inherit' },
   );
 } finally {

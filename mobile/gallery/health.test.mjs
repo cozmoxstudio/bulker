@@ -52,6 +52,13 @@ const bundlePath = join(work, 'health.bundle.mjs');
 execFileSync(
   'npx',
   ['--yes', 'esbuild@0.24.0', join(here, 'health.ts'), '--bundle', '--format=esm', '--log-level=error',
+    /*
+     * external, so the require stays a call the runner answers with the stub below.
+     * Without it esbuild bundles the real package when node_modules happens to carry
+     * it, and the test then passes or fails on what is installed rather than on the
+     * code - the one thing a test may never do.
+     */
+    '--external:react-native-health-connect',
     `--outfile=${bundlePath}`],
   { stdio: 'inherit' },
 );

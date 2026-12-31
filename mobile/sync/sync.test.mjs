@@ -31,24 +31,31 @@ writeFileSync(
   'const l=[];export const AppState={addEventListener:(e,f)=>{l.push(f);return{remove:()=>{}}},emit:s=>l.forEach(f=>f(s))};\n',
 );
 const bundlePath = join(work, 'sync.bundle.mjs');
+/* the bundle carries the device store too: the test seeds through it (see below) */
+const entry = join(work, 'sync-entry.ts');
+writeFileSync(
+  entry,
+  `export * from ${JSON.stringify(join(here, 'index.ts'))};\nexport * as kv from ${JSON.stringify(join(here, '..', 'gallery', 'kv.ts'))};\n`,
+);
 execFileSync(
   'npx',
-  ['--yes', 'esbuild@0.24.0', join(here, 'index.ts'), '--bundle', '--format=esm', '--log-level=error',
+  ['--yes', 'esbuild@0.24.0', entry, '--bundle', '--format=esm', '--log-level=error',
     `--outfile=${bundlePath}`, `--alias:react-native=${rnStub}`],
   { stdio: 'inherit' },
 );
 
 // ── the device stores ──────────────────────────────────────────────────────────
-const memory = new Map();
+/* the raw map is the phone's disk; the app reads kv.ts, which fills from it */
+const disk = new Map();
 const asyncStorageStub = {
-  getItem: async (k) => (memory.has(k) ? memory.get(k) : null),
+  getItem: async (k) => (disk.has(k) ? disk.get(k) : null),
   setItem: async (k, v) => {
-    memory.set(k, String(v));
+    disk.set(k, String(v));
   },
   removeItem: async (k) => {
-    memory.delete(k);
+    disk.delete(k);
   },
-  getAllKeys: async () => [...memory.keys()],
+  getAllKeys: async () => [...disk.keys()],
 };
 
 globalThis.require = (id) => {
@@ -130,12 +137,35 @@ const reset = async () => {
   mode = { signup: 'ok', rest: 'ok', refresh: 'ok' };
   // the module keeps the live session in memory; drop it so a test starts clean
   await sync.signOut();
+  /*
+   * signOut leaves a deliberate sign-out flag on the device (that is the whole
+   * point of it: the door stays shut until he signs in). A test that starts clean
+   * is a device that never signed out, so the flag - and the session the sign-out
+   * wrote - go too.
+   */
+  memory.clear();
 };
 
 // config is read at import time, so the env has to be set before it
 process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://proj.supabase.co';
 process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY = 'anon-key';
 const sync = await import(bundlePath);
+/*
+ * The app reads a map that kv.ts fills from the device, so a test that writes to
+ * the raw map is writing somewhere nothing reads. These four calls keep their old
+ * names and go through kv, and the device read is finished before anything is
+ * seeded.
+ */
+const kv = sync.kv;
+await kv.ready;
+const memory = {
+  set: (k, v) => kv.set(k, String(v)),
+  get: (k) => kv.get(k),
+  has: (k) => kv.get(k) !== null,
+  clear: () => {
+    for (const k of kv.keys()) kv.remove(k);
+  },
+};
 
 console.log('\n1. first run signs in anonymously');
 await reset();
