@@ -128,15 +128,6 @@ function BellGlyph({ size = 18, color }: { size?: number; color: string }) {
   );
 }
 
-function PencilGlyph({ size = 15, color }: { size?: number; color: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path d="M4 20h4l10-10-4-4L4 16v4Z" stroke={color} strokeWidth={1.7} fill="none" strokeLinejoin="round" />
-      <Path d="M13.5 6.5l4 4" stroke={color} strokeWidth={1.7} strokeLinecap="round" />
-    </Svg>
-  );
-}
-
 function BarsGlyph({ size = 15, color }: { size?: number; color: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -275,91 +266,13 @@ function Header({
   );
 }
 
-/** The page's title and the way into the answers behind it. */
-function TitleRow({ onEdit }: { onEdit?: () => void }) {
+/** The page's title. Each card opens its own screen; nothing here edits the day. */
+function TitleRow() {
   const t = useTokens();
   const lang = useLang();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 8 }}>
+    <View style={{ paddingHorizontal: 20, paddingBottom: 8 }}>
       <Text style={{ fontFamily: t.fonts.bodyBold, fontSize: t.type.title, color: t.color.text }}>{tr(lang, 'home.todayTitle')}</Text>
-      <Pressable
-        testID="home-edit"
-        accessibilityRole="button"
-        onPress={onEdit}
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 6,
-          paddingHorizontal: t.space.lg,
-          height: 32,
-          borderRadius: t.radius.pill,
-          backgroundColor: t.color.surfaceRaised,
-        }}
-      >
-        <PencilGlyph size={14} color={t.color.textMuted} />
-        <Text style={{ fontFamily: t.fonts.body, fontSize: t.type.caption, color: t.color.textMuted }}>{tr(lang, 'home.edit')}</Text>
-      </Pressable>
-    </View>
-  );
-}
-
-/**
- * Day, week, month, year.
- *
- * Only the day is a range this screen can answer from what it holds: Health Connect
- * is read a week at a time and the logs are per day. The other three are drawn, and
- * disabled, rather than wired to the day's numbers and pretending - a switch that
- * changes nothing is a lie about what the screen knows.
- */
-function RangeSwitch() {
-  const t = useTokens();
-  const lang = useLang();
-  const items = [tr(lang, 'range.day'), tr(lang, 'range.week'), tr(lang, 'range.month'), tr(lang, 'range.year')];
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginHorizontal: 20,
-        marginBottom: 8,
-        borderRadius: t.radius.pill,
-        backgroundColor: t.color.surface,
-        padding: 4,
-      }}
-    >
-      {items.map((label, i) => {
-        const active = i === 0;
-        return (
-          <React.Fragment key={label}>
-            {i > 0 ? <View style={{ width: 1, height: 18, backgroundColor: t.color.line }} /> : null}
-            <Pressable
-              testID={`home-range-${i}`}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active, disabled: !active }}
-              disabled={!active}
-              style={{
-                flex: 1,
-                height: 34,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: t.radius.pill,
-                backgroundColor: active ? t.color.accent : 'transparent',
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: active ? t.fonts.bodySemibold : t.fonts.body,
-                  fontSize: t.type.caption,
-                  color: active ? t.color.textInverse : t.color.textDim,
-                  opacity: active ? 1 : 0.55,
-                }}
-              >
-                {label}
-              </Text>
-            </Pressable>
-          </React.Fragment>
-        );
-      })}
     </View>
   );
 }
@@ -718,8 +631,7 @@ export function Home({
               setLang(lang === 'ar' ? 'en' : 'ar');
             }}
           />
-          <TitleRow onEdit={() => go?.('profile')} />
-          <RangeSwitch />
+          <TitleRow />
 
           <View style={{ paddingHorizontal: 20, gap: 8 }}>
             <SessionCard rest={rest} onStart={() => go?.(rest ? 'stack' : 'workout')} />
